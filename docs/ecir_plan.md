@@ -89,5 +89,10 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 - 2026-09-12 E1b (mulan_metrics.json): 110 cells retrained; max MAP drift against the canonical dose-response
   file 0.002; the collapse (raw w=r below half of raw w=1) counts 8 cells under MAP and 7 under NDCG; delicious
   and Corel5k collapse and are repaired under P@7 and NDCG@7 as under MAP@7.
+- 2026-09-12 E3 result (mulan_tau_select_wide.json, 3.8 h): on tau in {0,1,2,5,10,20,50,100} the rule picks per-label
+  in 47 of 110 cells, 19 of them above 10 and none at 100; 19 cells change against the narrow grid re-read from the
+  same OOF scores (14 better, 5 worse on test, mean gain 0.000); selection more than 0.01 below raw in 7 cells (6 on
+  the narrow grid); no default-LightGBM w=1 dataset hurt with a CI excluding zero. The narrow re-pick equals the
+  canonical pick in 108 of 110 cells (retrain drift). Limitations sentence on the grid boundary can go.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)

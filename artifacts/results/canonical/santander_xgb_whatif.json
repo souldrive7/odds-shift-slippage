@@ -1,0 +1,44 @@
+{
+  "N_raw": 0.8081246661850445,
+  "S_actual": 0.1334885539130726,
+  "whatif_N_plus_a_lnw": {
+    "0.25": 0.8022988989640801,
+    "0.5": 0.785668517564633,
+    "0.75": 0.7410604970427748,
+    "1.0": 0.6586489945866094
+  },
+  "top7_overlap_N_vs_whatif": {
+    "mean": 3.014228,
+    "frac_rows_changed": 0.99325,
+    "n_rows": 500000
+  },
+  "top7_overlap_N_vs_S_actual": {
+    "mean": 2.912334,
+    "frac_rows_changed": 0.999934,
+    "n_rows": 500000
+  },
+  "loss_share": {
+    "odds_shift_part": 0.22156488346739386,
+    "residual_saturation_part": 0.7784351165326061
+  },
+  "_meta": {
+    "generated_at": "2026-09-12T13:56:50.695893+00:00",
+    "dataset": "santander_xgb",
+    "learner": "xgboost",
+    "inputs": {
+      "santander_xgb/weighted/predictions.npz": "148675c8bdbc089fa259f1ab4dae2f18543e5660812e2e4d28b5f44f737f2015",
+      "santander_xgb/unweighted/predictions.npz": "b058897b9af918d5b25b034a2d98d7023efe0c58105f8d0d0d5d83b6ffdfa7ef",
+      "santander_xgb/weighted_mds0.3/predictions.npz": "2dd47d849e443f0e97140f202ce0898f199eba1a4ea8a9ac1e19984358dc67e2",
+      "santander_xgb/weighted_mds0.7/predictions.npz": "5bababc720ebae31348766a6becd6afd1bbd0c37d8939e1c41a82d5384f37fe7",
+      "santander_xgb/weighted_mds1/predictions.npz": "b18a03912b0697dbb2bd3334c2e65e40000e5f5f55c43aafc686dda0d7d95c91",
+      "santander_xgb/weighted_mds2/predictions.npz": "48b26d7c20bd3da0d4c8622cdf9c1075a0cc0b5dd92452b6d7efcaa1b6f3a64c",
+      "santander_xgb/weighted_mds5/predictions.npz": "b877610761517da997003a145c322c705bbca7c9059c9a46cb91d35134cc2cc7",
+      "santander_xgb/unweighted_mds0.3/predictions.npz": "4f6e751ed25d8aa2e9171692c6da46fcc78f8005bff81d409473034a57d37013",
+      "santander_xgb/unweighted_mds1/predictions.npz": "c851757c226f34ded41433f4b00f3ac60e5d4bea9e926eb628c508d9cbd13026",
+      "santander_xgb/unweighted_mds5/predictions.npz": "535070867a6d2e9238702b865821bcdf6492c5e147ca9a0b576736686310c0e7"
+    },
+    "k": 7,
+    "elapsed_sec": 12.2,
+    "weight": "scale_pos_weight of the S configuration (run_meta per_label)"
+  }
+}
