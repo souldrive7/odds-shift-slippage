@@ -40,7 +40,11 @@ PROOFS = r"""
 """
 marker = "\\bibliographystyle{ACM-Reference-Format}"
 assert s.count(marker) == 1
-s = s.replace(marker, PROOFS + marker)
+# ECIR revision: the additional results (other metrics, the repeat-purchase baseline, the raw-margin arm,
+# the wide tau grid, the XGBoost pair, the Instacart twins) live in supplement_extra.tex and are inlined
+# here, so that verify_numbers.py and the anonymity checks see them in supplement.tex.
+EXTRA = (HERE / "supplement_extra.tex").read_text(encoding="utf-8")
+s = s.replace(marker, "\n" + EXTRA + PROOFS + marker)
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):
     assert tok not in s, f"identifying token left: {tok}"
 DST.write_text(s, encoding="utf-8", newline="\n")
