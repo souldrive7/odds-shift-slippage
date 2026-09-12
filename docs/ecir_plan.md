@@ -79,5 +79,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   (0.175 vs 0.175) and R@7 (0.972 vs 0.969) and trails it on MAP@7 (0.784 vs 0.808) and NDCG@7 (0.833 vs 0.850):
   membership of the top 7 is recovered, order is not. Sign agreement across the four metrics therefore fails for
   that one difference and the text must say so rather than claim uniform agreement.
+- 2026-09-12 E5 finding: XGBoost 3.2 clamps base_score to [1e-6, 1-1e-6] (probed directly); on Santander two
+  labels (1 and 3 training positives) have pi below 1e-6 and would start 2.1 nat above their log-prevalence.
+  Relative to that effective intercept every capped configuration met the budget exactly (max |F-F0| = T*eta*c
+  on all 24 labels). The pair was retrained with the intercept as a per-row base margin (exact logit(pi)) into
+  outputs_matched_pair_xgb2; the first run is kept only until the second is verified.
+- 2026-09-12 E5 (xgb2, base margin): every capped XGBoost configuration meets the budget on all 24 labels
+  (max |F-F0| = T*eta*c exactly at c <= 2, 13.6 of 15 at c = 5, 11.3 of 15 for the unweighted twin at c = 5).
+- 2026-09-12 E1b (mulan_metrics.json): 110 cells retrained; max MAP drift against the canonical dose-response
+  file 0.002; the collapse (raw w=r below half of raw w=1) counts 8 cells under MAP and 7 under NDCG; delicious
+  and Corel5k collapse and are repaired under P@7 and NDCG@7 as under MAP@7.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
