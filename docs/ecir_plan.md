@@ -99,5 +99,11 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   per-label repair 0.784 (ceiling 0.786), 14.1% of cells at 1.0, inversion 0.173; every cap within budget with no
   saturation; the inversion pays only at c=5 (0.718 to 0.805); the capped unweighted twins are level at c=5
   (0.828 vs 0.828) and ahead at c=1 and c=0.3. XGBoost repeats the LightGBM ladder almost number for number.
+- 2026-09-13 E1 Instacart (instacart_metrics.json 4,393 s; instacart_mlp_metrics.json 2,256 s): every headline difference
+  keeps its sign under P/R/NDCG@7 on both learners; the repaired weighted booster is above the unweighted raw model on
+  all four metrics (NDCG@7 0.328 vs 0.221), the unweighted model also gains from the calibrator (0.358).
+- 2026-09-13 process note: TaskStop kills only the wrapper shell; pipeline_night.sh and pipeline3.sh kept running and
+  pipeline3 started a duplicate Instacart metrics run; both were killed by PID. Chain A (twins training) is the only
+  Instacart job left.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
