@@ -374,6 +374,24 @@ representation & $\mapseven$ & P@7 & NDCG@7 & $\mapseven$ & (\%) & (\%) \\
 \end{tabular}
 \end{table}
 
+\paragraph{The MULAN cells under four metrics.} The dose-response sweep of the main text keeps no predictions, so the \nnMulanMetricsCells{} cells of the default and strongly regularized LightGBM, XGBoost, logistic regression and MLP learners at $w{=}1$ and $w{=}r$ were refitted with the same seeds to score them with precision, recall and NDCG at $K=\min(7,L)$; the refit reproduces the canonical $\mapk$ of every cell to within $\nmulanMetricsMaxMapDrift$. The collapse of Section~4 of the main text --- the weighted model keeping less than half of its unweighted score --- counts \nnCollapseCellsMapMetrics{} of \nnMulanMetricsPairs{} (dataset, learner) pairs under $\mapk$ and \nnCollapseCellsNdcgMetrics{} under NDCG@$K$; Table~\ref{tab:mulan_metrics} gives the default LightGBM cells. On delicious the weighted model falls from $\ndelRawNdcgWone$ to $\ndelRawNdcgWr$ NDCG@7 and the per-label repair returns it to $\ndelPlIsoPriorNdcgWr$; on Corel5k from $\ncorelRawNdcgWone$ to $\ncorelRawNdcgWr$ and back to $\ncorelPlIsoPriorNdcgWr$; and on birds the same calibrator lowers the unweighted model under every metric (NDCG@7 $\nbirdsRawNdcgWone$ to $\nbirdsPlIsoPriorNdcgWone$), the negative result of the main text.
+
+\begin{table}[H]
+\caption{Default LightGBM on the \nnMulan{} MULAN datasets under precision@$K$ and NDCG@$K$, $K=\min(7,L)$ (standard test split; calibration split 30\% of the training file): unweighted raw, weighted raw ($w{=}r$), and the weighted model after per-label isotonic regression with the prior fallback. The refit of this table reproduces the $\mapk$ of the dose-response file to within $\nmulanMetricsMaxMapDrift$.}
+\label{tab:mulan_metrics}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{$w{=}1$ raw} & \multicolumn{2}{c}{$w{=}r$ raw} & \multicolumn{2}{c}{$w{=}r$ pl-iso} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+dataset & $K$ & P@$K$ & NDCG@$K$ & P@$K$ & NDCG@$K$ & P@$K$ & NDCG@$K$ \\
+\midrule
+\inputbody{figures/tab_mulan_metrics_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Proofs}
 \label{app:proofs}
 \paragraph{Shared and distinct separable maps (Remark~1).} Let $g_1,\dots,g_L$ be non-decreasing maps on a common interval $I$. (a) If $g_1=\dots=g_L$, the separable calibrator never creates a strict inversion: $s_{ij}>s_{ik}$ implies $\tilde s_{ij}\ge\tilde s_{ik}$, with equality only when both scores fall in the same plateau of the shared map; this is monotonicity. (b) If the maps are continuous and $g_j(a)<g_k(a)$ for some interior $a\in I$, continuity of $g_j$ gives $b>a$ in $I$ with $g_j(b)<g_k(a)$, and the row with $s_{ij}=b>a=s_{ik}$ has $\tilde s_{ij}<\tilde s_{ik}$. If no such $b$ exists because $a$ is the right endpoint, use continuity of $g_k$ to pick $b<a$ with $g_k(b)>g_j(a)$ and the row $s_{ik}=b<a=s_{ij}$.

@@ -61,6 +61,7 @@ def main() -> None:
     ap.add_argument("--transfer", type=Path, default=os.environ.get("ODDSLIP_TRANSFER_DIR"), help="transfer folder (default: $ODDSLIP_TRANSFER_DIR)")
     ap.add_argument("--thesis", type=Path, default=os.environ.get("ODDSLIP_ARRAYS_ROOT"), help="local arrays root (default: $ODDSLIP_ARRAYS_ROOT)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--skip-npy", action="store_true", help="skip the all-product MLP .npy memmaps (26 GB each; needed only for the dataset deposit)")
     args = ap.parse_args()
     if args.transfer is None or args.thesis is None:
         raise SystemExit("set --transfer/--thesis or the environment variables ODDSLIP_TRANSFER_DIR and ODDSLIP_ARRAYS_ROOT")
@@ -74,7 +75,7 @@ def main() -> None:
             continue
         for cfg_dir in sorted(p for p in base.iterdir() if p.is_dir()):
             cfg = cfg_dir.name
-            for arr in sorted(list(cfg_dir.glob("*.npz")) + list(cfg_dir.glob("*.npy"))):
+            for arr in sorted(list(cfg_dir.glob("*.npz")) + ([] if args.skip_npy else list(cfg_dir.glob("*.npy")))):
                 key = f"{prefix}/{cfg}/{arr.name}" if arr.suffix == ".npz" else f"{cfg}/{arr.name}"
                 have = sha256(arr)
                 wants = canon.get(key)
