@@ -19,9 +19,21 @@ echo "== numbers gate"
 "$PY" "$SHARED/verify_numbers.py"
 
 echo "== arXiv macros frozen (no v0.4.1 macro line removed or changed; no tracked table body or figure modified)"
-git -C "$ROOT" diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex publications/shared/figures/numbers.json \
+git -C "$ROOT" diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex \
   | awk '$2 != 0 { print "  " $3 ": " $2 " line(s) removed or changed since v0.4.1"; bad = 1 } END { exit bad }' \
   || fail "a v0.4.1 macro moved"
+# numbers.json: the same test on values (appending keys re-punctuates the last v0.4.1 line, so line diffs do not apply)
+git -C "$ROOT" show v0.4.1:publications/shared/figures/numbers.json > numbers_v041.tmp.json
+"$PY" - "$ROOT/publications/shared/figures/numbers.json" numbers_v041.tmp.json <<'PYEOF'
+import json, sys
+now, old = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:3])
+moved = {k: (old[k], now.get(k)) for k in old if now.get(k) != old[k]}
+print(f"  numbers.json: {len(old)} v0.4.1 keys, {len(now) - len(old)} added, {len(moved)} moved")
+for k, (a, b) in list(moved.items())[:20]:
+    print(f"    {k}: {a!r} -> {b!r}")
+raise SystemExit(1 if moved else 0)
+PYEOF
+rm -f numbers_v041.tmp.json
 git -C "$ROOT" diff v0.4.1 --diff-filter=M --exit-code --stat -- publications/shared/figures \
   ':(exclude)publications/shared/figures/numbers.tex' ':(exclude)publications/shared/figures/numbers.json' \
   || fail "a table body or figure tracked at v0.4.1 was modified"

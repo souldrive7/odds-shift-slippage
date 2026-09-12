@@ -1799,6 +1799,241 @@ put("satMarginF", f"{_logit_one_minus(2.0**-25):.1f}")
 put("satMarginD", f"{_logit_one_minus(2.0**-54):.1f}")
 write_ladder_v3()
 
+# ---------------------------------------------------------------- ECIR revision (2026-09): new result files only
+# Everything below reads files that did not exist at v0.4.1 and appends macros; no macro above moves.
+# Families: {tag}{rung}{Prec,Rec,Ndcg} for the metrics of each ladder rung (tags S/N, MS/MN, IS/IN, IMS/IMN,
+# XS/XN), dep{tag}..., {prefix}ci{...}{Map,Prec,Rec,Ndcg}, Iptf... (personal frequency), tauWide..., Smargin/Nmargin...
+
+METRIC_TAG = {"map7": "Map", "prec7": "Prec", "rec7": "Rec", "ndcg7": "Ndcg"}
+RUNG_TAG = {  # result key -> macro stem, and which split the ladder quotes
+    "raw": ("raw", "te"),
+    "per_label_iso_prior": ("plIsoPrior", "te"),
+    "per_label_iso_identity": ("plIsoId", "te"),
+    "per_label_iso_exclude": ("plIsoExcl", "te"),
+    "pooled_iso": ("pooled", "te"),
+    "per_label_offset_prior": ("plOffsetPrior", "te"),
+    "per_label_platt_prior": ("plPlattPrior", "te"),
+    "per_label_beta_prior": ("plBetaPrior", "te"),
+    "oracle_in_sample_per_label_iso": ("ceil", "all"),
+    "elkan_inversion_known_w": ("elkan", "te"),
+    "prior_match_shift_label_free": ("labelFree", "te"),
+}
+CI_KEYS = {
+    "N_raw_minus_S_per_label_iso_prior": "ciNminusS",
+    "S_per_label_iso_prior_minus_S_raw": "ciSpriorMinusSraw",
+    "N_raw_minus_S_raw": "ciNminusSraw",
+    "N_per_label_iso_prior_minus_N_raw": "ciNprior",
+    "S_per_label_iso_prior_minus_popularity": "ciSpriorMinusPop",
+}
+_metrics_agree_all: list[bool] = []
+_metrics_rows: dict[str, dict] = {}  # for the compact/long table bodies: dataset label -> {row: {metric: str}}
+
+
+def _ci_str(c):
+    return f"{c['point']:+.3f}~[{c['ci95'][0]:+.3f},\\,{c['ci95'][1]:+.3f}]"
+
+
+def emit_metrics_generic(prefix, tag_s, tag_n, met, s_key, n_key, lad, boot_canon, label):
+    """P@7 / R@7 / NDCG@7 macros for a metrics file, guarded against the canonical ladder and bootstrap."""
+    for key, tag in ((s_key, tag_s), (n_key, tag_n)):
+        r = met[key]
+        # provenance guard: the metrics file must have been computed on the canonical arrays
+        assert abs(r["raw"]["te"]["map7"] - lad[key]["raw"]["map7_te"]) < 1e-12, (label, key, "MAP@7 differs from the ladder")
+        for rk, (stem, split) in RUNG_TAG.items():
+            if rk not in r:
+                continue
+            for m in ("prec7", "rec7", "ndcg7"):
+                put(f"{tag}{stem}{METRIC_TAG[m]}", f3(r[rk][split][m]))
+    for m in ("prec7", "rec7", "ndcg7"):
+        put(f"{prefix}pop{METRIC_TAG[m]}", f3(met["popularity_train_prevalence"]["te"][m]))
+    for cfg, d in met.get("deploy", {}).items():
+        tag = tag_s if d["model"] == s_key else tag_n
+        for m in ("prec7", "rec7", "ndcg7"):
+            put(f"dep{tag}raw{METRIC_TAG[m]}", f3(d["raw"][m]))
+            put(f"dep{tag}plIsoPrior{METRIC_TAG[m]}", f3(d["per_label_iso_prior"][m]))
+    b = met["bootstrap"]
+    if boot_canon is not None:
+        for ek in ("S_raw", "N_raw", "S_per_label_iso_prior", "N_per_label_iso_prior", "popularity"):
+            if ek in boot_canon and ek in b["entries"]:
+                assert abs(b["entries"][ek]["map7"]["point"] - boot_canon[ek]["point"]) < 1e-12, (label, ek, "bootstrap point differs from the canonical bootstrap")
+    agree = pairs = 0
+    ci_agree = 0
+    for dk, tag in CI_KEYS.items():
+        d = b["differences"].get(dk)
+        if not d:
+            continue
+        for m in ("map7", "prec7", "rec7", "ndcg7"):
+            put(f"{prefix}{tag}{METRIC_TAG[m]}", _ci_str(d[m]))
+        s_map = d["map7"]["point"] > 0
+        for m in ("prec7", "rec7", "ndcg7"):
+            pairs += 1
+            agree += (d[m]["point"] > 0) == s_map
+            lo, hi = d[m]["ci95"]
+            ci_agree += (lo > 0) == (d["map7"]["ci95"][0] > 0) and (hi < 0) == (d["map7"]["ci95"][1] < 0)
+    put(f"{prefix}nMetricsAgree", agree)
+    put(f"{prefix}nMetricsPairs", pairs)
+    put(f"{prefix}nMetricsCiAgree", ci_agree)
+    _metrics_agree_all.append(agree == pairs)
+    rows = {
+        "S raw": met[s_key]["raw"]["te"],
+        "S per-label iso, dead$\\to$prior": met[s_key]["per_label_iso_prior"]["te"],
+        "N raw": met[n_key]["raw"]["te"],
+        "N per-label iso, dead$\\to$prior": met[n_key]["per_label_iso_prior"]["te"],
+        "popularity": met["popularity_train_prevalence"]["te"],
+    }
+    _metrics_rows[label] = rows
+
+
+def write_metrics_bodies():
+    if not _metrics_rows:
+        return
+    order = [lab for lab in ("Santander, LightGBM", "Santander, XGBoost", "Santander, MLP", "Instacart, LightGBM", "Instacart, MLP") if lab in _metrics_rows]
+    lines = []
+    for lab in order:
+        lines.append(f"\\multicolumn{{5}}{{l}}{{\\emph{{{lab}}}}} \\\\")
+        for row, v in _metrics_rows[lab].items():
+            lines.append(f"\\quad {row} & {f3(v['map7'])} & {f3(v['prec7'])} & {f3(v['rec7'])} & {f3(v['ndcg7'])} \\\\")
+    write(FIG / "tab_metrics_body.tex", "\n".join(lines) + "\n")
+    # compact: rows = rungs, columns = (dataset) x (P@7, NDCG@7)
+    compact_order = [lab for lab in ("Santander, LightGBM", "Instacart, LightGBM", "Santander, MLP", "Instacart, MLP") if lab in _metrics_rows]
+    put("nMetricsCompactCols", len(compact_order))
+    lines = []
+    for row in ("S raw", "S per-label iso, dead$\\to$prior", "N raw", "N per-label iso, dead$\\to$prior", "popularity"):
+        cells = []
+        for lab in compact_order:
+            v = _metrics_rows[lab][row]
+            cells += [f3(v["prec7"]), f3(v["ndcg7"])]
+        lines.append(f"{row} & " + " & ".join(cells) + " \\\\")
+    write(FIG / "tab_metrics_compact_body.tex", "\n".join(lines) + "\n")
+    put("metricsAllAgree", "yes" if all(_metrics_agree_all) else "no")
+    put("nMetricsDatasets", len(_metrics_agree_all))
+
+
+METRICS_SETS = [  # prefix, tag_s, tag_n, S key, N key, stem, canonical bootstrap stem, label
+    ("", "S", "N", "S_lgbm_spw", "N_lgbm_unweighted", "santander", "santander_bootstrap.json", "Santander, LightGBM"),
+    ("I", "IS", "IN", "S_lgbm_spw", "N_lgbm_unweighted", "instacart", "instacart_bootstrap.json", "Instacart, LightGBM"),
+    ("M", "MS", "MN", "S_mlp_posweight", "N_mlp_unweighted", "santander_mlp", None, "Santander, MLP"),
+    ("IM", "IMS", "IMN", "S_mlp_posweight", "N_mlp_unweighted", "instacart_mlp", None, "Instacart, MLP"),
+    ("X", "XS", "XN", "S_xgb_spw", "N_xgb_unweighted", "santander_xgb", "santander_xgb_bootstrap.json", "Santander, XGBoost"),
+]
+for prefix, tag_s, tag_n, s_key, n_key, stem, boot_stem, label in METRICS_SETS:
+    try:
+        emit_metrics_generic(prefix, tag_s, tag_n, load(f"{stem}_metrics.json"), s_key, n_key, load(f"{stem}_ladder.json"), _try_load(boot_stem) if boot_stem else None, label)
+    except (FileNotFoundError, KeyError) as e:
+        print("skipped section:", _why(e))
+write_metrics_bodies()
+
+# ---- personal-frequency baselines on Instacart (instacart_ptopfreq.json)
+PTF_TAG = {"ptopfreq": "Iptf", "ptopfreq_recency": "IptfRec", "ptopfreq_pop": "IptfPop", "ptopfreq_recency_pop": "IptfRecPop"}
+PTF_NAME = {"ptopfreq": "personal frequency (P-TopFreq)", "ptopfreq_recency": "\\quad + recency tie-break", "ptopfreq_pop": "\\quad + popularity fallback", "ptopfreq_recency_pop": "\\quad + both"}
+try:
+    pt = load("instacart_ptopfreq.json")
+    for v, tag in PTF_TAG.items():
+        for m in ("map7", "prec7", "rec7", "ndcg7"):
+            put(f"{tag}{METRIC_TAG[m]}", f3(pt["variants"][v]["te"][m]))
+    best = pt["best_variant_te_map"]
+    put("IptfBestName", PTF_NAME[best].replace("\\quad + ", "P-TopFreq + "))
+    for m in ("map7", "prec7", "rec7", "ndcg7"):
+        put(f"IptfBest{METRIC_TAG[m]}", f3(pt["variants"][best]["te"][m]))
+    put("IptfFracRowsLtK", f"{100 * pt['prior_products']['frac_rows_lt_k']:.1f}")
+    put("IptfFracRowsZero", f"{100 * pt['prior_products']['frac_rows_zero']:.1f}")
+    put("IptfMedianPrior", f"{pt['prior_products']['median']:.0f}")
+    put("IptfFracPosRowsAllRepeats", f"{100 * pt['coverage']['frac_pos_rows_all_repeats']:.1f}")
+    put("IptfFracPosCellsRepeat", f"{100 * pt['coverage']['frac_pos_cells_repeat']:.1f}")
+    b = pt["bootstrap"]
+    for dk, tag in (
+        (f"N_raw_minus_{best}", "IciNminusPtf"),
+        (f"S_per_label_iso_prior_minus_{best}", "IciSpriorMinusPtf"),
+        (f"S_raw_minus_{best}", "IciSrawMinusPtf"),
+        (f"{best}_minus_popularity", "IciPtfMinusPop"),
+    ):
+        d = b["differences"].get(dk)
+        if d:
+            for m in ("map7", "prec7", "rec7", "ndcg7"):
+                put(f"{tag}{METRIC_TAG[m]}", _ci_str(d[m]))
+    e = b["entries"]
+    put("IptfBeatsN", "yes" if e[best]["map7"]["point"] > e["N_raw"]["map7"]["point"] else "no")
+    put("IptfBeatsSprior", "yes" if e[best]["map7"]["point"] > e["S_per_label_iso_prior"]["map7"]["point"] else "no")
+    lines = []
+    for v, name in PTF_NAME.items():
+        r = pt["variants"][v]["te"]
+        lines.append(f"{name} & {f3(r['map7'])} & {f3(r['prec7'])} & {f3(r['rec7'])} & {f3(r['ndcg7'])} \\\\")
+    r = pt["variants"]["popularity"]["te"]
+    lines.append(f"popularity (train prevalence) & {f3(r['map7'])} & {f3(r['prec7'])} & {f3(r['rec7'])} & {f3(r['ndcg7'])} \\\\")
+    lines.append("\\midrule")
+    for ek, name in (("N_raw", "LightGBM $w{=}1$, raw"), ("S_raw", "LightGBM $w{=}r$, raw"), ("S_per_label_iso_prior", "LightGBM $w{=}r$, per-label iso, dead$\\to$prior")):
+        if ek in e:
+            lines.append(f"{name} & " + " & ".join(f3(e[ek][m]["point"]) for m in ("map7", "prec7", "rec7", "ndcg7")) + " \\\\")
+    if "Instacart, MLP" in _metrics_rows:
+        for row, name in (("N raw", "MLP $w{=}1$, raw"), ("S per-label iso, dead$\\to$prior", "MLP $w{=}r$, per-label iso, dead$\\to$prior")):
+            v = _metrics_rows["Instacart, MLP"][row]
+            lines.append(f"{name} & {f3(v['map7'])} & {f3(v['prec7'])} & {f3(v['rec7'])} & {f3(v['ndcg7'])} \\\\")
+    write(FIG / "tab_ptopfreq_body.tex", "\n".join(lines) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
+# ---- the selection rule on the wide tau grid (mulan_tau_select_wide.json; the canonical file is untouched)
+try:
+    tw = load("mulan_tau_select_wide.json")
+    taus_w = tw["taus"]
+    put("tauWideList", ", ".join(str(t) for t in taus_w))
+    put("nTauWideCands", len(taus_w))
+    put("tauWideMax", max(taus_w))
+    narrow_max = max(tw["narrow_taus"])
+    n_cells = n_pl = n_above = n_top = n_raw = n_shared = 0
+    n_changed = n_better = n_worse = 0
+    gains = []
+    n_below_wide = n_below_narrow = 0
+    n_narrow_top = 0
+    hurt_sel_w = 0
+    lines = []
+    for name, d in tw["datasets"].items():
+        for ck, c in d["cells"].items():
+            if "error" in c:
+                continue
+            n_cells += 1
+            if c["choice"] == "per_label":
+                n_pl += 1
+                n_above += c["tau_selected"] > narrow_max
+                n_top += c["tau_selected"] == max(taus_w)
+            n_raw += c["choice"] == "raw"
+            n_shared += c["choice"] == "shared"
+            if c.get("choice_narrow_grid") == "per_label" and c.get("tau_selected_narrow_grid") == narrow_max:
+                n_narrow_top += 1
+            changed = (c["choice"], c["tau_selected"]) != (c.get("choice_narrow_grid"), c.get("tau_selected_narrow_grid"))
+            if changed:
+                n_changed += 1
+                g = c["map_selected"] - c["map_selected_narrow_grid"]
+                gains.append(g)
+                n_better += g > 1e-9
+                n_worse += g < -1e-9
+            n_below_wide += c["map_selected"] < c["map_raw"] - 0.01
+            n_below_narrow += c.get("map_selected_narrow_grid", c["map_selected"]) < c["map_raw"] - 0.01
+            if ck == "lgbm_default|w=1":
+                if c.get("ci_selected_minus_raw"):
+                    hurt_sel_w += c["ci_selected_minus_raw"]["ci95"][1] < 0
+                sel_w = c["choice"] if c["choice"] in ("shared", "raw") else f"$\\tau={c['tau_selected']}$"
+                sel_n = c["choice_narrow_grid"] if c["choice_narrow_grid"] in ("shared", "raw") else f"$\\tau={c['tau_selected_narrow_grid']}$"
+                d_sel = "--" if c["choice"] == "raw" or not c.get("ci_selected_minus_raw") else _ci_str(c["ci_selected_minus_raw"])
+                lines.append(f"{name} & {c['map_raw']:.3f} & {sel_n} & {c['map_selected_narrow_grid']:.3f} & {sel_w} & {c['map_selected']:.3f} & {d_sel} \\\\")
+    put("nTauWideCells", n_cells)
+    put("nTauWideChoicePerLabel", n_pl)
+    put("nTauWideChoiceAboveTen", n_above)
+    put("nTauWideAtGridTop", n_top)
+    put("nTauWideChoiceRaw", n_raw)
+    put("nTauWideChoiceShared", n_shared)
+    put("nTauWideNarrowAtTop", n_narrow_top)
+    put("nTauWideChangedFromNarrow", n_changed)
+    put("nTauWideChangedBetter", n_better)
+    put("nTauWideChangedWorse", n_worse)
+    put("tauWideChangedMeanGain", f"{(sum(gains) / len(gains)) if gains else 0.0:+.3f}")
+    put("nTauWideSelBelowRaw", n_below_wide)
+    put("nTauWideNarrowSelBelowRaw", n_below_narrow)
+    put("nHurtAfterTauWide", hurt_sel_w)
+    write(FIG / "tab_mulan_tau_wide_body.tex", "\n".join(lines) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
 # ---------------------------------------------------------------- emit macros
 macros = ["% AUTO-GENERATED by make_tables.py -- do not edit"]
 assert all(k.isalpha() for k in NUM), (

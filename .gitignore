@@ -35,3 +35,4 @@ Thumbs.db
 .idea/
 .vscode/
 publications/*/submission/*.pdf
+publications/ecir/numbers_v041.tmp.json
