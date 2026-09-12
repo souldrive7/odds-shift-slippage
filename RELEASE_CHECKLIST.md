@@ -24,6 +24,8 @@ generated numbers and figures in `shared/`), the public package under
 | 5 | Release safety scan | `python scripts/check_release_safety.py --root . --verbose` | `[check_release_safety] OK: 0 matches ...` |
 | 6 | No arrays committed | `git ls-files \| grep -E '\.(npy\|npz)$'` | no output |
 | 7 | Manifest matches the tree | `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output |
+| 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 44 lines` |
+| 7b | arXiv macros frozen at v0.4.1 (ECIR branch) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
 | 8 | Fresh clone is the current export | clone, `sha256sum -c SHA256SUMS.txt`, then `diff` its manifest against the exported tree's | every line `OK`; `diff` silent |
 
 Steps 1-3 run in the source repository before the export; steps 5-7 run here after it; step 8 runs
@@ -199,7 +201,7 @@ Expected: no output from either (`grep` exits 1).
 
 **The check must cover `.npy` as well as `.npz`.** Most prediction arrays are `.npz`, but the
 all-product Instacart MLP predictions are `.npy` memmaps — `p_te_all.npy` and `p_va_all.npy` for
-each of the two arms, four of the 34 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
+each of the two arms, four of the 44 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
 same four). A check written for `.npz` alone would have passed them straight into the repository. `.gitignore` covers both extensions; this step confirms it held.
 
 The arrays are deliberately not shipped. What ships is their SHA-256 in `data/PRIMARY_ARRAYS.sha256`
@@ -317,3 +319,13 @@ stay true.
          `CITATION.cff` and `README.md`, re-export (step 4 above) and push.
       6. Only then issue the anonymous mirror for ECIR (`publications/ecir/main.tex`, `\anonurl`) and submit;
          the ECIR version must not cite the arXiv version.
+
+## Before the ECIR upload
+
+`bash publications/ecir/make_ecir.sh` (MiKTeX on PATH; `PYTHON=.venv/Scripts/python`) is the whole gate: numbers gate,
+v0.4.1 macros frozen, both PDFs built, the body ends on page 12 (`\label{end:body}` in `main.aux` and the
+`pdftotext` reading of pages 12 and 13), no unresolved reference, no `XXXX` placeholder (set `\anonurl` first),
+anonymity grep over the sources and the PDF text, PDF metadata (empty Author), every font embedded, no link to the
+code host, preprint or archive, copies under `publications/ecir/submission/` with SHA-256, and the EasyChair text
+fields (`make_abstract.py`). Upload the PDF only (no logs), paste `submission/abstract.txt` into the abstract field
+(it changed after the abstract registration), and record the submission's sha256 in `docs/ecir_plan.md`.

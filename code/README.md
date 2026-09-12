@@ -36,6 +36,13 @@ python code/run_experiment.py --part deploy       # results/santander_deploy.jso
 python code/run_experiment.py --part calsize      # results/santander_calsize.json  (465 s / 7.8 min; calibration-split size sweep)
 python code/run_experiment.py --part mulan_tau    # results/mulan_tau_select.json   (3,612 s / 1 h; cross-validated tau / shared selection + bootstrap)
 python code/run_experiment.py --part dead_freq    # results/dead_label_frequency.json (labels only; the first run also scans all 11 MULAN datasets)
+# ECIR revision (new result files only; the files above are unchanged)
+python code/run_experiment.py --part metrics      # <dataset>_metrics.json   (Santander 2,083 s; also instacart, santander_mlp, instacart_mlp, santander_xgb)
+python code/run_experiment.py --dataset instacart --part ptopfreq --processed-dir <processed>   # instacart_ptopfreq.json (496 s)
+python code/run_experiment.py --dataset santander_margin --part margin --arrays-dir <margin-dir> # santander_margin.json (169 s)
+python code/run_experiment.py --part mulan_tau_wide   # mulan_tau_select_wide.json (13,751 s / 3 h 49 min)
+python code/run_experiment.py --part mulan_metrics    # mulan_metrics.json         (13,246 s / 3 h 41 min)
+python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sidecar   # instacart_capsweep_twins.json
 ```
 
 Every result file is written atomically and carries a `_meta` block with the input hashes, the
@@ -60,6 +67,10 @@ calibration-split seed and fraction, the dead-label policies and the MAP definit
 - **calsize**: calibration-split fraction {0.3, 0.1, 0.03, 0.01, 0.003} x 5 seeds: per-label (prior) vs shared isotonic, dead labels, positives per label.
 - **mulan_tau**: the recipe's selection rule: 5-fold CV inside the calibration split over tau in {0,1,2,5,10} and the shared map, evaluated on the test split, with paired row-bootstrap intervals for the default LightGBM cells.
 - **dead_freq**: how often a calibration split of a given size leaves a label without positives (MULAN train files and the Santander test period).
+- **metrics**: precision@7, recall@7 and NDCG@7 for every ladder rung on the same rows and tie order as MAP@7 (`topk_metrics.py`), the deployment protocol on the S and N arms, and paired row-bootstrap intervals.
+- **ptopfreq** (Instacart): personal-frequency baselines from the processed feature bundle's `prod_cnt` / `prod_since` blocks, beside popularity and the model rungs.
+- **margin** (`santander_margin`): the pair retrained with raw margins stored, ranked by the stored float32 probability, the float64 probability and the margin; saturation, resolved ties and the per-label repair on each.
+- **mulan_tau_wide** / **mulan_metrics**: the selection rule on tau up to 100, and the four metrics on the MULAN cells (both refit the learners).
 
 Calibration split, reproduced exactly by
 
@@ -79,4 +90,7 @@ MAP@7 follows the Kaggle definition (rows without positives excluded, stable arg
 | `leaf_check.py` | leaf-saturation lemma checks |
 | `synthetic_check.py` | synthetic study with known marginals |
 | `learners.py` | one-vs-rest learners with a per-label positive weight (LightGBM, XGBoost, logistic regression, MLP) |
-| `santander_train/train_matched_pair.py` | trains the matched Santander pair from the Kaggle CSV (with `io_data.py`, `train_models.py`); ~30 min on a laptop, ~17 GB RAM |
+| `santander_train/train_matched_pair.py` | trains the matched Santander pair from the Kaggle CSV (with `io_data.py`, `train_models.py`); ~30 min on a laptop, ~17 GB RAM; `--features-cache` skips the CSV stage, `--save-margins` also stores the raw margins |
+| `santander_train/train_matched_pair_xgb.py` | the same pair in XGBoost (hist, best-first 31 leaves, per-row base margin at the training log-prevalence) from the features cache |
+| `topk_metrics.py` | precision, recall and NDCG at K on the rows and tie order of `map_at_k` |
+| `capsweep_twins.py` | adds the capped unweighted twins to a cap sweep, in place (Santander) or as a sidecar file (`--sidecar`, Instacart) |

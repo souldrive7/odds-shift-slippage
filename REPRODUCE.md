@@ -103,7 +103,7 @@ subdirectory itself. Setting it to what `--arrays-dir` wants makes no model avai
 — the labels are read from the unweighted configuration before any rung is attempted — so nothing is
 written and no partial ladder survives. The Instacart parts additionally take
 `--labels-bundle` for the sparse label file. `data/santander/` and `data/instacart/` in this
-repository hold the `run_meta.json` of each matched-pair and MLP run (32 files; the three legacy
+repository hold the `run_meta.json` of each matched-pair and MLP run (47 files; the three legacy
 Santander scorers have none — see `DATA.md` section 3), plus `data/instacart/results/eda.json` (cited in
 Sec. 3 as the check that both boosters start from the same initial score) and
 `data/instacart/SHA256SUMS_raw.txt` — not the arrays.
@@ -149,15 +149,22 @@ slower than Santander part for part: it has 4,000 labels against 24.
 | Supp. Table S10, the synthetic study with known marginals | `synthetic_check.json` | `$RUN --part synthetic` | 349 s (5.8 min) | `\nsyn…`; body `tab_synthetic_body.tex` |
 | Pre-registered accept-line gates G2 and G3 — provenance only, not cited in the paper | `gate_check.json` | `python code/gate_check.py` (reads `artifacts/results/canonical/`) | not recorded; it only reads result files | nowhere in the paper |
 | Supp. Table S7, calibrators on a single-class calibration window | *none* | — | — | rows hand-written in `supplement.tex` from `docs/dead_label_survey.md`; the count macro is a literal in `make_tables.py` |
+| **ECIR revision (Supp. S8).** Precision@7, recall@7 and NDCG@7 for every rung, the deployment protocol on the S and N arms, and paired bootstrap intervals; the metrics file's MAP@7 must equal the ladder's (guard in `make_tables.py`) | `santander_metrics.json`, `santander_mlp_metrics.json`, `instacart_metrics.json`, `instacart_mlp_metrics.json`, `santander_xgb_metrics.json` | `$RUN --dataset <d> --part metrics $ARR` (Instacart also `--labels-bundle`) | 2,083 s / 586 s / 4,393 s (1 h 13 min) / 2,256 s / 721 s | `\n{S,N,MS,MN,IS,IN,IMS,IMN,XS,XN}{rung}{Prec,Rec,Ndcg}`, `\ndep…{Prec,Rec,Ndcg}`, `\n…ci…{Map,Prec,Rec,Ndcg}`, `\n…nMetricsAgree`; bodies `tab_metrics_body.tex`, `tab_metrics_compact_body.tex` |
+| The same on the MULAN cells (refit; `map_raw` records the drift against `mulan_dose_response.json`) | `mulan_metrics.json` | `$RUN --part mulan_metrics` | 13,246 s (3 h 41 min) | `\nmulanMetricsMaxMapDrift`, `\nnCollapseCells{Map,Ndcg}Metrics`, `\n<dataset>{Raw,PlIsoPrior}{Prec,Rec,Ndcg}{Wone,Wr}`; body `tab_mulan_metrics_body.tex` |
+| Personal-frequency baselines on Instacart (P-TopFreq; recency tie-break; popularity fallback) beside popularity and the model rungs | `instacart_ptopfreq.json` | `$RUN --dataset instacart --part ptopfreq $ARR --labels-bundle <processed>/labels_topN.npz --processed-dir <processed>` | 496 s | `\nIptf…`, `\nIci…Ptf…`; body `tab_ptopfreq_body.tex` |
+| The selection rule on the grid tau in {0, 1, 2, 5, 10, 20, 50, 100}; each cell also records the narrow-grid pick from the same out-of-fold scores (the canonical `mulan_tau_select.json` is untouched) | `mulan_tau_select_wide.json` | `$RUN --part mulan_tau_wide` | 13,751 s (3 h 49 min) | `\ntauWide…`, `\nnTauWide…`, `\nnHurtAfterTauWide`; body `tab_mulan_tau_wide_body.tex` |
+| The raw-margin arm: the Santander LightGBM pair retrained with margins stored, ranked by four representations of the same scores (a second-machine pair; `retrain_check` records its distance from the canonical arrays) | `santander_margin.json` | train with `python code/santander_train/train_matched_pair.py --features-cache <cache> --output-dir <margin-dir> --configs unweighted,weighted --save-margins` (17 min), then `$RUN --dataset santander_margin --part margin --arrays-dir <margin-dir>` | 169 s | `\n{S,N}margin…`; body `tab_margin_body.tex` |
+| The XGBoost matched pair on Santander (10 configurations; per-row base margin at the training log-prevalence) | `santander_xgb_{ladder,whatif,capsweep,tie,bootstrap,deploy,metrics}.json` | train with `python code/santander_train/train_matched_pair_xgb.py --features-cache <cache> --output-dir <xgb-dir>` (1 h 46 min, `nthread 16`), then `$RUN --dataset santander_xgb --part <part> --arrays-dir <xgb-dir>` for each part | 1,043 / 12 / 463 / 14 / 75 / 670 / 721 s | `\nX…`, `\nXS…`, `\nXN…`, `\nXSmds…`; bodies `tab_ladder_xgb_body.tex`, `tab_capsweep_santander_xgb_body.tex` |
+| The Instacart capped unweighted twins (c in {0.3, 1, 5}), as a sidecar of the canonical cap sweep | `instacart_capsweep_twins.json` | train with `python code/instacart_train/train_matched_pair.py --configs unweighted_mds0.3,unweighted_mds1,unweighted_mds5 …` (about 3 h per configuration at `--n-jobs 8`), then `python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sidecar` | see `_meta.elapsed_sec` | `\nISmds…N…`, `\nIcap…Side`; body `tab_capsweep_instacart_twins_body.tex` |
 
-That is every result file in `results/` and every value of `--part`: `ladder` (alias `santander`),
-`whatif`, `bootstrap`, `deploy`, `calsize`, `dead_freq`, `tie`, `capsweep`, `seeds`, `mulan`,
-`mulan_stats`, `mulan_tau`, `leaf`, `synthetic`.
+That is every result file in `artifacts/results/canonical/` and every value of `--part`: `ladder` (alias `santander`),
+`whatif`, `bootstrap`, `deploy`, `calsize`, `dead_freq`, `tie`, `capsweep`, `seeds`, `metrics`, `ptopfreq`,
+`margin`, `mulan`, `mulan_stats`, `mulan_tau`, `mulan_tau_wide`, `mulan_metrics`, `leaf`, `synthetic`. The
+dataset keys are `santander`, `instacart`, `santander_mlp`, `instacart_mlp`, `santander_xgb` and `santander_margin`.
 
-Some table bodies that `make_tables.py` writes are not typeset by v3 and are shipped only because
-the generator writes them: `tab_capsweep_santander_body.tex` and `tab_capsweep_instacart_body.tex`
-(the cap sweep appears as Fig. 1B instead), and `tab_mulan_calstats_body.tex` and
-`tab_mulan_full_body.tex` (superseded by the compact Table 2 and by the six-part split S11–S16).
+Some table bodies that `make_tables.py` writes are not typeset and are shipped only because the
+generator writes them: `tab_mulan_calstats_body.tex` and `tab_mulan_full_body.tex` (superseded by the
+compact Table 2 and by the six-part split); the two cap-sweep bodies are typeset in the supplement (S7).
 
 ## Build the paper
 
