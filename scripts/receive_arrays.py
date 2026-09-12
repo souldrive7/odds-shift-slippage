@@ -87,7 +87,7 @@ def main() -> None:
                     dest.mkdir(parents=True, exist_ok=True)
                     for name in (arr.name, "run_meta.json"):
                         s, d = cfg_dir / name, dest / name
-                        if s.exists() and not (d.exists() and sha256(d) == sha256(s)):
+                        if s.exists() and s.stat().st_size > 0 and not (d.exists() and sha256(d) == sha256(s)):  # a 0-byte source is an unfinished sync
                             shutil.copy2(s, d)
                             print(f"         placed {d}")
     print("all transferred arrays match the canonical hashes" if bad == 0 else f"{bad} MISMATCH")

@@ -53,6 +53,7 @@ def main() -> None:
     ap.add_argument("--dataset", default="santander")
     ap.add_argument("--arrays-dir", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, default=EXP / "artifacts" / "results" / "canonical")
+    ap.add_argument("--sidecar", action="store_true", help="write the twins to {dataset}_capsweep_twins.json and leave {dataset}_capsweep.json untouched (ECIR revision: the canonical file is frozen)")
     args = ap.parse_args()
 
     ds = get_dataset(args.dataset, args.arrays_dir)
@@ -127,6 +128,36 @@ def main() -> None:
                 "LightGBM 4.6 with force_row_wise and 8 threads did not reproduce them bit for bit",
                 "models": chk,
             }
+    if args.sidecar:
+        side = {
+            "N_raw": cs["N_raw"],
+            "models": {
+                name: {
+                    "cap": r["cap"],
+                    "T_eta_c": r.get("T_eta_c"),
+                    "weighted_ref": {"map_raw": r["map_raw"], "map_per_label_iso_prior": r["map_per_label_iso_prior"], "map_elkan_inversion_known_w": r["map_elkan_inversion_known_w"], "saturation": r["saturation"]},
+                    "unweighted_twin": r["unweighted_twin"],
+                }
+                for name, r in cs["models"].items()
+                if "unweighted_twin" in r and r.get("cap") is not None and r["unweighted_twin"]["config"] in added
+            },
+            "retrain_check": cs.get("retrain_check"),
+            "_meta": {
+                "generated_at": datetime.now(UTC).isoformat(),
+                "dataset": ds.key,
+                "learner": ds.learner,
+                "k": K,
+                "elapsed_sec": round(time.time() - t0, 1),
+                "source_capsweep": path.name,
+                "inputs": {k: v for k, v in cs["_meta"]["inputs"].items() if any(k.endswith(f"/{c}/predictions.npz") for c in added) or k.endswith("/weighted/predictions.npz") or k.endswith("/unweighted/predictions.npz")},
+                "twins_added": added,
+                "note": "sidecar of the canonical cap sweep: the weighted entries are copied from it, the twins are new",
+            },
+        }
+        side_path = args.out_dir / f"{ds.key}_capsweep_twins.json"
+        atomic_write_json(side_path, side)
+        print("wrote", side_path, "twins:", added, "k =", K, "(canonical cap sweep untouched)")
+        return
     cs["_meta"]["twins_added_at"] = datetime.now(UTC).isoformat()
     cs["_meta"]["twins_added"] = added
     cs["_meta"]["twins_elapsed_sec"] = round(time.time() - t0, 1)

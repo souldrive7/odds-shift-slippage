@@ -193,7 +193,7 @@ Post-hoc calibration~\cite{Platt1999,Zadrozny2002,NiculescuMizil2005,Kull2017Bet
 
 \paragraph{Conclusion.} Per-label class weights change the target of one-vs-rest training from the marginal to a weighted odds; on two recommendation benchmarks the textbook odds shift is, for the boosted pairs, the minor part of the resulting top-$K$ loss and odds-shift slippage --- a realized shift that differs from $\ln w_j$ plus ties from saturation --- the major part, which the analytic inversion cannot undo. Per-label calibration with a prior fallback repairs it up to the residue the ties impose, and the fallback, not the calibrator, decides its sign. Where the weight is not needed for optimization it bought nothing for the ranking on our benchmarks; where it is, per-label calibration should follow before the top-$K$ decision.
 
-\paragraph{Reproducibility.} Code, result files and supplementary material: \url{\anonurl}.
+\paragraph{Reproducibility.} Code, result files and supplementary material: \url{\anonurl}.\label{end:body}
 
 \bibliographystyle{splncs04}
 \bibliography{../../tex/bibliography/references}

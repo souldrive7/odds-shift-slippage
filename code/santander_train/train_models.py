@@ -174,6 +174,11 @@ class PerLabelScalePosLGBM:
             self.scale_pos_.append(spw)
         return self
 
+    def predict_raw_matrix(self, X: Any) -> np.ndarray:
+        """(n, L) raw margins (log-odds before the sigmoid), float64 -- the representation the
+        float32 probability arrays lose once a cell rounds to 1.0."""
+        return np.stack([clf.predict(X, raw_score=True) for clf in self.models_], axis=1)
+
     def predict_proba_matrix(self, X: Any) -> np.ndarray:
         """(n, L) の陽性確率を返す（MultiOutputClassifier と異なり list ではなく行列）．"""
         ps = []

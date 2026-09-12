@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Build and check the ECIR submission (LNCS, double-anonymous).
+# Usage (Git Bash, from anywhere; MiKTeX's bin dir must be on PATH):
+#   bash publications/ecir/make_ecir.sh              # fails while \anonurl is still the XXXX placeholder
+#   ALLOW_PLACEHOLDER=1 bash publications/ecir/make_ecir.sh
+# Steps: numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex x4 for main and
+# supplement -> page counts -> the body ends on page 12 (label end:body in main.aux and pdftotext) ->
+# no undefined references -> anonymity grep on the sources and on the PDF text -> PDF metadata and fonts
+# -> the only link is the anonymous URL -> copies to submission/ with SHA-256 -> EasyChair text fields.
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT=$(cd ../.. && pwd)
+SHARED=../shared
+PY="${PYTHON:-python}"
+BODY_LAST_PAGE="${BODY_LAST_PAGE:-12}"
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+echo "== numbers gate"
+"$PY" "$SHARED/verify_numbers.py"
+
+echo "== arXiv macros frozen (no v0.4.1 macro line removed or changed; no tracked table body or figure modified)"
+git -C "$ROOT" diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex publications/shared/figures/numbers.json \
+  | awk '$2 != 0 { print "  " $3 ": " $2 " line(s) removed or changed since v0.4.1"; bad = 1 } END { exit bad }' \
+  || fail "a v0.4.1 macro moved"
+git -C "$ROOT" diff v0.4.1 --diff-filter=M --exit-code --stat -- publications/shared/figures \
+  ':(exclude)publications/shared/figures/numbers.tex' ':(exclude)publications/shared/figures/numbers.json' \
+  || fail "a table body or figure tracked at v0.4.1 was modified"
+echo "  ok ($(git -C "$ROOT" diff v0.4.1 -- publications/shared/figures/numbers.tex | grep -c '^+\\newcommand') macro lines added)"
+
+echo "== build"
+for doc in main supplement; do
+  rm -f "$doc.aux" "$doc.bbl" "$doc.blg" "$doc.out"
+  pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
+  bibtex "$doc" > /dev/null
+  pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
+  pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
+  grep "Output written" "$doc.log"
+done
+
+echo "== body ends on page $BODY_LAST_PAGE"
+END=$(sed -n 's/^\\newlabel{end:body}{{[^}]*}{\([0-9][0-9]*\)}.*/\1/p' main.aux | head -1)
+[ -n "$END" ] || fail "no \\label{end:body} in main.aux (put \\label{end:body} on the last body line of main.tex)"
+[ "$END" = "$BODY_LAST_PAGE" ] || fail "body ends on page $END, not $BODY_LAST_PAGE"
+pdftotext -f "$BODY_LAST_PAGE" -l "$BODY_LAST_PAGE" main.pdf - | grep -q 'Reproducibility' || fail "the Reproducibility line is not on page $BODY_LAST_PAGE"
+NEXT=$((BODY_LAST_PAGE + 1))
+pdftotext -f "$NEXT" -l "$NEXT" main.pdf - | grep -q '^References' || fail "References does not start on page $NEXT"
+echo "  ok: body on page $END, References from page $NEXT"
+
+echo "== unresolved references"
+if grep -nE "There were undefined|Rerun to get|Citation .* undefined|Reference .* undefined" main.log supplement.log; then fail "unresolved references"; fi
+echo "  ok"
+
+echo "== placeholder"
+if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -n 'XXXX' main.tex; then fail "the anonymous URL is still the XXXX placeholder"; fi
+echo "  ok"
+
+echo "== anonymity (sources and PDF text)"
+PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|10\.48550|msc-thesis'
+if grep -niE "$PAT" main.tex supplement.tex; then fail "identifying token in the sources"; fi
+for doc in main supplement; do
+  if pdftotext "$doc.pdf" - | grep -niE "$PAT"; then fail "identifying token in $doc.pdf"; fi
+done
+echo "  ok"
+
+echo "== PDF metadata, fonts, links"
+for doc in main supplement; do
+  pdfinfo "$doc.pdf" | grep -E '^(Title|Author|Creator|Pages|Page size|File size)' | sed "s/^/  $doc: /"
+  AUTH=$(pdfinfo "$doc.pdf" | sed -n 's/^Author: *//p')
+  case "$AUTH" in ""|Anonymous|"Anonymous Author(s)") ;; *) fail "$doc.pdf Author field is '$AUTH'";; esac
+  pdffonts "$doc.pdf" | awk 'NR > 2 && $(NF-4) != "yes" { print "  unembedded font: " $0; bad = 1 } END { exit bad }' || fail "unembedded font in $doc.pdf"
+done
+# Reference DOIs and publisher pages are fine; a link to the author's code host, preprint or archive is not.
+LINKPAT='github\.com|gitlab\.com|arxiv\.org|zenodo|souldrive7|8069900|10\.48550'
+LINKS=$(pdftotext main.pdf - | grep -oE 'https?://[^ )]+' | sort -u || true)
+echo "  $(echo "$LINKS" | grep -c . ) distinct link strings in main.pdf text; mirror link present: $(echo "$LINKS" | grep -c 'anonymous.4open.science')"
+if echo "$LINKS" | grep -iE "$LINKPAT"; then fail "a de-anonymising link in main.pdf"; fi
+LINKPAT="$LINKPAT" "$PY" - <<'PYEOF'
+import os, re
+from pypdf import PdfReader
+pat = re.compile(os.environ["LINKPAT"], re.I)
+bad, n = [], 0
+for doc in ("main.pdf", "supplement.pdf"):
+    for page in PdfReader(doc).pages:
+        for a in page.get("/Annots") or []:
+            a = a.get_object()
+            uri = (a.get("/A") or {}).get("/URI")
+            if uri:
+                n += 1
+                if pat.search(str(uri)):
+                    bad.append((doc, str(uri)))
+print(f"  {n} URI annotations checked;", "no de-anonymising target" if not bad else bad)
+raise SystemExit(1 if bad else 0)
+PYEOF
+
+echo "== submission copies"
+mkdir -p submission
+DATE=$(date +%F)
+cp main.pdf "submission/ecir27_full_$DATE.pdf"
+cp supplement.pdf "submission/ecir27_supplement_$DATE.pdf"
+( cd submission && sha256sum ecir27_full_$DATE.pdf ecir27_supplement_$DATE.pdf | tee SHA256SUMS.txt && ls -la *.pdf )
+"$PY" make_abstract.py
+echo "== all checks passed"

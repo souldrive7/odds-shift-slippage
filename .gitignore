@@ -34,3 +34,4 @@ publications/*/arxiv_*_upload/
 Thumbs.db
 .idea/
 .vscode/
+publications/*/submission/*.pdf

@@ -108,6 +108,8 @@ def main() -> None:
         default=None,
         help="write X_tr/X_va/X_te.npy (float32) and Y_*.npy (int8) here once (input for train_mlp_posweight.py --dataset santander)",
     )
+    p.add_argument("--features-cache", type=Path, default=None, help="read X_tr/X_va/X_te.npy, Y_*.npy, meta.json written by --save-features-cache instead of the CSV (same arrays, no preprocessing)")
+    p.add_argument("--save-margins", action="store_true", help="also write margins.npz (raw margins and float64 probabilities) next to predictions.npz")
     p.add_argument("--max-rows", type=int, default=None)
     p.add_argument("--test-frac", type=float, default=0.2)
     p.add_argument("--val-frac", type=float, default=0.15)
@@ -133,43 +135,59 @@ def main() -> None:
     if unknown:
         sys.exit(f"unknown configs: {unknown}; choose from {list(CONFIGS)}")
 
-    csv_path = args.data_dir / args.csv
-    if not csv_path.is_file():
-        sys.exit(f"Missing {csv_path}. Run scripts/fetch_santander.ps1 first.")
+    if args.features_cache is not None:
+        cache = args.features_cache
+        cmeta = json.loads((cache / "meta.json").read_text(encoding="utf-8"))
+        csv_path = cache / cmeta["csv"]
+        _log(f"loading features cache {cache} (built from {cmeta['csv']})")
+        X_tr_t = np.ascontiguousarray(np.load(cache / "X_tr.npy", mmap_mode="r"), dtype=np.float32)
+        X_va_t = np.ascontiguousarray(np.load(cache / "X_va.npy", mmap_mode="r"), dtype=np.float32)
+        X_te_t = np.ascontiguousarray(np.load(cache / "X_te.npy", mmap_mode="r"), dtype=np.float32)
+        Y_tr = np.ascontiguousarray(np.load(cache / "Y_tr.npy", mmap_mode="r"), dtype=np.int8)
+        Y_va = np.ascontiguousarray(np.load(cache / "Y_va.npy", mmap_mode="r"), dtype=np.int8)
+        Y_te = np.ascontiguousarray(np.load(cache / "Y_te.npy", mmap_mode="r"), dtype=np.int8)
+        Y = Y_tr
+        prod_cols = list(cmeta["label_names"])
+        tr_idx, va_idx, te_idx = np.arange(len(X_tr_t)), np.arange(len(X_va_t)), np.arange(len(X_te_t))
+        _log(f"  X_tr {X_tr_t.shape} X_va {X_va_t.shape} X_te {X_te_t.shape} labels {Y.shape[1]}")
+    else:
+        csv_path = args.data_dir / args.csv
+        if not csv_path.is_file():
+            sys.exit(f"Missing {csv_path}. Run scripts/fetch_santander.ps1 first.")
 
-    _log(f"loading panel: {csv_path}")
-    df = load_panel_csv(csv_path, max_rows=args.max_rows)
-    _log(f"raw rows={len(df):,}")
-    X_raw, Y, prod_cols = build_xy_pairs_fast(df)
-    X_df, feat_names = featurize(X_raw, prod_cols)
-    _log(f"feature rows={X_df.shape[0]:,} feature cols={X_df.shape[1]:,} labels={Y.shape[1]}")
+        _log(f"loading panel: {csv_path}")
+        df = load_panel_csv(csv_path, max_rows=args.max_rows)
+        _log(f"raw rows={len(df):,}")
+        X_raw, Y, prod_cols = build_xy_pairs_fast(df)
+        X_df, feat_names = featurize(X_raw, prod_cols)
+        _log(f"feature rows={X_df.shape[0]:,} feature cols={X_df.shape[1]:,} labels={Y.shape[1]}")
 
-    tr_idx, va_idx, te_idx = _time_split_idx(
-        pd.to_datetime(X_raw["fecha_dato"]), args.test_frac, args.val_frac
-    )
-    _log(f"split: train={len(tr_idx):,} val={len(va_idx):,} test={len(te_idx):,}")
+        tr_idx, va_idx, te_idx = _time_split_idx(
+            pd.to_datetime(X_raw["fecha_dato"]), args.test_frac, args.val_frac
+        )
+        _log(f"split: train={len(tr_idx):,} val={len(va_idx):,} test={len(te_idx):,}")
 
-    X_tr, X_va, X_te = X_df.iloc[tr_idx], X_df.iloc[va_idx], X_df.iloc[te_idx]
-    Y_tr, Y_va, Y_te = Y[tr_idx], Y[va_idx], Y[te_idx]
+        X_tr, X_va, X_te = X_df.iloc[tr_idx], X_df.iloc[va_idx], X_df.iloc[te_idx]
+        Y_tr, Y_va, Y_te = Y[tr_idx], Y[va_idx], Y[te_idx]
 
-    cat_cols, num_cols = split_cat_num(feat_names, prod_cols)
-    pre = build_preprocess(cat_cols, num_cols)
-    t0 = time.time()
-    _log("fitting preprocessor on train ...")
-    pre.fit(X_tr)
-    _log(f"  preprocessor fit in {time.time() - t0:.1f}s")
-    for name, X in (("train", X_tr), ("val", X_va), ("test", X_te)):
+        cat_cols, num_cols = split_cat_num(feat_names, prod_cols)
+        pre = build_preprocess(cat_cols, num_cols)
         t0 = time.time()
-        _log(f"transforming {name} ...")
-        arr = np.ascontiguousarray(pre.transform(X), dtype=np.float32)
-        _log(f"  {name} shape={arr.shape} in {time.time() - t0:.1f}s")
-        if name == "train":
-            X_tr_t = arr
-        elif name == "val":
-            X_va_t = arr
-        else:
-            X_te_t = arr
-    del X_df, X_raw, df
+        _log("fitting preprocessor on train ...")
+        pre.fit(X_tr)
+        _log(f"  preprocessor fit in {time.time() - t0:.1f}s")
+        for name, X in (("train", X_tr), ("val", X_va), ("test", X_te)):
+            t0 = time.time()
+            _log(f"transforming {name} ...")
+            arr = np.ascontiguousarray(pre.transform(X), dtype=np.float32)
+            _log(f"  {name} shape={arr.shape} in {time.time() - t0:.1f}s")
+            if name == "train":
+                X_tr_t = arr
+            elif name == "val":
+                X_va_t = arr
+            else:
+                X_te_t = arr
+        del X_df, X_raw, df
 
     if args.save_features_cache is not None:
         cache = args.save_features_cache
@@ -258,8 +276,10 @@ def main() -> None:
             )
         fit_sec = time.time() - t_total
         _log(f"[{cname}] total fit {fit_sec:.1f}s; predicting val/test ...")
-        p_va = model.predict_proba_matrix(X_va_t).astype(np.float32)
-        p_te = model.predict_proba_matrix(X_te_t).astype(np.float32)
+        p_va64 = model.predict_proba_matrix(X_va_t)
+        p_te64 = model.predict_proba_matrix(X_te_t)
+        p_va = p_va64.astype(np.float32)
+        p_te = p_te64.astype(np.float32)
         _atomic_savez(
             out_npz,
             p_te=p_te,
@@ -267,6 +287,10 @@ def main() -> None:
             Y_te=Y_te.astype(np.int8),
             Y_va=Y_va.astype(np.int8),
         )
+        if args.save_margins:
+            _atomic_savez(out_dir / "margins.npz", m_te=model.predict_raw_matrix(X_te_t), m_va=model.predict_raw_matrix(X_va_t), p_te_f64=p_te64, p_va_f64=p_va64)
+            _log(f"[{cname}] wrote margins.npz (raw margins and float64 probabilities)")
+        del p_va64, p_te64
         meta = {
             "generated_at": datetime.now(UTC).isoformat(),
             "config": cname,
@@ -291,6 +315,8 @@ def main() -> None:
             "api": "lightgbm.LGBMClassifier via PerLabelScalePosLGBM, force_row_wise=True",
             "split_strategy": "time-based via fecha_dato (matches run_uq.py / train_lightgbm_baseline.py)",
             "max_rows": args.max_rows,
+            "features_cache": None if args.features_cache is None else str(args.features_cache.name),
+            "margins": ({"file": "margins.npz", "keys": ["m_te", "m_va", "p_te_f64", "p_va_f64"], "note": "raw margins (log-odds, float64) and the float64 probabilities before the float32 cast"} if args.save_margins else None),
             "label_names": prod_cols,
             "total_fit_sec": round(fit_sec, 1),
             "per_label": per_label,

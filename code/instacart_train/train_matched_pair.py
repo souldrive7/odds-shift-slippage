@@ -47,6 +47,12 @@ CONFIGS: dict[str, dict] = {
     "weighted_mds1": _cfg(True, 1.0),
     "weighted_mds2": _cfg(True, 2.0),
     "weighted_mds5": _cfg(True, 5.0),
+    # Unweighted twins of the cap sweep (same max_delta_step, no scale_pos_weight): the control that says
+    # whether a capped-and-calibrated weighted arm gains from the weight or from the cap. Santander has all
+    # five; on Instacart the endpoints and the middle of the grid were trained for the ECIR revision.
+    "unweighted_mds0.3": _cfg(False, 0.3),
+    "unweighted_mds1": _cfg(False, 1.0),
+    "unweighted_mds5": _cfg(False, 5.0),
     "weighted_sub0": _cfg(True, 0.0, 0.9, 0),
     "weighted_sub1": _cfg(True, 0.0, 0.9, 1),
     "weighted_sub2": _cfg(True, 0.0, 0.9, 2),
@@ -56,6 +62,7 @@ CONFIGS: dict[str, dict] = {
 }
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c)
+TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds"))
 
 
 def base_params(args: argparse.Namespace) -> dict:
