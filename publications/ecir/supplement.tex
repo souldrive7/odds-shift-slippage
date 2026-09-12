@@ -410,6 +410,40 @@ dataset & raw & pick & $\mapk$ & pick & $\mapk$ & wide $-$ raw \\
 \end{tabular}
 \end{table}
 
+\paragraph{A second boosting library: the XGBoost matched pair.} The Santander matched pair was repeated with XGBoost on the same rows, features and labels and the same configuration (60 rounds at rate $0.05$, best-first growth to 31 leaves, no subsampling, no regularization, 255 histogram bins), with $w_j=n_{-,j}/n_{+,j}$ or no weight and the same leaf-step caps (\texttt{max\_delta\_step}); the intercept of every label was set to its training log-prevalence as a base margin, because XGBoost clamps \texttt{base\_score} at $10^{-6}$ and two Santander labels lie below it (Table~\ref{tab:ladder_xgb}). The ladder repeats almost number for number: the weighted model scores $\nXSraw$ against $\nXNraw$ unweighted, the ideal odds shift accounts for \nXoddsShare\% of the loss, \nXSsatOne\% of the weighted model's cells sit at exactly $1.0$, the analytic inversion returns \nXelkanShare\% of the loss, and per-label isotonic regression with the prior fallback returns \nXrepairShare\% ($\nXSplIsoPrior$, within $\nXSplIsoPriorCeilGap$ of the ceiling $\nXSceil$); the unweighted model reaches $\nXNplIsoPrior$ under the same calibrator. Under the cap sweep (Table~\ref{tab:capsweep_xgb}) the largest realized shift stays inside the step budget at all \nXcapN{} caps and no cell saturates under any cap; where identified, the booster realizes a median $\nXSbOverLnwMedian$ of its intended shift (\nXSnIdentShift{} labels). The inversion pays only at $c=5$ ($\nXSmdsFiveraw$ to $\nXSmdsFiveelkan$), per-label isotonic regression is the best rung at \nXnCapsIsoBest{} of \nXnCapsRungs{} caps (at $c=0.3$ it still lifts the model, $\nXSmdsPointThreeraw$ to $\nXSmdsPointThreeplIsoPrior$, unlike LightGBM), and the unweighted twin with the same cap is level with the calibrated capped weighted arm at $c=5$ ($\nXSmdsFiveNplIsoPrior$ against $\nXSmdsFiveplIsoPrior$) and ahead at the other \nXcapNtwinsAhead{} caps with a twin, by up to $\nXcapTwinGapMax$: the gain is the cap's, not the weight's, on both libraries. Under precision@7, recall@7 and NDCG@7 the repaired weighted model again matches the unweighted one on precision@7 ($\nXSplIsoPriorPrec$ against $\nXNrawPrec$) and trails it on NDCG@7 ($\nXSplIsoPriorNdcg$ against $\nXNrawNdcg$, paired interval $\nXciNminusSNdcg$).
+
+\begin{table}[H]
+\caption{The Santander repair ladder for the two boosting libraries ($\mapseven$, test-split protocol, 70\% evaluation split; the ceiling row uses all test rows). LightGBM: the matched pair of Table~1 of the main text; XGBoost: the same configuration in XGBoost (histogram trees, best-first growth to 31 leaves, per-label base margin at the training log-prevalence). Bold: per-label isotonic regression with the prior fallback.}
+\label{tab:ladder_xgb}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{LightGBM} & \multicolumn{2}{c}{XGBoost} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & $w{=}r$ & $w{=}1$ & $w{=}r$ & $w{=}1$ \\
+\midrule
+\inputbody{figures/tab_ladder_xgb_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Leaf-step cap sweep of the XGBoost pair on Santander, same columns as Table~\ref{tab:capsweep_santander} (\texttt{max\_delta\_step}$=c$, $T=\nXcapT$ rounds, $\eta=\nXcapEta$; $\mapseven$ on all test rows except the per-label isotonic rungs, which use the 70\% evaluation split). Unweighted twins were trained at $c\in\{0.3,1,5\}$ (``--'' elsewhere). The uncapped weighted model scores $\nXSraw$ raw, the uncapped unweighted model $\nXcapNraw$.}
+\label{tab:capsweep_xgb}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrccccc@{}}
+\toprule
+ & & & & & \multicolumn{3}{c}{weighted, cap $c$} & \multicolumn{2}{c}{unweighted, cap $c$} \\
+\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+$c$ & $T\eta c$ & $\max_j|b_j|$ & med.\,$\ln w_j{-}b_j$ & at $1.0$ (\%) & raw & inv. & pl-iso & raw & pl-iso \\
+\midrule
+\inputbody{figures/tab_capsweep_santander_xgb_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Proofs}
 \label{app:proofs}
 \paragraph{Shared and distinct separable maps (Remark~1).} Let $g_1,\dots,g_L$ be non-decreasing maps on a common interval $I$. (a) If $g_1=\dots=g_L$, the separable calibrator never creates a strict inversion: $s_{ij}>s_{ik}$ implies $\tilde s_{ij}\ge\tilde s_{ik}$, with equality only when both scores fall in the same plateau of the shared map; this is monotonicity. (b) If the maps are continuous and $g_j(a)<g_k(a)$ for some interior $a\in I$, continuity of $g_j$ gives $b>a$ in $I$ with $g_j(b)<g_k(a)$, and the row with $s_{ij}=b>a=s_{ik}$ has $\tilde s_{ij}<\tilde s_{ik}$. If no such $b$ exists because $a$ is the right endpoint, use continuity of $g_k$ to pick $b<a$ with $g_k(b)>g_j(a)$ and the row $s_{ik}=b<a=s_{ij}$.
