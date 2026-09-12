@@ -1171,7 +1171,7 @@ def main() -> None:
             res = part_ptopfreq(ds, args.processed_dir)
         else:
             res = fn(ds)
-        out = OUT_DIR / ("dead_label_frequency.json" if part == "dead_freq" else f"{ds.key}_{part}.json")
+        out = OUT_DIR / ("dead_label_frequency.json" if part == "dead_freq" else (f"{ds.key}.json" if ds.key.endswith(f"_{part}") else f"{ds.key}_{part}.json"))  # santander_margin + margin -> santander_margin.json
     atomic_write_json(out, res)
     _log(f"wrote {out}")
 

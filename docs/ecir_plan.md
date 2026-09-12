@@ -69,5 +69,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   cells are repeats. Consequence for the text: the Instacart learners sit below the next-basket repeat baseline
   (they hold prod_cnt as a feature but do not exploit it with 60 trees over 4,000 labels); the matched-pair claims
   are within-pair and unaffected, and the Limitations must say so.
+- 2026-09-12 E6 result (santander_margin.json, retrained pair, te split): the stored float32 probability leaves 17.6%
+  of the weighted model's cells at 1.0 (89.3% of rows hold two or more); the raw margin orders every one of them
+  (100% of tied cells resolved, max margin 4.7e8 nat) but ranking by the margin does not help (0.101 vs 0.111): the
+  order it keeps is the cross-label scale of the weight. Per-label isotonic on the margin reaches 0.802 against
+  0.785 on the probability, 0.006 below this pair's unweighted raw 0.808. Wording: representation and pipeline,
+  not a limit of the learner; the margin pays only through the per-label map.
+- 2026-09-12 E1 result (santander_metrics.json): the repaired weighted booster equals the unweighted raw on P@7
+  (0.175 vs 0.175) and R@7 (0.972 vs 0.969) and trails it on MAP@7 (0.784 vs 0.808) and NDCG@7 (0.833 vs 0.850):
+  membership of the top 7 is recovered, order is not. Sign agreement across the four metrics therefore fails for
+  that one difference and the text must say so rather than claim uniform agreement.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
