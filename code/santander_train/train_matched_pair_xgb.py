@@ -65,14 +65,16 @@ def _log(msg: str) -> None:
     sys.stderr.flush()
 
 
-def _predict(bst, X: np.ndarray, nthread: int, chunk: int = 500_000) -> tuple[np.ndarray, np.ndarray]:
-    """(probabilities, raw margins) as float32, row-chunked to bound memory."""
+def _predict(bst, X: np.ndarray, f0: float, chunk: int = 500_000) -> tuple[np.ndarray, np.ndarray]:
+    """(probabilities, raw margins) as float32, row-chunked to bound memory. ``f0`` is the label's
+    intercept logit(pi_j), passed as the base margin of every row (the trees were fitted on it)."""
     p = np.empty(X.shape[0], np.float32)
     m = np.empty(X.shape[0], np.float32)
     for i in range(0, X.shape[0], chunk):
         xb = X[i : i + chunk]
-        m[i : i + chunk] = bst.inplace_predict(xb, predict_type="margin")
-        p[i : i + chunk] = bst.inplace_predict(xb, predict_type="value")
+        bm = np.full(xb.shape[0], f0, dtype=np.float32)
+        m[i : i + chunk] = bst.inplace_predict(xb, predict_type="margin", base_margin=bm)
+        p[i : i + chunk] = bst.inplace_predict(xb, predict_type="value", base_margin=bm)
     return p, m
 
 
@@ -145,7 +147,11 @@ def main() -> None:
             y = Y_tr[:, j].astype(np.float32)
             n_pos = int(y.sum())
             spw = float(cfg["weight_multiplier"] * ((n - n_pos) / max(n_pos, 1)) ** cfg["weight_power"]) if cfg["weighted"] else 1.0
-            pi = min(max(n_pos / n, 1.0 / n), 1.0 - 1.0 / n)  # base_score must lie strictly inside (0, 1)
+            pi = min(max(n_pos / n, 1.0 / n), 1.0 - 1.0 / n)  # the intercept must lie strictly inside (0, 1)
+            f0 = float(np.log(pi) - np.log1p(-pi))  # F_0 = logit(pi_j), exactly as LightGBM's boost_from_average
+            # XGBoost 3.x clamps base_score to [1e-6, 1-1e-6] (measured 2026-09-12: a label with pi < 1e-6
+            # would start at logit(1e-6) = -13.8, 2.1 nat above its log-prevalence). The base margin is not
+            # clamped, so the intercept is set per row as a base margin and base_score is left at 0 (margin 0).
             params = {
                 "objective": "binary:logistic",
                 "tree_method": "hist",
@@ -161,18 +167,19 @@ def main() -> None:
                 "colsample_bytree": 1.0,
                 "nthread": int(args.nthread),
                 "seed": int(args.seed),
-                "base_score": float(pi),  # F_0 = logit(pi_j) for both arms, as in LightGBM
+                "base_score": 0.5,  # margin 0: the intercept comes from the base margin below
             }
             if cfg["weighted"]:
                 params["scale_pos_weight"] = spw
             if cfg["max_delta_step"] > 0.0:
                 params["max_delta_step"] = float(cfg["max_delta_step"])
             dtr.set_label(y)
+            dtr.set_base_margin(np.full(n, f0, dtype=np.float32))
             bst = xgb.train(params, dtr, num_boost_round=int(args.n_trees))
-            p_va[:, j], m_va[:, j] = _predict(bst, X_va, args.nthread)
-            p_te[:, j], m_te[:, j] = _predict(bst, X_te, args.nthread)
+            p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0)
+            p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0)
             dt = time.time() - t0
-            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "fit_sec": round(dt, 2)})
+            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "fit_sec": round(dt, 2)})
             _log(f"  [{cname}] label {j + 1:2d}/{L} ({label_names[j]:24s}) n_pos={n_pos:>8d} spw={spw:>12.1f} fit {dt:5.1f}s")
             del bst
         fit_sec = time.time() - t_total
@@ -209,7 +216,7 @@ def main() -> None:
             "train_subsample": None,
             "subsample_seed": None,
             "max_delta_step": float(cfg["max_delta_step"]),
-            "base_score": "n_pos/n_train per label (explicit; the common start F_0 = logit(pi_j) of both arms)",
+            "base_score": "n_pos/n_train per label, applied as a per-row base margin logit(pi_j) (XGBoost clamps base_score itself at 1e-6; the base margin is exact): the common start F_0 of both arms, as LightGBM's boost_from_average",
             "subsampling": "none (subsample=1.0, colsample_bytree=1.0)",
             "api": "xgboost.train on one QuantileDMatrix, set_label per label; inplace_predict for probabilities and margins",
             "split_strategy": meta_in.get("split_strategy"),
