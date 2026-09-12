@@ -2034,6 +2034,129 @@ try:
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 
+# ---- the XGBoost matched pair (santander_xgb_*.json): the same emitters as the LightGBM pairs, prefix X
+try:
+    _xl = load("santander_xgb_ladder.json")
+    emit_ladder_generic("X", "XS", "XN", _xl, "S_xgb_spw", "N_xgb_unweighted", whatif=_try_load("santander_xgb_whatif.json"), bootstrap=_try_load("santander_xgb_bootstrap.json"))
+    # Table: LightGBM S/N beside XGBoost XS/XN on the same rows
+    _rows = [
+        ("raw score", lambda t: _c3(t, "raw")),
+        ("analytic inversion with $w_j$", lambda t: _c3(t, "elkan") if t.endswith("S") else "--"),
+        ("per-label iso, dead$\\to$prior", lambda t: _c3(t, "plIsoPrior", bold=True)),
+        ("pooled (shared) isotonic", lambda t: _c3(t, "pooled")),
+        None,
+        ("oracle per-label ceiling", lambda t: _c3(t, "ceil")),
+        ("mean within-label AUC", lambda t: _c3(t, "auc")),
+        ("cells at $1.0$ (\\%)", lambda t: _c3(t, "satOne")),
+        ("labels without calibration positives", lambda t: _c3(t, "nDead")),
+    ]
+    write(FIG / "tab_ladder_xgb_body.tex", "\n".join("\\midrule" if r is None else f"{r[0]} & " + " & ".join(r[1](t) for t in ("S", "N", "XS", "XN")) + " \\\\" for r in _rows) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+try:
+    emit_deploy_generic("X", "XS", "XN", load("santander_xgb_deploy.json"), "weighted", "unweighted")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+try:
+    emit_capsweep("X", "XS", load("santander_xgb_capsweep.json"), "santander_xgb")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+try:
+    emit_tie("X", "XS", load("santander_xgb_tie.json"))
+except (FileNotFoundError, KeyError, StopIteration) as e:
+    print("skipped section:", _why(e))
+try:
+    emit_shift_ratio("XS", load("santander_xgb_ladder.json"), "S_xgb_spw")
+    emit_shift_direct("XS", load("santander_xgb_capsweep.json"), "S_xgb_spw")
+    emit_cap_rungs("X", "XS", load("santander_xgb_ladder.json"))
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
+# ---- the raw-margin arm (santander_margin.json): one retrained LightGBM pair, four representations
+REP_TAG = {"p32": "ProbF", "p64": "ProbD", "m32": "MarginF", "m64": "MarginD"}
+REP_NAME = {"p32": "stored float32 probability", "p64": "float64 probability", "m32": "float32 margin", "m64": "float64 margin"}
+try:
+    mg = load("santander_margin.json")
+    put("marginSecondMachine", "yes" if mg["_meta"].get("second_machine_pair") else "no")
+    put("marginThrF", f"{mg['thresholds_nat']['float32_rounds_to_one']:.1f}")
+    put("marginThrD", f"{mg['thresholds_nat']['float64_rounds_to_one']:.1f}")
+    lines = []
+    for role in ("S", "N"):
+        arm = mg["arms"][role]
+        tag = f"{role}margin"
+        for rep, rt in REP_TAG.items():
+            r = arm["representations"][rep]
+            put(f"{tag}Raw{rt}", f3(r["raw"]["te"]["map7"]))
+            put(f"{tag}PlIsoPrior{rt}", f3(r["per_label_iso_prior"]["te"]["map7"]))
+            for m in ("prec7", "rec7", "ndcg7"):
+                put(f"{tag}Raw{rt}{METRIC_TAG[m]}", f3(r["raw"]["te"][m]))
+        sat = arm["saturation"]
+        put(f"{tag}SatProbF", f"{100 * sat['frac_p32_exact_1']:.1f}")
+        put(f"{tag}SatProbD", f"{100 * sat['frac_p64_exact_1']:.2f}")
+        put(f"{tag}SatMarginF", f"{100 * sat['frac_m64_ge_float32_threshold']:.1f}")
+        put(f"{tag}SatMarginD", f"{100 * sat['frac_m64_ge_float64_threshold']:.2f}")
+        put(f"{tag}MaxMargin", f"{sat['max_margin']:.1f}")
+        ties = arm["ties"]
+        if "frac_tied_cells_resolved_by_m64" in ties:
+            put(f"{tag}RowsGeTwoSat", f"{100 * ties['frac_rows_with_ge2_saturated_cells']:.1f}")
+            put(f"{tag}TiedResolvedMarginD", f"{100 * ties['frac_tied_cells_resolved_by_m64']:.1f}")
+            put(f"{tag}TiedResolvedMarginF", f"{100 * ties['frac_tied_cells_resolved_by_m32']:.1f}")
+            put(f"{tag}TiedResolvedProbD", f"{100 * ties['frac_tied_cells_resolved_by_p64']:.1f}")
+            put(f"{tag}RowsFullyResolved", f"{100 * ties['frac_rows_fully_resolved_by_m64']:.1f}")
+        sat_by_rep = {"p32": sat["frac_p32_exact_1"], "p64": sat["frac_p64_exact_1"], "m32": sat["frac_m64_ge_float32_threshold"], "m64": sat["frac_m64_ge_float64_threshold"]}
+        res_by_rep = {"p32": None, "p64": ties.get("frac_tied_cells_resolved_by_p64"), "m32": ties.get("frac_tied_cells_resolved_by_m32"), "m64": ties.get("frac_tied_cells_resolved_by_m64")}
+        for rep, rt in REP_TAG.items():
+            r = arm["representations"][rep]
+            res_col = res_by_rep[rep]
+            res_txt = "--" if res_col is None else f"{100 * res_col:.1f}"
+            lines.append(f"{role}, {REP_NAME[rep]} & {f3(r['raw']['te']['map7'])} & {f3(r['raw']['te']['prec7'])} & {f3(r['raw']['te']['ndcg7'])} & {f3(r['per_label_iso_prior']['te']['map7'])} & {100 * sat_by_rep[rep]:.1f} & {res_txt} \\\\")
+        if role == "S":
+            lines.append("\\midrule")
+    rec = mg["recovery"]
+    put("SmarginLoss", f3(rec["loss_te_p32"]))
+    for rep in ("p64", "m32", "m64"):
+        put(f"SmarginRecover{REP_TAG[rep]}", f"{rec['S_delta_map7_te'][rep]:+.3f}")
+        sh = rec["S_share_of_pair_loss"][rep]
+        put(f"SmarginRecoverShare{REP_TAG[rep]}", "--" if sh is None else f"{100 * sh:.0f}")
+    rc = mg.get("retrain_check", {}).get("models", {})
+    for cfg, role in (("weighted", "S"), ("unweighted", "N")):
+        if cfg in rc:
+            put(f"{role}marginRetrainRaw", f3(rc[cfg]["map7_te_p32"]))
+            put(f"{role}marginCanonRaw", f3(rc[cfg]["canonical_map7_te"]))
+    write(FIG / "tab_margin_body.tex", "\n".join(lines) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
+# ---- Instacart capped unweighted twins, sidecar of the canonical cap sweep (instacart_capsweep_twins.json)
+try:
+    tw2 = load("instacart_capsweep_twins.json")
+    rows = []
+    gaps = []
+    for name, r in tw2["models"].items():
+        t = f"ISmds{CAP_TAG[float(r['cap'])]}"
+        u = r["unweighted_twin"]
+        w = r["weighted_ref"]
+        put(f"{t}Nraw", f3(u["map_raw"]["map7_te"]))
+        put(f"{t}NrawAll", f3(u["map_raw"]["map7_all"]))
+        put(f"{t}NplIsoPrior", f3(u["map_per_label_iso_prior"]["map7_te"]))
+        put(f"{t}Nceil", f3(u["oracle_in_sample_per_label_iso"]["map7_all"]))
+        put(f"{t}Nauc", f3(u["within_label_auc_mean_sub200k"]))
+        put(f"{t}NsatOne", f"{100 * u['saturation']['frac_exact_1']:.1f}")
+        if u.get("odds_shift_share_te") is not None:
+            put(f"{t}oddsShare", f"{100 * u['odds_shift_share_te']:.0f}")
+        gap = u["map_per_label_iso_prior"]["map7_te"] - w["map_per_label_iso_prior"]["map7_te"]
+        put(f"{t}NminusSplIsoPrior", f"{gap:+.3f}")
+        gaps.append(gap)
+        rows.append((float(r["cap"]), f"${r['cap']:g}$ & {r['T_eta_c']:.1f} & {f3(w['map_raw']['map7_te'])} & {f3(w['map_per_label_iso_prior']['map7_te'])} & {f3(u['map_raw']['map7_te'])} & {f3(u['map_per_label_iso_prior']['map7_te'])} & {gap:+.3f} \\\\"))
+    put("IcapNtwinsSide", len(rows))
+    put("IcapTwinGapMinSide", f"{min(gaps):+.3f}")
+    put("IcapTwinGapMaxSide", f"{max(gaps):+.3f}")
+    put("IcapNtwinsAheadSide", sum(1 for g in gaps if g > 0))
+    put("IcapTwinCaps", ", ".join(f"{c:g}" for c, _ in sorted(rows)))
+    write(FIG / "tab_capsweep_instacart_twins_body.tex", "\n".join(line for _c, line in sorted(rows)) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
 # ---------------------------------------------------------------- emit macros
 macros = ["% AUTO-GENERATED by make_tables.py -- do not edit"]
 assert all(k.isalpha() for k in NUM), (
