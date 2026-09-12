@@ -1,0 +1,275 @@
+{
+  "generated_at": "2026-09-12T13:39:11.417056+00:00",
+  "config": "weighted_mds2",
+  "learner": "xgboost",
+  "xgboost_version": "3.2.0",
+  "csv": "train_ver2.csv",
+  "features_cache": "features_cache",
+  "n_train": 8248933,
+  "n_train_full": 8248933,
+  "n_val": 1903599,
+  "n_test": 2538132,
+  "n_labels": 24,
+  "n_trees": 60,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "max_leaves": 31,
+  "grow_policy": "lossguide",
+  "max_depth": 0,
+  "min_child_weight": 0.001,
+  "reg_lambda": 0.0,
+  "reg_alpha": 0.0,
+  "max_bin": 255,
+  "nthread": 16,
+  "random_state": 42,
+  "weighted": true,
+  "scale_pos_weight": "1.0 * (n_neg/n_pos) ** 1.0 per label",
+  "weight_power": 1.0,
+  "weight_multiplier": 1.0,
+  "train_subsample": null,
+  "subsample_seed": null,
+  "max_delta_step": 2.0,
+  "base_score": "n_pos/n_train per label, applied as a per-row base margin logit(pi_j) (XGBoost clamps base_score itself at 1e-6; the base margin is exact): the common start F_0 of both arms, as LightGBM's boost_from_average",
+  "subsampling": "none (subsample=1.0, colsample_bytree=1.0)",
+  "api": "xgboost.train on one QuantileDMatrix, set_label per label; inplace_predict for probabilities and margins",
+  "split_strategy": "time-based via fecha_dato",
+  "max_rows": null,
+  "label_names": [
+    "ind_ahor_fin_ult1",
+    "ind_aval_fin_ult1",
+    "ind_cco_fin_ult1",
+    "ind_cder_fin_ult1",
+    "ind_cno_fin_ult1",
+    "ind_ctju_fin_ult1",
+    "ind_ctma_fin_ult1",
+    "ind_ctop_fin_ult1",
+    "ind_ctpp_fin_ult1",
+    "ind_deco_fin_ult1",
+    "ind_dela_fin_ult1",
+    "ind_deme_fin_ult1",
+    "ind_ecue_fin_ult1",
+    "ind_fond_fin_ult1",
+    "ind_hip_fin_ult1",
+    "ind_nom_pens_ult1",
+    "ind_nomina_ult1",
+    "ind_plan_fin_ult1",
+    "ind_pres_fin_ult1",
+    "ind_reca_fin_ult1",
+    "ind_recibo_ult1",
+    "ind_tjcr_fin_ult1",
+    "ind_valo_fin_ult1",
+    "ind_viv_fin_ult1"
+  ],
+  "inputs": {
+    "features_cache/X_tr.npy": "af47c7aa4dedf0a764fd938a82e1a4e1174948f37282fef90d56ebc075fbda1d",
+    "features_cache/X_va.npy": "02530f5651220ffc272c7dc3ef9ee2efe94bc323a1e7df876e8904a556ce7cee",
+    "features_cache/X_te.npy": "1ef7ef4b5a0e469517a6e0b130bd76384ba63d7841611ce3a81ef389adbb863a",
+    "features_cache/Y_tr.npy": "6be854846c9c9d08b73403bf347729f673a1296555c883acef8a2b70330a2a7b",
+    "features_cache/Y_va.npy": "7fe077f2676cdb4c998f14afec6c423f73400a6b71a058fdde46349bb436a499",
+    "features_cache/Y_te.npy": "68c5e2e8b93bf9d33944de3f815da1bf1b6751f5dd83bc72872fc10b381de4b5"
+  },
+  "total_fit_sec": 555.8,
+  "per_label": [
+    {
+      "label": "ind_ahor_fin_ult1",
+      "n_pos": 1,
+      "scale_pos_weight": 8248932.0,
+      "base_score": 1.2122780000758885e-07,
+      "intercept_logit": -15.925594295385446,
+      "fit_sec": 18.53
+    },
+    {
+      "label": "ind_aval_fin_ult1",
+      "n_pos": 3,
+      "scale_pos_weight": 2749643.3333333335,
+      "base_score": 3.636834000227666e-07,
+      "intercept_logit": -14.826981764261678,
+      "fit_sec": 18.02
+    },
+    {
+      "label": "ind_cco_fin_ult1",
+      "n_pos": 50583,
+      "scale_pos_weight": 162.07718008026413,
+      "base_score": 0.0061320658077838675,
+      "intercept_logit": -5.088072642028834,
+      "fit_sec": 21.21
+    },
+    {
+      "label": "ind_cder_fin_ult1",
+      "n_pos": 104,
+      "scale_pos_weight": 79315.66346153847,
+      "base_score": 1.2607691200789241e-05,
+      "intercept_logit": -11.281190909701202,
+      "fit_sec": 24.76
+    },
+    {
+      "label": "ind_cno_fin_ult1",
+      "n_pos": 26189,
+      "scale_pos_weight": 313.97701324983774,
+      "base_score": 0.0031748348543987445,
+      "intercept_logit": -5.74931977701784,
+      "fit_sec": 24.33
+    },
+    {
+      "label": "ind_ctju_fin_ult1",
+      "n_pos": 298,
+      "scale_pos_weight": 27679.98322147651,
+      "base_score": 3.612588440226148e-05,
+      "intercept_logit": -10.22846480357089,
+      "fit_sec": 20.28
+    },
+    {
+      "label": "ind_ctma_fin_ult1",
+      "n_pos": 4262,
+      "scale_pos_weight": 1934.4605818864384,
+      "base_score": 0.0005166728836323438,
+      "intercept_logit": -7.567583797549631,
+      "fit_sec": 21.98
+    },
+    {
+      "label": "ind_ctop_fin_ult1",
+      "n_pos": 2751,
+      "scale_pos_weight": 2997.5216284987278,
+      "base_score": 0.00033349767782087694,
+      "intercept_logit": -8.00554110238814,
+      "fit_sec": 22.46
+    },
+    {
+      "label": "ind_ctpp_fin_ult1",
+      "n_pos": 1728,
+      "scale_pos_weight": 4772.6880787037035,
+      "base_score": 0.00020948163841311355,
+      "intercept_logit": -8.470664963666497,
+      "fit_sec": 23.39
+    },
+    {
+      "label": "ind_deco_fin_ult1",
+      "n_pos": 3073,
+      "scale_pos_weight": 2683.325740318907,
+      "base_score": 0.0003725330294233206,
+      "intercept_logit": -7.894812252045678,
+      "fit_sec": 25.95
+    },
+    {
+      "label": "ind_dela_fin_ult1",
+      "n_pos": 11287,
+      "scale_pos_weight": 729.8348542571099,
+      "base_score": 0.0013682981786856555,
+      "intercept_logit": -6.592818281504185,
+      "fit_sec": 22.26
+    },
+    {
+      "label": "ind_deme_fin_ult1",
+      "n_pos": 250,
+      "scale_pos_weight": 32994.732,
+      "base_score": 3.0306950001897214e-05,
+      "intercept_logit": -10.40410319134174,
+      "fit_sec": 26.71
+    },
+    {
+      "label": "ind_ecue_fin_ult1",
+      "n_pos": 15315,
+      "scale_pos_weight": 537.6178909565785,
+      "base_score": 0.0018566037571162233,
+      "intercept_logit": -6.287148067964307,
+      "fit_sec": 22.88
+    },
+    {
+      "label": "ind_fond_fin_ult1",
+      "n_pos": 3276,
+      "scale_pos_weight": 2516.9893162393164,
+      "base_score": 0.00039714227282486113,
+      "intercept_logit": -7.830818750485591,
+      "fit_sec": 22.77
+    },
+    {
+      "label": "ind_hip_fin_ult1",
+      "n_pos": 57,
+      "scale_pos_weight": 144717.12280701756,
+      "base_score": 6.909984600432565e-06,
+      "intercept_logit": -11.882536238770228,
+      "fit_sec": 21.56
+    },
+    {
+      "label": "ind_nom_pens_ult1",
+      "n_pos": 54928,
+      "scale_pos_weight": 149.1771956015147,
+      "base_score": 0.006658800598816841,
+      "intercept_logit": -5.005134831593882,
+      "fit_sec": 25.68
+    },
+    {
+      "label": "ind_nomina_ult1",
+      "n_pos": 48204,
+      "scale_pos_weight": 170.12548751140983,
+      "base_score": 0.005843664871565814,
+      "intercept_logit": -5.136536326574636,
+      "fit_sec": 22.45
+    },
+    {
+      "label": "ind_plan_fin_ult1",
+      "n_pos": 421,
+      "scale_pos_weight": 19592.66508313539,
+      "base_score": 5.103690380319491e-05,
+      "intercept_logit": -9.882910544724641,
+      "fit_sec": 25.99
+    },
+    {
+      "label": "ind_pres_fin_ult1",
+      "n_pos": 117,
+      "scale_pos_weight": 70502.70085470086,
+      "base_score": 1.4183652600887897e-05,
+      "intercept_logit": -11.163406298062307,
+      "fit_sec": 26.54
+    },
+    {
+      "label": "ind_reca_fin_ult1",
+      "n_pos": 7051,
+      "scale_pos_weight": 1168.8954758190328,
+      "base_score": 0.000854777217853509,
+      "intercept_logit": -7.063814544146,
+      "fit_sec": 24.05
+    },
+    {
+      "label": "ind_recibo_ult1",
+      "n_pos": 103772,
+      "scale_pos_weight": 78.49093204332576,
+      "base_score": 0.012580051262387511,
+      "intercept_logit": -4.362983102744303,
+      "fit_sec": 23.57
+    },
+    {
+      "label": "ind_tjcr_fin_ult1",
+      "n_pos": 49635,
+      "scale_pos_weight": 165.19186058225043,
+      "base_score": 0.006017141853376673,
+      "intercept_logit": -5.107107589789837,
+      "fit_sec": 24.49
+    },
+    {
+      "label": "ind_valo_fin_ult1",
+      "n_pos": 3468,
+      "scale_pos_weight": 2377.5850634371395,
+      "base_score": 0.00042041801042631816,
+      "intercept_logit": -7.773840572301966,
+      "fit_sec": 22.27
+    },
+    {
+      "label": "ind_viv_fin_ult1",
+      "n_pos": 52,
+      "scale_pos_weight": 158632.32692307694,
+      "base_score": 6.303845600394621e-06,
+      "intercept_logit": -11.974344394166355,
+      "fit_sec": 23.71
+    }
+  ],
+  "margins": {
+    "file": "margins.npz",
+    "keys": [
+      "m_te",
+      "m_va"
+    ],
+    "dtype": "float32",
+    "note": "raw margins (log-odds) of the same boosters"
+  }
+}
