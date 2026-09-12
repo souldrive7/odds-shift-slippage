@@ -72,3 +72,21 @@ dataset & $K$ & P@$K$ & NDCG@$K$ & P@$K$ & NDCG@$K$ & P@$K$ & NDCG@$K$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{The selection rule on a grid that continues past $\tau=10$.} Table~S6 chooses $\tau$ from $\{\ntauList\}$, and the main text notes that the rule picks the top of that grid in \nnTauChoiceMaxTau{} of \nnTauChoicePerLabel{} per-label choices. The same rule was run on $\tau\in\{\ntauWideList\}$ with the same folds and seeds (a refit, so every cell also records what the narrow grid would have picked from the \emph{same} out-of-fold scores; that re-read agrees with the canonical file in all but two of the \nnTauWideCells{} cells). On the wide grid the rule keeps a per-label map in \nnTauWideChoicePerLabel{} cells, chooses $\tau>10$ in \nnTauWideChoiceAboveTen{} of them and the top value $\tau=\ntauWideMax$ in \nnTauWideAtGridTop: the grid is no longer a boundary. The wider grid changes the pick in \nnTauWideChangedFromNarrow{} cells, \nnTauWideChangedBetter{} of them for the better on the test split and \nnTauWideChangedWorse{} for the worse, with a mean test change of $\ntauWideChangedMeanGain$; it ends more than $0.01$ below raw in \nnTauWideSelBelowRaw{} cells against \nnTauWideNarrowSelBelowRaw{} for the narrow grid, and on the default LightGBM at $w{=}1$ no dataset loses to raw with an interval excluding zero (\nnHurtAfterTauWide{} of \nnMulan). Table~\ref{tab:tau_wide} lists those cells: the picks agree except on flags and delicious, where the wide grid takes $\tau=50$ and $\tau=20$.
+
+\begin{table}[H]
+\caption{The cross-validated selection on the wide grid $\tau\in\{\ntauWideList\}$, default LightGBM at $w{=}1$ (standard test split, $\mapk$ at $K=\min(7,L)$): the raw score; what the narrow grid $\{\ntauList\}$ picks from the same out-of-fold scores and its test score; what the wide grid picks and its test score; and the paired row-bootstrap interval of the wide pick against raw (\ntauBootB{} draws; ``--'' where the pick is raw).}
+\label{tab:tau_wide}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{narrow grid} & \multicolumn{2}{c}{wide grid} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+dataset & raw & pick & $\mapk$ & pick & $\mapk$ & wide $-$ raw \\
+\midrule
+\inputbody{figures/tab_mulan_tau_wide_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}
