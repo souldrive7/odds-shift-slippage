@@ -69,5 +69,5 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   cells are repeats. Consequence for the text: the Instacart learners sit below the next-basket repeat baseline
   (they hold prod_cnt as a feature but do not exploit it with 60 trees over 4,000 labels); the matched-pair claims
   are within-pair and unaffected, and the Limitations must say so.
-- EasyChair submission number: (pending)
+- EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
