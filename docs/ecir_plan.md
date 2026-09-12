@@ -105,5 +105,14 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 - 2026-09-13 process note: TaskStop kills only the wrapper shell; pipeline_night.sh and pipeline3.sh kept running and
   pipeline3 started a duplicate Instacart metrics run; both were killed by PID. Chain A (twins training) is the only
   Instacart job left.
+- 2026-09-13 main text integrated (publications/ecir/main.tex): P/R/NDCG clause in Contribution 3, the raw-margin
+  sentence in Data, the repeat-purchase baseline in the Instacart paragraph, the XGBoost pair in a "Three learners"
+  paragraph, the wide tau grid in Section 4, Recipe (2) reworded, Limitations rewritten (twins/metrics sentence
+  gone, three learners, retrained pairs), Conclusion names two boosting libraries. Offsetting cuts: figure widths
+  (.58/.36/.58), tighter float and caption skips, one Related-Work sentence (its four next-basket citations moved
+  to the Data paragraph), the draws sentence (kept in Fig. 1 caption and Limitations), one Intro positioning
+  sentence, the MULAN scale sentence, one abstract clause. Body ends on page 12; make_ecir.sh all green with the
+  placeholder. The abstract changed by one clause (1,937 chars): update it on EasyChair at the paper upload.
+  Still to add when the Instacart twins land: one clause in Contribution 2 / the cap-sweep paragraph.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
