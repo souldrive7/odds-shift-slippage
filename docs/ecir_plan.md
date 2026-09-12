@@ -94,5 +94,10 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   same OOF scores (14 better, 5 worse on test, mean gain 0.000); selection more than 0.01 below raw in 7 cells (6 on
   the narrow grid); no default-LightGBM w=1 dataset hurt with a CI excluding zero. The narrow re-pick equals the
   canonical pick in 108 of 110 cells (retrain drift). Limitations sentence on the grid boundary can go.
+- 2026-09-12 E5 results (santander_xgb_*.json, base-margin pair; the clamped first run is kept as
+  outputs_matched_pair_xgb_clamped and enters no result): weighted raw 0.133, unweighted 0.808, odds share 22%,
+  per-label repair 0.784 (ceiling 0.786), 14.1% of cells at 1.0, inversion 0.173; every cap within budget with no
+  saturation; the inversion pays only at c=5 (0.718 to 0.805); the capped unweighted twins are level at c=5
+  (0.828 vs 0.828) and ahead at c=1 and c=0.3. XGBoost repeats the LightGBM ladder almost number for number.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
