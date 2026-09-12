@@ -1925,7 +1925,7 @@ write_metrics_bodies()
 
 # ---- personal-frequency baselines on Instacart (instacart_ptopfreq.json)
 PTF_TAG = {"ptopfreq": "Iptf", "ptopfreq_recency": "IptfRec", "ptopfreq_pop": "IptfPop", "ptopfreq_recency_pop": "IptfRecPop"}
-PTF_NAME = {"ptopfreq": "personal frequency (P-TopFreq)", "ptopfreq_recency": "\\quad + recency tie-break", "ptopfreq_pop": "\\quad + popularity fallback", "ptopfreq_recency_pop": "\\quad + both"}
+PTF_NAME = {"ptopfreq": "P-TopFreq (own purchase count)", "ptopfreq_recency": "\\quad + recency tie-break", "ptopfreq_pop": "\\quad + popularity fallback", "ptopfreq_recency_pop": "\\quad + both"}
 try:
     pt = load("instacart_ptopfreq.json")
     for v, tag in PTF_TAG.items():
@@ -1961,11 +1961,11 @@ try:
     r = pt["variants"]["popularity"]["te"]
     lines.append(f"popularity (train prevalence) & {f3(r['map7'])} & {f3(r['prec7'])} & {f3(r['rec7'])} & {f3(r['ndcg7'])} \\\\")
     lines.append("\\midrule")
-    for ek, name in (("N_raw", "LightGBM $w{=}1$, raw"), ("S_raw", "LightGBM $w{=}r$, raw"), ("S_per_label_iso_prior", "LightGBM $w{=}r$, per-label iso, dead$\\to$prior")):
+    for ek, name in (("N_raw", "LGBM $w{=}1$ raw"), ("S_raw", "LGBM $w{=}r$ raw"), ("S_per_label_iso_prior", "LGBM $w{=}r$ pl-iso, dead$\\to$prior")):
         if ek in e:
             lines.append(f"{name} & " + " & ".join(f3(e[ek][m]["point"]) for m in ("map7", "prec7", "rec7", "ndcg7")) + " \\\\")
     if "Instacart, MLP" in _metrics_rows:
-        for row, name in (("N raw", "MLP $w{=}1$, raw"), ("S per-label iso, dead$\\to$prior", "MLP $w{=}r$, per-label iso, dead$\\to$prior")):
+        for row, name in (("N raw", "MLP $w{=}1$ raw"), ("S per-label iso, dead$\\to$prior", "MLP $w{=}r$ pl-iso, dead$\\to$prior")):
             v = _metrics_rows["Instacart, MLP"][row]
             lines.append(f"{name} & {f3(v['map7'])} & {f3(v['prec7'])} & {f3(v['rec7'])} & {f3(v['ndcg7'])} \\\\")
     write(FIG / "tab_ptopfreq_body.tex", "\n".join(lines) + "\n")
