@@ -12,8 +12,14 @@ the *categories* of information that should not leak into a release:
 ALLOWLIST exempts the author's own public identifiers (the paper is not anonymous) and the
 third-party hosts the paper cites.
 
+--anonymous (the anonymous mirror for double-anonymous review, written by export_anonymous_mirror.py):
+the author's own identifiers are no longer allowlisted, a token list catches the name, affiliation,
+handle, ORCID, DOIs, submission ids, machine names and tool names, a second pattern catches wording
+that names another public version of the paper, and PDF files are scanned through pdftotext.
+
 Usage:
     python scripts/check_release_safety.py             # scan repo root
+    python scripts/check_release_safety.py --anonymous --root <mirror>
     python scripts/check_release_safety.py --root .    # explicit root
     python scripts/check_release_safety.py --verbose   # print every match
 
@@ -45,6 +51,7 @@ ALLOWLIST: tuple[str, ...] = (
     "0009-0004-8305-6436",  # the author's ORCID iD, printed on the paper
     "orcid.org/0009-0004-8305-6436",
     "github.com/souldrive7",
+    "@anonymous.invalid",  # the placeholder committer of the anonymous mirror (reserved TLD, not an address)
     # third-party public references cited by the paper or used by the code
     "raw.githubusercontent.com/tsoumakas",  # MULAN benchmark mirror
     "github.com/tsoumakas",  # MULAN upstream
@@ -88,20 +95,61 @@ TEXT_EXTS = {
 }
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules", ".mypy_cache"}
 
+# --anonymous: tokens that identify the author, the public release or the tools, and wording that names
+# another public version of the paper. Third-party arXiv ids ("arXiv 2411.04276") are not matched.
+ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "identity",
+        re.compile(
+            r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900"
+            r"|anthropic|claude|codex|openai|msc-thesis|alienware|expertbook|zenodo|github\.com/souldrive7",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "version_leak",
+        re.compile(
+            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary)|canonical \(arxiv\)|publications/arxiv"
+            r"|publications/full-paper|ecir revision|make_bundle\.sh|make_ecir\.sh|CITATION\.cff|\.zenodo\.json",
+            re.IGNORECASE,
+        ),
+    ),
+]
+# In --anonymous mode only third-party hosts stay allowlisted.
+ANON_ALLOWLIST: tuple[str, ...] = tuple(a for a in ALLOWLIST if not any(t in a for t in ("shiga", "0009-0004", "souldrive7")))
+
+
+ACTIVE_ALLOWLIST: tuple[str, ...] = ALLOWLIST
+ANONYMOUS = False
+
 
 def _allowlisted(matched_text: str) -> bool:
     low = matched_text.lower()
-    return any(a in low for a in ALLOWLIST)
+    return any(a in low for a in ACTIVE_ALLOWLIST)
+
+
+def _pdf_text(path: Path) -> str | None:
+    try:
+        r = subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return r.stdout if r.returncode == 0 else None
 
 
 def scan_file(path: Path) -> list[tuple[str, int, str]]:
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except (OSError, UnicodeDecodeError):
-        return []
+    if path.suffix.lower() == ".pdf":
+        text = _pdf_text(path)
+        if text is None:
+            return [("pdf", 0, "pdftotext unavailable or failed: PDF text not scanned")]
+    else:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except (OSError, UnicodeDecodeError):
+            return []
     findings: list[tuple[str, int, str]] = []
+    patterns = PATTERNS + ANON_PATTERNS if ANONYMOUS else PATTERNS
     for i, line in enumerate(text.splitlines(), start=1):
-        for name, pat in PATTERNS:
+        for name, pat in patterns:
             for m in pat.finditer(line):
                 hit = m.group(0)
                 if _allowlisted(hit):
@@ -122,7 +170,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Release-safety / PII scanner.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--anonymous", action="store_true", help="scan an anonymous mirror: identity tokens, version leaks, PDF text")
     args = parser.parse_args()
+    global ANONYMOUS, ACTIVE_ALLOWLIST
+    if args.anonymous:
+        ANONYMOUS = True
+        ACTIVE_ALLOWLIST = ANON_ALLOWLIST
     root: Path = args.root.resolve()
     if not root.is_dir():
         sys.stderr.write(f"[check_release_safety] root not found: {root}\n")
@@ -133,7 +186,7 @@ def main() -> int:
             continue
         if is_ignored(path, root):
             continue
-        if path.suffix.lower() not in TEXT_EXTS:
+        if path.suffix.lower() not in TEXT_EXTS and not (ANONYMOUS and path.suffix.lower() == ".pdf"):
             continue
         n_scanned += 1
         findings = scan_file(path)

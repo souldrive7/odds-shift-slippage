@@ -1,0 +1,407 @@
+#!/usr/bin/env python
+"""Export the anonymous mirror of this repository for double-anonymous review (ECIR 2027).
+
+The mirror is built as an ALLOWLIST: only the files named below are copied, so nothing that carries the
+author's identity, the public release history or the other paper versions can travel by omission (audit
+round 2, R3/R5). The shipped documents are then rewritten by exact, counted string replacements, the
+compiled ECIR PDFs are added, a manifest is written, and `check_release_safety.py --anonymous` scans the
+whole tree (PDF text included) for identifying tokens. Any leftover fails the export.
+
+Usage (from the repository root):
+
+    python scripts/export_anonymous_mirror.py --out <dir> [--anon-url URL] [--with-pdfs] [--no-git]
+
+--out         destination directory (must not exist, or must be a previous export of this script)
+--anon-url    the anonymous.4open.science URL, substituted for the GitHub URL where a URL is needed
+--with-pdfs   include publications/ecir/{main,supplement}.pdf (build them with make_ecir.sh first)
+--no-git      do not initialise a git repository with a single anonymous commit in <dir>
+
+Exit code 0 only when every step passed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MARKER = ".anonymous_mirror"
+GITHUB_URL = "https://github.com/souldrive7/odds-shift-slippage"
+
+# ---------------------------------------------------------------- the allowlist
+ALLOW_PREFIXES = (
+    "code/",
+    "src/",
+    "tests/",
+    "publications/shared/figures/",
+    "artifacts/results/canonical/",
+)
+ALLOW_FILES = {
+    "README.md",
+    "DATA.md",
+    "REPRODUCE.md",
+    "LICENSE",
+    "requirements.txt",
+    "pyproject.toml",
+    "publications/shared/make_tables.py",
+    "publications/shared/verify_numbers.py",
+    "publications/shared/tex2txt.py",
+    "data/PRIMARY_ARRAYS.sha256",
+    "data/instacart/SHA256SUMS_raw.txt",
+    "data/instacart/results/eda.json",
+    "docs/dead_label_survey.md",  # the implementation survey behind Supplement Table S7
+    "scripts/build_primary_arrays.py",
+    "scripts/check_result_provenance.py",
+}
+ALLOW_GLOBS = ("data/*/*/*/run_meta.json",)
+# Paths that must never appear in the mirror, whatever the allowlist says (asserted after the copy).
+NEVER = (
+    "CITATION.cff",
+    ".zenodo.json",
+    "RELEASE_CHECKLIST.md",
+    "REPORT.md",
+    "SHA256SUMS.txt",  # the repository manifest; the mirror writes its own
+    ".github/*",
+    "docs/audit_response*",
+    "docs/ecir_plan.md",
+    "docs/handoff*",
+    "publications/README.md",
+    "publications/arxiv/*",
+    "publications/full-paper/*",
+    "publications/ecir/*.tex",
+    "publications/ecir/*.py",
+    "publications/ecir/*.sh",
+    "publications/ecir/submission/*",
+    "scripts/export_*",
+    "scripts/check_release_safety.py",
+    "scripts/transfer_arrays.ps1",
+    "scripts/receive_arrays.py",
+    "scripts/pack_arrays_for_zenodo.py",
+    "tex/*",
+)
+
+# ---------------------------------------------------------------- rewrites: (file, old, new, expected count)
+EXACT: list[tuple[str, str, str, int]] = [
+    (
+        "README.md",
+        "This repository holds the code, the result files and the LaTeX source of\n\n"
+        "> **Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors**\n"
+        "> Akifumi Goto ([0009-0004-8305-6436](https://orcid.org/0009-0004-8305-6436)),\n"
+        "> Graduate School of Data Science, Shiga University, Hikone, Japan.\n"
+        "> 2026. arXiv preprint (identifier to be added).\n"
+        "> Code and results archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions; v0.4.0: [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149)).\n",
+        "This repository holds the code, the result files and the compiled PDFs of\n\n"
+        "> **Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors**\n"
+        "> Anonymous submission to ECIR 2027. The online supplement is `publications/ecir/supplement.pdf`.\n",
+        1,
+    ),
+    (
+        "README.md",
+        "| Version | Where | Format |\n|---|---|---|\n"
+        "| Canonical (arXiv) | [`publications/arxiv/`](publications/arxiv/) | acmart, 10 pages incl. references + supplement |\n"
+        "| ECIR 2027 submission | [`publications/ecir/`](publications/ecir/) | LNCS, 12 pages + references, anonymised |\n"
+        "| Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |\n\n"
+        "See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and\n"
+        "figures. The recipe is packaged as a small library:\n",
+        "The submitted PDFs are `publications/ecir/main.pdf` (12 pages + references) and\n"
+        "`publications/ecir/supplement.pdf`; every number in them is a macro of `publications/shared/figures/numbers.tex`,\n"
+        "regenerated from the result files by `publications/shared/make_tables.py`. The recipe is packaged as a small library:\n",
+        1,
+    ),
+    (
+        "README.md",
+        "code rather than from a result file: six macros, named under Verify below. `make_bundle.sh` refuses\n"
+        "to pack the arXiv upload if the number gate fails (a plain `pdflatex` run does not call the gate).\n",
+        "code rather than from a result file: six macros, named under Verify below. `publications/shared/verify_numbers.py`\n"
+        "is the gate: it regenerates the macro file and every table body and fails on any byte difference.\n",
+        1,
+    ),
+    (
+        "README.md",
+        "publications/arxiv/       main.tex, supplement.tex, make_bundle.sh -- the canonical (arXiv) version\n"
+        "publications/ecir/        main.tex, supplement.tex (+ supplement_extra.tex, the ECIR-only S8), make_ecir.sh,\n"
+        "                          make_abstract.py -- the anonymised LNCS version for ECIR 2027\n"
+        "publications/full-paper/  main.tex, supplement.tex -- the archived long version (frozen)\n"
+        "publications/shared/      figures/ (numbers.{tex,json}, every tab_*.tex, every fig*.pdf) shared by all versions\n",
+        "publications/ecir/        main.pdf, supplement.pdf -- the submitted PDFs (the LaTeX sources are not in this mirror)\n"
+        "publications/shared/      figures/ (numbers.{tex,json}, every tab_*.tex, every fig*.pdf) the PDFs are generated from\n",
+        1,
+    ),
+    (
+        "README.md",
+        "            verify_numbers.py (the number gate, run over every version)\n",
+        "            verify_numbers.py (the number gate), tex2txt.py (flattens a .tex source with the macros expanded)\n",
+        1,
+    ),
+    (
+        "README.md",
+        "docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7\n"
+        "tests/      test_oddslip.py\n"
+        "scripts/    check_release_safety.py (the scan this repository is exported through), export_anonymous_mirror.py\n"
+        "            (the allowlist export for double-anonymous review), build_primary_arrays.py, check_result_provenance.py\n",
+        "docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7\n"
+        "tests/      test_oddslip.py, test_topk_metrics.py\n"
+        "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check)\n",
+        1,
+    ),
+    (
+        "README.md",
+        "REPORT.md       a stub; that map now lives in REPRODUCE.md only\n"
+        "RELEASE_CHECKLIST.md  the pre-push checks and their expected output\n"
+        "requirements.txt      the pinned versions the result JSON is byte-identical under\n"
+        "CITATION.cff, LICENSE  citation metadata; MIT, code and documentation only\n"
+        "SHA256SUMS.txt  hash of every other file in this repository\n",
+        "requirements.txt      the pinned versions the result JSON is byte-identical under\n"
+        "LICENSE         MIT, code and documentation only\n"
+        "SHA256SUMS.txt  hash of every other file in this mirror\n",
+        1,
+    ),
+    (
+        "README.md",
+        "To rebuild the PDFs:\n\n"
+        "```bash\n"
+        "python publications/shared/verify_numbers.py                    # macro file and table bodies (all versions)\n"
+        "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)\n"
+        "cd publications/arxiv                                           # or full-paper / ecir\n"
+        "for doc in main supplement; do\n"
+        "  pdflatex $doc && bibtex $doc && pdflatex $doc && pdflatex $doc\n"
+        "done\n"
+        "```\n\n"
+        "The supplement is built too because it travels with the upload as an ancillary PDF.\n"
+        "`make_bundle.sh` runs the gate and both of those builds itself (not the figure scripts — the figure\n"
+        "PDFs are shipped), packs the arXiv upload\n"
+        "(`main.tex`, `main.bbl`, the figures and table bodies `main.tex` actually pulls in, and the compiled\n"
+        "supplement as the ancillary file `anc/supplement.pdf`), and compiles the packed copy standalone as a\n"
+        "check. The ECIR version is built by `publications/ecir/make_ecir.sh` (same gate, the freeze check against\n"
+        "the arXiv macros, the 12-page check, the anonymity checks, the submission copies).\n\n"
+        "## Citation and license\n\n"
+        "AI tools (Claude, Codex) were used for coding, language editing and manuscript review, as disclosed in the paper's\n"
+        "Acknowledgments; every analysis, number and citation was produced or verified by the author.\n\n"
+        "Every release is archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148); v0.4.0 is [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149), and v0.4.1 (the arXiv text) is [10.5281/zenodo.22721960](https://doi.org/10.5281/zenodo.22721960).\n\n"
+        "See `CITATION.cff`. Code and documentation are under the MIT license (`LICENSE`); the datasets keep\n"
+        "their own terms.\n",
+        "To regenerate the numbers and figures behind the PDFs (the LaTeX sources are not part of this mirror):\n\n"
+        "```bash\n"
+        "python publications/shared/verify_numbers.py                    # macro file and table bodies, byte for byte\n"
+        "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)\n"
+        "```\n\n"
+        "## License\n\n"
+        "Code and documentation are under the MIT license (`LICENSE`); the datasets keep their own terms.\n",
+        1,
+    ),
+    (
+        "REPRODUCE.md",
+        "It also replaces the old `REPORT.md`, which described the same mapping in a second place and drifted\n"
+        "away from this one. `REPORT.md` is now a stub pointing here, and `supplement.tex` names this file.\n",
+        "The supplement names this file as the map from each of its tables to the result file behind it.\n",
+        1,
+    ),
+    (
+        "REPRODUCE.md",
+        "cd ../arxiv                  # the canonical version; full-paper/ and ecir/ build the same way\n"
+        "pdflatex main       && bibtex main       && pdflatex main       && pdflatex main\n"
+        "pdflatex supplement && bibtex supplement && pdflatex supplement && pdflatex supplement\n"
+        "```\n\n"
+        "The class is `acmart` (`sigconf,nonacm`) and the bibliography style is `ACM-Reference-Format`, so a\n"
+        "TeX installation carrying `acmart` is required; `main.bbl` is not shipped, which is why `bibtex` is\n"
+        "not optional. `make_bundle.sh` runs the same steps for both documents and packs the arXiv upload:\n"
+        "`main.tex`, `main.bbl`, only the `figures/` files that `main.tex` actually pulls in, and the compiled\n"
+        "supplement as the ancillary file `anc/supplement.pdf`. The ECIR version (`publications/ecir/`, class `llncs`,\n"
+        "style `splncs04`) is built by `publications/ecir/make_ecir.sh`, which runs the number gate, the freeze check\n"
+        "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
+        "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
+        "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
+        "version); sections S1–S9, Tables S1–S26, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "```\n\n"
+        "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
+        "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
+        "on any byte difference.\n\n"
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S26, Fig. S1 (S8 holds\n"
+        "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin results; S9 the proofs).\n",
+        1,
+    ),
+    (
+        "REPRODUCE.md",
+        "| The MULAN dose-response summary (Table 2 of the arXiv version, Fig. 3 of the ECIR version) and Supp. Tables S11–S16 (every cell) |",
+        "| Fig. 3 of the main text (MULAN dose-response) and Supp. Tables S11–S16 (every cell) |",
+        1,
+    ),
+    (
+        "REPRODUCE.md",
+        "| The \"cal. pos.\" column of the MULAN table (arXiv version; median calibration positives per label) |",
+        "| The median calibration positives per label of the MULAN datasets (`tab_mulan_compact_body.tex`, not typeset in the submitted PDFs) |",
+        1,
+    ),
+    ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
+    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 at the first release; this submission adds", 1),
+    ("DATA.md", "(34 lines at the arXiv release; the XGBoost ladder adds ten)", "(34 lines at the first release; the XGBoost ladder adds ten)", 1),
+    ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1),
+    ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1),
+    ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1),
+    (
+        "publications/shared/verify_numbers.py",
+        ")  # every version (full-paper, arxiv, ecir, ...) shares numbers.tex",
+        ")  # every paper version shares numbers.tex (no .tex source in the anonymous mirror: the macro check is vacuous there)",
+        1,
+    ),
+]
+# Global rewrites over every shipped Markdown file: version-neutral wording (the anonymity scan catches what they miss).
+GLOBAL_MD: list[tuple[str, str]] = [
+    ("the ECIR revision", "this submission"),
+    ("ECIR revision", "this submission"),
+    ("arXiv version", "first version"),
+    ("ECIR version", "submitted version"),
+]
+# Written into the mirror as its own .gitignore (the repository's carries version-specific comments).
+GITIGNORE = "*.npz\n*.npy\n__pycache__/\n.venv/\n*.pyc\n"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def tracked_files() -> list[str]:
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
+def allowed(rel: str) -> bool:
+    if rel in ALLOW_FILES or rel.startswith(ALLOW_PREFIXES):
+        return True
+    return any(fnmatch.fnmatch(rel, g) for g in ALLOW_GLOBS)
+
+
+def never(rel: str) -> bool:
+    return any(fnmatch.fnmatch(rel, pat) for pat in NEVER)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--anon-url", default="")
+    ap.add_argument("--with-pdfs", action="store_true")
+    ap.add_argument("--no-git", action="store_true")
+    args = ap.parse_args()
+    out: Path = args.out.resolve()
+
+    # 0. a clean working tree for the shipped files (the mirror must equal a commit)
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"], check=True, capture_output=True, text=True).stdout
+    dirty_shipped = [l for l in dirty.splitlines() if allowed(l[3:].strip().strip('"'))]
+    if dirty_shipped:
+        sys.stderr.write("[export_anonymous_mirror] uncommitted changes in shipped files:\n" + "\n".join(dirty_shipped) + "\n")
+        return 1
+
+    # 1. destination
+    if out.exists():
+        if not (out / MARKER).exists():
+            sys.stderr.write(f"[export_anonymous_mirror] {out} exists and is not a previous export; refusing\n")
+            return 1
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    (out / MARKER).write_text("written by scripts/export_anonymous_mirror.py\n", encoding="utf-8")
+
+    # 2. copy the allowlist
+    files = tracked_files()
+    shipped = [f for f in files if allowed(f)]
+    for rel in shipped:
+        if never(rel):
+            sys.stderr.write(f"[export_anonymous_mirror] allowlist and NEVER overlap: {rel}\n")
+            return 1
+        dst = out / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, dst)
+    (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
+    print(f"[export_anonymous_mirror] copied {len(shipped)} of {len(files)} tracked files")
+
+    # 3. exact, counted rewrites
+    for rel, old, new, n in EXACT:
+        p = out / rel
+        s = p.read_text(encoding="utf-8")
+        c = s.count(old)
+        if c != n:
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
+            return 1
+        p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+    for old, new in GLOBAL_MD:
+        hits = 0
+        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")):  # .py: comments only
+            s = p.read_text(encoding="utf-8")
+            c = s.count(old)
+            if c:
+                hits += c
+                p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+        print(f"[export_anonymous_mirror] global rewrite {old!r}: {hits} occurrence(s)")
+    if args.anon_url:
+        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
+            s = p.read_text(encoding="utf-8")
+            if GITHUB_URL in s:
+                p.write_text(s.replace(GITHUB_URL, args.anon_url), encoding="utf-8", newline="\n")
+    print("[export_anonymous_mirror] rewrites applied")
+
+    # 4. the PDFs
+    if args.with_pdfs:
+        for name in ("main.pdf", "supplement.pdf"):
+            src = ROOT / "publications" / "ecir" / name
+            if not src.exists():
+                sys.stderr.write(f"[export_anonymous_mirror] missing {src} (run make_ecir.sh)\n")
+                return 1
+            dst = out / "publications" / "ecir" / name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+        print("[export_anonymous_mirror] PDFs added")
+
+    # 5. NEVER assertion over the output tree
+    leaked = [str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file() and never(str(p.relative_to(out)).replace("\\", "/"))]
+    if leaked:
+        sys.stderr.write("[export_anonymous_mirror] NEVER paths present:\n" + "\n".join(leaked) + "\n")
+        return 1
+
+    # 6. manifest
+    entries = sorted(p for p in out.rglob("*") if p.is_file() and p.name not in {"SHA256SUMS.txt", MARKER} and ".git" not in p.parts)
+    with (out / "SHA256SUMS.txt").open("w", encoding="utf-8", newline="\n") as f:
+        for p in entries:
+            f.write(f"{sha256(p)}  {p.relative_to(out).as_posix()}\n")
+    print(f"[export_anonymous_mirror] manifest: {len(entries)} entries")
+
+    # 7. the anonymity scan (identity tokens, version leaks, PDF text)
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_release_safety.py"), "--anonymous", "--root", str(out), "--verbose"])
+    if r.returncode != 0:
+        sys.stderr.write("[export_anonymous_mirror] anonymity scan FAILED\n")
+        return 1
+
+    # 8. references to files the mirror does not ship (a report, not a failure)
+    import re
+
+    dangling = re.compile(r"(?:docs/audit|docs/ecir_plan|docs/handoff|scripts/(?!build_primary|check_result)[A-Za-z_]+\.py|RELEASE_CHECKLIST\.md|CITATION\.cff|\.zenodo\.json|publications/README\.md|publications/(?:arxiv|full-paper)/|make_bundle\.sh|make_ecir\.sh|REPORT\.md|\.github/)")
+    for p in sorted(out.rglob("*.md")):
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            m = dangling.search(line)
+            if m:
+                print(f"[export_anonymous_mirror] note: {p.relative_to(out).as_posix()}:{i} refers to an unshipped file: {m.group(0)}")
+
+    # 9. one anonymous commit
+    if not args.no_git:
+        env = {"GIT_AUTHOR_NAME": "Anonymous", "GIT_AUTHOR_EMAIL": "anonymous@anonymous.invalid", "GIT_COMMITTER_NAME": "Anonymous", "GIT_COMMITTER_EMAIL": "anonymous@anonymous.invalid"}
+        import os
+
+        e = {**os.environ, **env}
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=out, check=True, env=e)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=out, check=True, env=e)  # keep the LF bytes of the manifest
+        subprocess.run(["git", "add", "-A"], cwd=out, check=True, env=e)
+        subprocess.run(["git", "commit", "-q", "-m", "Anonymous mirror for review"], cwd=out, check=True, env=e)
+        print("[export_anonymous_mirror] git: one anonymous commit on main")
+    print(f"[export_anonymous_mirror] OK: {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

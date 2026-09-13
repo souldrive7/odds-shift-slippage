@@ -329,3 +329,13 @@ anonymity grep over the sources and the PDF text, PDF metadata (empty Author), e
 code host, preprint or archive, copies under `publications/ecir/submission/` with SHA-256, and the EasyChair text
 fields (`make_abstract.py`). Upload the PDF only (no logs), paste `submission/abstract.txt` into the abstract field
 (it changed after the abstract registration), and record the submission's sha256 in `docs/ecir_plan.md`.
+
+The anonymous mirror is written by `python scripts/export_anonymous_mirror.py --out <dir> --with-pdfs
+[--anon-url <url>]` from a clean tree after `make_ecir.sh`: an allowlist copy (code, src, tests, the shipped
+documents with counted rewrites, `publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}`,
+the two PDFs, every `run_meta.json`, the array ledger, the result files, the dead-label survey), its own
+`SHA256SUMS.txt`, one commit by "Anonymous", and `check_release_safety.py --anonymous` over the whole tree
+(identity tokens, version leaks, PDF text). Expected last line: `[export_anonymous_mirror] OK: <dir>`. Push
+`<dir>` to a private repository, anonymise it on anonymous.4open.science, set `\anonurl`, rebuild, export
+again with `--anon-url`, force-push, and update the mirror; then, logged out, fetch `README.md` and
+`publications/ecir/supplement.pdf` from the issued URL.

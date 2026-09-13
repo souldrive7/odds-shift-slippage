@@ -70,7 +70,10 @@ before submission. Check before every upload:
 grep -rniE "goto|shiga|souldrive7|0009-0004|anthropic|claude" publications/ecir/*.tex   # expect no output
 ```
 
-The ECIR version does not cite the arXiv version (double-anonymous review).
+The ECIR version does not cite the arXiv version (double-anonymous review). The anonymous mirror that
+`\anonurl` points to is written by `scripts/export_anonymous_mirror.py` (an allowlist: never this file, the
+other versions, the release metadata or the history) and scanned by `scripts/check_release_safety.py
+--anonymous`; see `RELEASE_CHECKLIST.md`, "Before the ECIR upload".
 
 The arXiv version's Acknowledgments carry a one-sentence disclosure of AI-tool use (coding, language
 editing and manuscript review; all content verified by the author). Commit trailers that name an AI tool

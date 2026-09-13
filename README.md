@@ -219,7 +219,8 @@ data/       PRIMARY_ARRAYS.sha256; the run_meta.json of every training run under
             No source data and no prediction arrays (see DATA.md)
 docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7
 tests/      test_oddslip.py
-scripts/    check_release_safety.py, the scan this repository is exported through
+scripts/    check_release_safety.py (the scan this repository is exported through), export_anonymous_mirror.py
+            (the allowlist export for double-anonymous review), build_primary_arrays.py, check_result_provenance.py
 DATA.md         where every input comes from, what is pinned, what is not shipped
 REPRODUCE.md    each paper element -> its result file -> the command that regenerates it
 REPORT.md       a stub; that map now lives in REPRODUCE.md only
