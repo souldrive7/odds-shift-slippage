@@ -1,7 +1,7 @@
 # code/ — every number in the paper, recomputed from fixed inputs
 
-This directory produces all evidence cited in the paper. Nothing here retrains the Santander
-models: the Santander parts read fixed prediction arrays and recompute every calibrator,
+This directory produces all evidence cited in the paper. Nothing in `run_experiment.py` retrains the
+Santander models (the trainers are under `santander_train/` and `instacart_train/`): the Santander parts read fixed prediction arrays and recompute every calibrator,
 ladder entry, bootstrap interval and diagnostic from them. The MULAN, leaf and synthetic parts
 train small models from public data with fixed seeds.
 
@@ -12,7 +12,7 @@ train small models from public data with fixed seeds.
 | Santander test labels, WGBoost scorer, earlier weighted run | `uq_arrays.npz` | `Y_te` (labels), `p_te_wg` (WGBoost, direct probabilities), `p_te_br` (an earlier run of the weighted LightGBM configuration; the second row of the max_delta_step table) | SHA-256 `843c419c…` (full value in `data/PRIMARY_ARRAYS.sha256` and in every result file's `_meta.inputs`) |
 | Santander matched pair | `matched_pair/<config>/predictions.npz` | `p_te`, `p_va`, `Y_te`, `Y_va` for `weighted` (LGBM-w, the paper's weighted model) and `unweighted` (LGBM-0, the same configuration without weights), trained by one script in one session; `weighted_mds0.7`, `weighted_mds2` (`max_delta_step` variants); produced by `santander_train/train_matched_pair.py` | SHA-256 in `data/PRIMARY_ARRAYS.sha256` and every result file's `_meta.inputs` |
 | Santander earlier unweighted scorer | `predictions.npz` | `p_te_lgbm` (LightGBM one-vs-rest, no weights, 100 trees, feature/row subsampling; the robustness column LGBM-0_100) | SHA-256 `bec72a93…` |
-| Santander training counts | `data/santander_run_meta.json` | `n_train` and per-label `n_pos` of the training period (gives `w_j = n_-/n_+` and the training prevalence) | shipped |
+| Santander training counts | `data/santander/outputs_matched_pair/<config>/run_meta.json` | `n_train` and per-label `n_pos` of the training period (gives `w_j = n_-/n_+` and the training prevalence) | shipped |
 | MULAN benchmarks | fetched at run time from the public MULAN mirror | ARFF/XML for the 11 datasets of the sweep: emotions, scene, flags, yeast, birds, genbase, medical, enron, bibtex, Corel5k, delicious | content SHA-256 recorded under `fetch_provenance` in the result file |
 
 The `.npz` arrays are not in the repository. Put them in `data/` or in any
@@ -28,14 +28,14 @@ including the Instacart and MLP runs, which are 5 to 50 times slower part for pa
 python code/run_experiment.py --part santander    # artifacts/results/canonical/santander_ladder.json   (1,312 s / 22 min, 2.5M rows)
 python code/run_experiment.py --part whatif       # artifacts/results/canonical/santander_whatif.json   (7.9 s)
 python code/run_experiment.py --part bootstrap    # artifacts/results/canonical/santander_bootstrap.json (98 s, B=2000)
-python code/run_experiment.py --part mulan        # results/mulan_dose_response.json (6,840 s / 1 h 54 min, 11 datasets x 5 learners x 4 weights = 55 learner-dataset cells)
-python code/run_experiment.py --part mulan_stats  # results/mulan_cal_stats.json    (19 s, no training)
-python code/run_experiment.py --part leaf         # results/leaf_check.json         (147 s)
-python code/run_experiment.py --part synthetic    # results/synthetic_check.json    (349 s)
-python code/run_experiment.py --part deploy       # results/santander_deploy.json   (946 s / 16 min; calibrate on the validation period)
-python code/run_experiment.py --part calsize      # results/santander_calsize.json  (465 s / 7.8 min; calibration-split size sweep)
-python code/run_experiment.py --part mulan_tau    # results/mulan_tau_select.json   (3,612 s / 1 h; cross-validated tau / shared selection + bootstrap)
-python code/run_experiment.py --part dead_freq    # results/dead_label_frequency.json (labels only; the first run also scans all 11 MULAN datasets)
+python code/run_experiment.py --part mulan        # artifacts/results/canonical/mulan_dose_response.json (6,840 s / 1 h 54 min, 11 datasets x 5 learners x 4 weights = 55 learner-dataset cells)
+python code/run_experiment.py --part mulan_stats  # artifacts/results/canonical/mulan_cal_stats.json    (19 s, no training)
+python code/run_experiment.py --part leaf         # artifacts/results/canonical/leaf_check.json         (147 s)
+python code/run_experiment.py --part synthetic    # artifacts/results/canonical/synthetic_check.json    (349 s)
+python code/run_experiment.py --part deploy       # artifacts/results/canonical/santander_deploy.json   (946 s / 16 min; calibrate on the validation period)
+python code/run_experiment.py --part calsize      # artifacts/results/canonical/santander_calsize.json  (465 s / 7.8 min; calibration-split size sweep)
+python code/run_experiment.py --part mulan_tau    # artifacts/results/canonical/mulan_tau_select.json   (3,612 s / 1 h; cross-validated tau / shared selection + bootstrap)
+python code/run_experiment.py --part dead_freq    # artifacts/results/canonical/dead_label_frequency.json (labels only; the first run also scans all 11 MULAN datasets)
 # ECIR revision (new result files only; the files above are unchanged)
 python code/run_experiment.py --part metrics      # <dataset>_metrics.json   (Santander 2,083 s; also instacart, santander_mlp, instacart_mlp, santander_xgb)
 python code/run_experiment.py --dataset instacart --part ptopfreq --processed-dir <processed>   # instacart_ptopfreq.json (496 s)

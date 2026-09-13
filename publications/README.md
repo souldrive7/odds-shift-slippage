@@ -8,7 +8,7 @@ result number or undefined macro.
 | Directory | Role | Format | Length | Status |
 |---|---|---|---|---|
 | `arxiv/` | **Canonical.** The version to read, cite and submit to arXiv (cs.IR, cross-list cs.LG). | acmart `sigconf,nonacm`, two columns | 10 pages incl. references; supplement 9 pages (arXiv ancillary file) | current |
-| `ecir/` | ECIR 2027 full-paper submission: the arXiv text condensed to the LNCS limit and anonymised. | Springer `llncs` | 12 pages + references; supplement 9 pages (hosted in the anonymous mirror) | current |
+| `ecir/` | ECIR 2027 full-paper submission: the arXiv text condensed to the LNCS limit and anonymised. | Springer `llncs` | 12 pages + references; supplement 13 pages (hosted in the anonymous mirror) | current |
 | `full-paper/` | Archived long version (the pre-condensation text). Kept for diffing; not edited further. | acmart `sigconf,nonacm` | 14 pages; supplement 7 pages | frozen |
 
 ## What lives where
@@ -23,7 +23,7 @@ shared/
   figures/fig0_schematic.tex   data-free TikZ schematic (arXiv version only)
   verify_numbers.py     the number gate, run over every */main.tex and */supplement.tex
 arxiv/    main.tex supplement.tex make_bundle.sh       (bundle: arxiv_upload.tar.gz, flat paths)
-ecir/     main.tex supplement.tex derive_from_arxiv.py derive_supplement.py
+ecir/     main.tex supplement.tex supplement_extra.tex derive_from_arxiv.py derive_supplement.py make_ecir.sh make_abstract.py
 full-paper/  main.tex supplement.tex
 ```
 
@@ -45,8 +45,8 @@ cd ../arxiv   && bash make_bundle.sh                    # arXiv upload tarball, 
 The ECIR version was started from the arXiv text by `ecir/derive_from_arxiv.py` (class swap,
 anonymisation, float layout) and then hand-trimmed to 12 pages; re-running the script discards the
 hand edits, so use it only to restart. `ecir/derive_supplement.py` regenerates the anonymised
-supplement from `arxiv/supplement.tex` (it appends a proofs section, since the ECIR main text keeps
-its proofs in the supplement) and can be re-run at any time.
+supplement from `arxiv/supplement.tex` (it inlines `ecir/supplement_extra.tex` as S8 and appends the
+proofs as S9, since the ECIR main text keeps its proofs in the supplement) and can be re-run at any time.
 
 ## Diffing versions
 

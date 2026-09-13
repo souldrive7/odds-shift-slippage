@@ -77,3 +77,68 @@ body on page 12, References from 13; supplement 13 pages; no unresolved referenc
 sources and PDF text; Author field empty; every font embedded; 58 URI annotations, none de-anonymising;
 abstract 1,974 characters, 7 keywords. Codex 9 / R1 15 / R2 18 / AC 15 findings: 31 accepted, 6 refuted,
 2 deferred (counting merged duplicates once).
+
+# Audit round 2 (2026-09-13, from commit `8a31756`)
+
+Remits changed: R3 stale statements, contradictions and cross-document consistency (29 findings); R4
+independent recomputation of every new macro from the result files, `make_tables.py` not imported (530
+macros, 4 table bodies, `topk_metrics.py` against a hand computation: 0 value mismatches, 12 findings);
+R5 references, disclosure, metadata and mirror anonymity (12 findings). Every finding verified against the
+sources before any edit.
+
+## Strongest reject reason named by each reviewer
+
+| Reviewer | Reject reason | Answer |
+|---|---|---|
+| R3, R5 | The anonymous mirror as planned would de-anonymise the submission: `publications/README.md:70` spells the surname, affiliation, handle and ORCID prefix; `README.md` carries the byline, the "Canonical (arXiv)" rows and the Zenodo DOIs; the checklist scrubbed by blocklist | **Accepted.** The 10-01 checklist in `docs/ecir_plan.md` is now an allowlist (code, src, tests, the shipped documents with named line scrubs, `publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}`, the two PDFs, the 52 `run_meta.json`, the ledger, the result files; never `publications/README.md`, `docs/`, `scripts/`, `.github/`, the other paper versions, `.git`), followed by an identity grep over the whole mirror tree |
+| R4 | Two "within X" statements quote round-to-nearest values below the true gap: the MULAN refit drift is 0.00237 ("to within 0.002") and the XGBoost ceiling gap 0.002305 ("within 0.002 of the ceiling") | **Accepted.** `\nmulanMetricsMaxMapDrift` is now emitted as a ceiling at the third decimal (0.003); a new macro `\nXSplIsoPriorCeilGapUp` (0.003) replaces `\nXSplIsoPriorCeilGap` after "within". The three v0.4.1 gaps quoted after "within" (S 0.002581→0.003, IS 0.004916→0.005, IMS 0.003668→0.004) round upward, so those bounds hold as printed and their emitter is untouched |
+
+## Accepted and fixed
+
+| Source | Finding | Fix |
+|---|---|---|
+| R3 1 | "pays only for the two" (Contribution 2, Mechanism) contradicted by the XGBoost $c=5$ arm of S8, where the inversion also pays | Contribution 2: "pays only where the model realized most of the shift and saturated nothing"; Mechanism: "the two models of Fig. 2"; Fig. 2 caption: "LightGBM and MLP …; XGBoost in S8" |
+| R3 2, R5 1 | mirror scrub list (see above) | allowlist recorded; `publications/README.md` excluded |
+| R3 3, R5 11 | `run_meta.json` counts "47 (32 at the arXiv release)"; "13 of the 32 … 17 Santander" | 52 files (37 at v0.4.1: Santander 20 + 2 MLP, Instacart 13 + 2 MLP; +10 XGBoost, +2 margin, +3 twins); `label_set` in 16 of 52 (the Instacart matched-pair files incl. the twins); the 34 Santander and 2 Instacart MLP files without |
+| R3 4 | Conclusion: "two recommendation benchmarks and two boosting libraries" | "two boosting libraries (the second on Santander) and an MLP" |
+| R3 5 | "reported for every rung (S8)" while Table S19 prints the headline rungs | "for the headline rungs (S8; every rung in the result files)" |
+| R3 6 | signed differences pasted after "within" (−0.000, −0.001) | new magnitude macros `\nSmdsFiveTwinGapAbs`, `\nXSmdsFiveTwinGapAbs` (0.000, 0.001) at the three places and in the S7 caption |
+| R3 7 | S7 cap-sweep caption still says "canonical" (×3) and "level with" | ECIR derivation: "the uncapped pair of Table 1 of the main text", "that pair's", "within `\nSmdsFiveTwinGapAbs` of" |
+| R3 8 | two literal "supplementary material" left in the main text; supplement titled "Supplementary Material for:" | `\Supp{Fig.~S1}`, "online supplement (S6)"; title "Online Supplement for:" |
+| R3 9 | `tex2txt.py` and `derive_from_arxiv.py` still expand `\Supp` as "supplementary material" | both say "online supplement" |
+| R3 10 | "the best rung 0.250" invites the 0.289 objection (capped twin at $c=5$) | "and the best capped twin `\nISmdsFiveNplIsoPrior`" |
+| R3 12 | Table S21 rows "S, …" / "N, …" undefined in the caption | "S: the weighted arm ($w{=}r$), N: the unweighted one ($w{=}1$)" |
+| R3 13–26 | repository documents: "v3 does not typeset" contradiction; supplement numbering (S1–S6/S16); "no supplement table carries an interval" (Table S23 does); "Table 2" references (the ECIR main text has one table); "factor of 1.2" and "$500{,}000$" listed as hand-typed but present in neither paper; build instructions naming only the arXiv bundle; layout lists missing the new files and dataset keys; README summary (three learners, Recipe 2); "supplement 9 pages"; `derive_supplement.py` docstring (S8 → S8+S9); `data/santander_run_meta.json` (no such file); "Nothing here retrains" beside the trainers; `results/…` paths; "these two" (four files); a Limitations pointer neither paper supports | all corrected in `README.md`, `REPRODUCE.md`, `DATA.md`, `code/README.md`, `publications/README.md`, `derive_supplement.py` |
+| R4 3 | "of the pair's 0.023 residue": `\nSmarginResidueToN` is N raw − S repaired, the main text's residue is N raw − ceiling | "of the 0.023 by which the repaired stored probability trails this pair's unweighted raw score" |
+| R4 4 | Table S19 caption attaches the oracle per-label P@7 of the unweighted model (0.177) to a positives-count bound | "on Santander the oracle per-label fit of the unweighted model reaches only `\nNceilPrec`" |
+| R5 2, R5 3 | `Li2023NBRRealityCheck` annotation did not record the passages S8 uses; `Hu2020TIFUKNN` cited for a finding that is Li's | annotation extended with the verbatim definitions (Sect. 3.2.1) and the results sentence; S8 cites Li alone |
+| R5 8, R5 9 | `docs/ecir_plan.md` still said "version stays 0.4.1 until 09-26"; the EasyChair GenAI answer unrecorded | freeze/bump dated 2026-09-13; the radio-button answer and its match with the camera-ready sentence recorded |
+| R5 12 | PDF creation date in local time | `make_ecir.sh` exports `SOURCE_DATE_EPOCH` and `FORCE_SOURCE_DATE=1` |
+| R5 (last) | a tool name in a comment of the shipped `make_tables.py` | comment reworded |
+
+Offsetting cuts (no evidence removed): Fig. 2 caption pointer shortened, "of every pair" dropped from
+Limitations, the slippage definition dropped from the Conclusion (defined in Section 1).
+
+## Refuted or not adopted (with the reason)
+
+| Source | Claim | Why not |
+|---|---|---|
+| R3 11 | arm / twin / dead / cell / rung are used in the Contributions before Section 2 defines them | conventional preview; every term is defined at its first use in the body (Section 2) |
+| R3 25 | "ECIR revision" / "arXiv release" in the repository documents state that an earlier version exists | true and accurate for the repository; the mirror export rewrites them ("this submission", "first release") — recorded in the allowlist row, not changed in the repository |
+| R4 5 | the 14 / 5 better-or-worse split counts changes as small as ±0.0001 | counts are correct as defined; the mean change (0.000) is printed in the same sentence |
+| R4 6 | `\nXelkanShare` divides an all-rows numerator by a test-split loss | the v0.4.1 convention for the LightGBM macros; te/te gives the same 6% |
+| R5 (others) | metadata items already correct (Author field empty, fonts embedded, 7 keywords, abstract length) | verified, no change |
+
+## Deferred
+
+- The anonymous-mirror export script itself (`scripts/export_anonymous_mirror.py`, allowlist form) and `check_release_safety.py --anonymous`: written at the 10-01 milestone; the allowlist and scrub lines are fixed in `docs/ecir_plan.md`.
+- Paired intervals for the twin comparisons and a tuned Instacart operating point: as in round 1.
+
+## Verification after the round
+
+`make_ecir.sh` (ALLOW_PLACEHOLDER=1): numbers gate OK (2,182 macros); v0.4.1 macros 0 moved, 1,040 added;
+main 16 pages, body on page 12; supplement 13 pages, 0 occurrences of "canonical", "Supplementary Material"
+or "level with" in its text; no unresolved reference; anonymity grep empty; Author field empty; 56 URI
+annotations, none de-anonymising; abstract 1,974 characters. `pytest` 8 passed; `check_result_provenance.py`
+OK; `export_public_release.py` 226 entries; `check_release_safety.py` 0 matches. R3 29 / R4 12 / R5 12
+findings: 33 accepted (merged duplicates counted once), 5 refuted or not adopted, 2 deferred.

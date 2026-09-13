@@ -13,8 +13,10 @@ double-anonymous; the arXiv preprint may exist but is not cited.
   `v0.4.1` under `publications/shared/figures/` stays byte-identical; new macros are appended. Check:
   `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` shows 0 deletions
   (`publications/ecir/make_ecir.sh` runs it).
-- Version stays 0.4.1 until the numbers freeze (target 2026-09-26), then 0.5.0 on this branch; no tag,
-  release, Zenodo record or arXiv v2 before 2026-12-07.
+- Numbers frozen and version bumped to 0.5.0 on 2026-09-13 (all six experiments in); `date-released` in
+  CITATION.cff stays the v0.4.1 date until a v0.5.0 record exists; no tag, release, Zenodo record or arXiv v2
+  before 2026-12-07. At the v0.5.0 release: `date-released`, the v0.5.0 DOI in `identifiers`, `message` by
+  arXiv id, `preferred-citation` as the ECIR paper once its DOI exists.
 - The university GPU pod is used only after asking; nothing in this plan needs it.
 
 ## Experiments (new result files)
@@ -52,8 +54,8 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 | 09-15–18 | E1 on all four datasets, E4 twins, E5 parts, E6 part; `make_tables.py` additions; ledger and docs |
 | 09-21–25 | text integration on 12 body pages; supplement tables |
 | **09-26** | numbers freeze; version 0.5.0 |
-| 09-27–10-01 | two audit rounds (`docs/audit_response_2026-10.md`) |
-| 10-01 | anonymous mirror (separate scrubbed private repo → anonymous.4open.science); `\anonurl` set. Exclude or scrub: pyproject authors, CITATION.cff, .zenodo.json, README byline and DOIs, docs/audit_response_*.md, docs/ecir_plan.md, the .git history. Must include: REPRODUCE.md, publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}, publications/ecir/{main,supplement}.pdf, the 47 run_meta.json, data/PRIMARY_ARRAYS.sha256, artifacts/results/canonical/*.json |
+| 09-13 (done early) | two audit rounds (`docs/audit_response_ecir_2026-09.md`: round 1 Codex/R1/R2/AC, round 2 R3 stale/R4 recomputation/R5 references-mirror); a third round with fresh remits before 10-01 |
+| 10-01 | anonymous mirror (separate scrubbed private repo → anonymous.4open.science); `\anonurl` set. Build it as an ALLOWLIST, never a blocklist (audit round 2, R5): code/, src/, tests/, requirements.txt, README.md (lines 5-9 byline/ORCID/affiliation, the "Canonical (arXiv)" rows at 26 and 196, and 278-286 DOIs/CITATION/"the author" scrubbed; "arXiv" -> "first release"), DATA.md and REPRODUCE.md ("arXiv release/upload" -> "first release"), code/README.md, src/oddslip/README.md (never publications/README.md: its grep line spells the surname, affiliation, handle and ORCID prefix), publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}, publications/ecir/{main,supplement}.pdf, the 52 run_meta.json, data/PRIMARY_ARRAYS.sha256, data/instacart/SHA256SUMS_raw.txt, artifacts/results/canonical/*.json, LICENSE with "Copyright (c) 2026 The Authors". Never: pyproject.toml, CITATION.cff, .zenodo.json, docs/, RELEASE_CHECKLIST.md, scripts/, .github/, publications/{arxiv,full-paper}/, publications/ecir/*.py and make_ecir.sh, .git. Then run the identity grep (goto, akifumi, shiga, souldrive7, s6025131, 0009-0004, 10.5281, 8069900, arxiv, anthropic, claude, codex, msc-thesis) over the WHOLE mirror tree; build the PDFs with SOURCE_DATE_EPOCH so the creation date is UTC |
 | 10-02 | final `make_ecir.sh`; `submission/` frozen |
 | **10-03** | EasyChair upload (PDF only) |
 
@@ -119,5 +121,6 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   0.075 at c=0.3, 0.259 vs 0.132 at c=1, 0.289 vs 0.253 at c=5); no twin cell saturates; retrain_check: the
   canonical Instacart weighted/unweighted arrays are identical to the local ones. "The cap, not the weight" now
   holds on both datasets and both libraries.
-- EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
+- EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the then-current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; the GenAI question is a radio button ("GenAI use" chosen, no text field); it matches the camera-ready sentence (Claude and Codex as coding, language-editing and manuscript-review tools; all content by the author), which the review PDF omits. GPUs: no (all trainers are CPU-only). Abstract on EasyChair is the 09-12 text; replace it at the upload.
+- 2026-09-13 audit round 2 applied (commit after 8a31756): mirror allowlist, ceiling-formatted bounds after "within" (drift 0.003, XGBoost gap 0.003), |twin gap| macros, residue wording, S7 caption without "canonical", online-supplement wording everywhere, run_meta counts 52/37, repository documents brought current (paths, numbering, build instructions, file lists). Body still on page 12.
 - Anonymous mirror URL: (pending)

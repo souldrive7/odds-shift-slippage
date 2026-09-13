@@ -24,7 +24,7 @@ SUBS = [
     (r"\\Sm\b", "LGBM-w"),
     (r"\\Nm\b", "LGBM-0"),
     (r"\\Wm\b", "WGB"),
-    (r"\\Supp\{([^}]*)\}", r"supplementary material, \1"),
+    (r"\\Supp\{([^}]*)\}", r"online supplement, \1"),
     (r"\\[Cc]ref\{([^}]*)\}", r"[\1]"),
     (r"\\ref\{([^}]*)\}", r"[\1]"),
     (r"\\cite\{([^}]*)\}", r"[\1]"),

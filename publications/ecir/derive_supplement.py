@@ -2,8 +2,8 @@ r"""Derive the anonymous ECIR supplement from the arXiv supplement.
 
 Usage:  python derive_supplement.py        (from publications/ecir)
 Writes  supplement.tex next to this script (overwriting it). The ECIR supplement is the arXiv supplement
-with the author block anonymised, a proofs section (S8) appended -- the ECIR main text keeps its proofs
-in the supplement -- and no non-anonymous URL. Re-run after editing ../arxiv/supplement.tex.
+with the author block anonymised, the ECIR-only results (supplement_extra.tex) inlined as S8, a proofs section (S9)
+appended -- the ECIR main text keeps its proofs in the supplement -- and no non-anonymous URL. Re-run after editing ../arxiv/supplement.tex.
 """
 
 from __future__ import annotations
@@ -50,6 +50,16 @@ s = s.replace("no separable map can undo it, a per-label monotone map recovers w
 s = s.replace("and (Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes.",
               "(Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes, (Section~S8) the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin tables, and (Section~S9) the proofs.")
 s = s.replace("are omitted from Figure~3 of the main text", "are omitted from Figure~2 of the main text")  # the ECIR main text has no schematic figure
+# R3 (audit round 2): the S7 cap-sweep caption still said "canonical" and "level with"; the title says "Supplementary Material"
+for _old, _new in (
+    ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
+    ("LightGBM did not reproduce the canonical uncapped pair bit for bit", "LightGBM did not reproduce the uncapped pair of Table~1 of the main text bit for bit"),
+    ("raw against the canonical $\\nSraw$", "raw against that pair's $\\nSraw$"),
+    ("so every twin comparison uses the canonical weighted values", "so every twin comparison uses that pair's weighted values"),
+    ("level with the weighted arm's $\\nSmdsFiveplIsoPrior$", "within $\\nSmdsFiveTwinGapAbs$ of the weighted arm's $\\nSmdsFiveplIsoPrior$"),
+):
+    assert s.count(_old) == 1, _old
+    s = s.replace(_old, _new)
 EXTRA = (HERE / "supplement_extra.tex").read_text(encoding="utf-8")
 s = s.replace(marker, "\n" + EXTRA + PROOFS + marker)
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):

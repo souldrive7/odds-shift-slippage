@@ -11,7 +11,7 @@ What it changes, mechanically:
   * author block -> Anonymous; acknowledgments removed; GitHub URL -> anonymous mirror placeholder;
     the two sentences that reveal earlier work by the same author are neutralised;
   * figure*/table* -> figure/table, \columnwidth -> \textwidth, \Description dropped, wide content wrapped
-    in \resizebox; bibliography style -> splncs04; \Supp{...} -> "supplementary material (...)".
+    in \resizebox; bibliography style -> splncs04; \Supp{...} -> "online supplement, ...".
 Every result number stays a macro from ../shared/figures/numbers.tex.
 """
 
@@ -64,7 +64,7 @@ preamble = r"""\documentclass[runningheads]{llncs}
 \newcommand{\Nm}{\textsf{LGBM-0}\xspace}
 \newcommand{\mapk}{\mathrm{MAP}@K\xspace}
 \newcommand{\mapseven}{\mathrm{MAP}@7\xspace}
-\newcommand{\Supp}[1]{supplementary material, #1}  % PDF in the anonymous repository
+\newcommand{\Supp}[1]{online supplement, #1}  % PDF in the anonymous repository
 \setlength{\textfloatsep}{9pt plus 2pt minus 3pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 

@@ -1780,6 +1780,7 @@
  "XciNminusS": "+0.024~[+0.023,\\,+0.026]",
  "XciNminusSraw": "+0.674~[+0.671,\\,+0.678]",
  "XciSpriorMinusElkan": "+0.611~[+0.607,\\,+0.614]",
+ "XSplIsoPriorCeilGapUp": "0.003",
  "depXSraw": "0.133",
  "depXSplIsoPrior": "0.780",
  "depXSplIsoId": "0.650",
@@ -2171,11 +2172,13 @@
  "delRawNdcgWr": "0.003",
  "delPlIsoPriorNdcgWr": "0.554",
  "delPlIsoPriorNdcgWone": "0.554",
- "mulanMetricsMaxMapDrift": "0.002",
+ "mulanMetricsMaxMapDrift": "0.003",
  "nMulanMetricsCells": 110,
  "nMulanMetricsPairs": 55,
  "nCollapseCellsMapMetrics": 8,
  "nCollapseCellsPrecMetrics": 6,
  "nCollapseCellsRecMetrics": 5,
- "nCollapseCellsNdcgMetrics": 7
+ "nCollapseCellsNdcgMetrics": 7,
+ "SmdsFiveTwinGapAbs": "0.000",
+ "XSmdsFiveTwinGapAbs": "0.001"
 }

@@ -40,6 +40,7 @@ git -C "$ROOT" diff v0.4.1 --diff-filter=M --exit-code --stat -- publications/sh
 echo "  ok ($(git -C "$ROOT" diff v0.4.1 -- publications/shared/figures/numbers.tex | grep -c '^+\\newcommand') macro lines added)"
 
 echo "== build"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}" FORCE_SOURCE_DATE=1  # pdfTeX writes a UTC creation date
 for doc in main supplement; do
   rm -f "$doc.aux" "$doc.bbl" "$doc.blg" "$doc.out"
   pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null

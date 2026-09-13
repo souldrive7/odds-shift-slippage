@@ -46,8 +46,8 @@ Every result number in the paper and in its supplement is either a macro or a ce
 table body, both written by one script (`publications/shared/make_tables.py`) from the JSON files in
 `artifacts/results/canonical/`.
 The exceptions are few and named. Typed by hand in the `.tex` sources, and listed in `REPRODUCE.md`:
-design constants (split fractions, the CI level, hyper-parameter values), the body rows of Supplement
-Table S7, and the rounded "factor of 1.2" in the Limitations paragraph. Set by `make_tables.py` from
+design constants (split fractions, the CI level, hyper-parameter values) and the body rows of Supplement
+Table S7. Set by `make_tables.py` from
 code rather than from a result file: six macros, named under Verify below. `make_bundle.sh` refuses
 to pack the arXiv upload if the number gate fails (a plain `pdflatex` run does not call the gate).
 The sections below say, in order, what can and cannot be re-run here, how to check the paper's
@@ -143,7 +143,8 @@ then works, was unmeasured. We call the gap between the promised shift and the r
 *odds-shift slippage*.
 
 **The decomposition.** On Santander (2,538,132 test rows, 24 products) and Instacart (top-4,000
-products), each with a LightGBM one-vs-rest pair and a shared-trunk MLP pair differing only in the
+products), each with a LightGBM one-vs-rest pair and a shared-trunk MLP pair (Santander also with an XGBoost pair
+and a raw-margin arm, ECIR version) differing only in the
 weights, MAP@7 falls from 0.808 to 0.117 on Santander and from 0.131 to 0.001 on Instacart. Applying
 the ideal odds shift to the unweighted model reproduces only 23% of the Santander fall and 32% of the
 Instacart one; the rest is slippage. Where the realized shift is identifiable at all, how much of it
@@ -185,7 +186,7 @@ cells score higher with the weight than without, and the worst loses 0.146.
 calibration positives are scarce. Choosing among per-label maps, a shared map and no calibration by
 cross-validation inside the calibration split removes that harm for the default learner and still
 fails in 6 of 110 cells, where the calibration split does not predict the test file. The paper's
-recipe is five ordered steps — estimate marginals unweighted, cap the leaf step if label-specific
+recipe is five ordered steps — estimate marginals unweighted, cap the leaf step (or keep the raw margin) if label-specific
 weights are kept, calibrate on a split from the training period, send labels without calibration
 positives to their prior, and choose the calibrator by cross-validation — and the three operations
 that carry it are released as `oddslip`.
@@ -194,17 +195,18 @@ that carry it are released as `oddslip`.
 
 ```
 publications/arxiv/       main.tex, supplement.tex, make_bundle.sh -- the canonical (arXiv) version
-publications/ecir/        main.tex -- the anonymised LNCS version for ECIR 2027
+publications/ecir/        main.tex, supplement.tex (+ supplement_extra.tex, the ECIR-only S8), make_ecir.sh,
+                          make_abstract.py -- the anonymised LNCS version for ECIR 2027
 publications/full-paper/  main.tex, supplement.tex -- the archived long version (frozen)
 publications/shared/      figures/ (numbers.{tex,json}, every tab_*.tex, every fig*.pdf) shared by all versions
             make_tables.py   artifacts/results/canonical/*.json -> figures/numbers.{tex,json} and every tab_*.tex
             make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1)
             verify_numbers.py (the number gate, run over every version)
-code/       run_experiment.py (--dataset santander|instacart|santander_mlp|instacart_mlp, --part ...),
-            datasets.py, chunked.py, learners.py, leaf_check.py, mulan_io.py, mulan_dose.py,
-            synthetic_check.py, gate_check.py; every result file is produced here (code/README.md)
+code/       run_experiment.py (--dataset santander|instacart|santander_mlp|instacart_mlp|santander_xgb|santander_margin, --part ...),
+            datasets.py, chunked.py, learners.py, leaf_check.py, mulan_io.py, mulan_dose.py, topk_metrics.py,
+            capsweep_twins.py, synthetic_check.py, gate_check.py; every result file is produced here (code/README.md)
 src/oddslip/             the released library and an executed tutorial notebook
-code/santander_train/   train_matched_pair.py, io_data.py, train_models.py
+code/santander_train/   train_matched_pair.py, train_matched_pair_xgb.py, io_data.py, train_models.py
 code/instacart_train/   build_features.py, train_matched_pair.py, train_mlp_posweight.py, eda.py,
                         instacart_io.py, README.md (the next-basket formulation)
 artifacts/results/canonical/    the JSON result files the paper is generated from. The array-consuming files pin their
@@ -273,7 +275,8 @@ The supplement is built too because it travels with the upload as an ancillary P
 PDFs are shipped), packs the arXiv upload
 (`main.tex`, `main.bbl`, the figures and table bodies `main.tex` actually pulls in, and the compiled
 supplement as the ancillary file `anc/supplement.pdf`), and compiles the packed copy standalone as a
-check.
+check. The ECIR version is built by `publications/ecir/make_ecir.sh` (same gate, the freeze check against
+the arXiv macros, the 12-page check, the anonymity checks, the submission copies).
 
 ## Citation and license
 

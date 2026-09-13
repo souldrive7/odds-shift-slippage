@@ -3,10 +3,9 @@
 Every result number in the paper is either a macro in `publications/shared/figures/numbers.tex` or a cell in a
 generated table body `publications/shared/figures/tab_*.tex`. Both are written by `publications/shared/make_tables.py` from
 `artifacts/results/canonical/*.json`. The exceptions are typed by hand in the `.tex` sources: design constants (split
-fractions, hyper-parameters, the CI level, the first 500,000 rows the top-7 overlap is read over),
-listed under Fixed choices below; the body rows of Supplement Table S7, which are literal LaTeX in
-`supplement.tex` (last row of the map below, and its count macro is likewise a literal in
-`make_tables.py`); and a rounding quoted in prose, the "factor of 1.2" in Limitations. This file maps each
+fractions, hyper-parameters, the CI level), listed under Fixed choices below; and the body rows of
+Supplement Table S7, which are literal LaTeX in `supplement.tex` (last row of the map below, and its
+count macro is likewise a literal in `make_tables.py`). This file maps each
 paper element to the result file behind it, to the command that regenerates that file, to how long
 that command actually took, and to where the number surfaces in the paper.
 
@@ -74,8 +73,7 @@ narrower than "the numbers are right":
 So the gate makes it hard for the manuscript to carry a hand-typed result number *of those three
 shapes*. It is not a proof that every number in the paper comes from `artifacts/results/canonical/`: check 3 does not see
 plain integers or one-decimal numbers, and a thousands separator written the LaTeX way escapes it as
-well — `$500{,}000$` in `main.tex`, the "factor of $1.2$" in its Limitations and the "10 code bases"
-of the Table S7 caption are all hand-typed and all pass today. Nor does the gate check that a result file is correct, that a table body is current, or
+well — the "10 code bases" of the Table S7 caption is hand-typed and passes today. Nor does the gate check that a result file is correct, that a table body is current, or
 that a macro is used in the sentence it was computed for. `git diff figures/` after `make_tables.py`
 is what catches a stale table body.
 
@@ -103,7 +101,7 @@ subdirectory itself. Setting it to what `--arrays-dir` wants makes no model avai
 — the labels are read from the unweighted configuration before any rung is attempted — so nothing is
 written and no partial ladder survives. The Instacart parts additionally take
 `--labels-bundle` for the sparse label file. `data/santander/` and `data/instacart/` in this
-repository hold the `run_meta.json` of each matched-pair and MLP run (47 files; the three legacy
+repository hold the `run_meta.json` of each matched-pair and MLP run (52 files; the three legacy
 Santander scorers have none — see `DATA.md` section 3), plus `data/instacart/results/eda.json` (cited in
 Sec. 3 as the check that both boosters start from the same initial score) and
 `data/instacart/SHA256SUMS_raw.txt` — not the arrays.
@@ -121,7 +119,7 @@ slower than Santander part for part: it has 4,000 labels against 24.
 |---|---|---|---|---|
 | Fig. 1A Santander bars; Table 1 columns S / N; Sec. 3 repair ladder; Supp. Tables S1, S2, S4 | `santander_ladder.json` | `$RUN --dataset santander --part ladder $ARR` | 1,312 s (22 min) | macros `\nS…`, `\nN…`, `\nW…`, `\nNh…`, `\nSorig…`, the `\nSmds…` cap rungs, and the calibration-split statistics `\ncalPosMinAlive`, `\ncalPosMedAlive`; bodies `tab_ladder_v3_body.tex`, `tab_ladder_body.tex`, `tab_ladder_earlier_body.tex`, `tab_mds_body.tex` |
 | Fig. 1A "ideal odds shift" bar; the Sec. 3 loss decomposition and top-7 overlap | `santander_whatif.json` | `$RUN --dataset santander --part whatif $ARR` | 7.9 s | `\nwhatif…`, `\noddsShare`, `\noverlapWhatif`, `\nfracRowsChangedWhatif` |
-| Bootstrap intervals in Sec. 3; the evaluation-row denominators of Sec. 3. No supplement table carries an interval: the supplement refers to these intervals only indirectly, in the Table S3 caption, via Table 1 of the main text | `santander_bootstrap.json` | `$RUN --dataset santander --part bootstrap $ARR` | 98 s | `\nci…`, `\nboot…`, and `\nfracRowsWithPos`, `\nnEvalRows` |
+| Bootstrap intervals in Sec. 3; the evaluation-row denominators of Sec. 3. Of the supplement tables only Table S23 (ECIR version, the wide τ grid) carries intervals; the Table S3 caption refers to these ones via Table 1 of the main text, and S8 (ECIR version) quotes the paired intervals of the `*_metrics.json` and `instacart_ptopfreq.json` files | `santander_bootstrap.json` | `$RUN --dataset santander --part bootstrap $ARR` | 98 s | `\nci…`, `\nboot…`, and `\nfracRowsWithPos`, `\nnEvalRows` |
 | Supp. Table S3, deployment protocol (calibrators fitted on the validation period) | `santander_deploy.json` | `$RUN --dataset santander --part deploy $ARR` | 946 s (16 min) | `\ndep…`; body `tab_deploy_body.tex` |
 | Supp. Table S5, calibration-split size sweep | `santander_calsize.json` | `$RUN --dataset santander --part calsize $ARR` | 465 s (7.8 min) | `\ncalsize…`; body `tab_calsize_body.tex` |
 | Fig. 1B Santander points; Fig. 2 (main text) Santander points; the Sec. 3 cap sweep, its unweighted capped twins (`unweighted_mds{c}`, the control for the capped weighted arm) and the inversion's over-correction | `santander_capsweep.json` | `$RUN --dataset santander --part capsweep $ARR` for a full recompute; `python code/capsweep_twins.py --dataset santander --arrays-dir <arrays>` adds only the `unweighted_twin` blocks and the `retrain_check` to an existing file (this is how the shipped file was produced on 2026-09-12: the twins were trained on a second machine, where the canonical `unweighted`, `weighted`, `weighted_mds0.7` and `weighted_mds2` arrays were not present; LightGBM did not reproduce those four bit for bit when retrained there, so the canonical entries were kept and only the twins were added. The canonical arrays themselves were trained on the first machine and are archived with the release; `retrain_check` therefore documents run-to-run variation across two machines, not a lost artefact) | 343 s (5.7 min) for the full part; ~4 min for the twins | `\ncap…`, `\nSmds…TEtaC`, `\nSmds…bPriorMax`, `\nSmds…overMedian`, `\nSmds…Nraw`, `\nSmds…NplIsoPrior`; also writes `tab_capsweep_santander_body.tex` (Supplement S7) |
@@ -134,7 +132,7 @@ slower than Santander part for part: it has 4,000 labels against 24.
 | Instacart bootstrap intervals in Sec. 3 | `instacart_bootstrap.json` | `$RUN --dataset instacart --part bootstrap $ARR` | 1,302 s (22 min) | `\nIci…`, `\nIboot…` |
 | The Instacart deployment protocol quoted in Sec. 3 | `instacart_deploy.json` | `$RUN --dataset instacart --part deploy $ARR` | 10,316 s (2 h 52 min) | `\ndepI…`, `\nIproto…` |
 | Instacart calibration-split size sweep. Computed, but **not cited by v3**: `make_tables.py` reads only the Santander sweep, so this file backs no macro and no table body | `instacart_calsize.json` | `$RUN --dataset instacart --part calsize $ARR` | 7,740 s (2 h 9 min) | nowhere in the paper |
-| Fig. 1B Instacart points; Fig. 2 (main text) Instacart points; the Sec. 3 cap sweep | `instacart_capsweep.json` | `$RUN --dataset instacart --part capsweep $ARR` | 2,907 s (48 min) | `\nIcap…`, `\nISmds…TEtaC`, `\nISmds…bPriorMax`; also writes `tab_capsweep_instacart_body.tex`, which v3 does not typeset |
+| Fig. 1B Instacart points; Fig. 2 (main text) Instacart points; the Sec. 3 cap sweep | `instacart_capsweep.json` | `$RUN --dataset instacart --part capsweep $ARR` | 2,907 s (48 min) | `\nIcap…`, `\nISmds…TEtaC`, `\nISmds…bPriorMax`; also writes `tab_capsweep_instacart_body.tex` (Supp. Table S18) |
 | Instacart tie attribution in the contributions and Sec. 3 | `instacart_tie.json` | `$RUN --dataset instacart --part tie $ARR` | 832 s (14 min) | `\nItie…`, `\nIStie…` |
 | Instacart mean and SD over the three 90% train-row draws | `instacart_seeds.json` | `$RUN --dataset instacart --part seeds $ARR` | 1,389 s (23 min) | `\nIseed…` |
 | Table 1 columns IMS / IMN; the Instacart MLP pair of Fig. 2 (main text), the one of the four matched pairs where the analytic inversion pays (the all-product MLP two rows below meets the same two conditions and the inversion pays there too) | `instacart_mlp_ladder.json` | `$RUN --dataset instacart_mlp --part ladder $ARR` | 1,553 s (26 min) | `\nIM…`, `\nIMS…`, `\nIMN…`, `\nIMcalPosMinAlive`, `\nIMcalPosMedAlive`; body `tab_ladder_v3_body.tex` |
@@ -142,8 +140,8 @@ slower than Santander part for part: it has 4,000 labels against 24.
 | All-product Instacart MLP (49,688 labels), weighted arm, Sec. 3 | `instacart_mlp_all_ladder_wr.json` | `python code/chunked.py --config wr --part ladder --out-dir results` | 7,605 s (2 h 7 min) | `\nIMA…`, `\nIMAS…` |
 | All-product Instacart MLP, unweighted arm, Sec. 3 | `instacart_mlp_all_ladder_w1.json` | `python code/chunked.py --config w1 --part ladder --out-dir results` | 7,920 s (2 h 12 min) | `\nIMAN…` |
 | Dead-label frequency against split size, quoted under the dead-label takeover remark (Remark 2 of the main text; its label is `prop:dead`, but what prints is a remark) | `dead_label_frequency.json` | `$RUN --dataset santander --part dead_freq $ARR`, then the same with `--dataset instacart` | 3.8 s for the last (Instacart) pass over an already-populated file. The MULAN block of the shipped file covers the **8** pre-extension datasets (emotions, scene, flags, birds, yeast, genbase, enron, medical) at 5 fractions x 10 seeds, and is reused whenever `dead_label_frequency.json` already exists in `--out-dir`. Deleting the file to force a recompute now scans all 11 datasets and will *not* reproduce the shipped block. The file merges one block per dataset and `_meta.elapsed_sec` records only the run that wrote it | `\ndeadFreq…` |
-| Table 2 (MULAN dose-response) and Supp. Tables S11–S16 (every cell) | `mulan_dose_response.json` | `$RUN --part mulan` | 6,840 s (1 h 54 min) | `\nnMulan…`, `\nnDoseCells`, `\nnCollapseCells`, `\ndel…`, `\ncorel…`, `\nenron…`, `\nbibtex…`, `\nbirds…`, `\ngenbase…`, `\nflags…`, `\nmed…`; bodies `tab_mulan_compact_body.tex`, `tab_mulan_full_part1.tex` … `part6.tex` |
-| The "cal. pos." column of Table 2 (median calibration positives per label) | `mulan_cal_stats.json` | `$RUN --part mulan_stats` | 19 s | the per-dataset `\ncalPosMed<dataset>…` macros only; the calibration-positives column of `tab_mulan_compact_body.tex`. The Santander/Instacart/MLP `\ncalPosMedAlive` and `\ncalPosMinAlive` are calibration-split statistics of the corresponding `*_ladder.json`, not of this file |
+| The MULAN dose-response summary (Table 2 of the arXiv version, Fig. 3 of the ECIR version) and Supp. Tables S11–S16 (every cell) | `mulan_dose_response.json` | `$RUN --part mulan` | 6,840 s (1 h 54 min) | `\nnMulan…`, `\nnDoseCells`, `\nnCollapseCells`, `\ndel…`, `\ncorel…`, `\nenron…`, `\nbibtex…`, `\nbirds…`, `\ngenbase…`, `\nflags…`, `\nmed…`; bodies `tab_mulan_compact_body.tex`, `tab_mulan_full_part1.tex` … `part6.tex` |
+| The "cal. pos." column of the MULAN table (arXiv version; median calibration positives per label) | `mulan_cal_stats.json` | `$RUN --part mulan_stats` | 19 s | the per-dataset `\ncalPosMed<dataset>…` macros only; the calibration-positives column of `tab_mulan_compact_body.tex`. The Santander/Instacart/MLP `\ncalPosMedAlive` and `\ncalPosMinAlive` are calibration-split statistics of the corresponding `*_ladder.json`, not of this file |
 | **Supp. Table S6, the cross-validated selection rule** — the evidence for recipe step 5 and for the Sec. 4 negative result | `mulan_tau_select.json` | `$RUN --part mulan_tau` | 3,612 s (1 h 0 min) | `\ntau…`, `\n…TauSel`, `\n…CiTauZero`, `\n…CiTauSel`, `\nnHurtAfterTau`, `\nnTauSelBelowRaw`, `\nnSharedBelowRaw`; body `tab_mulan_tau_body.tex` |
 | Supp. Tables S8 and S9, leaf saturation (single-tree identity check and the LightGBM sweep) | `leaf_check.json` | `$RUN --part leaf` | 147 s (sum of the three per-dataset `elapsed_sec`; no total is recorded) | `\nleaf…`; bodies `tab_leaf_tree_body.tex`, `tab_leaf_lgbm_body.tex` |
 | Supp. Table S10, the synthetic study with known marginals | `synthetic_check.json` | `$RUN --part synthetic` | 349 s (5.8 min) | `\nsyn…`; body `tab_synthetic_body.tex` |
@@ -192,9 +190,13 @@ The class is `acmart` (`sigconf,nonacm`) and the bibliography style is `ACM-Refe
 TeX installation carrying `acmart` is required; `main.bbl` is not shipped, which is why `bibtex` is
 not optional. `make_bundle.sh` runs the same steps for both documents and packs the arXiv upload:
 `main.tex`, `main.bbl`, only the `figures/` files that `main.tex` actually pulls in, and the compiled
-supplement as the ancillary file `anc/supplement.pdf`.
+supplement as the ancillary file `anc/supplement.pdf`. The ECIR version (`publications/ecir/`, class `llncs`,
+style `splncs04`) is built by `publications/ecir/make_ecir.sh`, which runs the number gate, the freeze check
+against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources
+and the PDF text, and writes the submission copies with their SHA-256.
 
-The supplement is numbered independently of the main text: sections S1–S6, Tables S1–S16, Fig. S1.
+The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv
+version); sections S1–S9, Tables S1–S26, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).
 
 ## Fixed choices
 
@@ -213,7 +215,7 @@ rng = np.random.default_rng(42); idx = np.arange(n); rng.shuffle(idx); n_val = i
 held-out validation period and evaluates on all test rows. MULAN uses the same seed and the same
 fraction but carves the split out of the **training** rows, with a floor of 50 rows
 (`ncal = max(int(len(x_tr) * 0.3), 50)`); the models are then fitted on what remains, which is the
-`n_fit` column of Table 2.
+`n_fit` column of the MULAN table (arXiv version).
 
 **Metric.** MAP@K with K = 7, Kaggle definition: rows without positives excluded, stable argsort so
 that ties break by label index. On MULAN the depth is `min(7, L)`, so on a dataset with L at most 7
@@ -300,7 +302,7 @@ python -m pytest tests/test_oddslip.py
 ## Checking a rerun
 
 ```bash
-git diff --stat results/     # only _meta.generated_at / elapsed_sec should change
+git diff --stat artifacts/results/canonical/     # only _meta.generated_at / elapsed_sec should change
 python publications/shared/make_tables.py && git diff --stat publications/shared/figures/
 ```
 
