@@ -187,7 +187,7 @@ for p in points:
         x,
         p["share"],
         marker=p["marker"],
-        s=44,
+        s=56 if ECIR else 44,
         facecolor="none" if saturated else ORANGE,
         edgecolor=ORANGE,
         linewidths=1.2,

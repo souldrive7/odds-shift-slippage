@@ -132,7 +132,7 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     ys = [base + i for i in range(len(ROWS))]
 
     def bar(y, lo, hi, color, hatch=None, alpha=1.0, z=2):
-        b = ax1.barh(y, hi - lo, left=lo, height=BAR_H, color=color, alpha=alpha, zorder=z)
+        b = ax1.barh(y, hi - lo, left=lo, height=BAR_H, color=color, alpha=alpha, zorder=z, edgecolor=(INK if ECIR and hatch is None else None), linewidth=(0.4 if ECIR and hatch is None else 0))
         if hatch:
             b[0].set_hatch(hatch)
             b[0].set_edgecolor("white")
@@ -146,6 +146,8 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     bar(ys[2], s_raw, whatif, ORANGE, alpha=0.45)
     bar(ys[3], 0, s_raw, ORANGE)
     bar(ys[4], s_raw, inv, LIGHT_ORANGE)
+    if ECIR:  # a faint band behind the headline rung (the repair)
+        ax1.axhspan(ys[5] - 0.5, ys[5] + 0.5, color=ORANGE, alpha=0.08, lw=0, zorder=0)
     bar(ys[5], s_raw, rep, ORANGE, hatch="////")
     ax1.plot([ceil, ceil], [ys[5] - 0.45, ys[5] + 0.45], color=ORANGE, lw=1.3, zorder=4)
     # open marker: where the same per-label map takes the unweighted model (like-for-like reference)
@@ -168,8 +170,9 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
         (max(inv, s_raw), f"{inv:.3f}  returns {100 * inv_share:.0f}%"),
         (max(rep, ceil), rep_note),
     ]
-    for y, (x, text) in zip(ys, labels, strict=True):
-        ax1.text(x + 0.012, y, text, va="center", fontsize=FS["ann"], color=INK)
+    for i_row, (y, (x, text)) in enumerate(zip(ys, labels, strict=True)):
+        key = ECIR and i_row == 5  # the repair row carries the headline number
+        ax1.text(x + 0.012, y, text, va="center", fontsize=FS["ann"], color=("#9A3E00" if key else INK), fontweight=("bold" if key else "normal"))
     ax1.text(0.0, base - 1.0, title, fontsize=FS["title"], fontweight="bold", ha="left", va="center")
     if ECIR:  # reference row: popularity (train prevalence) and, on Instacart, the repeat-purchase baseline
         y_ref = ys[-1] + 1.0

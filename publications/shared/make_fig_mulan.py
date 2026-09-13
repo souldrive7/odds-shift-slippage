@@ -92,7 +92,7 @@ for ax, (lk, title) in zip(axes, learners, strict=True):
         collapsed = rawr < COLLAPSE_RATIO * raw1
         n_collapse += collapsed
         if collapsed:
-            ax.axhspan(y - 0.5, y + 0.5, color=ORANGE, alpha=0.10, lw=0, zorder=0)
+            ax.axhspan(y - 0.5, y + 0.5, color=ORANGE, alpha=(0.18 if ECIR else 0.10), lw=0, zorder=0)
         pop = v["popularity_map"]
         ax.plot([pop, pop], [y - 0.32, y + 0.32], color=GRAY, lw=1.0, zorder=1)
         ax.plot([raw1, rawr], [y, y], color=GRAY, lw=0.8, zorder=2)
@@ -108,6 +108,11 @@ for ax, (lk, title) in zip(axes, learners, strict=True):
     ax.grid(axis="x", color="#DDDDDD", lw=0.5, zorder=0)
     ax.set_axisbelow(True)
 axes[0].set_yticks(ys, ylabels, fontsize=FS["tick"])
+if ECIR:  # the datasets where the default learner collapses, in bold
+    _coll = {name for name, v in datasets if all(k in v["cells"] for k in ("lgbm_default|w=1", "lgbm_default|w=r")) and v["cells"]["lgbm_default|w=r"]["map_raw"] < COLLAPSE_RATIO * v["cells"]["lgbm_default|w=1"]["map_raw"]}
+    for lab, (name, _v) in zip(axes[0].get_yticklabels(), datasets, strict=True):
+        if name in _coll:
+            lab.set_fontweight("bold")
 axes[0].set_ylim(-0.7, n_rows - 0.3)
 for ax in axes:
     ax.tick_params(axis="y", length=0)
@@ -122,7 +127,7 @@ handles = [
     ),
     plt.Line2D([], [], ls="-", color=GRAY, lw=1.0, marker="|", ms=7, label="popularity baseline"),
     plt.matplotlib.patches.Patch(
-        facecolor=ORANGE, alpha=0.10, lw=0,
+        facecolor=ORANGE, alpha=(0.18 if ECIR else 0.10), lw=0,
         label=(f"collapse: weighted raw below\nhalf of unweighted ({n_collapse} cells)" if ECIR else f"collapse: weighted raw below half of unweighted ({n_collapse} cells)"),
     ),
 ]
