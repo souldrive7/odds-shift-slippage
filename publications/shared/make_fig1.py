@@ -96,7 +96,7 @@ plt.rcParams.update(
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
 if ECIR:
-    fig, ax1 = plt.subplots(figsize=(4.75, 0.95 + 0.92 * len(panels)))
+    fig, ax1 = plt.subplots(figsize=(4.75, 1.1 + 1.0 * len(panels)))
     fig_b, ax2 = plt.subplots(figsize=(2.2, 2.3))
 else:
     fig, (ax1, ax2) = plt.subplots(
