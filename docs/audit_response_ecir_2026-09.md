@@ -262,3 +262,28 @@ wide-grid count of changed picks (S8 keeps it); slightly shorter Fig. 1 and Fig.
 main 15 pages, body on page 12; supplement 13 pages; no unresolved reference; anonymity grep empty; fonts:
 Type 1 and TrueType only (0 Type 3); `pytest` 8 passed; provenance OK; safety scan 0 matches. Codex 10 /
 R1 18 / R2 14 / AC 15 findings: 34 accepted (duplicates counted once), 5 refuted or deferred.
+
+# Audit round 5 (2026-09-13): local models on the university pod (gpt-oss:120b, Qwen3-32B)
+
+Both models read the 12 body pages and the supplement through ollama (SSH tunnel; native API with a 48k
+context; Qwen3 needed the supplement reduced to S8/S9 and the remit repeated after the text, its 40k context
+otherwise dropped the instructions and returned summaries). Two remits each: an ECIR recommender/calibration
+reviewer and a statistics/theory reviewer. Every finding checked against the sources.
+
+| Source | Finding | Verdict |
+|---|---|---|
+| gpt-oss IR 1 | theory for precision@K, experiments in MAP@K | known and stated (Sec. 2: every optimality claim is about precision@K; ordering statements hold for any top-K metric); P@7 is in S8 and the body |
+| gpt-oss IR 2 | MLP pairs are single stochastic runs | **accepted, in progress**: seed replications 43/44 of both MLP pairs on the pod (`--device cuda`), `code/mlp_seeds.py` → `{dataset}_seeds.json` (new files) |
+| gpt-oss IR 3 | the repeat-purchase baseline is not in the primary results | done in round 4 (Table 1 row, Fig. 1 ticks, Limitations) |
+| gpt-oss IR 4 | the selection rule fails in 6 of 110 cells | stated as such; the rule is chosen on the calibration split alone and the failures are where that split does not predict the test file |
+| gpt-oss IR 5 | float32 saturation is an implementation artefact | the raw-margin arm (S8, Recipe 2) measures exactly this; the body says so |
+| gpt-oss IR 6 | only w = n−/n+ evaluated | S7 carries sqrt(r) and 10r on Santander, MULAN has four magnitudes (Sec. 4) |
+| gpt-oss theory 1 | bootstrap intervals "not in the supplement" | the intervals are macros in the body and S8 quotes them; S8 names B and the paired-row protocol. **Accepted (wording)**: S8's first interval sentence now says the rows are resampled with the trained models and calibrators fixed |
+| gpt-oss theory 2 | Lemma 1 needs w > n−/n+ | refuted: the bound ρ(w) ≥ 1 − n−/(w n+) is a lower bound and is vacuous, not false, for small w |
+| gpt-oss theory 3 | Remark 2's q̄ may be exceeded by isotonic outputs | refuted: q̄ is defined in the remark as the largest calibration block mean, which bounds every isotonic output |
+| gpt-oss theory 4 | the factor 2 needs the triangle inequality | trivial ("hence" in the statement); left as is |
+| Qwen IR 1–4, theory 1–8 | inversion "fails without saturation" (misreads the margin arm), "MLP 0.766 vs 0.786" (mixes the unweighted MLP with the Santander ceiling), "23% vs 5%" (conflates the ideal shift with the inversion), "proven condition" (the text says association), F^w_j undefined (defined in Prop. 2 itself) | refuted on reading; no change |
+
+Verdict of the round: no defect in the paper; one wording addition (bootstrap protocol in S8) and the seed
+replications, which were already planned. Local models at this size are useful as a smoke test of clarity,
+not as a substitute for the Codex/Claude rounds.

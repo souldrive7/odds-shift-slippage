@@ -75,6 +75,15 @@ def _lgbm_specs(caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0, 5.0), dose: bool 
     return _gbdt_specs("lgbm", caps, dose)
 
 
+def _tuned_specs(k: int) -> list[ModelSpec]:
+    """The tuned Instacart pair at checkpoint ``k`` rounds (ECIR revision, E7): the same result keys as the
+    60-round pair, so that every emitter of the ladder applies unchanged."""
+    return [
+        ModelSpec("S_lgbm_spw", f"weighted_t{k}", "S", None, f"LightGBM {k} rounds (checkpoint of a 600-round run), lr 0.05, 31 leaves, no subsampling, seed 42, scale_pos_weight=n_-/n_+"),
+        ModelSpec("N_lgbm_unweighted", f"unweighted_t{k}", "N", None, "same without scale_pos_weight"),
+    ]
+
+
 MLP_SPECS = [
     ModelSpec("S_mlp_posweight", "wr", "S", None, "shared-trunk MLP, BCEWithLogits pos_weight=n_-/n_+ per label"),
     ModelSpec("N_mlp_unweighted", "w1", "N", None, "same MLP with pos_weight=1"),
@@ -251,6 +260,8 @@ REGISTRY: dict[str, dict] = {
     "santander_xgb": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb", "specs": _gbdt_specs("xgb", draws=False), "learner": "xgboost", "labels": None},
     # ECIR revision: the Santander LightGBM pair retrained with raw margins stored (--save-margins); a second-machine pair
     "santander_margin": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": None},
+    # ECIR revision (E7): the Instacart pair trained to 600 rounds, read at three checkpoints of the same run
+    **{f"instacart_t{k}": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _tuned_specs(k), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"} for k in (200, 400, 600)},
 }
 
 
