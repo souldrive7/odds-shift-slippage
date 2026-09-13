@@ -110,7 +110,8 @@ EXACT: list[tuple[str, str, str, int]] = [
         "| Version | Where | Format |\n|---|---|---|\n"
         "| Canonical (arXiv) | [`publications/arxiv/`](publications/arxiv/) | acmart, 10 pages incl. references + supplement |\n"
         "| ECIR 2027 submission | [`publications/ecir/`](publications/ecir/) | LNCS, 12 pages + references, anonymised |\n"
-        "| Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |\n\n"
+        "| Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |\n"
+        "| Anonymous review mirror | exported by `scripts/export_anonymous_mirror.py` (an allowlist of this tree plus the two ECIR PDFs) | review-only; superseded by this repository after notification |\n\n"
         "See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and\n"
         "figures. The recipe is packaged as a small library:\n",
         "The submitted PDFs are `publications/ecir/main.pdf` (12 pages + references) and\n"
@@ -146,7 +147,7 @@ EXACT: list[tuple[str, str, str, int]] = [
     (
         "README.md",
         "docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7\n"
-        "tests/      test_oddslip.py\n"
+        "tests/      test_oddslip.py, test_topk_metrics.py\n"
         "scripts/    check_release_safety.py (the scan this repository is exported through), export_anonymous_mirror.py\n"
         "            (the allowlist export for double-anonymous review), build_primary_arrays.py, check_result_provenance.py\n",
         "docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7\n"
@@ -245,7 +246,7 @@ EXACT: list[tuple[str, str, str, int]] = [
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
     ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
     ("DATA.md", "(34 lines at the arXiv release; the XGBoost ladder adds ten)", "(34 lines before the XGBoost ladder added ten)", 1),
-    ("DATA.md", "They come from the author's thesis\n  pipeline", "They come from an earlier training\n  pipeline", 1),
+    ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1),
     ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
     ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),
     ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1),
