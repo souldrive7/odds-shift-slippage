@@ -68,7 +68,7 @@ if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -n 'XXXX' main.tex; then fail "t
 echo "  ok"
 
 echo "== anonymity (sources and PDF text)"
-PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|10\.48550|msc-thesis'
+PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|10\.48550|msc-thesis|reweighting-induced|slippage in one-vs-rest rankers'  # the last two: the arXiv title and its running head
 if grep -niE "$PAT" main.tex supplement.tex supplement_extra.tex; then fail "identifying token in the sources"; fi
 for doc in main supplement; do
   if pdftotext "$doc.pdf" - | grep -niE "$PAT"; then fail "identifying token in $doc.pdf"; fi
