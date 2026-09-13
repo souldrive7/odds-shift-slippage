@@ -102,7 +102,8 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "identity",
         re.compile(
             r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900"
-            r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7",
+            r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7"
+            r"|reweighting-induced|slippage in one-vs-rest rankers",  # the arXiv title and its running head
             re.IGNORECASE,
         ),
     ),
