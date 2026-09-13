@@ -53,7 +53,7 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 | 09-21–25 | text integration on 12 body pages; supplement tables |
 | **09-26** | numbers freeze; version 0.5.0 |
 | 09-27–10-01 | two audit rounds (`docs/audit_response_2026-10.md`) |
-| 10-01 | anonymous mirror (separate scrubbed private repo → anonymous.4open.science); `\anonurl` set |
+| 10-01 | anonymous mirror (separate scrubbed private repo → anonymous.4open.science); `\anonurl` set. Exclude or scrub: pyproject authors, CITATION.cff, .zenodo.json, README byline and DOIs, docs/audit_response_*.md, docs/ecir_plan.md, the .git history. Must include: REPRODUCE.md, publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}, publications/ecir/{main,supplement}.pdf, the 47 run_meta.json, data/PRIMARY_ARRAYS.sha256, artifacts/results/canonical/*.json |
 | 10-02 | final `make_ecir.sh`; `submission/` frozen |
 | **10-03** | EasyChair upload (PDF only) |
 

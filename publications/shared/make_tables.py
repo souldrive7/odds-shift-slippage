@@ -1825,6 +1825,7 @@ CI_KEYS = {
     "N_per_label_iso_prior_minus_N_raw": "ciNprior",
     "S_per_label_iso_prior_minus_popularity": "ciSpriorMinusPop",
 }
+MULAN_TAG = {"delicious": "del", "corel5k": "corel", "birds": "birds", "medical": "med", "genbase": "genbase", "enron": "enron", "bibtex": "bibtex", "flags": "flags"}
 _metrics_agree_all: list[bool] = []
 _metrics_rows: dict[str, dict] = {}  # for the compact/long table bodies: dataset label -> {row: {metric: str}}
 
@@ -2026,10 +2027,27 @@ try:
     put("nTauWideChangedFromNarrow", n_changed)
     put("nTauWideChangedBetter", n_better)
     put("nTauWideChangedWorse", n_worse)
-    put("tauWideChangedMeanGain", f"{(sum(gains) / len(gains)) if gains else 0.0:+.3f}")
+    _mg = (sum(gains) / len(gains)) if gains else 0.0
+    put("tauWideChangedMeanGain", "0.000" if abs(_mg) < 5e-4 else f"{_mg:+.3f}")  # no signed zero
     put("nTauWideSelBelowRaw", n_below_wide)
     put("nTauWideNarrowSelBelowRaw", n_below_narrow)
     put("nHurtAfterTauWide", hurt_sel_w)
+    for name, d in tw["datasets"].items():  # the wide-grid pick of the default LightGBM at w=1, per named dataset
+        c = d["cells"].get("lgbm_default|w=1")
+        tag = MULAN_TAG.get(name)
+        if c and "error" not in c and tag:
+            put(f"{tag}TauSelWide", c["choice"] if c["choice"] in ("shared", "raw") else str(c["tau_selected"]))
+    # how many cells the narrow re-pick (same OOF scores, refit learners) differs from the canonical pick
+    _canon = _try_load("mulan_tau_select.json")
+    if _canon is not None:
+        _ne = 0
+        for name, d in tw["datasets"].items():
+            for ck, c in d["cells"].items():
+                cc = _canon["datasets"].get(name, {}).get("cells", {}).get(ck)
+                if "error" in c or not cc or "error" in cc:
+                    continue
+                _ne += (c.get("choice_narrow_grid"), c.get("tau_selected_narrow_grid")) != (cc["choice"], cc["tau_selected"])
+        put("nTauWideNarrowNeCanonical", _ne)
     write(FIG / "tab_mulan_tau_wide_body.tex", "\n".join(lines) + "\n")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
@@ -2037,6 +2055,8 @@ except (FileNotFoundError, KeyError) as e:
 # ---- the XGBoost matched pair (santander_xgb_*.json): the same emitters as the LightGBM pairs, prefix X
 try:
     _xl = load("santander_xgb_ladder.json")
+    _m = _xl["_meta"]
+    put("nXnLabelsBelowClamp", sum(1 for p in _m["n_pos_train"] if p / _m["n_train"] < 1e-6))  # labels whose prevalence XGBoost's base_score clamp would raise
     emit_ladder_generic("X", "XS", "XN", _xl, "S_xgb_spw", "N_xgb_unweighted", whatif=_try_load("santander_xgb_whatif.json"), bootstrap=_try_load("santander_xgb_bootstrap.json"))
     # Table: LightGBM S/N beside XGBoost XS/XN on the same rows
     _rows = [
@@ -2114,6 +2134,12 @@ try:
             lines.append("\\midrule")
     rec = mg["recovery"]
     put("SmarginLoss", f3(rec["loss_te_p32"]))
+    _n_raw = mg["arms"]["N"]["representations"]["p32"]["raw"]["te"]["map7"]
+    _s_pl = mg["arms"]["S"]["representations"]["p32"]["per_label_iso_prior"]["te"]["map7"]
+    put("SmarginResidueToN", f3(_n_raw - _s_pl))  # the pair's own tie residue: N raw minus S repaired on the stored probability
+    _reps = mg["arms"]["S"]["representations"]
+    for rep in ("p64", "m32", "m64"):  # what the per-label map gains from the representation (Codex #2: the raw delta is a different number)
+        put(f"SmarginPlIsoGain{REP_TAG[rep]}", f"{_reps[rep]['per_label_iso_prior']['te']['map7'] - _reps['p32']['per_label_iso_prior']['te']['map7']:+.3f}")
     for rep in ("p64", "m32", "m64"):
         put(f"SmarginRecover{REP_TAG[rep]}", f"{rec['S_delta_map7_te'][rep]:+.3f}")
         sh = rec["S_share_of_pair_loss"][rep]
@@ -2159,7 +2185,6 @@ except (FileNotFoundError, KeyError) as e:
 
 # ---- MULAN cells under four metrics (mulan_metrics.json; retrained, so the MAP drift against the canonical
 # dose-response file is recorded as a macro). K = min(7, L) per dataset, so the metric keys carry that K.
-MULAN_TAG = {"delicious": "del", "corel5k": "corel", "birds": "birds", "medical": "med", "genbase": "genbase", "enron": "enron", "bibtex": "bibtex"}
 try:
     mm = load("mulan_metrics.json")
     dose = load("mulan_dose_response.json")
