@@ -141,4 +141,19 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-13 decisions (author): the tuned Instacart pair is run; the university pod is used for work not related
+  to it (MLP seed replications, Qwen/gpt-oss auditors); paper completion has priority over the EasyChair update.
+- PRE-REGISTERED (before any result exists), tuned Instacart pair (E7): `train_matched_pair.py --configs
+  unweighted_t600,weighted_t600` (same features, labels, within-user split, learning rate 0.05, 31 leaves, no
+  subsampling, seed 42; 600 rounds trained once, predictions taken at 200/400/600 rounds from the same run and
+  written as unweighted_t200 ... weighted_t600). T* = the smallest checkpoint whose validation-period raw MAP@7 of
+  the UNWEIGHTED arm is within 0.005 of the best checkpoint's; both arms are read at T* (ladder, whatif, bootstrap,
+  metrics, tie); the other checkpoints go to S8 as a curve. Success = tuned unweighted raw >= P-TopFreq (0.303 on
+  the test rows) with the weighted arm's collapse, saturation share and repair reproducing the 60-round pattern; a
+  plateau below 0.303 is reported as such (the features carry prod_cnt/prod_since; the learner does not exploit
+  them at this depth). Cost: about 0.42 s per label-round -> about 17 h per arm at 12 workers; both arms in
+  parallel on AW (12 workers each, num_threads 1). Caps at T* (c=5 twins) only if time remains.
+- Mirror source repository: https://github.com/souldrive7/oddslip-anon-src (private, one commit by "Anonymous",
+  pushed 2026-09-13 from the exporter's output). Re-export and force-push at every milestone; the author anonymises
+  it on anonymous.4open.science and clicks Update after each push.
 - Anonymous mirror URL: (pending)

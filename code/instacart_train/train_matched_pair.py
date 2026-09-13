@@ -56,6 +56,11 @@ CONFIGS: dict[str, dict] = {
     "weighted_sub0": _cfg(True, 0.0, 0.9, 0),
     "weighted_sub1": _cfg(True, 0.0, 0.9, 1),
     "weighted_sub2": _cfg(True, 0.0, 0.9, 2),
+    # Tuned pair (audit round 4, R2): the same configuration trained for 600 rounds, with predictions taken
+    # at 200, 400 and 600 rounds from the one run (num_iteration at predict time). Each checkpoint is written
+    # as its own config directory (unweighted_t200, ...), so the rederive code treats it like any other pair.
+    "unweighted_t600": {**_cfg(False), "n_trees": 600, "checkpoints": (200, 400, 600)},
+    "weighted_t600": {**_cfg(True), "n_trees": 600, "checkpoints": (200, 400, 600)},
     "unweighted_sub0": _cfg(False, 0.0, 0.9, 0),
     "unweighted_sub1": _cfg(False, 0.0, 0.9, 1),
     "unweighted_sub2": _cfg(False, 0.0, 0.9, 2),
@@ -63,6 +68,15 @@ CONFIGS: dict[str, dict] = {
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c)
 TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds"))
+TUNED_CONFIGS = tuple(c for c in CONFIGS if "checkpoints" in CONFIGS[c])
+
+
+def checkpoints_of(cname: str, cfg: dict, n_trees: int) -> list[tuple[str, int]]:
+    """(output config name, rounds) for every checkpoint of a config; one entry for ordinary configs."""
+    if "checkpoints" in cfg:
+        base = cname.split("_t")[0]
+        return [(f"{base}_t{k}", int(k)) for k in cfg["checkpoints"]]
+    return [(cname, int(n_trees))]
 
 
 def base_params(args: argparse.Namespace) -> dict:
@@ -121,8 +135,9 @@ def _fit_block(task: tuple) -> dict:
     lgb, ds, base = _G["lgb"], _G["ds"], _G["base"]
     n = _G["n_train"]
     m = len(label_cols)
-    p_va = np.empty((_G["X_va"].shape[0], m), np.float32)
-    p_te = np.empty((_G["X_te"].shape[0], m), np.float32)
+    ckpts = [k for _n, k in checkpoints_of(cname, cfg, _G["n_trees"])]
+    p_va_k = {k: np.empty((_G["X_va"].shape[0], m), np.float32) for k in ckpts}
+    p_te_k = {k: np.empty((_G["X_te"].shape[0], m), np.float32) for k in ckpts}
     n_pos = np.empty(m, np.int64)
     spw = np.empty(m, np.float64)
     fit_sec = np.empty(m, np.float64)
@@ -134,10 +149,14 @@ def _fit_block(task: tuple) -> dict:
         w = (n - npos) / max(npos, 1) if cfg["weighted"] else 1.0
         ds.set_label(y)
         bst = lgb.train(label_params(base, cfg, w), ds, num_boost_round=_G["n_trees"])
-        p_va[:, jj] = bst.predict(_G["X_va"], num_threads=base["num_threads"])
-        p_te[:, jj] = bst.predict(_G["X_te"], num_threads=base["num_threads"])
+        for k in ckpts:
+            p_va_k[k][:, jj] = bst.predict(_G["X_va"], num_iteration=k, num_threads=base["num_threads"])
+            p_te_k[k][:, jj] = bst.predict(_G["X_te"], num_iteration=k, num_threads=base["num_threads"])
         n_pos[jj], spw[jj], fit_sec[jj] = npos, w, time.time() - t0
-    atomic_savez(block_path, p_va=p_va, p_te=p_te, n_pos=n_pos, spw=spw, fit_sec=fit_sec, label_cols=np.asarray(label_cols, np.int64))
+    arrays = {"n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "label_cols": np.asarray(label_cols, np.int64)}
+    for k in ckpts:
+        arrays[f"p_va_{k}"], arrays[f"p_te_{k}"] = p_va_k[k], p_te_k[k]
+    atomic_savez(block_path, **arrays)
     return {"config": cname, "j0": int(j0), "j1": int(j1), "block_sec": round(time.time() - t_block, 1), "mean_fit_sec": round(float(fit_sec.mean()), 2)}
 
 
@@ -169,27 +188,31 @@ def fit_config_parallel(
     tasks = [(cname, cfg, j0, j1, label_cols[j0:j1], bp) for j0, j1, bp in blocks if not bp.exists()]
     log(f"[{cname}] {len(label_cols)} labels in {len(blocks)} blocks; {len(blocks) - len(tasks)} already done; n_jobs={args.n_jobs} num_threads={args.num_threads}")
     base = base_params(args)
+    n_trees = int(cfg.get("n_trees", args.n_trees))
     t0 = time.time()
     if tasks:
-        with Pool(args.n_jobs, initializer=_worker_init, initargs=(features_path, labels_path, row_mask, base, args.n_trees)) as pool:
+        with Pool(args.n_jobs, initializer=_worker_init, initargs=(features_path, labels_path, row_mask, base, n_trees)) as pool:
             for i, r in enumerate(pool.imap_unordered(_fit_block, tasks), 1):
                 log(f"  [{cname}] block {r['j0']}-{r['j1']} done ({i}/{len(tasks)}) block {r['block_sec']}s mean fit {r['mean_fit_sec']}s elapsed {time.time() - t0:.0f}s")
     wall = time.time() - t0
     m = len(label_cols)
-    p_va = p_te = None
+    ckpts = [k for _n, k in checkpoints_of(cname, cfg, n_trees)]
+    p_va = {k: None for k in ckpts}
+    p_te = {k: None for k in ckpts}
     n_pos = np.empty(m, np.int64)
     spw = np.empty(m, np.float64)
     fit_sec = np.empty(m, np.float64)
     for j0, j1, bp in blocks:
         with np.load(bp) as z:
             assert np.array_equal(z["label_cols"], label_cols[j0:j1]), f"block {bp} label mismatch"
-            if p_va is None:
-                p_va = np.empty((z["p_va"].shape[0], m), np.float32)
-                p_te = np.empty((z["p_te"].shape[0], m), np.float32)
-            p_va[:, j0:j1] = z["p_va"]
-            p_te[:, j0:j1] = z["p_te"]
+            for k in ckpts:
+                if p_va[k] is None:
+                    p_va[k] = np.empty((z[f"p_va_{k}"].shape[0], m), np.float32)
+                    p_te[k] = np.empty((z[f"p_te_{k}"].shape[0], m), np.float32)
+                p_va[k][:, j0:j1] = z[f"p_va_{k}"]
+                p_te[k][:, j0:j1] = z[f"p_te_{k}"]
             n_pos[j0:j1], spw[j0:j1], fit_sec[j0:j1] = z["n_pos"], z["spw"], z["fit_sec"]
-    return {"p_va": p_va, "p_te": p_te, "n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "wall_sec": wall, "n_blocks_fitted": len(tasks), "block_dir": block_dir}
+    return {"p_va": p_va, "p_te": p_te, "n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "wall_sec": wall, "n_blocks_fitted": len(tasks), "block_dir": block_dir, "n_trees": n_trees}
 
 
 def main() -> None:
@@ -229,10 +252,10 @@ def main() -> None:
 
     for cname in configs:
         cfg = CONFIGS[cname]
+        outs = checkpoints_of(cname, cfg, args.n_trees)
         out_dir = args.output_dir / cname
-        out_npz = out_dir / "predictions.npz"
-        if out_npz.exists():
-            log(f"[{cname}] already done ({out_npz}), skipping")
+        if all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs):
+            log(f"[{cname}] already done, skipping")
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         mask = row_mask_for(cfg, n_train_full)
@@ -241,23 +264,30 @@ def main() -> None:
         res = fit_config_parallel(cname=cname, cfg=cfg, features_path=features_path, labels_path=labels_path, label_cols=label_cols, work_dir=out_dir, args=args, row_mask=mask)
         Y_te_d = np.asarray(Y_te[:, label_cols].todense()).astype(np.int8)
         Y_va_d = np.asarray(Y_va[:, label_cols].todense()).astype(np.int8)
-        atomic_savez(out_npz, compressed=True, p_te=res["p_te"], p_va=res["p_va"], Y_te=Y_te_d, Y_va=Y_va_d)
         y_tr_pos = np.asarray((Y_tr if mask is None else Y_tr[mask])[:, label_cols].sum(0)).ravel().astype(np.int64)
         assert np.array_equal(y_tr_pos, res["n_pos"]), "n_pos from workers differs from the label bundle"
         per_label = [
             {"label": int(product_ids[c]), "n_pos": int(res["n_pos"][i]), "scale_pos_weight": float(res["spw"][i]), "fit_sec": round(float(res["fit_sec"][i]), 2)}
             for i, c in enumerate(label_cols)
         ]
-        meta = {
+        for oname, k in outs:
+          o_dir = args.output_dir / oname
+          o_dir.mkdir(parents=True, exist_ok=True)
+          out_npz = o_dir / "predictions.npz"
+          atomic_savez(out_npz, compressed=True, p_te=res["p_te"][k], p_va=res["p_va"][k], Y_te=Y_te_d, Y_va=Y_va_d)
+          meta = {
             "generated_at": datetime.now(UTC).isoformat(),
             "dataset": "instacart",
-            "config": cname,
+            "config": oname,
+            "trained_as": cname,
+            "checkpoint_rounds": int(k),
+            "trained_rounds": int(res["n_trees"]),
             "n_train": n_train,
             "n_train_full": n_train_full,
             "n_val": int(Y_va.shape[0]),
             "n_test": int(Y_te.shape[0]),
             "n_labels": int(len(label_cols)),
-            "n_trees": int(args.n_trees),
+            "n_trees": int(k),
             "learning_rate": float(args.learning_rate),
             "num_leaves": int(args.num_leaves),
             "random_state": int(args.seed),
@@ -279,8 +309,9 @@ def main() -> None:
             "total_fit_sec": round(float(res["fit_sec"].sum()), 1),
             "wall_sec": round(res["wall_sec"], 1),
             "per_label": per_label,
-        }
-        atomic_write_json(out_dir / "run_meta.json", meta)
+          }
+          atomic_write_json(o_dir / "run_meta.json", meta)
+          log(f"[{oname}] wrote {out_npz}")
         if not args.keep_blocks:
             for bp in res["block_dir"].glob("block_*.npz"):
                 bp.unlink()
@@ -288,7 +319,7 @@ def main() -> None:
                 res["block_dir"].rmdir()
             except OSError:
                 pass
-        log(f"[{cname}] wrote {out_npz} (wall {res['wall_sec']:.0f}s, fit {meta['total_fit_sec']}s)")
+        log(f"[{cname}] done (wall {res['wall_sec']:.0f}s, fit {meta['total_fit_sec']}s)")
     log("done")
 
 

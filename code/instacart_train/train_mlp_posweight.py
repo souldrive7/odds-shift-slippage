@@ -96,6 +96,9 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
 
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
+    dev = torch.device(args.device)
+    if dev.type == "cuda":
+        torch.cuda.manual_seed_all(args.seed)
     X_tr, Y_tr = data["X_tr"], data["Y_tr"]
     n, d = X_tr.shape
     L = Y_tr.shape[1]
@@ -110,8 +113,8 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
 
     net = torch.nn.Sequential(
         torch.nn.Linear(d, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, L)
-    )
-    loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w))
+    ).to(dev)
+    loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w).to(dev))
     opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     rng = np.random.default_rng(args.seed)
     bs = min(args.batch_size, n)
@@ -123,8 +126,8 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
         tot, cnt = 0.0, 0
         for b0 in range(0, n, bs):
             idx = np.sort(perm[b0 : b0 + bs])
-            xb = torch.from_numpy(dense_rows(X_tr, idx) * inv_scale)
-            yb = torch.from_numpy(dense_rows(Y_tr, idx))
+            xb = torch.from_numpy(dense_rows(X_tr, idx) * inv_scale).to(dev)
+            yb = torch.from_numpy(dense_rows(Y_tr, idx)).to(dev)
             opt.zero_grad()
             loss = loss_fn(net(xb), yb)
             loss.backward()
@@ -149,8 +152,8 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
         with torch.no_grad():
             for r0 in range(0, m, args.predict_batch):
                 r1 = min(r0 + args.predict_batch, m)
-                xb = torch.from_numpy(dense_rows(X, np.arange(r0, r1)) * inv_scale)
-                pb = torch.sigmoid(net(xb)).numpy().astype(np.float32)
+                xb = torch.from_numpy(dense_rows(X, np.arange(r0, r1)) * inv_scale).to(dev)
+                pb = torch.sigmoid(net(xb)).cpu().numpy().astype(np.float32)
                 p_top[r0:r1] = pb[:, top_pos]
                 if mm is not None:
                     mm[:, r0:r1] = pb.T
@@ -178,6 +181,7 @@ def main() -> None:
     p.add_argument("--weight-decay", type=float, default=1e-4)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=12)
+    p.add_argument("--device", type=str, default="cpu", help="cpu (the released runs) or cuda (seed replications on a GPU host)")
     p.add_argument("--max-rows", type=int, default=None, help="smoke: first rows of every split")
     p.add_argument("--n-labels", type=int, default=None, help="smoke (instacart): first k top-N products as the label set")
     p.add_argument("--no-save-all", dest="save_all", action="store_false", help="skip the all-label memmaps")
@@ -235,6 +239,7 @@ def main() -> None:
             "early_stopping": False,
             "random_state": int(args.seed),
             "threads": int(args.threads),
+            "device": str(args.device),
             "scaler": "StandardScaler(with_mean=False) fitted on the train rows",
             "split_strategy": data["split_strategy"],
             "max_rows": args.max_rows,
