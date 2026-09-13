@@ -18,7 +18,7 @@ FIG = SHARED / "figures"
 N = json.load(open(FIG / "numbers.json", encoding="utf-8"))
 
 TITLE = "オッズシフトの滑り：ラベル別クラス重みが top-K 推薦順位を崩す条件と較正による修復"
-AUTHOR = "Akifumi Goto（滋賀大学）"
+AUTHOR = "後藤 晃郁（滋賀大学）"
 CODE_URL = "https://github.com/souldrive7/odds-shift-slippage"
 
 
