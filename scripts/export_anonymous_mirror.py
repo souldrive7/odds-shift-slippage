@@ -305,7 +305,14 @@ def main() -> int:
         if not (out / MARKER).exists():
             sys.stderr.write(f"[export_anonymous_mirror] {out} exists and is not a previous export; refusing\n")
             return 1
-        shutil.rmtree(out)
+        import os
+        import stat
+
+        def _force(func, path, _exc):  # Windows: git objects are read-only
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+
+        shutil.rmtree(out, onerror=_force)
     out.mkdir(parents=True)
     (out / MARKER).write_text("written by scripts/export_anonymous_mirror.py\n", encoding="utf-8")
 
