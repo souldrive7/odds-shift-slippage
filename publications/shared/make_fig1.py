@@ -26,6 +26,10 @@ is missing is skipped with a warning; a missing cap sweep leaves panel B without
 Palette: Okabe-Ito blue (unweighted arm) / orange (weighted arm) with a neutral grey for the textbook
 what-if reference; roles are also carried by position, hatch and direct labels, never by hue alone.
 Marker shape, not hue, separates the datasets in panel B.
+
+--ecir: the LNCS variants. Panel A alone at the 12.2 cm text width (fig1a_decomposition_ecir.pdf) and
+panel B alone at half width (fig1b_budget_ecir.pdf, placed beside the inversion-regime figure), both with
+fonts of 7-8 pt at print size; the arXiv figure (7.4 in, two panels) is not rewritten.
 """
 
 from __future__ import annotations
@@ -55,6 +59,8 @@ INK = "#333333"
 SEARCH_BOUND = (
     39.9  # bisection bound of the label-free prevalence-matching shift (run_experiment.py)
 )
+ECIR = "--ecir" in sys.argv
+FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
 
 
 def _load(name):
@@ -85,11 +91,15 @@ for key, title, marker in DATASETS:
 assert panels, "santander_ladder.json and santander_whatif.json are required"
 
 plt.rcParams.update(
-    {"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
+    {"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
 )
-fig, (ax1, ax2) = plt.subplots(
-    1, 2, figsize=(7.4, 1.7 + 1.25 * len(panels)), gridspec_kw={"width_ratios": [1.5, 1.0], "wspace": 0.42}
-)
+if ECIR:
+    fig, ax1 = plt.subplots(figsize=(4.75, 0.95 + 0.82 * len(panels)))
+    fig_b, ax2 = plt.subplots(figsize=(2.2, 2.05))
+else:
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(7.4, 1.7 + 1.25 * len(panels)), gridspec_kw={"width_ratios": [1.5, 1.0], "wspace": 0.42}
+    )
 
 # ---- A: decomposition as a waterfall, one row group per dataset
 ROWS = [
@@ -157,19 +167,19 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
         (max(rep, ceil), rep_note),
     ]
     for y, (x, text) in zip(ys, labels, strict=True):
-        ax1.text(x + 0.012, y, text, va="center", fontsize=6.3, color=INK)
-    ax1.text(0.0, base - 1.0, title, fontsize=7.5, fontweight="bold", ha="left", va="center")
+        ax1.text(x + 0.012, y, text, va="center", fontsize=FS["ann"], color=INK)
+    ax1.text(0.0, base - 1.0, title, fontsize=FS["title"], fontweight="bold", ha="left", va="center")
     yticks += ys
     ylabels += ROWS
-ax1.set_yticks(yticks, ylabels, fontsize=6.5)
+ax1.set_yticks(yticks, ylabels, fontsize=FS["tick"])
 ax1.tick_params(axis="y", length=0)
 ax1.set_ylim(len(panels) * GROUP - 2.0, -1.7)
-ax1.set_xlim(0, 1.62)
+ax1.set_xlim(0, 1.78 if ECIR else 1.62)
 ax1.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
 ax1.grid(axis="x", color="#E3E3E3", lw=0.5, zorder=0)
 ax1.set_axisbelow(True)
 ax1.set_xlabel("MAP@7")
-ax1.set_title("A. Loss decomposition and repair", fontsize=8, loc="left")
+ax1.set_title("Loss decomposition and repair" if ECIR else "A. Loss decomposition and repair", fontsize=FS["title"], loc="left")
 
 # ---- B: mechanism, realized shift against the step budget
 CAPS = [0.3, 0.7, 1.0, 2.0, 5.0]
@@ -234,21 +244,21 @@ for si, (title, marker, xs, ys_, sats, at_bound) in enumerate(series):
     for x, y, s, ab in zip(xs, draw_y, sats, at_bound, strict=True):
         if ab or s >= 0.005:
             ax2.text(
-                x + dx, y, f"{100 * s:.1f}% at $1.0$", fontsize=6, ha=ha, va="center", color=INK
+                x + dx, y, f"{100 * s:.1f}% at $1.0$", fontsize=FS["small"], ha=ha, va="center", color=INK
             )
 if any(ab for _t, _m, _x, _y, _s, at_bound in series for ab in at_bound):
     ax2.scatter(
-        [], [], marker="^", s=34, color=ORANGE, label=f"at the search bound ($\\geq{SEARCH_BOUND}$)"
+        [], [], marker="^", s=34, color=ORANGE, label=(f"at the bound ($\\geq{SEARCH_BOUND}$)" if ECIR else f"at the search bound ($\\geq{SEARCH_BOUND}$)")
     )
 ax2.axvspan(len(CAPS) - 0.5, len(CAPS) + 0.6, color=GRAY, alpha=0.08, lw=0, zorder=0)
-ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=6, ha="right", va="bottom", color=GRAY)
+ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=FS["small"], ha="right", va="bottom", color=GRAY)
 ax2.set_xticks(xt, [f"{c:g}" for c in CAPS] + ["none"])
 ax2.set_xlim(-0.4, len(CAPS) + 0.6)
 ax2.set_ylim(0, ytop)
 # matplotlib is not LaTeX: an escaped underscore outside mathtext prints the backslash.
 ax2.set_xlabel("leaf-step cap $c$ (max_delta_step)")
-ax2.set_ylabel(r"largest realized shift $\max_j |b_j|$ (nat)", fontsize=7)
-ax2.set_title("B. Realized shift vs. step budget", fontsize=8, loc="left")
+ax2.set_ylabel(r"largest realized shift $\max_j |b_j|$ (nat)", fontsize=FS["ann"])
+ax2.set_title("A. Realized shift vs. step budget" if ECIR else "B. Realized shift vs. step budget", fontsize=FS["title"], loc="left")
 if series:
     ax2.legend(
         loc="upper left",
@@ -256,7 +266,7 @@ if series:
             -0.02,
             0.86,
         ),  # below the saturation annotations, above the small-cap points
-        fontsize=6.5,
+        fontsize=FS["legend"],
         frameon=False,
         handletextpad=0.3,
     )
@@ -272,7 +282,18 @@ else:
     )
 
 fig.tight_layout()
-out = HERE / "figures" / "fig1_decomposition_mechanism.pdf"
-fig.savefig(out, bbox_inches="tight")
-fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
-print("wrote", out)
+if ECIR:
+    out = HERE / "figures" / "fig1a_decomposition_ecir.pdf"
+    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
+    print("wrote", out)
+    fig_b.tight_layout()
+    out = HERE / "figures" / "fig1b_budget_ecir.pdf"
+    fig_b.savefig(out, bbox_inches="tight")
+    fig_b.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
+    print("wrote", out)
+else:
+    out = HERE / "figures" / "fig1_decomposition_mechanism.pdf"
+    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
+    print("wrote", out)

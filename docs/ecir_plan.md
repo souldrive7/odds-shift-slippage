@@ -123,4 +123,14 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   holds on both datasets and both libraries.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the then-current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; the GenAI question is a radio button ("GenAI use" chosen, no text field); it matches the camera-ready sentence (Claude and Codex as coding, language-editing and manuscript-review tools; all content by the author), which the review PDF omits. GPUs: no (all trainers are CPU-only). Abstract on EasyChair is the 09-12 text; replace it at the upload.
 - 2026-09-13 audit round 2 applied (commit after 8a31756): mirror allowlist, ceiling-formatted bounds after "within" (drift 0.003, XGBoost gap 0.003), |twin gap| macros, residue wording, S7 caption without "canonical", online-supplement wording everywhere, run_meta counts 52/37, repository documents brought current (paths, numbering, build instructions, file lists). Body still on page 12.
+- 2026-09-13 round 3 (ChatGPT zero-based audit, 77/100, + the author's legibility finding): the main-text figures were
+  rendered at 2.0-3.6 pt (arXiv two-column figures scaled to .33-.55 of the LNCS text width). New ECIR variants
+  (`make_fig*.py --ecir`, new files only): Fig. 1 = the decomposition alone at text width, Fig. 2 = step budget (A)
+  beside the inversion regime (B), Fig. 3 at text width; 6.9-7.8 pt at print size. Wording: priority claim scoped to
+  cross-label top-K under label-specific weights; Prop. 2's last sentence is about b_j, not a pointwise bound, with a
+  two-line proof sketch; "fallback decides the sign" -> "decides between dead-label takeover and repair" (3 places);
+  Contribution 3 heading names its failure cases; intervals "resample rows with the trained models fixed";
+  Instacart scope (fixed, capacity-limited learners) in Limitations and Conclusion. Offsetting cuts kept the body on
+  page 12 (main 15 pages). Open decisions for the author: a tuned Instacart pair above P-TopFreq; Qwen/gpt-oss
+  auditors on the university pod.
 - Anonymous mirror URL: (pending)

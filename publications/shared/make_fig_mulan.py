@@ -15,11 +15,15 @@ select nothing; they anchor the low-dose end of the sweep and are kept for that 
 
 Palette: Okabe-Ito blue/orange for the two arms (same roles as in Fig. 1), grey for the reference
 baseline; identity is also carried by fill and by the legend, never by hue alone.
+
+--ecir: fig3_mulan_collapse_ecir.pdf at the LNCS text width with 7 pt fonts and two-line panel titles;
+the arXiv figure is not rewritten.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -40,6 +44,15 @@ RES = next(
 BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 INK = "#333333"
 COLLAPSE_RATIO = 0.5  # same threshold as make_tables.py (nnCollapseCells)
+ECIR = "--ecir" in sys.argv
+FS = dict(base=7.5, tick=7.0, title=7.5, legend=7.0, xlabel=7.5) if ECIR else dict(base=8, tick=6.5, title=7, legend=6.5, xlabel=7.5)
+ECIR_TITLES = {
+    "lgbm_default": "LightGBM\n(default)",
+    "lgbm_strong": "LightGBM\n(regularized)",
+    "xgb": "XGBoost\n ",
+    "logreg": "Logistic\nregression",
+    "mlp_posweight": "MLP\n(pos_weight)",
+}
 
 LEARNERS = [  # key in the result file, panel title (matches the paper's naming)
     ("lgbm_default", "LightGBM (default)"),
@@ -55,11 +68,11 @@ learners = [(k, t) for k, t in LEARNERS if k in d["learners"]]
 assert learners, "no known learner in mulan_dose_response.json"
 
 plt.rcParams.update(
-    {"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
+    {"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
 )
 n_rows = len(datasets)
 fig, axes = plt.subplots(
-    1, len(learners), figsize=(7.4, 0.6 + 0.235 * n_rows), sharey=True, sharex=True
+    1, len(learners), figsize=(4.75, 0.95 + 0.165 * n_rows) if ECIR else (7.4, 0.6 + 0.235 * n_rows), sharey=True, sharex=True
 )
 axes = list(axes) if len(learners) > 1 else [axes]
 
@@ -86,43 +99,46 @@ for ax, (lk, title) in zip(axes, learners, strict=True):
         ax.scatter(
             [rep], [y], s=22, facecolor="white", edgecolor=ORANGE, linewidths=1.0, zorder=3
         )
-    ax.set_title(title, fontsize=7, loc="left", pad=4)
+    ax.set_title(ECIR_TITLES.get(lk, title) if ECIR else title, fontsize=FS["title"], loc="left", pad=4)
     ax.set_xlim(-0.02, 1.02)
     ax.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
-    ax.tick_params(axis="x", labelsize=6.5)
+    ax.tick_params(axis="x", labelsize=FS["tick"])
     ax.grid(axis="x", color="#DDDDDD", lw=0.5, zorder=0)
     ax.set_axisbelow(True)
-axes[0].set_yticks(ys, ylabels, fontsize=6.5)
+axes[0].set_yticks(ys, ylabels, fontsize=FS["tick"])
 axes[0].set_ylim(-0.7, n_rows - 0.3)
 for ax in axes:
     ax.tick_params(axis="y", length=0)
-fig.supxlabel("MAP@K on the standard test split,  $K=\\min(7,L)$", fontsize=7.5, y=0.135)
+fig.supxlabel("MAP@K on the standard test split,  $K=\\min(7,L)$", fontsize=FS["xlabel"], y=0.245 if ECIR else 0.135)
 
 handles = [
     plt.Line2D([], [], ls="", marker="o", mfc=BLUE, mec=BLUE, ms=5, label="unweighted ($w{=}1$), raw"),
     plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=5, label="weighted ($w_j{=}n_-/n_+$), raw"),
     plt.Line2D(
         [], [], ls="", marker="o", mfc="white", mec=ORANGE, ms=5.5,
-        label="weighted $+$ per-label isotonic (prior fallback)",
+        label="weighted $+$ per-label isotonic,\nprior fallback" if ECIR else "weighted $+$ per-label isotonic (prior fallback)",
     ),
     plt.Line2D([], [], ls="-", color=GRAY, lw=1.0, marker="|", ms=7, label="popularity baseline"),
     plt.matplotlib.patches.Patch(
         facecolor=ORANGE, alpha=0.10, lw=0,
-        label=f"collapse: weighted raw below half of unweighted ({n_collapse} cells)",
+        label=(f"collapse: weighted raw below\nhalf of unweighted ({n_collapse} cells)" if ECIR else f"collapse: weighted raw below half of unweighted ({n_collapse} cells)"),
     ),
 ]
 fig.legend(
     handles=handles,
     loc="lower center",
     bbox_to_anchor=(0.5, 0.0),
-    ncol=3,
-    fontsize=6.5,
+    ncol=2 if ECIR else 3,
+    fontsize=FS["legend"],
     frameon=False,
     handletextpad=0.4,
-    columnspacing=1.4,
+    columnspacing=1.4 if not ECIR else 1.0,
 )
-fig.subplots_adjust(left=0.13, right=0.99, top=0.92, bottom=0.24, wspace=0.14)
-out = HERE / "figures" / "fig3_mulan_collapse.pdf"
+if ECIR:
+    fig.subplots_adjust(left=0.2, right=0.99, top=0.89, bottom=0.37, wspace=0.16)
+else:
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.92, bottom=0.24, wspace=0.14)
+out = HERE / "figures" / ("fig3_mulan_collapse_ecir.pdf" if ECIR else "fig3_mulan_collapse.pdf")
 fig.savefig(out, bbox_inches="tight")
 fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
 print("wrote", out, f"| collapse cells shaded: {n_collapse} of {n_rows * len(learners)}")

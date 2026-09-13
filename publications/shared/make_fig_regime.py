@@ -15,6 +15,9 @@ Inputs: {santander,instacart}_capsweep.json (the capped models and the uncapped 
 {santander,instacart}_mlp_ladder.json (the MLP pairs). Models whose weighted score already exceeds
 their unweighted twin have no loss to return and are listed in the caption instead of plotted.
 Palette: Okabe-Ito subset, marker shape separates the datasets, fill separates the saturation regime.
+
+--ecir: fig2_inversion_regime_ecir.pdf, half the LNCS text width with 7-8 pt fonts and the panel letter B
+(it is placed beside the step-budget panel of make_fig1.py --ecir); the arXiv figure is not rewritten.
 """
 
 from __future__ import annotations
@@ -43,6 +46,8 @@ BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 SEARCH_BOUND = 39.9  # bisection bound of the prevalence-matching shift (run_experiment.py)
 SAT_EPS = 1e-4  # below this share of cells at exactly 1.0 we call the model unsaturated
 MIN_IDENT = 3  # a median over fewer identifiable labels than this is not a measurement
+ECIR = "--ecir" in sys.argv
+FS = dict(base=7.5, note=7.0, small=7.0, legend=7.0, title=8.0) if ECIR else dict(base=8, note=6.5, small=6.0, legend=6.5, title=8)
 
 
 def _load(name):
@@ -135,9 +140,9 @@ if not points:
     raise SystemExit(0)
 
 plt.rcParams.update(
-    {"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
+    {"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
 )
-fig, ax = plt.subplots(figsize=(3.5, 2.8))
+fig, ax = plt.subplots(figsize=(2.5, 2.25) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
 XMIN, XMAX = 0.07, 1.75
@@ -145,18 +150,22 @@ CLIP = 0.073  # a model that realized no shift at all would sit on the left edge
 ax.axhspan(-110, 0, color=GRAY, alpha=0.08, lw=0)
 ax.axhline(0, color=GRAY, lw=0.8)
 ax.axvline(1.0, color=BLUE, lw=0.8, ls=(0, (4, 3)))
-ax.text(0.97, 148, "shift fully realized", fontsize=6.5, ha="right", va="top", color=BLUE)
-ax.text(0.075, -66, "inversion makes it worse", fontsize=6.5, ha="left", va="center", color=GRAY)
-ax.text(
+ax.text(0.97, 148, "shift fully realized", fontsize=FS["note"], ha="right", va="top", color=BLUE)
+if ECIR:
+    ax.text(0.075, -104, "inversion makes it worse", fontsize=FS["note"], ha="left", va="bottom", color=GRAY)
+else:
+    ax.text(0.075, -66, "inversion makes it worse", fontsize=FS["note"], ha="left", va="center", color=GRAY)
+if not ECIR:
+  ax.text(
     0.30,
     38,
     "the inversion pays only where the shift\nwas realized AND nothing saturated",
-    fontsize=6,
+    fontsize=FS["small"],
     ha="center",
     va="bottom",
     color="#333333",
     linespacing=1.2,
-)
+  )
 
 # only the models that carry the message are labelled; the capped cluster is named once, above
 LABELLED = {
@@ -166,6 +175,9 @@ LABELLED = {
     ("Instacart", "no cap"): (-7, -4, "right"),
     ("Santander", "$c{=}0.3$"): (0, 9, "center"),
 }
+if ECIR:  # the half-width panel: the Instacart no-cap note goes below its marker, the c=5 note to the left
+    LABELLED[("Instacart", "no cap")] = (4, -10, "left")
+    LABELLED[("Santander", "no cap")] = (8, 2, "left")
 for p in points:
     saturated = p["sat"] >= SAT_EPS
     x = max(p["ratio"], CLIP)
@@ -199,7 +211,7 @@ for p in points:
         xytext=(dx, dy),
         ha=ha,
         va="bottom" if dy > 0 else "top",
-        fontsize=6,
+        fontsize=FS["small"],
         color="#333333",
     )
 
@@ -215,9 +227,14 @@ handles = [
     plt.Line2D([], [], ls="", marker="s", mfc=ORANGE, mec=ORANGE, ms=6, label="Instacart"),
     plt.Line2D([], [], ls="", marker="o", mfc="none", mec=ORANGE, ms=6, label="cells saturate"),
 ]
-ax.legend(handles=handles, loc="lower right", fontsize=6.5, frameon=False, handletextpad=0.2)
+if ECIR:  # outside, below the axes: the half-width panel has no empty corner large enough
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, -0.3), ncol=3, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=0.8, borderaxespad=0.0)
+else:
+    ax.legend(handles=handles, loc="lower right", fontsize=FS["legend"], frameon=False, handletextpad=0.2)
+if ECIR:
+    ax.set_title("B. When the inversion pays", fontsize=FS["title"], loc="left")
 fig.tight_layout()
-out = HERE / "figures" / "fig2_inversion_regime.pdf"
+out = HERE / "figures" / ("fig2_inversion_regime_ecir.pdf" if ECIR else "fig2_inversion_regime.pdf")
 fig.savefig(out, bbox_inches="tight")
 fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
 print("wrote", out, "| omitted (no loss to return):", ", ".join(dropped) or "none")

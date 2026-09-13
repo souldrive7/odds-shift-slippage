@@ -200,7 +200,8 @@ publications/ecir/        main.tex, supplement.tex (+ supplement_extra.tex, the 
 publications/full-paper/  main.tex, supplement.tex -- the archived long version (frozen)
 publications/shared/      figures/ (numbers.{tex,json}, every tab_*.tex, every fig*.pdf) shared by all versions
             make_tables.py   artifacts/results/canonical/*.json -> figures/numbers.{tex,json} and every tab_*.tex
-            make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1)
+            make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1);
+            --ecir on the first three writes the LNCS-width variants (fig*_ecir.pdf) the ECIR version uses
             verify_numbers.py (the number gate, run over every version)
 code/       run_experiment.py (--dataset santander|instacart|santander_mlp|instacart_mlp|santander_xgb|santander_margin, --part ...),
             datasets.py, chunked.py, learners.py, leaf_check.py, mulan_io.py, mulan_dose.py, topk_metrics.py,

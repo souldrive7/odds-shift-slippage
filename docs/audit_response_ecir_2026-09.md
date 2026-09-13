@@ -142,3 +142,58 @@ or "level with" in its text; no unresolved reference; anonymity grep empty; Auth
 annotations, none de-anonymising; abstract 1,974 characters. `pytest` 8 passed; `check_result_provenance.py`
 OK; `export_public_release.py` 226 entries; `check_release_safety.py` 0 matches. R3 29 / R4 12 / R5 12
 findings: 33 accepted (merged duplicates counted once), 5 refuted or not adopted, 2 deferred.
+
+# Audit round 3 (2026-09-13): the ChatGPT zero-based audit and the legibility of the figures
+
+Input: `ecir_full_zero_based_audit_2026-09-13.md` (ChatGPT; PDF sha256 `2bd7afe4…`, the round-2 build), score
+77/100, "MAJOR", strongest reject reason: every Instacart learner rung sits below the repeat-purchase baseline,
+so the collapse cannot be separated from an interaction with under-fitting. Plus the author's own finding that
+every main-text figure was unreadable. Every item was verified against the sources before any edit.
+
+## The two reject reasons
+
+| Source | Reject reason | Answer |
+|---|---|---|
+| ChatGPT | Instacart learners below P-TopFreq: the collapse may be an interaction of an under-fitted fixed model with an extreme weight; either scope the claims to fixed, capacity-limited learners or add a tuned Instacart control above P-TopFreq | **Accepted (wording now; experiment pending the author's decision).** Limitations: "the pairs test the mechanism, not the weight's cost in a tuned recommender, so the recipe is evidence about fixed, capacity-limited learners"; Conclusion: "On our benchmarks a weight that was not needed for optimization bought nothing for the ranking; where it was (the Instacart MLP), per-label calibration … recovered it" (no general prescription). A tuned Instacart pair (more rounds until the unweighted arm passes `\nIptfBestMap`, then weighted twin, caps, repair) is costed in `docs/ecir_plan.md` and waits for the author |
+| Author | Figures, tables and fonts too small to read | **Accepted.** Measured: the arXiv two-column figures (7.4 in wide, 6–8 pt fonts) were placed at .33–.55 of the LNCS text width, so their text rendered at 2.0–3.6 pt. New ECIR variants (`make_fig*.py --ecir`, new files; the arXiv figures untouched): Fig. 1 = the decomposition alone at the text width, Fig. 2 = the step budget (A) beside the inversion regime (B), Fig. 3 at the text width with two-line panel titles; 6.9–7.8 pt at print size. Table 1 is typeset at 7.7 pt (unchanged) |
+
+## Accepted and fixed
+
+| # | Finding | Verification | Fix |
+|---|---|---|---|
+| P0-2 | "the analytic inversion overshoots by at least $\ln w_j-T\eta c$" reads as a pointwise ranking bound; the proof only compares $b_j$ with $\ln w_j$ | proof S9: "the last claim compares the realized shift with the shift of Proposition 1" | Prop. 2: "the analytic correction $\ln w_j$ exceeds the prevalence-matching shift $b_j$ by at least $\ln w_j-T\eta c$ (a statement about $b_j$, not a pointwise bound on the ranking)"; a two-line proof sketch after the proposition; the S9 sentence made explicit (ECIR derivation) |
+| P0-3 | "what a finite learner does … has not been measured" is too broad beside Caplin et al. | bib annotation: Caplin measures the failure of the inversion on a binary classifier | Abstract: "has not been measured for the cross-label top-$K$ ranking such weights are used in" |
+| P1-1 | "the fallback decides the sign" (three places) contradicts Sec. 4, where the prior fallback itself hurts with scarce positives | `\nnHurtDefault` datasets hurt under the prior fallback | "decides between dead-label takeover and repair" (Contribution 3, paragraph title, Conclusion) |
+| P1-2 | "the repair that travels" beside 6 of 110 failures | as stated | Contribution 3 heading: "Per-label calibration with an explicit prior fallback, its selection rule and its failure cases" |
+| P1-3 | scope of the Instacart evidence | see above | Limitations and Conclusion scoped; the recipe lead-in shortened |
+| P1-4 | intervals are row-bootstrap conditional on the trained models; Santander rows are customer-months | as stated | Setup: "which resample rows with the trained models fixed"; Limitations: "treat Santander's customer-months as independent" |
+| P1-5 (part) | a proof sketch for Prop. 2 in the body | — | added (Sec. 2) |
+| P2-1 | figures | see above | ECIR variants |
+| P2-2 | the 50% threshold as the abstract's headline | the caption already gives the counts at 0.3/0.7/0.9 | Abstract: "benign or mildly harmful on most datasets and collapses the ranking where the labels are many (below half … in 8 of 55 cells)" |
+| boundary | "has no policy for a label without calibration positives" said of Tae and Lee | as advised | clause removed |
+
+## Refuted or not adopted (with the reason)
+
+| # | Claim | Why not |
+|---|---|---|
+| P0-1 | placeholder URL is a blocker | true and scheduled: the mirror is issued on 10-01 (the exporter exists and is tested); `make_ecir.sh` refuses the placeholder without `ALLOW_PLACEHOLDER` |
+| P1-5 (rest) | P/R/NDCG, P-TopFreq, raw margin, XGBoost, wide grid and the twins are "hidden" in S8 | each is stated with its number in the body: Contribution 3 (P@7, R@7), Sec. 3 Data (margin arm), Instacart paragraph (P-TopFreq `\nIptfBestMap`), Mechanism (Instacart twins), Three learners (XGBoost), Sec. 4 (wide grid), Limitations (metrics, P-TopFreq, best capped twin) |
+| P2-3 | H7 FAIL outside the core ids reads as post-hoc selection | H7 was added together with the core ids in the same commit (c95965d, v3 release) as a diagnostic; its failure (the unweighted Instacart model moves by 0.119 under the calibrator) is what Sec. 3 reports as a finding; recorded in `REPRODUCE.md`, nothing removed |
+| P1-4 (part) | customer-cluster bootstrap | the prediction arrays carry no customer id; would need a re-export of the arrays; the assumption is stated instead |
+| C8/C9/C11 | claim matrix | C8 removed, C9 and C11 scoped (above); C1–C7, C10 as stated |
+
+## Offsetting cuts (no evidence removed)
+
+The figure change costs about 0.55 page. Cut: the Intro sentence duplicated in Related Work (Patel, Ullah); the
+abstract's recipe list, the deployment-protocol parenthetical and the MLP share; the second "two regimes"
+paragraph after Cor. 2; caption text the figures carry (row labels, axis labels); the Sec. 2 paragraph after the
+lemma, Cor. 2's restatement of the lemma, the Remark's framing sentence; "as \cref{tab:ladder}'s shape",
+"(\cref{lem:leaf} gives its single-tree limit)", the enron clause, the Santander-MLP shift count; the boundary
+restatements in Related Work (cost-sensitive list, "Elkan already notes", Sato); Recipe and Limitations lead-ins;
+the Conclusion's opening sentence (the abstract's first sentence).
+
+## Verification after the round
+
+`make_ecir.sh` (ALLOW_PLACEHOLDER=1): numbers gate OK; v0.4.1 macros 0 moved; main 15 pages, body on page 12,
+References from page 13; supplement 13 pages; no unresolved reference; anonymity grep empty; fonts embedded;
+figure text 6.9–7.8 pt at print size (pymupdf span sizes on pages 5, 8 and 10; before: 2.0–3.6 pt).

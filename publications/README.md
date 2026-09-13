@@ -20,6 +20,9 @@ shared/
   make_fig_regime.py    figures/fig2_inversion_regime.pdf          (when the inversion pays)
   make_fig_mulan.py     figures/fig3_mulan_collapse.pdf            (11 MULAN datasets x 5 learners)
   make_fig2.py          figures/fig2_shift_vs_lnw.pdf              (supplement Fig. S1)
+  --ecir                on make_fig1/make_fig_regime/make_fig_mulan: the LNCS-width variants with 7-8 pt fonts,
+                        figures/fig1a_decomposition_ecir.pdf, fig1b_budget_ecir.pdf, fig2_inversion_regime_ecir.pdf,
+                        fig3_mulan_collapse_ecir.pdf (ECIR Fig. 1, Fig. 2A, Fig. 2B, Fig. 3); the arXiv files are untouched
   figures/fig0_schematic.tex   data-free TikZ schematic (arXiv version only)
   verify_numbers.py     the number gate, run over every */main.tex and */supplement.tex
 arxiv/    main.tex supplement.tex make_bundle.sh       (bundle: arxiv_upload.tar.gz, flat paths)
@@ -37,6 +40,7 @@ The bibliography is `../../tex/bibliography/references.bib` for all versions.
 ```bash
 python publications/shared/verify_numbers.py          # regenerates numbers/tables, then checks every version
 cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig_mulan.py && python make_fig2.py
+cd publications/shared && python make_fig1.py --ecir && python make_fig_regime.py --ecir && python make_fig_mulan.py --ecir   # ECIR variants
 cd ../arxiv   && pdflatex main && bibtex main && pdflatex main && pdflatex main    # same for supplement
 cd ../ecir    && pdflatex main && bibtex main && pdflatex main && pdflatex main
 cd ../arxiv   && bash make_bundle.sh                    # arXiv upload tarball, compiled standalone as a check
