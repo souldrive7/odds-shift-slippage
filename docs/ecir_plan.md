@@ -133,4 +133,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Instacart scope (fixed, capacity-limited learners) in Limitations and Conclusion. Offsetting cuts kept the body on
   page 12 (main 15 pages). Open decisions for the author: a tuned Instacart pair above P-TopFreq; Qwen/gpt-oss
   auditors on the university pod.
+- 2026-09-13 round 4 (Codex + R1 consistency + R2 IR reviewer + AC compliance/mirror): the body text had been set in
+  bitmap Type 3 fonts ([T1]{fontenc} without cm-super) -> cm-super installed, make_ecir.sh now fails on Type 3 text
+  fonts; the Conclusion no longer extends the "minor part" claim to the MLP pairs (98%/113%); paired row-bootstrap
+  intervals for every capped twin (code/twins_bootstrap.py, three new result files, Supp. Table S27: Santander twin
+  ahead at c=0.3/0.7/1/2, tie at 5; Instacart 3 of 3 ahead; XGBoost 2 of 3, tie at 5); RQ1-RQ3, the recommender
+  bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
+  repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
+  Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
 - Anonymous mirror URL: (pending)

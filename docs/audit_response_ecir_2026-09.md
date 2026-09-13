@@ -197,3 +197,68 @@ the Conclusion's opening sentence (the abstract's first sentence).
 `make_ecir.sh` (ALLOW_PLACEHOLDER=1): numbers gate OK; v0.4.1 macros 0 moved; main 15 pages, body on page 12,
 References from page 13; supplement 13 pages; no unresolved reference; anonymity grep empty; fonts embedded;
 figure text 6.9–7.8 pt at print size (pymupdf span sizes on pages 5, 8 and 10; before: 2.0–3.6 pt).
+
+# Audit round 4 (2026-09-13, from commit `13477bc`): whole paper after the cuts, IR reviewer, compliance
+
+Reviewers: Codex (`codex exec -s read-only`, remit: consistency after the cuts, figures vs text, theory vs S9,
+abstract/contributions/conclusion support; 10 findings), R1 (the same remit as a Claude agent; 18), R2 (a
+senior recsys/calibration reviewer: what separates the paper from a clear accept; 14), AC (compliance,
+anonymity, the mirror as a first-time visitor sees it, the GitHub face; 15). Every finding verified before
+any edit.
+
+## Strongest reject reason named by each reviewer
+
+| Reviewer | Reject reason | Answer |
+|---|---|---|
+| Codex, R1 | The Conclusion says the odds shift is the minor part of the loss "on … an MLP", while Sec. 3 gives the MLP pairs' odds share as `\nModdsShare`% and `\nIModdsShare`% (the round-3 rewrite dropped the "for the boosted pairs" qualifier) | **Accepted.** Conclusion: "On two recommendation benchmarks and two boosting libraries … the textbook odds shift is the minor part …; the MLP pairs realize the shift (98% and 113% of their loss) and the inversion pays where nothing saturated" |
+| R2 | The Instacart evidence is scoped away ("fixed, capacity-limited learners") instead of defended, so an ECIR reviewer keeps the paper at weak accept | **Accepted.** Limitations now argues from the paper's own controls: the strong Santander learner (`\nNraw` against popularity `\npopMAP`) still collapses to `\nSraw` with `\nSsatOne`% of cells at 1.0; the capped Instacart twins are better fitted (`\nISmdsFiveNraw` raw at c=5, `\nIptfTwinGap` below the repeat-purchase baseline) and still lead the calibrated capped weighted arms; Lemma 1 predicts that a better-fitted uncapped weighted arm saturates more. The baseline is now visible up front: a repeat-purchase row in Table 1 (new body `tab_ladder_ecir_body.tex`) and grey reference ticks in Fig. 1. The tuned Instacart pair (R2 #3) is costed and waits for the author |
+| AC | The body text was set in 600-dpi bitmap (Type 3 PK) fonts: `[T1]{fontenc}` without `cm-super`; and the theory rests on proofs behind a placeholder URL | **Accepted.** `cm-super` installed (MiKTeX); `pdffonts` now lists Type 1 and TrueType only (0 Type 3); `make_ecir.sh` fails on any non-figure Type 3 font. Sec. 2: "Proof sketches are given in place; the derivations are in the online supplement …, and every headline number is in the body"; Lemma 1 carries its one-line argument, Prop. 2 its two-line sketch; NDCG@7 for the headline rung is in Sec. 3; the abstract says "We prove (sketches in the text, derivations in the online supplement)" |
+
+## Accepted and fixed
+
+| Source | Finding | Fix |
+|---|---|---|
+| Codex 2 | Lemma 1 "tie near one and lose their order across those leaves" is stronger than its proof (leaf values are ordered by n₊/n₋; the order is lost only after rounding) | "sit within ε of one, and their order across those leaves is carried by differences smaller than ε" |
+| Codex 3 | Cor. 2 asserted float32 rounding and "order only by label index", which S9 does not prove | Cor. 2 ends at the cap condition; the representation statement moved to the prose after it ("cells within ε of one round to the same stored single-precision value, and a separable map … can then distinguish them only through its label-specific outputs g_j(1)") |
+| Codex 4, R1 3 | "Filled markers: no cell at exactly 1.0" while the script uses a 10⁻⁴ tolerance (Instacart MLP: 9·10⁻⁷) | "fewer than 10⁻⁴ of cells at exactly 1.0 (none for the boosters)" |
+| Codex 5 | Contribution 1's two-way split of slippage omitted the fitted-map-to-ceiling gap | "the part below the in-sample per-label ceiling, which a monotone map fitted on calibration data recovers to within `\nSplIsoPriorCeilGap` on Santander, and a residue above that ceiling" |
+| Codex 6, R2 11 | twin comparisons carried point values only ("matches or beats", "bought nothing") | **new numbers (new files only):** `code/twins_bootstrap.py` → `{santander,instacart,santander_xgb}_capsweep_twins_bootstrap.json`: paired row bootstrap (B=2000, seed 42, the protocol of `part_bootstrap`) of twin − weighted at every cap, raw and after the per-label calibrator; arrays pinned and identical to the cap-sweep hashes; point values reproduce the cap-sweep entries. Santander: the twin leads with intervals above zero at c=0.3/0.7/1/2 and ties at c=5 (`\nSmdsFiveciTwinPlIso`); Instacart: 3 of 3 above zero; XGBoost: 2 of 3, tie at c=5. Macros `{S,IS,XS}mds{Cap}ciTwin{PlIso,Raw}`, `n{tag}capTwinCi`, `n{tag}capTwinCiExclZero`; Table S27 (`tab_capsweep_twins_ci_body.tex`); Contribution 2, Mechanism, Conclusion and S8 quote them |
+| R1 2 | Fig. 2 caption gave the wrong reason for omitting the Santander MLP | "whose shift is identified on `\nMSnIdentShift` of `\nnLabels` labels" |
+| R1 4 | saturation shares printed at two precisions inside Fig. 2 | one decimal in panel B (ECIR mode) |
+| R1 5, R1 6 | "tie residue" undefined after the cuts; "the selection rule" without a pointer | defined at the Santander ladder ("the tie residue"); "of \cref{sec:dose}" |
+| R1 7, R1 8 | "released as a small library" only in the abstract; "therefore" before an association | Conclusion: "code (the recipe as a small library)"; abstract: "In the evaluated models the analytic inversion pays only where …" |
+| R1 9 | Remark 1: "some row's strict order is inverted" (a constructed row); "repairs nothing beyond tie resolution" | "a row with those scores has its strict order inverted"; "can change the ranking only through ties" (Remark 1 and Contribution 3) |
+| R1 10 | 49,688 and 131,209 typed by hand | `\nIMAnLabels`, `\nInTest` |
+| R2 4 | no research questions | one RQ sentence before the Contributions (RQ1–RQ3 answered in order) |
+| R2 5 | NDCG@7 nowhere in the body | Sec. 3: "(under NDCG@7 the repair takes LGBM-w from `\nSrawNdcg` to `\nSplIsoPriorNdcg` against `\nNrawNdcg`, gap `\nciNminusSNdcg`)" |
+| R2 6 | "calibration" means genre matching to a recsys reader; no recsys-venue calibration citation | Related Work: Steck (RecSys 2018) for the disambiguation, Sato (RecSys 2024) restored; both verified through Crossref |
+| R2 7 | the weight never connected to recommender concepts | Intro bridge: inverse-popularity reweighting, kin to implicit-feedback confidence weights (Hu, Koren, Volinsky, ICDM 2008) and popularity-bias corrections (Abdollahpouri, Burke, Mobasher, RecSys 2017); both verified through Crossref |
+| R2 8, R2 9, R2 10 | Fig. 3's raw-to-repaired segment reads as an interval; Fig. 2A's triangles read as ≈17 nat; Fig. 2B's >100% unexplained | captions: "(the segment joins the weighted raw score to its repaired score, not an interval)"; "(triangle, drawn at the top of the axis)"; "(above 100% where the inverted model overtakes the twin)" |
+| R2 12, R2 13, R2 14 | abstract opens with Elkan before the task; recipe step (1) has no test for "needs a weight"; K=7 unexplained | "Top-K recommenders and taggers built as one-vs-rest rankers …", "top-K recommendation" first keyword; "(the sign: an unweighted within-label AUC at the popularity level, as for the Instacart MLP, `\nIMNauc`)"; "(K=7 is the benchmarks' cut-off; the ordering statements hold for any K)" |
+| AC 3–8, 12 | mirror: "arXiv figures", a line-wrapped "ECIR revision", "the author's thesis pipeline", figure scripts promised but not shipped, "# 4 tests", launcher `.bat` mentions in the trainers, no mirror row in the README table | exporter: the four `make_fig*.py` shipped, whitespace-tolerant rewrites, thesis/first-release wording rewritten, dangling scan over `.py`; scanner tokens `\bthesis\b`, `first release`, `arxiv figures`; README/REPRODUCE test commands; trainer docstrings; README version table row |
+| AC 9, AC 10 | empty PDF title; Type 3 (DejaVu) figure fonts | `\hypersetup{pdftitle=…}`; `pdf.fonttype = 42` in `--ecir` mode |
+
+## Refuted or not adopted (with the reason)
+
+| Source | Claim | Why not |
+|---|---|---|
+| Codex 7, AC 14 | the placeholder URL | scheduled for 2026-10-01; the exporter is tested; `make_ecir.sh` refuses the placeholder without `ALLOW_PLACEHOLDER` |
+| R2 3 | a tuned Instacart pair (unweighted arm above P-TopFreq) | a new training campaign (about 2–3 h per arm at 8 threads and 300 rounds, plus the ladder parts; one to two days of machine time); the author decides |
+| AC 11 | `verify_numbers.py` prints "checking:" empty inside the mirror | expected: no `.tex` source ships; the regenerate-and-compare check is the one that matters there and it passes |
+| AC 13 | version 0.5.0 without a tag or archive | by design until notification (recorded in `docs/ecir_plan.md`); `date-released` stays the v0.4.1 date |
+| R2 (Q4 optional) | Ferrari Dacrema 2019, Kweon 2022 | not needed for any claim in the text |
+
+## Offsetting cuts (no evidence removed)
+
+The intro sentence restated by the RQs and the one restated by the Contributions; the Setup's consistency
+sentence (now in the intro with its citation); Cor. 1(c) and its Related Work pointer; the novelty aside after
+Cor. 2; caption text the figures carry (Fig. 1 row list); the Related Work enumerations (cost-sensitive
+boosting, intra-order-preserving maps, Lipton/Alexandari, Thies); "(the largest of the four gaps)"; the
+wide-grid count of changed picks (S8 keeps it); slightly shorter Fig. 1 and Fig. 3.
+
+## Verification after the round
+
+`make_ecir.sh` (ALLOW_PLACEHOLDER=1): numbers gate OK (2,211 macros); v0.4.1 macros 0 moved, 1,069 added;
+main 15 pages, body on page 12; supplement 13 pages; no unresolved reference; anonymity grep empty; fonts:
+Type 1 and TrueType only (0 Type 3); `pytest` 8 passed; provenance OK; safety scan 0 matches. Codex 10 /
+R1 18 / R2 14 / AC 15 findings: 34 accepted (duplicates counted once), 5 refuted or deferred.

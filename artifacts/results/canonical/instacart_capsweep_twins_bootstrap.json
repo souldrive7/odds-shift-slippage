@@ -1,0 +1,173 @@
+{
+  "models": {
+    "S_weighted_mds0.3": {
+      "cap": 0.3,
+      "twin_config": "unweighted_mds0.3",
+      "weighted_config": "weighted_mds0.3",
+      "provenance": {
+        "unweighted_mds0.3": {
+          "sha256": "44f001c2adc33ed9f2b901587f0261a0fd8a9d704ea4352b0f0efa24632e9030",
+          "pinned_sha256": "44f001c2adc33ed9f2b901587f0261a0fd8a9d704ea4352b0f0efa24632e9030",
+          "identical_to_pinned": true
+        },
+        "weighted_mds0.3": {
+          "sha256": "e98e0abd598015524572bc774e54f107759412b38977426441b6b48dd1cfd901",
+          "pinned_sha256": "e98e0abd598015524572bc774e54f107759412b38977426441b6b48dd1cfd901",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.12139043838702751,
+        "twin_per_label_iso_prior": 0.20156339119097325,
+        "S_raw": 0.07027633098850636,
+        "S_per_label_iso_prior": 0.07452674603491215
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.051114107398521166,
+          "ci95": [
+            0.05043963041113309,
+            0.051769543273234075
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.12703664515606114,
+          "ci95": [
+            0.12579180025626557,
+            0.12826254447129312
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.04686369235211538,
+          "ci95": [
+            0.04624386674505974,
+            0.047490134987440015
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.07027633098850636,
+        "S_per_label_iso_prior_capsweep": 0.07452674603491215
+      }
+    },
+    "S_weighted_mds1": {
+      "cap": 1.0,
+      "twin_config": "unweighted_mds1",
+      "weighted_config": "weighted_mds1",
+      "provenance": {
+        "unweighted_mds1": {
+          "sha256": "1c0a94c4db17ca479970228fd5fc07cf5d31a90faf39dfef96678f0656bfd963",
+          "pinned_sha256": "1c0a94c4db17ca479970228fd5fc07cf5d31a90faf39dfef96678f0656bfd963",
+          "identical_to_pinned": true
+        },
+        "weighted_mds1": {
+          "sha256": "f639362a1e95f9fbfbc58a622064a3aa657a129b9301b86309a138356803e629",
+          "pinned_sha256": "f639362a1e95f9fbfbc58a622064a3aa657a129b9301b86309a138356803e629",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.22340086624987887,
+        "twin_per_label_iso_prior": 0.25902084268129666,
+        "S_raw": 0.11368869708546175,
+        "S_per_label_iso_prior": 0.1323873880223224
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.10971216916441713,
+          "ci95": [
+            0.10855122391831161,
+            0.11083811027082341
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.12663345465897427,
+          "ci95": [
+            0.12524246262872646,
+            0.12800740595363158
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.0910134782275565,
+          "ci95": [
+            0.08994000304897162,
+            0.09204722260373943
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.11368869708546175,
+        "S_per_label_iso_prior_capsweep": 0.1323873880223224
+      }
+    },
+    "S_weighted_mds5": {
+      "cap": 5.0,
+      "twin_config": "unweighted_mds5",
+      "weighted_config": "weighted_mds5",
+      "provenance": {
+        "unweighted_mds5": {
+          "sha256": "07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b",
+          "pinned_sha256": "07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b",
+          "identical_to_pinned": true
+        },
+        "weighted_mds5": {
+          "sha256": "490893e195987308c6f4ec91bbcc384aa895f06a80c16d54902b4dd8e16d9007",
+          "pinned_sha256": "490893e195987308c6f4ec91bbcc384aa895f06a80c16d54902b4dd8e16d9007",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.2870140433796156,
+        "twin_per_label_iso_prior": 0.2888672708252993,
+        "S_raw": 0.21457938059334314,
+        "S_per_label_iso_prior": 0.2525895359800813
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.07243466278627247,
+          "ci95": [
+            0.07117004200963639,
+            0.07371810808778505
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.03627773484521799,
+          "ci95": [
+            0.03525598329651138,
+            0.03738447874616663
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.03442450739953433,
+          "ci95": [
+            0.033342522587085664,
+            0.03559190097681072
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.21457938059334314,
+        "S_per_label_iso_prior_capsweep": 0.2525895359800813
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-13T03:56:48.221211+00:00",
+    "dataset": "instacart",
+    "learner": "lightgbm",
+    "k": 7,
+    "B": 2000,
+    "seed": 42,
+    "n_rows_with_positives_te": 89525,
+    "elapsed_sec": 381.4,
+    "inputs": {
+      "instacart/unweighted_mds0.3/predictions.npz": "44f001c2adc33ed9f2b901587f0261a0fd8a9d704ea4352b0f0efa24632e9030",
+      "instacart/weighted_mds0.3/predictions.npz": "e98e0abd598015524572bc774e54f107759412b38977426441b6b48dd1cfd901",
+      "instacart/unweighted_mds1/predictions.npz": "1c0a94c4db17ca479970228fd5fc07cf5d31a90faf39dfef96678f0656bfd963",
+      "instacart/weighted_mds1/predictions.npz": "f639362a1e95f9fbfbc58a622064a3aa657a129b9301b86309a138356803e629",
+      "instacart/unweighted_mds5/predictions.npz": "07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b",
+      "instacart/weighted_mds5/predictions.npz": "490893e195987308c6f4ec91bbcc384aa895f06a80c16d54902b4dd8e16d9007"
+    },
+    "note": "paired row bootstrap of the capped unweighted twin against the capped weighted arm, 70% evaluation split of the test-split protocol; point values of the twins are in the cap-sweep files"
+  }
+}

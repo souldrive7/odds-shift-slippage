@@ -13,7 +13,7 @@ Outputs (one directory per config):
   <output-dir>/<config>/run_meta.json     configuration, per-label n_pos / scale_pos_weight / fit_sec  [tracked]
 
 The rederive code recomputes w_j from run_meta ``per_label[].n_pos`` and ``n_train``; keep them.
-Launch at full scale only through pythonw.exe + Task Scheduler (scripts/run_instacart_matched_pair.bat).
+Launch at full scale detached from a console (pythonw.exe or a scheduler); about 3 h per configuration at 8 workers.
 """
 
 from __future__ import annotations

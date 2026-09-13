@@ -26,13 +26,14 @@ prior.
 | Canonical (arXiv) | [`publications/arxiv/`](publications/arxiv/) | acmart, 10 pages incl. references + supplement |
 | ECIR 2027 submission | [`publications/ecir/`](publications/ecir/) | LNCS, 12 pages + references, anonymised |
 | Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |
+| Anonymous review mirror | exported by `scripts/export_anonymous_mirror.py` (an allowlist of this tree plus the two ECIR PDFs) | review-only; superseded by this repository after notification |
 
 See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and
 figures. The recipe is packaged as a small library:
 
 ```bash
 pip install -e .            # oddslip: numpy + scikit-learn only
-python -m pytest tests -q   # 4 tests
+python -m pytest tests -q   # 8 tests
 ```
 
 ```python
@@ -219,7 +220,7 @@ data/       PRIMARY_ARRAYS.sha256; the run_meta.json of every training run under
             instacart/; instacart/results/eda.json; instacart/SHA256SUMS_raw.txt.
             No source data and no prediction arrays (see DATA.md)
 docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7
-tests/      test_oddslip.py
+tests/      test_oddslip.py, test_topk_metrics.py
 scripts/    check_release_safety.py (the scan this repository is exported through), export_anonymous_mirror.py
             (the allowlist export for double-anonymous review), build_primary_arrays.py, check_result_provenance.py
 DATA.md         where every input comes from, what is pinned, what is not shipped
@@ -250,7 +251,7 @@ The package also exports the pieces those three are built from, because the pape
 tables use them directly: `calibrate_shared`, `dead_labels`, `elkan_inversion`, `odds_shift`,
 `map_at_k`, `logit` and `sigmoid`. It depends only on numpy and scikit-learn.
 `src/oddslip/README.md` is the short usage document, `src/oddslip/tutorial.ipynb` an executed
-notebook, and `pytest tests/test_oddslip.py` the test suite.
+notebook, and `pytest tests -q` the test suite.
 
 ## Recompute from scratch
 

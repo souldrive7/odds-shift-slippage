@@ -142,6 +142,8 @@ if not points:
 plt.rcParams.update(
     {"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
 )
+if ECIR:
+    plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
 fig, ax = plt.subplots(figsize=(2.5, 2.25) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
@@ -203,7 +205,7 @@ for p in points:
         continue
     dx, dy, ha = off
     name = f"{p['label'][0]}: {p['name']}" if p["name"] == "MLP" else p["name"]
-    note = name + (f"\n{100 * p['sat']:.0f}% at 1.0" if saturated else "")
+    note = name + ((f"\n{100 * p['sat']:.1f}% at 1.0" if ECIR else f"\n{100 * p['sat']:.0f}% at 1.0") if saturated else "")
     ax.annotate(
         note,
         (x, p["share"]),

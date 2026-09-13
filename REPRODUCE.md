@@ -154,6 +154,7 @@ slower than Santander part for part: it has 4,000 labels against 24.
 | The raw-margin arm: the Santander LightGBM pair retrained with margins stored, ranked by four representations of the same scores (a second-machine pair; `retrain_check` records its distance from the canonical arrays) | `santander_margin.json` | train with `python code/santander_train/train_matched_pair.py --features-cache <cache> --output-dir <margin-dir> --configs unweighted,weighted --save-margins` (17 min), then `$RUN --dataset santander_margin --part margin --arrays-dir <margin-dir>` | 169 s | `\n{S,N}margin…`; body `tab_margin_body.tex` |
 | The XGBoost matched pair on Santander (10 configurations; per-row base margin at the training log-prevalence) | `santander_xgb_{ladder,whatif,capsweep,tie,bootstrap,deploy,metrics}.json` | train with `python code/santander_train/train_matched_pair_xgb.py --features-cache <cache> --output-dir <xgb-dir>` (1 h 46 min, `nthread 16`), then `$RUN --dataset santander_xgb --part <part> --arrays-dir <xgb-dir>` for each part | 1,043 / 12 / 463 / 14 / 75 / 670 / 721 s | `\nX…`, `\nXS…`, `\nXN…`, `\nXSmds…`; bodies `tab_ladder_xgb_body.tex`, `tab_capsweep_santander_xgb_body.tex` |
 | The Instacart capped unweighted twins (c in {0.3, 1, 5}), as a sidecar of the canonical cap sweep | `instacart_capsweep_twins.json` | train with `python code/instacart_train/train_matched_pair.py --configs unweighted_mds0.3,unweighted_mds1,unweighted_mds5 …` (3 h 0 min, 3 h 4 min and 3 h 5 min per configuration at `--n-jobs 8`), then `python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sidecar` | 777 s (13 min) | `\nISmds…N…`, `\nIcap…Side`; body `tab_capsweep_instacart_twins_body.tex` |
+| Paired row-bootstrap intervals for the capped twins (Sec. 3, Contribution 2, Supp. Table S27): twin minus weighted at every cap, raw and after the per-label calibrator | `santander_capsweep_twins_bootstrap.json`, `instacart_capsweep_twins_bootstrap.json`, `santander_xgb_capsweep_twins_bootstrap.json` | `python code/twins_bootstrap.py --dataset santander|instacart|santander_xgb --arrays-dir <dir with weighted_mds*/ and unweighted_mds*/>` | 56 s / about 40 min / 3 min | `\n{S,IS,XS}mds<Cap>ciTwinPlIso`, `\n…ciTwinRaw`, `\nn{S,IS,XS}capTwinCi`, `\nn…capTwinCiExclZero`; body `tab_capsweep_twins_ci_body.tex` |
 
 That is every result file in `artifacts/results/canonical/` and every value of `--part`: `ladder` (alias `santander`),
 `whatif`, `bootstrap`, `deploy`, `calsize`, `dead_freq`, `tie`, `capsweep`, `seeds`, `metrics`, `ptopfreq`,
@@ -300,7 +301,7 @@ kept numerically identical to them, but the paper's numbers are produced by thos
 this package. Run its tests with
 
 ```bash
-python -m pytest tests/test_oddslip.py
+python -m pytest tests -q
 ```
 
 ## Checking a rerun

@@ -94,7 +94,9 @@ plt.rcParams.update(
     {"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6}
 )
 if ECIR:
-    fig, ax1 = plt.subplots(figsize=(4.75, 0.95 + 0.82 * len(panels)))
+    plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
+if ECIR:
+    fig, ax1 = plt.subplots(figsize=(4.75, 0.9 + 0.85 * len(panels)))
     fig_b, ax2 = plt.subplots(figsize=(2.2, 2.05))
 else:
     fig, (ax1, ax2) = plt.subplots(
@@ -169,11 +171,22 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     for y, (x, text) in zip(ys, labels, strict=True):
         ax1.text(x + 0.012, y, text, va="center", fontsize=FS["ann"], color=INK)
     ax1.text(0.0, base - 1.0, title, fontsize=FS["title"], fontweight="bold", ha="left", va="center")
+    if ECIR:  # reference row: popularity (train prevalence) and, on Instacart, the repeat-purchase baseline
+        y_ref = ys[-1] + 1.0
+        refs = [(lad["popularity_train_prevalence"]["map7_te"], "pop.")]
+        if _key == "instacart":
+            _ptf = _load("instacart_ptopfreq.json")
+            if _ptf is not None:
+                refs.append((_ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"], "P-TopFreq"))
+        for ri, (xr, name) in enumerate(refs):
+            ax1.plot([xr, xr], [y_ref - 0.3, y_ref + 0.3], color=GRAY, lw=1.2, zorder=3)
+            side = -1 if (ri == 0 and len(refs) > 1) else 1  # two ticks: the first label goes to the left
+            ax1.text(xr + side * 0.012, y_ref, f"{name} {xr:.3f}", va="center", ha="left" if side > 0 else "right", fontsize=FS["small"], color=GRAY)
     yticks += ys
     ylabels += ROWS
 ax1.set_yticks(yticks, ylabels, fontsize=FS["tick"])
 ax1.tick_params(axis="y", length=0)
-ax1.set_ylim(len(panels) * GROUP - 2.0, -1.7)
+ax1.set_ylim(len(panels) * GROUP - (0.9 if ECIR else 2.0), -1.7)
 ax1.set_xlim(0, 1.78 if ECIR else 1.62)
 ax1.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
 ax1.grid(axis="x", color="#E3E3E3", lw=0.5, zorder=0)

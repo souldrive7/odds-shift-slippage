@@ -102,14 +102,14 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "identity",
         re.compile(
             r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900"
-            r"|anthropic|claude|codex|openai|msc-thesis|alienware|expertbook|zenodo|github\.com/souldrive7",
+            r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7",
             re.IGNORECASE,
         ),
     ),
     (
         "version_leak",
         re.compile(
-            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary)|canonical \(arxiv\)|publications/arxiv"
+            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures)|first release|canonical \(arxiv\)|publications/arxiv"
             r"|publications/full-paper|ecir revision|make_bundle\.sh|make_ecir\.sh|CITATION\.cff|\.zenodo\.json",
             re.IGNORECASE,
         ),

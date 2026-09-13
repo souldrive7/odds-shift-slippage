@@ -81,6 +81,8 @@ for doc in main supplement; do
   AUTH=$(pdfinfo "$doc.pdf" | sed -n 's/^Author: *//p')
   case "$AUTH" in ""|Anonymous|"Anonymous Author(s)") ;; *) fail "$doc.pdf Author field is '$AUTH'";; esac
   pdffonts "$doc.pdf" | awk 'NR > 2 && $(NF-4) != "yes" { print "  unembedded font: " $0; bad = 1 } END { exit bad }' || fail "unembedded font in $doc.pdf"
+  # bitmap (Type 3 PK) text fonts appear when [T1]{fontenc} is loaded without cm-super; figure fonts are Type 42
+  pdffonts "$doc.pdf" | awk 'NR > 2 && $0 ~ /Type 3/ && $0 !~ /DejaVu/ { print "  bitmap font: " $0; bad = 1 } END { exit bad }' || fail "bitmap (Type 3) text font in $doc.pdf: install cm-super"
 done
 # Reference DOIs and publisher pages are fine; a link to the author's code host, preprint or archive is not.
 LINKPAT='github\.com|gitlab\.com|arxiv\.org|zenodo|souldrive7|8069900|10\.48550'

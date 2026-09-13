@@ -18,7 +18,7 @@ Outputs (<output-dir>/<config>/):
   p_te_all.npy, p_va_all.npy   float32 label-major (L, n) memmaps, all labels (instacart) [gitignored]
   run_meta.json     configuration, per-label n_pos / pos_weight (top-N), n_pos of every label [tracked]
 
-Launch at full scale through pythonw.exe + Task Scheduler (scripts/run_mlp_posweight.bat).
+Launch at full scale detached from a console (pythonw.exe or a scheduler).
 Smoke: python code/instacart_train/train_mlp_posweight.py --dataset instacart --processed-dir data/processed_smoke --n-labels 50 --epochs 1 --output-dir outputs_smoke_mlp
 """
 

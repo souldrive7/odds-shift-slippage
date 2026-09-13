@@ -1,0 +1,277 @@
+{
+  "models": {
+    "S_weighted_mds0.3": {
+      "cap": 0.3,
+      "twin_config": "unweighted_mds0.3",
+      "weighted_config": "weighted_mds0.3",
+      "provenance": {
+        "unweighted_mds0.3": {
+          "sha256": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+          "pinned_sha256": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+          "identical_to_pinned": true
+        },
+        "weighted_mds0.3": {
+          "sha256": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+          "pinned_sha256": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.7337803982165205,
+        "twin_per_label_iso_prior": 0.7531886533705494,
+        "S_raw": 0.633967374673024,
+        "S_per_label_iso_prior": 0.5555577441437702
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.09981302354349648,
+          "ci95": [
+            0.09808334279019601,
+            0.10162645847981822
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.19763090922677914,
+          "ci95": [
+            0.19427967306815208,
+            0.2007083144003083
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.1782226540727504,
+          "ci95": [
+            0.1754084910545027,
+            0.18112616520127753
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.633967374673024,
+        "S_per_label_iso_prior_capsweep": 0.5555577441437702
+      }
+    },
+    "S_weighted_mds0.7": {
+      "cap": 0.7,
+      "twin_config": "unweighted_mds0.7",
+      "weighted_config": "weighted_mds0.7",
+      "provenance": {
+        "unweighted_mds0.7": {
+          "sha256": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+          "pinned_sha256": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+          "identical_to_pinned": true
+        },
+        "weighted_mds0.7": {
+          "sha256": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+          "pinned_sha256": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.7902331630017272,
+        "twin_per_label_iso_prior": 0.8056312922876159,
+        "S_raw": 0.642171830654069,
+        "S_per_label_iso_prior": 0.6624884857872232
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.14806133234765806,
+          "ci95": [
+            0.1459852721715952,
+            0.15010403658655586
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.14314280650039266,
+          "ci95": [
+            0.14026144569877183,
+            0.14578394309253767
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.1277446772145039,
+          "ci95": [
+            0.1254699917922152,
+            0.13004717644714703
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.642171830654069,
+        "S_per_label_iso_prior_capsweep": 0.6624884857872232
+      }
+    },
+    "S_weighted_mds1": {
+      "cap": 1.0,
+      "twin_config": "unweighted_mds1",
+      "weighted_config": "weighted_mds1",
+      "provenance": {
+        "unweighted_mds1": {
+          "sha256": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+          "pinned_sha256": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+          "identical_to_pinned": true
+        },
+        "weighted_mds1": {
+          "sha256": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+          "pinned_sha256": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.8061485309516553,
+        "twin_per_label_iso_prior": 0.8252623850933287,
+        "S_raw": 0.6497595007888181,
+        "S_per_label_iso_prior": 0.6793227959951692
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.15638903016283717,
+          "ci95": [
+            0.15400813564244445,
+            0.1587176963414525
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.14593958909815963,
+          "ci95": [
+            0.1430622204821595,
+            0.14879246305030064
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.12682573495648608,
+          "ci95": [
+            0.12411437540780307,
+            0.12952545204575486
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.6497595007888181,
+        "S_per_label_iso_prior_capsweep": 0.6793227959951692
+      }
+    },
+    "S_weighted_mds2": {
+      "cap": 2.0,
+      "twin_config": "unweighted_mds2",
+      "weighted_config": "weighted_mds2",
+      "provenance": {
+        "unweighted_mds2": {
+          "sha256": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+          "pinned_sha256": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+          "identical_to_pinned": true
+        },
+        "weighted_mds2": {
+          "sha256": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+          "pinned_sha256": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.8229965933678751,
+        "twin_per_label_iso_prior": 0.8274872814847135,
+        "S_raw": 0.7850333668994058,
+        "S_per_label_iso_prior": 0.8129288027164124
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.037963226468469356,
+          "ci95": [
+            0.035990447835328,
+            0.039915875030763756
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": 0.014558478768301153,
+          "ci95": [
+            0.013222202883903078,
+            0.015847902865437104
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": 0.010067790651462813,
+          "ci95": [
+            0.008830237233698609,
+            0.011307366023661766
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.7850333668994058,
+        "S_per_label_iso_prior_capsweep": 0.8129288027164124
+      }
+    },
+    "S_weighted_mds5": {
+      "cap": 5.0,
+      "twin_config": "unweighted_mds5",
+      "weighted_config": "weighted_mds5",
+      "provenance": {
+        "unweighted_mds5": {
+          "sha256": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+          "pinned_sha256": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+          "identical_to_pinned": true
+        },
+        "weighted_mds5": {
+          "sha256": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+          "pinned_sha256": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+          "identical_to_pinned": true
+        }
+      },
+      "point": {
+        "twin_raw": 0.8233511214989923,
+        "twin_per_label_iso_prior": 0.8285241496620697,
+        "S_raw": 0.7176935159735289,
+        "S_per_label_iso_prior": 0.8287762009134789
+      },
+      "differences": {
+        "twin_raw_minus_S_raw": {
+          "point": 0.10565760552546344,
+          "ci95": [
+            0.10342472445404181,
+            0.10807974258188253
+          ]
+        },
+        "twin_per_label_iso_prior_minus_S_per_label_iso_prior": {
+          "point": -0.0002520512514092654,
+          "ci95": [
+            -0.0013143788470131286,
+            0.00085622397818792
+          ]
+        },
+        "twin_raw_minus_S_per_label_iso_prior": {
+          "point": -0.005425079414486647,
+          "ci95": [
+            -0.006679034120051667,
+            -0.0041963427069756
+          ]
+        }
+      },
+      "reproduces": {
+        "S_raw_capsweep": 0.7176935159735289,
+        "S_per_label_iso_prior_capsweep": 0.8287762009134789
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-13T03:50:25.775793+00:00",
+    "dataset": "santander",
+    "learner": "lightgbm",
+    "k": 7,
+    "B": 2000,
+    "seed": 42,
+    "n_rows_with_positives_te": 51403,
+    "elapsed_sec": 55.9,
+    "inputs": {
+      "santander/unweighted_mds0.3/predictions.npz": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+      "santander/weighted_mds0.3/predictions.npz": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+      "santander/unweighted_mds0.7/predictions.npz": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+      "santander/weighted_mds0.7/predictions.npz": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+      "santander/unweighted_mds1/predictions.npz": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+      "santander/weighted_mds1/predictions.npz": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+      "santander/unweighted_mds2/predictions.npz": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+      "santander/weighted_mds2/predictions.npz": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+      "santander/unweighted_mds5/predictions.npz": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+      "santander/weighted_mds5/predictions.npz": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0"
+    },
+    "note": "paired row bootstrap of the capped unweighted twin against the capped weighted arm, 70% evaluation split of the test-split protocol; point values of the twins are in the cap-sweep files"
+  }
+}

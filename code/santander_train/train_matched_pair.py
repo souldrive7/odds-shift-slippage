@@ -22,7 +22,7 @@ Configs:
   weighted_mds0.7   weighted + max_delta_step=0.7
   weighted_mds2     weighted + max_delta_step=2.0
 
-Launch at full scale only through pythonw.exe + Task Scheduler (see scripts/run_matched_pair.bat).
+Launch at full scale detached from a console (pythonw.exe or a scheduler); the run takes about 30 min and 17 GB.
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def main() -> None:
         type=Path,
         default=None,
         help="write progress here instead of stderr. Required under pythonw.exe, which "
-        "has no console (see scripts/run_matched_pair.bat for the launch pattern).",
+        "has no console (launch it detached, e.g. with pythonw.exe).",
     )
     args = p.parse_args()
 
@@ -153,7 +153,7 @@ def main() -> None:
     else:
         csv_path = args.data_dir / args.csv
         if not csv_path.is_file():
-            sys.exit(f"Missing {csv_path}. Run scripts/fetch_santander.ps1 first.")
+            sys.exit(f"Missing {csv_path}. Download train_ver2.csv from the Kaggle competition page first (DATA.md).")
 
         _log(f"loading panel: {csv_path}")
         df = load_panel_csv(csv_path, max_rows=args.max_rows)

@@ -322,7 +322,7 @@ stay true.
 
 ## Before the ECIR upload
 
-`bash publications/ecir/make_ecir.sh` (MiKTeX on PATH; `PYTHON=.venv/Scripts/python`) is the whole gate: numbers gate,
+`bash publications/ecir/make_ecir.sh` (MiKTeX on PATH with `cm-super` installed, so that `[T1]{fontenc}` text is Type 1 rather than bitmap Type 3; `PYTHON=.venv/Scripts/python`) is the whole gate: numbers gate,
 v0.4.1 macros frozen, both PDFs built, the body ends on page 12 (`\label{end:body}` in `main.aux` and the
 `pdftotext` reading of pages 12 and 13), no unresolved reference, no `XXXX` placeholder (set `\anonurl` first),
 anonymity grep over the sources and the PDF text, PDF metadata (empty Author), every font embedded, no link to the

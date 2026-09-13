@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -51,6 +52,10 @@ ALLOW_FILES = {
     "publications/shared/make_tables.py",
     "publications/shared/verify_numbers.py",
     "publications/shared/tex2txt.py",
+    "publications/shared/make_fig1.py",
+    "publications/shared/make_fig_regime.py",
+    "publications/shared/make_fig_mulan.py",
+    "publications/shared/make_fig2.py",
     "data/PRIMARY_ARRAYS.sha256",
     "data/instacart/SHA256SUMS_raw.txt",
     "data/instacart/results/eda.json",
@@ -238,8 +243,13 @@ EXACT: list[tuple[str, str, str, int]] = [
         1,
     ),
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
-    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 at the first release; this submission adds", 1),
-    ("DATA.md", "(34 lines at the arXiv release; the XGBoost ladder adds ten)", "(34 lines at the first release; the XGBoost ladder adds ten)", 1),
+    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
+    ("DATA.md", "(34 lines at the arXiv release; the XGBoost ladder adds ten)", "(34 lines before the XGBoost ladder added ten)", 1),
+    ("DATA.md", "They come from the author's thesis\n  pipeline", "They come from an earlier training\n  pipeline", 1),
+    ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
+    ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),
+    ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1),
+    ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1),
     ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1),
     ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1),
     ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1),
@@ -340,12 +350,13 @@ def main() -> int:
         p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
     for old, new in GLOBAL_MD:
         hits = 0
+        pat = re.compile(r"\s+".join(map(re.escape, old.split())))  # whitespace-tolerant: line-wrapped phrases too
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")):  # .py: comments only
             s = p.read_text(encoding="utf-8")
-            c = s.count(old)
+            s2, c = pat.subn(new, s)
             if c:
                 hits += c
-                p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+                p.write_text(s2, encoding="utf-8", newline="\n")
         print(f"[export_anonymous_mirror] global rewrite {old!r}: {hits} occurrence(s)")
     if args.anon_url:
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
@@ -386,10 +397,8 @@ def main() -> int:
         return 1
 
     # 8. references to files the mirror does not ship (a report, not a failure)
-    import re
-
     dangling = re.compile(r"(?:docs/audit|docs/ecir_plan|docs/handoff|scripts/(?!build_primary|check_result)[A-Za-z_]+\.py|RELEASE_CHECKLIST\.md|CITATION\.cff|\.zenodo\.json|publications/README\.md|publications/(?:arxiv|full-paper)/|make_bundle\.sh|make_ecir\.sh|REPORT\.md|\.github/)")
-    for p in sorted(out.rglob("*.md")):
+    for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")):
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             m = dangling.search(line)
             if m:

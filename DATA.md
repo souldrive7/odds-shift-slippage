@@ -273,14 +273,14 @@ Three files cover less than their names suggest. A reader who assumes otherwise 
   `santander_seeds`, `santander_mlp_ladder`, `santander_mlp_whatif`, and the same ten for Instacart,
   plus `instacart_mlp_all_ladder_w1` and `..._wr`; from the ECIR revision, every `*_metrics.json`,
   `instacart_ptopfreq` (it also pins the processed feature bundle), `santander_margin`, the seven
-  `santander_xgb_*` files and `instacart_capsweep_twins`. `gate_check.json` is the exception in kind: its
+  `santander_xgb_*` files, `instacart_capsweep_twins` and the three `*_capsweep_twins_bootstrap` files. `gate_check.json` is the exception in kind: its
   `_meta.inputs` hashes *result files*, not arrays.
 - **`_meta` without `inputs`** (timestamp and run parameters only): `leaf_check.json`
   (`generated_at`), `synthetic_check.json` (`generated_at`), `mulan_cal_stats.json` (`generated_at`,
   `cal_split`), `dead_label_frequency.json` (`generated_at`, `n_seeds`, `last_dataset`,
   `elapsed_sec`).
-- **No `_meta` block at all**: `mulan_dose_response.json`, `mulan_tau_select.json` and, from the ECIR
-  revision, `mulan_tau_select_wide.json` and `mulan_metrics.json`. Their
+- **No `_meta` block at all**: `mulan_dose_response.json`, `mulan_tau_select.json` and, from the
+  ECIR revision, `mulan_tau_select_wide.json` and `mulan_metrics.json`. Their
   provenance is the top-level `fetch_provenance` map, and their configuration is in the top-level
   `learners`, `weight_schemes` / `weights`, `taus`, `cv` and `bootstrap` keys. Do not look for
   `_meta` in these four.

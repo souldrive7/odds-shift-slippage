@@ -43,6 +43,7 @@ python code/run_experiment.py --dataset santander_margin --part margin --arrays-
 python code/run_experiment.py --part mulan_tau_wide   # mulan_tau_select_wide.json (13,751 s / 3 h 49 min)
 python code/run_experiment.py --part mulan_metrics    # mulan_metrics.json         (13,246 s / 3 h 41 min)
 python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sidecar   # instacart_capsweep_twins.json
+python code/twins_bootstrap.py --dataset instacart --arrays-dir <arrays>    # instacart_capsweep_twins_bootstrap.json (paired intervals for the twins; also santander, santander_xgb)
 ```
 
 Every result file is written atomically and carries a `_meta` block with the input hashes, the
@@ -94,3 +95,4 @@ MAP@7 follows the Kaggle definition (rows without positives excluded, stable arg
 | `santander_train/train_matched_pair_xgb.py` | the same pair in XGBoost (hist, best-first 31 leaves, per-row base margin at the training log-prevalence) from the features cache |
 | `topk_metrics.py` | precision, recall and NDCG at K on the rows and tie order of `map_at_k` |
 | `capsweep_twins.py` | adds the capped unweighted twins to a cap sweep, in place (Santander) or as a sidecar file (`--sidecar`, Instacart) |
+| `twins_bootstrap.py` | paired row-bootstrap intervals (B=2000, seed 42) of the capped unweighted twin against the capped weighted arm, raw and after the per-label calibrator; pins every array and checks it against the cap sweep's hash |
