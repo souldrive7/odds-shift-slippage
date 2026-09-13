@@ -141,6 +141,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (00:20): MLP seed replications integrated (code/mlp_seeds.py; instacart_mlp_seeds.json with seeds 42/43/44
+  and the released seed retrained on the pod CPU, santander_mlp_seeds.json with 42/43/44; Supp. Tables S28-S29;
+  Limitations quotes the repaired-arm range 0.032 / 0.002 with the rung order kept on every seed). Corel16k001
+  verification run integrated (mulan_dose_response_corel16k.json, 18 min / 984 MB on the pod; Supp. Table S30: no
+  collapse cell, per-label repair returns all five learners to the unweighted level, the pooled map none;
+  Limitations names it). Offsets: 'Five steps.' cut, the Conclusion's restated MLP shares and the reproducibility
+  clause shortened, two Limitations clauses tightened. Body on page 12, main 15 pages, supplement 14 pages.
 - 2026-09-13 decisions (author): the tuned Instacart pair is run; the university pod is used for work not related
   to it (MLP seed replications, Qwen/gpt-oss auditors); paper completion has priority over the EasyChair update.
 - PRE-REGISTERED (before any result exists), tuned Instacart pair (E7): `train_matched_pair.py --configs

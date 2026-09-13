@@ -48,7 +48,7 @@ assert s.count(marker) == 1
 s = s.replace("no separable map can undo it, a per-label monotone map recovers what remains ordered, and a cap prevents it at training time.",
               "no separable map of the stored probabilities can undo it, a per-label monotone map recovers what remains ordered, and a cap prevents it at training time (the raw margin, where it is kept, restores the order: Section~S8).")
 s = s.replace("and (Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes.",
-              "(Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes, (Section~S8) the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin tables, and (Section~S9) the proofs.")
+              "(Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes, (Section~S8) the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed and Corel16k tables, and (Section~S9) the proofs.")
 s = s.replace("are omitted from Figure~3 of the main text", "are omitted from Figure~2 of the main text")  # the ECIR main text has no schematic figure
 # R3 (audit round 2): the S7 cap-sweep caption still said "canonical" and "level with"; the title says "Supplementary Material"
 for _old, _new in (

@@ -2279,6 +2279,120 @@ try:
         write(FIG / "tab_capsweep_twins_ci_body.tex", "\n".join(_rows) + "\n")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
+
+# ---- MLP seed replications ({instacart,santander}_mlp_seeds.json; new files): the spread across seeds of the
+# headline numbers of both MLP arms, and one supplement table body per dataset
+for _tag, _dsk in (("IM", "instacart_mlp"), ("M", "santander_mlp")):
+    try:
+        _sd = load(f"{_dsk}_seeds.json")
+        _seeds = sorted((k for k in _sd["seeds"] if k.isdigit()), key=int)  # numeric seeds only; the tagged machine rows are added by block4
+        put(f"n{_tag}seeds", len(_seeds))
+        _rows = []
+        for _s in _seeds:
+            _S, _N = _sd["seeds"][_s]["S_mlp_posweight"], _sd["seeds"][_s]["N_mlp_unweighted"]
+            _rows.append(
+                f"{_s} & {f3(_N['raw']['map7_te'])} & {f3(_N['per_label_iso_prior']['map7_te'])} & {f3(_S['raw']['map7_te'])} & "
+                f"{f3(_S['elkan_inversion_known_w']['map7_all'])} & {f3(_S['per_label_iso_prior']['map7_te'])} & {100 * _S['saturation']['frac_exact_1']:.1f} \\\\"
+            )
+        write(FIG / f"tab_{_dsk}_seeds_body.tex", "\n".join(_rows) + "\n")
+        for _arm, _at in (("S_mlp_posweight", f"{_tag}S"), ("N_mlp_unweighted", f"{_tag}N")):
+            for _key, _mt in (("raw.map7_te", "Raw"), ("per_label_iso_prior.map7_te", "PlIsoPrior"), ("elkan_inversion_known_w.map7_all", "Elkan"), ("saturation.frac_exact_1", "SatOne")):
+                _sp = _sd["spread"][_arm].get(_key)
+                if _sp is None:
+                    continue
+                if _mt == "SatOne":
+                    put(f"{_at}seed{_mt}Min", f"{100 * _sp['min']:.1f}")
+                    put(f"{_at}seed{_mt}Max", f"{100 * _sp['max']:.1f}")
+                else:
+                    put(f"{_at}seed{_mt}Min", f3(_sp["min"]))
+                    put(f"{_at}seed{_mt}Max", f3(_sp["max"]))
+        # the largest seed-to-seed range of the repaired weighted arm, the number the Limitations quote
+        _r = _sd["spread"]["S_mlp_posweight"]["per_label_iso_prior.map7_te"]
+        put(f"{_tag}SseedPlIsoPriorRange", f3(_r["max"] - _r["min"]))
+        _r = _sd["spread"]["S_mlp_posweight"]["raw.map7_te"]
+        put(f"{_tag}SseedRawRange", f3(_r["max"] - _r["min"]))
+    except (FileNotFoundError, KeyError) as e:
+        print("skipped section:", _why(e))
+
+# ---- tuned Instacart pair (E7): the checkpoint curve, T*, and the full ladder at T* under the T tags
+try:
+    _cv = load("instacart_tuned_curve.json")
+    _ts = _cv["t_star"]
+    put("tunedTstar", int(_ts))
+    for _k, _v in _cv["checkpoints"].items():
+        for _arm in ("N", "S"):
+            if _arm in _v:
+                put(f"tuned{_arm}vaT{_k}", f3(_v[_arm]["map7_va"]))
+                put(f"tuned{_arm}teT{_k}", f3(_v[_arm]["map7_te_all"]))
+                put(f"tuned{_arm}satT{_k}", f"{100 * _v[_arm]['frac_exact_1_te']:.1f}")
+    _rows = [
+        f"{_k} & {f3(_v['N']['map7_va'])} & {f3(_v['N']['map7_te_all'])} & {f3(_v['S']['map7_va'])} & {f3(_v['S']['map7_te_all'])} & {100 * _v['S']['frac_exact_1_te']:.1f} \\\\"
+        for _k, _v in sorted(_cv["checkpoints"].items(), key=lambda kv: int(kv[0]))
+        if "N" in _v and "S" in _v
+    ]
+    write(FIG / "tab_tuned_curve_body.tex", "\n".join(_rows) + "\n")
+    _tl = load(f"instacart_t{_ts}_ladder.json")
+    emit_ladder_generic("T", "TS", "TN", _tl, "S_lgbm_spw", "N_lgbm_unweighted", whatif=_try_load(f"instacart_t{_ts}_whatif.json"), bootstrap=_try_load(f"instacart_t{_ts}_bootstrap.json"))
+    _ptf = load("instacart_ptopfreq.json")
+    _best = _ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"]
+    put("tunedNminusPtf", f"{_tl['N_lgbm_unweighted']['raw']['map7_te'] - _best:+.3f}")  # tuned unweighted raw against the repeat-purchase baseline (test split)
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
+# ---- MLP seed table rows with the machine-effect entries (keys "<seed>_<label>" from mlp_seeds.py --merge-tagged)
+for _tag, _dsk in (("IM", "instacart_mlp"), ("M", "santander_mlp")):
+    try:
+        _sd = load(f"{_dsk}_seeds.json")
+        _label = {"cpu_pod": "CPU, second machine", "gpu_pod": "GPU, second machine"}
+        def _row_name(k):
+            if k.isdigit():
+                dev = _sd["seeds"][k]["S_mlp_posweight"]["run_meta"].get("device") or "cpu"
+                where = "released" if k == "42" else ("GPU, second machine" if dev == "cuda" else "CPU, this machine")
+                return f"{k} ({where})"
+            s, lab = k.split("_", 1)
+            return f"{s} ({_label.get(lab, lab)})"
+        _keys = sorted(_sd["seeds"], key=lambda k: (0 if k.isdigit() else 1, int(k.split('_')[0]), k))
+        _rows = []
+        for _k in _keys:
+            _S, _N = _sd["seeds"][_k]["S_mlp_posweight"], _sd["seeds"][_k]["N_mlp_unweighted"]
+            _rows.append(
+                f"{_row_name(_k)} & {f3(_N['raw']['map7_te'])} & {f3(_N['per_label_iso_prior']['map7_te'])} & {f3(_S['raw']['map7_te'])} & "
+                f"{f3(_S['elkan_inversion_known_w']['map7_all'])} & {f3(_S['per_label_iso_prior']['map7_te'])} & {100 * _S['saturation']['frac_exact_1']:.1f} \\\\"
+            )
+        write(FIG / f"tab_{_dsk}_seeds_body.tex", "\n".join(_rows) + "\n")  # overrides the plain rows of block3
+        _tagged = [k for k in _sd["seeds"] if not k.isdigit()]
+        if _tagged:  # machine effect: the largest absolute difference of the repaired weighted arm between the same seed on two machines
+            _diff = max(abs(_sd["seeds"][k]["S_mlp_posweight"]["per_label_iso_prior"]["map7_te"] - _sd["seeds"][k.split("_")[0]]["S_mlp_posweight"]["per_label_iso_prior"]["map7_te"]) for k in _tagged)
+            put(f"{_tag}SmachinePlIsoPriorDiff", f3(_diff))
+            _diff = max(abs(_sd["seeds"][k]["S_mlp_posweight"]["raw"]["map7_te"] - _sd["seeds"][k.split("_")[0]]["S_mlp_posweight"]["raw"]["map7_te"]) for k in _tagged)
+            put(f"{_tag}SmachineRawDiff", f3(_diff))
+    except (FileNotFoundError, KeyError) as e:
+        print("skipped section:", _why(e))
+
+# ---- Corel16k verification run (mulan_dose_response_corel16k.json; new file): one row per learner in S6's terms
+try:
+    _c16 = load("mulan_dose_response_corel16k.json")
+    _v = _c16["datasets"]["corel16k"]
+    put("corelXVIL", int(_v["L"]))
+    put("corelXVIPopMAP", f3(_v["popularity_map"]))
+    put("corelXVIWallMin", f"{_c16['_meta_run']['wall_sec'] / 60:.0f}")
+    put("corelXVIRssGB", f"{_c16['_meta_run']['max_rss_mb'] / 1024:.1f}")
+    _rows = []
+    _worst_ratio, _n_repair_ge = 1.0, 0
+    for _lk, _lname, _ltag in (("lgbm_default", "LightGBM (default)", "Default"), ("lgbm_strong", "LightGBM (regularized)", "Strong"), ("xgb", "XGBoost", "Xgb"), ("logreg", "Logistic regression", "Logreg"), ("mlp_posweight", "MLP (pos\\_weight)", "Mlp")):
+        _a, _b = _v["cells"][f"{_lk}|w=1"], _v["cells"][f"{_lk}|w=r"]
+        put(f"corelXVIRawWone{_ltag}", f3(_a["map_raw"]))
+        put(f"corelXVIRawWr{_ltag}", f3(_b["map_raw"]))
+        put(f"corelXVIPlIsoPriorWr{_ltag}", f3(_b["map_per_label_iso_prior"]))
+        put(f"corelXVIPooledWr{_ltag}", f3(_b["map_pooled_iso"]))
+        _worst_ratio = min(_worst_ratio, _b["map_raw"] / _a["map_raw"])
+        _n_repair_ge += int(_b["map_per_label_iso_prior"] >= _a["map_raw"] - 0.01)
+        _rows.append(f"{_lname} & {f3(_a['map_raw'])} & {f3(_b['map_raw'])} & {f3(_b['map_per_label_iso_prior'])} & {f3(_b['map_pooled_iso'])} \\\\")
+    put("corelXVIWorstKeptShare", f"{100 * _worst_ratio:.0f}")  # the weighted model keeps at least this share of its unweighted score (worst learner)
+    put("nCorelXVIRepairWithin", _n_repair_ge)  # learners whose per-label repair is within 0.01 of (or above) the unweighted raw score
+    write(FIG / "tab_mulan_corel16k_body.tex", "\n".join(_rows) + "\n")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
 # ---------------------------------------------------------------- emit macros
 macros = ["% AUTO-GENERATED by make_tables.py -- do not edit"]
 assert all(k.isalpha() for k in NUM), (

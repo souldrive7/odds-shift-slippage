@@ -34,6 +34,7 @@ def main() -> None:
     ap.add_argument("--seed-dirs", nargs="+", required=True, help="<seed>=<arrays dir with w1/ and wr/>")
     ap.add_argument("--out-dir", type=Path, default=EXP / "artifacts" / "results" / "canonical")
     ap.add_argument("--merge-from", type=Path, default=None, help="a seeds JSON computed elsewhere (e.g. on the GPU host): its seeds and inputs are merged in")
+    ap.add_argument("--merge-tagged", nargs="*", default=[], help="<label>=<json>: merged with the seed keys renamed to <seed>_<label> (e.g. cpu_pod=... for the same seed on another machine)")
     ap.add_argument("--out-name", type=str, default=None, help="output file name (default {dataset}_seeds.json)")
     args = ap.parse_args()
     t0 = time.time()
@@ -45,6 +46,13 @@ def main() -> None:
         seeds.update(prev["seeds"])
         inputs.update(prev["_meta"]["inputs"])
         print(f"[mlp-seeds] merged seeds {sorted(prev['seeds'])} from {args.merge_from.name}")
+    for item in args.merge_tagged:
+        label, path = item.split("=", 1)
+        prev = json.loads(Path(path).read_text(encoding="utf-8"))
+        for s, e in prev["seeds"].items():
+            seeds[f"{s}_{label}"] = e
+        inputs.update({k.replace("/seed", f"/{label}_seed", 1): v for k, v in prev["_meta"]["inputs"].items()})
+        print(f"[mlp-seeds] merged tagged seeds {sorted(prev['seeds'])} as *_{label} from {Path(path).name}")
     for item in args.seed_dirs:
         seed, d = item.split("=", 1)
         ds = get_dataset(args.dataset, Path(d))
@@ -71,7 +79,7 @@ def main() -> None:
     for arm in ("S_mlp_posweight", "N_mlp_unweighted"):
         spread[arm] = {}
         for a, b in keys:
-            vals = [seeds[s][arm][a][b] for s in seeds if a in seeds[s][arm] and b in seeds[s][arm][a]]
+            vals = [seeds[s][arm][a][b] for s in seeds if s.isdigit() and a in seeds[s][arm] and b in seeds[s][arm][a]]  # the spread is over seeds, not machines
             if vals:
                 spread[arm][f"{a}.{b}"] = {"min": float(min(vals)), "max": float(max(vals)), "n_seeds": len(vals)}
     out = {

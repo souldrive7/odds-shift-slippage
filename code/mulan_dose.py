@@ -33,7 +33,7 @@ DATASETS = [
     "corel5k",
     "delicious",
 ]
-FILE_STEM = {"corel5k": "Corel5k"}
+FILE_STEM = {"corel5k": "Corel5k", "corel16k": "Corel16k001"}  # Corel16k: sample 001 of the ten (ECIR revision, a verification run)
 WEIGHT_SCHEMES = {"w=1": (0.0, 1.0), "w=sqrt(r)": (0.5, 1.0), "w=r": (1.0, 1.0), "w=10r": (1.0, 10.0)}
 
 

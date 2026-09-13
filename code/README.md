@@ -44,6 +44,8 @@ python code/run_experiment.py --part mulan_tau_wide   # mulan_tau_select_wide.js
 python code/run_experiment.py --part mulan_metrics    # mulan_metrics.json         (13,246 s / 3 h 41 min)
 python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sidecar   # instacart_capsweep_twins.json
 python code/twins_bootstrap.py --dataset instacart --arrays-dir <arrays>    # instacart_capsweep_twins_bootstrap.json (paired intervals for the twins; also santander, santander_xgb)
+python code/mlp_seeds.py --dataset instacart_mlp --seed-dirs 42=<dir> 43=<dir> 44=<dir>   # instacart_mlp_seeds.json (per-seed ladders of both MLP arms; also santander_mlp)
+python code/run_experiment.py --part mulan --datasets corel16k --out-dir <tmp>          # Corel16k verification run -> rename to mulan_dose_response_corel16k.json
 ```
 
 Every result file is written atomically and carries a `_meta` block with the input hashes, the
@@ -96,3 +98,5 @@ MAP@7 follows the Kaggle definition (rows without positives excluded, stable arg
 | `topk_metrics.py` | precision, recall and NDCG at K on the rows and tie order of `map_at_k` |
 | `capsweep_twins.py` | adds the capped unweighted twins to a cap sweep, in place (Santander) or as a sidecar file (`--sidecar`, Instacart) |
 | `twins_bootstrap.py` | paired row-bootstrap intervals (B=2000, seed 42) of the capped unweighted twin against the capped weighted arm, raw and after the per-label calibrator; pins every array and checks it against the cap sweep's hash |
+| `mlp_seeds.py` | the ladder of both MLP arms per seed (`--seed-dirs <seed>=<dir>`), the spread over seeds, and merges of files computed on another host (`--merge-from`; `--merge-tagged label=file` for the same seed on another machine) |
+| `tuned_curve.py` | the checkpoint curve of the tuned Instacart pair (validation and test MAP@7, saturation per checkpoint) and the pre-registered T* rule |
