@@ -101,7 +101,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "> 2026. arXiv preprint (identifier to be added).\n"
         "> Code and results archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions; v0.4.0: [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149)).\n",
         "This repository holds the code, the result files and the compiled PDFs of\n\n"
-        "> **Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors**\n"
+        "> **When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking**\n"
         "> Anonymous submission to ECIR 2027. The online supplement is `publications/ecir/supplement.pdf`.\n",
         1,
     ),

@@ -141,6 +141,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (01:00) TITLE (author decision between two candidates; the assessment preferred the question form:
+  it matches RQ1-3 and the Japanese IBIS title, covers the MLP regime where the shift IS realized, and is not the
+  arXiv title or its running head): "When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking";
+  running head "When Weighted Odds Fail". Applied to main.tex (title, running head, pdftitle), the supplement title
+  (derive_supplement.py), the mirror README (exporter), submission/title.txt. The EasyChair title of Submission 75
+  must be replaced at the 10-03 upload. The arXiv title is unchanged; the body keeps the term odds-shift slippage,
+  the abstract ties it to the class weight.
 - 2026-09-14 (00:20): MLP seed replications integrated (code/mlp_seeds.py; instacart_mlp_seeds.json with seeds 42/43/44
   and the released seed retrained on the pod CPU, santander_mlp_seeds.json with 42/43/44; Supp. Tables S28-S29;
   Limitations quotes the repaired-arm range 0.032 / 0.002 with the rung order kept on every seed). Corel16k001

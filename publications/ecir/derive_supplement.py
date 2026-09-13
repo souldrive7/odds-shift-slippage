@@ -53,6 +53,7 @@ s = s.replace("are omitted from Figure~3 of the main text", "are omitted from Fi
 # R3 (audit round 2): the S7 cap-sweep caption still said "canonical" and "level with"; the title says "Supplementary Material"
 for _old, _new in (
     ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
+    ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (author decision 2026-09-14)
     ("LightGBM did not reproduce the canonical uncapped pair bit for bit", "LightGBM did not reproduce the uncapped pair of Table~1 of the main text bit for bit"),
     ("raw against the canonical $\\nSraw$", "raw against that pair's $\\nSraw$"),
     ("so every twin comparison uses the canonical weighted values", "so every twin comparison uses that pair's weighted values"),

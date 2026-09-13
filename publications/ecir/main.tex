@@ -16,7 +16,7 @@
 \usetikzlibrary{arrows.meta,patterns}
 \usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-K Errors}}
+\hypersetup{pdftitle={When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking}}
 \usepackage[capitalise,noabbrev]{cleveref}
 \definecolor{figblue}{HTML}{0072B2}
 \definecolor{figorange}{HTML}{D55E00}
@@ -44,15 +44,15 @@
 
 \begin{document}
 
-\title{Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors}
-\titlerunning{Odds-Shift Slippage in One-vs-Rest Rankers}
+\title{When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking}
+\titlerunning{When Weighted Odds Fail}
 \author{Anonymous Author(s)}
 \authorrunning{Anonymous}
 \institute{Anonymous Institution}
 \maketitle
 
 \begin{abstract}
-Top-$K$ recommenders and taggers built as one-vs-rest rankers over many rare labels usually counter imbalance with a per-label positive-class weight, \texttt{scale\_pos\_weight}$=n_-/n_+$. Elkan's identity says such a weight shifts label $j$'s log-odds by $\ln w_j$, so the model ranks by weighted odds rather than by the marginal that is Bayes-optimal for precision@$K$; how far a finite learner realizes a weight in the thousands, and which repair then works, has not been measured for the cross-label top-$K$ ranking such weights are used in. We call the gap between the promised shift and the realized one \emph{odds-shift slippage} and measure it on matched pairs of LightGBM, XGBoost and MLP models that differ only in the weights. On Santander the weight takes $\mapseven$ from $\nNraw$ to $\nSraw$; for the boosted pairs the ideal odds shift accounts for \noddsShare\% of that loss (\nIoddsShare\% on Instacart) and slippage for the rest. We prove (sketches in the text, derivations in the online supplement) that a booster whose leaf steps are capped at $c$ realizes at most $T\eta c$ nat of shift in $T$ rounds at rate $\eta$, and show that without a cap saturated cells tie at exactly $1.0$, beyond the reach of any separable map of the stored probabilities. In the evaluated models the analytic inversion pays only where the shift was realized and nothing saturated, whereas per-label isotonic regression returns the Santander model to $\nSplIsoPrior$ --- but only if labels without calibration positives are mapped to their prior rather than passed through. On \nnMulan{} public MULAN benchmarks and \nnLearners{} learners the weight is benign or mildly harmful on most datasets and collapses the ranking where the labels are many (below half of the unweighted $\mapk$ in \nnCollapseCells{} of \nnDoseCells{} cells), and on delicious and Corel5k the same repair returns it to the unweighted level; per-label calibration hurts where positives are scarce, a harm that a cross-validated rule removes for the default learner. The recipe is released as a small library.
+Top-$K$ recommenders and taggers built as one-vs-rest rankers over many rare labels usually counter imbalance with a per-label positive-class weight, \texttt{scale\_pos\_weight}$=n_-/n_+$. Elkan's identity says such a weight shifts label $j$'s log-odds by $\ln w_j$, so the model ranks by weighted odds rather than by the marginal that is Bayes-optimal for precision@$K$; how far a finite learner realizes a weight in the thousands, and which repair then works, has not been measured for the cross-label top-$K$ ranking such weights are used in. We call the gap between the shift the class weight promises and the one the learner realizes \emph{odds-shift slippage} and measure it on matched pairs of LightGBM, XGBoost and MLP models that differ only in the weights. On Santander the weight takes $\mapseven$ from $\nNraw$ to $\nSraw$; for the boosted pairs the ideal odds shift accounts for \noddsShare\% of that loss (\nIoddsShare\% on Instacart) and slippage for the rest. We prove (sketches in the text, derivations in the online supplement) that a booster whose leaf steps are capped at $c$ realizes at most $T\eta c$ nat of shift in $T$ rounds at rate $\eta$, and show that without a cap saturated cells tie at exactly $1.0$, beyond the reach of any separable map of the stored probabilities. In the evaluated models the analytic inversion pays only where the shift was realized and nothing saturated, whereas per-label isotonic regression returns the Santander model to $\nSplIsoPrior$ --- but only if labels without calibration positives are mapped to their prior rather than passed through. On \nnMulan{} public MULAN benchmarks and \nnLearners{} learners the weight is benign or mildly harmful on most datasets and collapses the ranking where the labels are many (below half of the unweighted $\mapk$ in \nnCollapseCells{} of \nnDoseCells{} cells), and on delicious and Corel5k the same repair returns it to the unweighted level; per-label calibration hurts where positives are scarce, a harm that a cross-validated rule removes for the default learner. The recipe is released as a small library.
 \keywords{top-$K$ recommendation \and class imbalance \and class weights \and multi-label classification \and probability calibration \and isotonic regression \and gradient boosting}
 \end{abstract}
 

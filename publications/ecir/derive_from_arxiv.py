@@ -74,7 +74,7 @@ body = s[body_start:]
 # ---- title block ------------------------------------------------------------------------------------
 body = re.sub(
     r"\\title\{(.*?)\}\n\n\\author\{Akifumi Goto\}.*?\\begin\{abstract\}",
-    lambda m: "\\title{" + m.group(1) + "}\n\\titlerunning{Odds-Shift Slippage in One-vs-Rest Rankers}\n"
+    lambda m: "\\title{" + m.group(1) + "}\n\\titlerunning{When Weighted Odds Fail}\n"
     "\\author{Anonymous Author(s)}\n\\authorrunning{Anonymous}\n\\institute{Anonymous Institution}\n"
     "\\maketitle\n\n\\begin{abstract}",
     body,
