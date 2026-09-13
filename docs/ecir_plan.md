@@ -156,4 +156,8 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 - Mirror source repository: https://github.com/souldrive7/oddslip-anon-src (private, one commit by "Anonymous",
   pushed 2026-09-13 from the exporter's output). Re-export and force-push at every milestone; the author anonymises
   it on anonymous.4open.science and clicks Update after each push.
-- Anonymous mirror URL: (pending)
+- Anonymous mirror URL: https://anonymous.4open.science/r/oddslip-anon-src-6419 (issued 2026-09-13 by the author
+  from the private source repository souldrive7/oddslip-anon-src; expiry as set on anonymous.4open.science).
+  `\anonurl` set in main.tex and derive_from_arxiv.py; make_ecir.sh runs without ALLOW_PLACEHOLDER. Logged-out
+  fetch of README.md and publications/ecir/supplement.pdf verified. After every re-export + force-push the
+  author clicks Update on the anonymization (unless automatic update is on).
