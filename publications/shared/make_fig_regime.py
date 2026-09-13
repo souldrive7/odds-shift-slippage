@@ -144,7 +144,7 @@ plt.rcParams.update(
 )
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
-fig, ax = plt.subplots(figsize=(2.5, 2.25) if ECIR else (3.5, 2.8))
+fig, ax = plt.subplots(figsize=(2.5, 2.5) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
 XMIN, XMAX = 0.07, 1.75
