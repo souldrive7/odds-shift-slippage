@@ -444,6 +444,24 @@ $c$ & $T\eta c$ & $\max_j|b_j|$ & med.\,$\ln w_j{-}b_j$ & at $1.0$ (\%) & raw & 
 \end{tabular}
 \end{table}
 
+\paragraph{Capped unweighted twins on Instacart.} Table~\ref{tab:capsweep_instacart} has no unweighted capped arm; the control was trained for the ECIR revision at $c\in\{\nIcapTwinCaps\}$ (same data, script, configuration and library as the canonical Instacart pair, whose arrays it reproduces bit for bit) and is read against the canonical weighted entries in Table~\ref{tab:twins_instacart}. At every cap the twin is ahead of the calibrated capped weighted arm, by $\nIcapTwinGapMinSide$ to $\nIcapTwinGapMaxSide$ ($\nISmdsFiveNplIsoPrior$ against $\nISmdsFiveplIsoPrior$ at $c=5$, $\nISmdsPointThreeNplIsoPrior$ against $\nISmdsPointThreeplIsoPrior$ at $c=0.3$), and no twin cell saturates; the cap alone lifts the unweighted model far above its uncapped raw score ($\nISmdsFiveNraw$ against $\nIcapNraw$), as on Santander. On both datasets and both libraries, then, the gain of the capped-and-calibrated weighted arm is the cap's, not the weight's.
+
+\begin{table}[H]
+\caption{Instacart, the capped unweighted twins beside the canonical capped weighted arms ($\mapseven$, test-split protocol, 70\% evaluation split): the cap, its step budget, the weighted arm raw and under per-label isotonic regression with the prior fallback, the unweighted twin raw and under the same calibrator, and the twin's lead on the calibrated rung. The uncapped unweighted model scores $\nIcapNraw$ raw.}
+\label{tab:twins_instacart}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{weighted, cap $c$} & \multicolumn{2}{c}{unweighted, cap $c$} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$c$ & $T\eta c$ & raw & pl-iso & raw & pl-iso & twin $-$ weighted \\
+\midrule
+\inputbody{figures/tab_capsweep_instacart_twins_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Proofs}
 \label{app:proofs}
 \paragraph{Shared and distinct separable maps (Remark~1).} Let $g_1,\dots,g_L$ be non-decreasing maps on a common interval $I$. (a) If $g_1=\dots=g_L$, the separable calibrator never creates a strict inversion: $s_{ij}>s_{ik}$ implies $\tilde s_{ij}\ge\tilde s_{ik}$, with equality only when both scores fall in the same plateau of the shared map; this is monotonicity. (b) If the maps are continuous and $g_j(a)<g_k(a)$ for some interior $a\in I$, continuity of $g_j$ gives $b>a$ in $I$ with $g_j(b)<g_k(a)$, and the row with $s_{ij}=b>a=s_{ik}$ has $\tilde s_{ij}<\tilde s_{ik}$. If no such $b$ exists because $a$ is the right endpoint, use continuity of $g_k$ to pick $b<a$ with $g_k(b)>g_j(a)$ and the row $s_{ik}=b<a=s_{ij}$.

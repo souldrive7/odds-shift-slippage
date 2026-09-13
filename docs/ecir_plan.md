@@ -114,5 +114,10 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   sentence, the MULAN scale sentence, one abstract clause. Body ends on page 12; make_ecir.sh all green with the
   placeholder. The abstract changed by one clause (1,937 chars): update it on EasyChair at the paper upload.
   Still to add when the Instacart twins land: one clause in Contribution 2 / the cap-sweep paragraph.
+- 2026-09-13 E4 result (instacart_capsweep_twins.json; training 03:44 / 06:48 / 09:53, about 3 h per cap at 8 workers;
+  twins 777 s): at every cap the unweighted twin beats the calibrated capped weighted arm (per-label iso 0.202 vs
+  0.075 at c=0.3, 0.259 vs 0.132 at c=1, 0.289 vs 0.253 at c=5); no twin cell saturates; retrain_check: the
+  canonical Instacart weighted/unweighted arrays are identical to the local ones. "The cap, not the weight" now
+  holds on both datasets and both libraries.
 - EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; GenAI use declared; GPUs: no (all trainers are CPU-only).
 - Anonymous mirror URL: (pending)
