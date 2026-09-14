@@ -23,7 +23,7 @@ generated numbers and figures in `shared/`), the public package under
 | 4 | **Release export is current** | `python scripts/export_public_release.py --check` | `[export_public_release] OK: ... manifest entries` |
 | 5 | Release safety scan | `python scripts/check_release_safety.py --root . --verbose` | `[check_release_safety] OK: 0 matches ...` |
 | 6 | No arrays committed | `git ls-files \| grep -E '\.(npy\|npz)$'` | no output |
-| 7 | Manifest matches the tree | `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output |
+| 7 | Manifest matches the tree | `python scripts/export_public_release.py` (regenerate), then `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output. Regenerate and commit the manifest **in the same commit as any content change**, or CI's `export_public_release.py --check` fails. The manifest hashes working-tree bytes, so a file that carries CRLF locally while `.gitattributes` normalises to LF passes here and fails on a Linux checkout |
 | 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 46 lines` |
 | 7b | arXiv macros frozen at v0.4.1 (ECIR branch) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
 | 8 | Fresh clone is the current export | clone, `sha256sum -c SHA256SUMS.txt`, then `diff` its manifest against the exported tree's | every line `OK`; `diff` silent |
