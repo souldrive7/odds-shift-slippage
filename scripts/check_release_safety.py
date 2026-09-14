@@ -110,7 +110,7 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "version_leak",
         re.compile(
-            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures)|first release|canonical \(arxiv\)|publications/arxiv"
+            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures?|bundle|source)|first release|canonical \(arxiv\)|publications/arxiv"
             r"|publications/full-paper|ecir revision|make_bundle\.sh|make_ecir\.sh|CITATION\.cff|\.zenodo\.json",
             re.IGNORECASE,
         ),

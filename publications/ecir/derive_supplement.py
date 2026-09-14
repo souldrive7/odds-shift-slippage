@@ -31,6 +31,8 @@ PROOFS = r"""
 
 \paragraph{Proposition~1 (odds shift).} The weighted loss is the unweighted loss under the tilted distribution whose posterior odds are $w_j$ times the original; the flip condition is the difference of the shifted logits.
 
+\paragraph{Corollary~1 (common weight; what-if).} (a) With $w_j\equiv w$ Proposition~1 adds the same constant $\ln w$ to every logit of a row, a shared strictly increasing map, so no within-row pair is reversed (Remark~1(a)). (b) By Proposition~1 the pair $(j,k)$ with $p_{ij}>p_{ik}$ is reversed iff $\operatorname{logit}p_{ij}-\operatorname{logit}p_{ik}<\ln w_k-\ln w_j$; both sides are functions of the unweighted logits and the intended weights alone, so the set of flipped pairs, and with it the top-$K$ set and loss of the ideal weighted model, is determined before any weighted model is trained.
+
 \paragraph{Lemma~1 (leaf saturation).} $-wn_+\ln\rho-n_-\ln(1-\rho)$ is minimized at $\rho=wn_+/(wn_++n_-)$, and $1-\rho=n_-/(wn_++n_-)\le n_-/(wn_+)$.
 
 \paragraph{Proposition~2 (step budget).} Each round adds at most $\eta c$ in absolute value, so the first two bounds telescope. The mean of $\sigma(F^{w}_j(x_i)-b)$ over $i$ is decreasing in $b$; at $b=T\eta c$ every argument is at most $\operatorname{logit}\hat\pi_j$, so the mean is at most $\hat\pi_j$, and at $b=-T\eta c$ it is at least $\hat\pi_j$; the solution therefore lies in $[-T\eta c,T\eta c]$. The last claim compares the prevalence-matching shift, $|b_j|\le T\eta c$, with the analytic correction $\ln w_j$ of Proposition~1; it bounds their difference, not the pointwise ranking error.

@@ -361,3 +361,45 @@ also reports" → "which also has". Body ends on page 12; main 15 pages; supplem
 the arXiv title as a token; Type 1/42 fonts; links); `pytest` 8 passed; `check_release_safety.py` 0 matches; mirror
 re-exported and force-pushed. Decision left to the author: the title's "When" (kept; the propositions characterize the
 boosted case, the caveat concerns the empirical regime plot).
+
+# Audit round 7 (2026-09-14, from commit `973834b`): the whole paper, the supplement and the repository documents
+
+Scope: everything, not only what changed. Reviewers: gpt-oss:120b (IR remit and theory remit) and Qwen3-32B (IR
+remit) on the whole main text and supplement through the pod tunnel; one Claude agent on the repository documents
+(README, REPRODUCE, DATA, code/README, RELEASE_CHECKLIST, CITATION, the plan, the ledger, the mirror export). The
+three Claude whole-paper reviewers (consistency, adversarial IR, copy-editing) were cut off by a model rate limit
+before writing their reports and are re-run in round 8.
+
+## Accepted and fixed
+
+| # | finding | fix |
+|---|---|---|
+| 1 | **Three rows of the ECIR result table in REPRODUCE.md were broken**: a patch script wrote the macro names with a real newline instead of the two characters `\n`, and the tuned-pair row had been inserted inside the Corel16k row. Markdown rendered none of them, and the file ships in the anonymous mirror. | the three rows rejoined and reordered (seed replications, Corel16k, longer training); every macro name spelled `\n…` again |
+| 2 | REPRODUCE.md sent the reader to "Supplement S7" for the two cap-sweep bodies; the cap sweeps are Tables S17 (Santander) and S18 (Instacart), S7 is the implementation survey | both places corrected |
+| 3 | DATA.md still said 52 shipped `run_meta.json` after the 600-round pair added two | 54, with the two configurations named |
+| 4 | **`scripts/build_primary_arrays.py --check` failed**: `instacart_t200_ladder.json` is an eighth `*_ladder*.json` and pins two more arrays, so the shipped ledger was two lines short of what the builder computes. A reviewer running step 7a of the checklist would have seen a FAIL. | ledger regenerated (46 lines); DATA.md, REPRODUCE.md and RELEASE_CHECKLIST.md updated (46 lines, eight ladder files, "four of the 46") |
+| 5 | **Anonymity**: the three figure scripts ship in the mirror and said "the arXiv figure is not rewritten", which tells a reviewer that a preprint of these figures exists. `check_release_safety.py --anonymous` missed it: its alternation had `figures` but not `figure`. | the three comments reworded without naming the other version; the pattern now matches `figures?`, `bundle` and `source` |
+| 6 | Two shipped documents said "the author" in the singular (DATA.md's deposit sentence, the first line of `docs/dead_label_survey.md`), which discloses a single-author submission | "the authors" in both |
+| 7 | the mirror exporter's DATA.md rewrite anchor no longer matched after the ledger-count edit (the export aborted) | anchor updated; a second anchor that had drifted with the supplement's table count (`Tables S1–S26`) fixed as well |
+| 8 | `make_ecir.sh` did **not** regenerate `supplement.tex`, so an edit to `supplement_extra.tex` reached the PDF only if the author remembered to run `derive_supplement.py` (this bit once in this round: the Corollary 1 proof was written but not built) | the build script now runs `derive_supplement.py` as its first step and fails if it fails |
+| 9 | gpt-oss (theory 2): Section S9 proves Remark 1, Propositions 1 and 2, Lemma 1, Remark 2 and Corollary 2, but **not Corollary 1** | a proof paragraph for Corollary 1 added to S9 (both parts follow from Proposition 1: a common weight adds one constant to every logit of a row; the flip condition depends only on the unweighted logit gaps and the intended weights) |
+| 10 | REPRODUCE.md: "Run all three" above a block of four figure scripts; the dataset-key list omitted `instacart_t{200,400,600}`; README's rebuild sentence said "both main-text figures" where there are three plus their narrow-column variants; RELEASE_CHECKLIST said the version is `0.4.1` (it is `0.5.0`) and carried a sentence with text missing | all five corrected; the checklist's version line now also records that no tag is pushed before the notification |
+
+## Refuted (recomputed or checked against the sources)
+
+| reviewer | claim | why it is wrong |
+|---|---|---|
+| gpt-oss IR 1, 5, 7 | the evidence is two datasets, the claim needs MovieLens/Amazon/Criteo, the MULAN statement over-generalizes | scope is stated in the Limitations; the MULAN sentence already says 8 of 55 cells and names the two datasets that collapse; a demand for three more benchmarks is not a defect in the text |
+| gpt-oss IR 2, 3, 4, 6 | the inversion is "presented as a viable repair"; the selection rule is "unstable"; the margin arm is negligible; the proofs are sketches | the paper says the inversion pays only under two conditions (Cor. 2, Fig. 2), reports the rule's 6 of 110 failures itself, reports the margin arm's 0.101 against 0.111 itself, and S9 carries the derivations |
+| gpt-oss theory 1, 3, 7, 8, 9 | Lemma 1's proof is "garbled"; the factor 2 of Proposition 2 is never derived; Remark 2 is presented as a theorem; Corollary 2's inequality is reversed; Table S22 is cited as "S8" | the S9 proofs read correctly in the PDF (the model was given pdftotext output, which drops the math); the factor 2 was adjudicated in round 1; Remark 2 is labelled a remark and cites the survey table; the main text and S9 both write $\ln w_j\le 2T\eta c$; "S8" is the section that contains Table S22 |
+| gpt-oss theory 4, 6 | the interval $+0.024\,[+0.022,+0.026]$ "appears in no table"; the median $\ln w_j-b_j$ is 0.7 nat, not 7.0 | the interval is a macro from `santander_bootstrap.json` quoted in the body, as the sentence says; `tab_capsweep_santander_body.tex` row $c{=}0.3$ prints 7.0 |
+| gpt-oss theory 5 | $\hat\pi_j$ is used undefined | the symbol does not occur in the source |
+| Qwen IR 1-4 | four wording items | each is already in the text (the unweighted raw scores are the neighbouring column; the dead-label condition is stated; Table S6 is cited in the Recipe; the MLP's cross-label cost is the ladder row) |
+| repo audit 18 | "10 code bases" in the documents contradicts "11 code bases" in a comment | the supplement caption says "17 implementation rows in 10 code bases; an eleventh, ml-insights, could not be run": 10 run + 1 not run, consistent |
+
+## Verification after the round
+
+`make_ecir.sh` all checks passed (supplement regenerated, numbers gate, freeze 1142 v0.4.1 keys with 0 moved, body on
+page 12, anonymity grep, fonts, links, submission copies); `pytest` 8 passed; `check_result_provenance.py` OK (48
+result files, 46 ledger lines); `build_primary_arrays.py --check` OK; `check_release_safety.py` 0 matches over 240
+files; the mirror re-exported and force-pushed. Still open: the three Claude whole-paper reviewers (round 8).

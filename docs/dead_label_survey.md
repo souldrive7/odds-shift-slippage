@@ -1,4 +1,4 @@
-<!-- Implementation survey behind the Remark 'Dead-label takeover' of the paper. Copied from the author's working notes on 2026-09-07; local paths removed. -->
+<!-- Implementation survey behind the Remark 'Dead-label takeover' of the paper. Copied from the authors' working notes on 2026-09-07; local paths removed. -->
 
 # Dead-label survey: what per-label calibrators do when one class is absent from the calibration window
 

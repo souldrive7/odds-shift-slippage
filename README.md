@@ -85,7 +85,7 @@ numbers in about a minute, what the paper claims, and where everything lives.
   `predictions.npz` and hash-pins both. Their configurations are recorded in the paper, all three are
   robustness rows, and every headline number comes from the matched pairs.
 - **Everything downstream of `artifacts/results/canonical/*.json` regenerates here in under a minute**, with no training
-  and no arrays: the macro file, every table body, both main-text figures and the supplement figure.
+  and no arrays: the macro file, every table body, the three main-text figures with their narrow-column variants, and the supplement figure.
 - **One instrument note that matters for reproduction.** The Santander and Instacart prediction
   arrays are stored as single-precision probabilities, so on those two benchmarks a cell "at exactly
   1.0" means a raw margin of at least 17.3 nat, the float32 rounding threshold below one (the midpoint 1 - 2^-25 rounds up to 1.0). Every saturation share, tie attribution and

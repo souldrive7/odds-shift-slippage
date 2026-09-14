@@ -17,7 +17,7 @@ Palette: Okabe-Ito blue/orange for the two arms (same roles as in Fig. 1), grey 
 baseline; identity is also carried by fill and by the legend, never by hue alone.
 
 --ecir: fig3_mulan_collapse_ecir.pdf at the LNCS text width with 7 pt fonts and two-line panel titles;
-the arXiv figure is not rewritten.
+the wide figure is not rewritten.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
 # Usage (Git Bash, from anywhere; MiKTeX's bin dir must be on PATH):
 #   bash publications/ecir/make_ecir.sh              # fails while \anonurl is still the XXXX placeholder
 #   ALLOW_PLACEHOLDER=1 bash publications/ecir/make_ecir.sh
-# Steps: numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex x4 for main and
+# Steps: regenerate supplement.tex -> numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex x4 for main and
 # supplement -> page counts -> the body ends on page 12 (label end:body in main.aux and pdftotext) ->
 # no undefined references -> anonymity grep on the sources and on the PDF text -> PDF metadata and fonts
 # -> the only link is the anonymous URL -> copies to submission/ with SHA-256 -> EasyChair text fields.
@@ -14,6 +14,10 @@ SHARED=../shared
 PY="${PYTHON:-python}"
 BODY_LAST_PAGE="${BODY_LAST_PAGE:-12}"
 fail() { echo "FAIL: $*" >&2; exit 1; }
+
+echo "== supplement regenerated from the shared source and supplement_extra.tex"
+"$PY" derive_supplement.py > /dev/null || fail "derive_supplement.py"
+# supplement.tex is generated; regenerating here is what makes an edit to supplement_extra.tex reach the PDF
 
 echo "== numbers gate"
 "$PY" "$SHARED/verify_numbers.py"

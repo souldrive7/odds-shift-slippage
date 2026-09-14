@@ -24,7 +24,7 @@ generated numbers and figures in `shared/`), the public package under
 | 5 | Release safety scan | `python scripts/check_release_safety.py --root . --verbose` | `[check_release_safety] OK: 0 matches ...` |
 | 6 | No arrays committed | `git ls-files \| grep -E '\.(npy\|npz)$'` | no output |
 | 7 | Manifest matches the tree | `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output |
-| 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 44 lines` |
+| 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 46 lines` |
 | 7b | arXiv macros frozen at v0.4.1 (ECIR branch) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
 | 8 | Fresh clone is the current export | clone, `sha256sum -c SHA256SUMS.txt`, then `diff` its manifest against the exported tree's | every line `OK`; `diff` silent |
 
@@ -71,6 +71,7 @@ a thousands separator written the LaTeX way escapes it as well, because the brac
 run: `$500{,}000$` in Sec. 3 passes, as does the "10 code bases" of the Table S7 caption. All three
 are hand-typed today and `REPRODUCE.md` lists the same three survivors. And in the **source**
 repository — where steps 1-3 are run — both the macro check and the hand-typed-number check also cover
+`publications/ecir/` and `publications/full-paper/`, so a hand-typed-number
 or undefined-macro line there names a file this tree does not contain.
 
 It does not check that a macro was placed in the right sentence, that a table body says what its
@@ -201,11 +202,11 @@ Expected: no output from either (`grep` exits 1).
 
 **The check must cover `.npy` as well as `.npz`.** Most prediction arrays are `.npz`, but the
 all-product Instacart MLP predictions are `.npy` memmaps — `p_te_all.npy` and `p_va_all.npy` for
-each of the two arms, four of the 44 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
+each of the two arms, four of the 46 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
 same four). A check written for `.npz` alone would have passed them straight into the repository. `.gitignore` covers both extensions; this step confirms it held.
 
 The arrays are deliberately not shipped. What ships is their SHA-256 in `data/PRIMARY_ARRAYS.sha256`
-and in the `_meta.inputs` block of every result file that consumed them, the 32 `run_meta.json` files
+and in the `_meta.inputs` block of every result file that consumed them, the 54 `run_meta.json` files
 of the matched-pair and MLP training runs (the two earlier-run array sources ship no `run_meta.json`
 — see `DATA.md` §3), and the training scripts that regenerate them from the public Kaggle data. See
 `DATA.md`.
@@ -309,7 +310,7 @@ stay true.
 
 - [ ] Tag the release, and optionally mint a Zenodo DOI from the tag. Tag only a commit that passed
       steps 1-8 in order. The order that keeps every identifier consistent is:
-      1. `CITATION.cff` `version:` and `pyproject.toml` `version` agree (currently `0.4.1`); the tag is `v` + that version.
+      1. `CITATION.cff` `version:` and `pyproject.toml` `version` agree (currently `0.5.0`); the tag is `v` + that version. No tag is pushed before the 2026-12-07 notification (`docs/ecir_plan.md`).
       2. `git tag -a v0.4.1 -m "arXiv version" && git push origin v0.4.1` (after the final push of the branch).
       3. Make the repository public; confirm the CI workflow (`.github/workflows/ci.yml`) is green on `main`.
       4. Enable the repository on Zenodo and create a GitHub release from the tag; Zenodo reads `.zenodo.json`

@@ -141,7 +141,16 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
-- 2026-09-14 (17:30) audit round 6 on the changed passages (Claude R1/R2/AC; Codex quota exhausted until 09-17 so
+- 2026-09-14 (15:40) audit round 7 (WHOLE paper, supplement and repository documents; gpt-oss IR+theory, Qwen IR,
+  one Claude agent on the documents; the three Claude whole-paper reviewers were cut off by a model rate limit and
+  are re-run in round 8). Ten accepted items, the four that mattered: three REPRODUCE.md rows were broken by a
+  literal-newline bug and shipped in the mirror; build_primary_arrays.py --check FAILED (the tuned ladder is an
+  eighth *_ladder*.json: ledger now 46 lines); the three figure scripts said 'the arXiv figure is not rewritten'
+  inside the mirror and the scanner missed it (pattern now figures?); make_ecir.sh did not regenerate supplement.tex
+  (it now does, as its first step). Also: Corollary 1 proof added to S9, 'the author' -> 'the authors' in two
+  shipped documents, doc counts 54 run_meta / 46 ledger / S17-S18 / four figure scripts. Record: audit_response
+  round 7.
+- 2026-09-14 (14:20) audit round 6 on the changed passages (Claude R1/R2/AC; Codex quota exhausted until 09-17 so
   Codex ran in OSS mode on the pod's gpt-oss; gpt-oss and Qwen directly): 20 accepted wording/table items (Corel16k at
   all four doses, machine-effect bounds as ceilings, 'machine' not 'device', 'consistent with Lemma 1', T* rule domain,
   the four-metric pointer, 'not yet comparable', 'repairs the loss', doc table numbers S22/S32, the t600 run_meta

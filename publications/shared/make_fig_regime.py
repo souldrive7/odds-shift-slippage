@@ -17,7 +17,7 @@ their unweighted twin have no loss to return and are listed in the caption inste
 Palette: Okabe-Ito subset, marker shape separates the datasets, fill separates the saturation regime.
 
 --ecir: fig2_inversion_regime_ecir.pdf, half the LNCS text width with 7-8 pt fonts and the panel letter B
-(it is placed beside the step-budget panel of make_fig1.py --ecir); the arXiv figure is not rewritten.
+(it is placed beside the step-budget panel of make_fig1.py --ecir); the wide figure is not rewritten.
 """
 
 from __future__ import annotations

@@ -29,7 +29,7 @@ Marker shape, not hue, separates the datasets in panel B.
 
 --ecir: the LNCS variants. Panel A alone at the 12.2 cm text width (fig1a_decomposition_ecir.pdf) and
 panel B alone at half width (fig1b_budget_ecir.pdf, placed beside the inversion-regime figure), both with
-fonts of 7-8 pt at print size; the arXiv figure (7.4 in, two panels) is not rewritten.
+fonts of 7-8 pt at print size; the wide two-column figure (7.4 in, two panels) is not rewritten.
 """
 
 from __future__ import annotations
