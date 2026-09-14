@@ -141,6 +141,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (23:30) AUDIT ROUND 9 (readability at print size): one Claude reviewer read every body page as an image;
+  three Claude agents fixed Figures 1, 3 and S1 in git worktrees (ECIR-only changes, printed heights unchanged), merged
+  after review. Text: the four number-dense sentences split, Table 1 caption leads with its claim and the ceiling row
+  sits under the bold row, one vocabulary, pi-hat defined (round 7 had refuted that wrongly), Conclusion rewritten.
+  Figure 3's ECIR caption had described a segment the code did not draw; the arXiv caption does not describe it.
+  Body on page 12. Record: audit_response round 9.
 - 2026-09-14 (21:30) FORCED REBOOT recovered: seven generated table bodies (tab_capsweep_instacart_twins, tab_capsweep_santander_xgb,
   tab_ladder_tuned, tab_ladder_xgb, tab_margin, tab_metrics_compact, tab_tuned_curve) were NUL-filled at their old length
   (write in progress at the crash) and were restored from HEAD; supplement.log likewise; all scripts parsed; a scan of every

@@ -485,3 +485,56 @@ consistently Oxford English.
 `make_ecir.sh` all checks passed (A4, body on page 12, 15 pages, supplement 15 pages with Figure S1 present);
 `pytest` 8 passed; `verify_numbers.py` OK; `check_release_safety.py` 0 matches; `check_result_provenance.py` OK;
 `build_primary_arrays.py --check` OK (46 lines); no overfull box in the main text.
+
+# Audit round 9 (2026-09-14): readability at print size, and Figure 2 by author request
+
+Scope: how a reviewer reads the printed PDF once. One Claude reviewer rendered every body page and the
+supplement's figure pages and read them as images; three Claude agents then fixed Figures 1, 3 and S1 in
+separate git worktrees (every change behind the `--ecir` flag, printed heights measured before and after), and
+their commits were reviewed and merged. The text edits were made in one atomic patch. A forced reboot interrupted
+the round once (seven generated table bodies were NUL-filled and were restored from HEAD; recorded in the plan).
+
+## Accepted and fixed: text
+
+| # | finding (verified) | fix |
+|---|---|---|
+| B1 | Contribution 1 defined slippage, its ceiling part and its residue in one nested sentence, then packed six shares into the next | the definition is its own sentence; the train-row draws move to Section 3's decomposition paragraph and the Instacart MLP share (above 100%) to the "Three learners" paragraph, so no share is dropped |
+| B1 | Contribution 3 used the test-split and deployment protocols before Section 3 defines them, with precision@7 and recall@7 in the same clause | the contribution keeps the ceiling claim and points to Table 1; the rest stays in Section 3 and S8 |
+| B1 | the bootstrap sentence carried twelve numbers and a comma splice | three sentences |
+| B1 | the first Limitations sentence carried about ten numbers and introduced Corel16k | three sentences: scope, the Santander dose, the Corel16k check |
+| M1 | Table 1's repair row said "per-label iso, dead->prior" where the figures and the text say "per-label isotonic, prior fallback"; LGBM-w and LGBM-0 were not tied to the table's w=r / w=1 | the row is renamed (the frozen v3 body is transformed, not rewritten); the caption ties the names |
+| M3 | Table 1's caption opened with the protocol and ended with its claim, which needed the ceiling row five rows lower | the caption opens with the claim, and the ceiling row now sits directly under the bold row |
+| M4 | "0.802 against 0.785" beside Table 1's 0.784 read as a typo | "for that retrained pair's stored probabilities" |
+| M5 | the intercept-only rung appears in neither Table 1 nor Figure 1 | pointer to Supp. Table S1 |
+| M6 | Figure 2's caption did not say which markers are the two models where the inversion pays | named (Santander LightGBM at c=5 and the Instacart MLP) |
+| M7 | "gives 0.784, 0.828 and 0.819" left the three models unnamed | each number carries its model |
+| M8, m7 | the Conclusion had a garden-path sentence, used "tie residue" and "takeover" undefined, and gave one of Figure 2's two conditions | rewritten with both conditions and defined terms |
+| m1 | the abstract's MULAN sentence ran about seventy words | split |
+| m2 | "Supp." was defined twice | the definition stays at its first use; Section 2 keeps only the pointer |
+| m3 | "ladder" was used before it was introduced | "the repair ladder of Table 1" |
+| m4 | $\hat\pi_j$ was printed in Proposition 2 and Remark 2 and never defined. **Round 7 had refuted this wrongly**: that check searched for `\hat{\pi}` with braces, while the source writes `\hat\pi` | defined in the Setup as the training estimate of the prevalence |
+| m8 | "a fall of between -0.001 and -0.041" (double negative) | "is between" |
+| m9 | "the grid is no boundary"; Recipe step 5's elliptical "the shared map is not (...)" | "Extending the grid ... changes little"; the step states the failure count as a clause |
+
+## Accepted and fixed: figures (agents in worktrees, merged)
+
+| figure | findings (all reproduced at print size) | fix |
+|---|---|---|
+| Figure 2 (author request, before the review) | both panels printed at 0.89 and 0.93 of natural size, so 7.5 pt type printed at 6.7-7.0 pt; panel A's cap labels collided; panel B's axis label was clipped | both panels at 0.90 scale with 8.3 pt design type (7.5 pt printed) and equal printed height; four of six cap labels; panel B legend inside and a two-line axis label; notes moved to the caption; Figure 1 kept byte-identical |
+| Figure 1 | the Instacart open marker sat between the bar and "0.131"; "0.225 above w=1 raw" invited "the repair beats the unweighted model"; reference labels cut by their ticks; slippage and inversion bars shared a colour; the ceiling tick was invisible; "P-TopFreq" vs "repeat-purchase" | marker value printed next to the marker; like-for-like label "(w=1 calibrated 0.250)"; padded labels; a distinct Okabe-Ito colour for the inversion; a dark ceiling tick; "repeat-purchase" |
+| Figure 3 | the blue and vermilion filled markers had the same grey level; the weighted marker hid the unweighted one; the grey segment plus the popularity tick mimicked the legend glyph; adjacent panels read "1 0" | blue square above and orange dot below the row; orange segment; tick-only legend glyph; the "0" label on the first panel only. **The ECIR caption said the segment joins the weighted raw score to its repaired score, while the code drew it from the unweighted to the weighted raw score**; the figure now draws what the caption says. The arXiv caption does not describe the segment, so v1 has no such contradiction |
+| Figure S1 (supplement) | in-plot text printed at 5.6-6.9 pt; blue marked saturated labels, which means the unweighted model in the main figures | an ECIR-only file at the supplement's text width with 7.5 pt text and grey open triangles; the frozen v0.4.1 figure is untouched |
+
+## Not adopted
+
+| finding | why |
+|---|---|
+| M6 "(share shown)" in Figure 2's caption | already fixed: the reviewer read a build from before the caption edit |
+| m8b capitalisation of "corel5k, delicious, genbase" in one sentence | minor; left |
+| m11 supplement tables at `\footnotesize` | supplement only, and wider tables risk overfull boxes |
+
+## Verification after the round
+
+`make_ecir.sh` all checks passed (body on page 12, main 15 pages, supplement 15 pages); the arXiv outputs of the
+three figure scripts are unchanged (every change behind `--ecir`; the Figure 1 agent compared the regenerated arXiv
+figure pixel for pixel); the release manifest regenerated in the same commit; CI run on the pushed head.
