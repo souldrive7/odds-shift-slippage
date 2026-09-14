@@ -141,6 +141,16 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (16:45) CI had been RED since 2026-09-13 18:53 and nobody noticed: `export_public_release.py --check`
+  reported 'SHA256SUMS.txt is stale'. Two causes, both fixed (commits 2215182, 527080e): the manifest had not been
+  regenerated since the ECIR revision began, and audit_public_surface.py carried one CRLF in the working tree while
+  .gitattributes normalises to LF, so the manifest (which hashes working-tree bytes) matched locally and not on a
+  Linux checkout. All four CI jobs green at run 34819073136. Watch this after every push.
+- 2026-09-14 (16:50) arXiv v1 CHECK (author's question): the submitted MAIN pdf is intact (all four figures).
+  The defect is in the ancillary file only: ./anc/supplement.pdf inside publications/arxiv/arxiv_upload.tar.gz is
+  byte-identical to publications/arxiv/supplement.pdf (sha256 8c2b36fd...), 9 pages, zero form XObjects, and the
+  caption text is absent, while main.pdf page 5 cites 'Supplement Fig. S1'. Fix at v2: publications/arxiv/supplement.tex
+  line 88, [H] -> [t].
 - 2026-09-14 (19:30) round 8 second half (copy-editing, notation, bibliography, LNCS source): the reference list
   printed 'Xgboost', 'Lightgbm' and 'Mulan: A java library' because splncs04 sentence-cases titles - seven entries
   brace-protected; the PDF was US LETTER and is now A4 (a4paper; pagination unchanged); two comma splices, a
