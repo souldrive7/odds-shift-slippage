@@ -222,12 +222,12 @@ EXACT: list[tuple[str, str, str, int]] = [
         "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
         "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
-        "version); sections S1–S9, Tables S1–S26, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "version); sections S1–S9, Tables S1–S32, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
         "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
         "on any byte difference.\n\n"
-        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S26, Fig. S1 (S8 holds\n"
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S32, Fig. S1 (S8 holds\n"
         "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin results; S9 the proofs).\n",
         1,
     ),
