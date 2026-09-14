@@ -141,6 +141,17 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (18:10) FORMAT COMPLIANCE settled (author's decision A, conditional on this check): the ECIR 2027 call
+  requires Springer's LNCS template and desk-rejects only over-length papers; Springer's instructions name the
+  typing area (122x193 mm), 10 pt text, single line spacing and about 45 lines on a full-text page, and say the
+  class/style files and the template must not be modified. This submission uses the stock llncs.cls from the TeX
+  installation, changes no margin, type area, font size or leading, and its full-text pages carry 42-45 lines
+  (page 12: 45). The only deviation is the white space around floats (	extfloatsep 4pt, loatsep 6pt, caption
+  skips 2pt/0pt) set in the preamble. Measured alternatives: 10/8/6 pt textfloatsep all push the body to page 13,
+  as do the llncs defaults, so 4 pt is the softest setting that fits. KEPT.
+- 2026-09-14 (18:10) the build is now byte-reproducible: SOURCE_DATE_EPOCH was the build time, so two builds of the
+  same tree differed in bytes (identical text); it is pinned to the last commit's timestamp. Two consecutive runs
+  of make_ecir.sh now give the same sha256.
 - 2026-09-14 (17:10) audit round 8 (whole paper, Claude F1 numbers/consistency + F2 adversarial IR, re-run after
   the rate limit). Twelve accepted items. The serious one: Figure S1 was in NO build of the supplement because
   egin{figure*}[H] is a starred float with the float package's [H], which acmart drops silently - the ARXIV
