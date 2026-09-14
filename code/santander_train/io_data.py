@@ -9,11 +9,11 @@ import pandas as pd
 
 
 def detect_product_columns(df: pd.DataFrame) -> list[str]:
-    """Kaggle Santander の商品列を検出．
+    """Detect the product columns of Kaggle Santander.
 
-    実データには `ind_nomina_ult1` / `ind_nom_pens_ult1` / `ind_recibo_ult1` のように
-    `fin` を含まない 3 列も含まれるため，`fin` 要件は外し，
-    `ind_` 始まり + `ult1` 終わりかつ顧客属性ではないことで判定する．
+    The data also has three columns without `fin` (`ind_nomina_ult1` / `ind_nom_pens_ult1` / `ind_recibo_ult1`),
+    so the `fin` requirement is dropped and a column is a product
+    if it starts with `ind_`, ends with `ult1` and is not a customer attribute.
     """
     customer_attr_exclude = {
         "ind_empleado",
@@ -39,7 +39,7 @@ def load_panel_csv(csv_path: Path, *, max_rows: int | None = None) -> pd.DataFra
 
 
 def build_xy_pairs(df: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, list[str]]:
-    """各行は「月 t の状態」から「月 t+1 で新規に 1 となった商品」を予測する多ラベル問題。"""
+    """Each row is a multi-label problem: from the state in month t, predict the products newly held in month t+1."""
     prod_cols = detect_product_columns(df)
     if not prod_cols:
         raise ValueError("No product columns ind_*_fin_*ult1 found")
@@ -57,7 +57,7 @@ def build_xy_pairs(df: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, list[str
             curr = P[i]
             nxt = P[i + 1]
             delta = nxt - curr
-            # 新規獲得のみ（0→1）
+            # new acquisitions only (0 -> 1)
             y = np.clip(delta, 0, 1)
             y = np.where((curr < 0.5) & (nxt > 0.5), 1.0, 0.0)
             feat_rows.append(g.iloc[i])
@@ -110,7 +110,7 @@ def build_xy_pairs_fast(df: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, lis
 
 
 def featurize(X_df: pd.DataFrame, prod_cols: list[str]) -> tuple[pd.DataFrame, list[str]]:
-    """学習用特徴量。日付・顧客IDは学習行列から除外（リーク防止）。"""
+    """Training features; date and customer id are excluded from the training matrix (no leakage)."""
     drop = {"fecha_dato", "ncodpers", "indrel_1mes", "indrel", "conyuemp", "indfall"}
     X_df = X_df.drop(columns=[c for c in X_df.columns if c in drop], errors="ignore")
     cat_candidates = [

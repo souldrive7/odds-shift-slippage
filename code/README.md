@@ -9,8 +9,8 @@ train small models from public data with fixed seeds.
 
 | Input | File | Content | How it is pinned |
 |---|---|---|---|
-| Santander test labels, WGBoost scorer, earlier weighted run | `uq_arrays.npz` | `Y_te` (labels), `p_te_wg` (WGBoost, direct probabilities), `p_te_br` (an earlier run of the weighted LightGBM configuration; the second row of the max_delta_step table) | SHA-256 `843c419c…` (full value in `data/PRIMARY_ARRAYS.sha256` and in every result file's `_meta.inputs`) |
-| Santander matched pair | `matched_pair/<config>/predictions.npz` | `p_te`, `p_va`, `Y_te`, `Y_va` for `weighted` (LGBM-w, the paper's weighted model) and `unweighted` (LGBM-0, the same configuration without weights), trained by one script in one session; `weighted_mds0.7`, `weighted_mds2` (`max_delta_step` variants); produced by `santander_train/train_matched_pair.py` | SHA-256 in `data/PRIMARY_ARRAYS.sha256` and every result file's `_meta.inputs` |
+| Santander test labels, WGBoost scorer, earlier weighted run | `uq_arrays.npz` | `Y_te` (labels), `p_te_wg` (WGBoost, direct probabilities), `p_te_br` (an earlier run of the weighted LightGBM configuration; the second row of the max_delta_step table) | SHA-256 `843c419c…` (full value in `data/PRIMARY_ARRAYS.sha256` and in the `_meta.inputs` of the result files that read them) |
+| Santander matched pair | `matched_pair/<config>/predictions.npz` | `p_te`, `p_va`, `Y_te`, `Y_va` for `weighted` (LGBM-w, the paper's weighted model) and `unweighted` (LGBM-0, the same configuration without weights), trained by one script in one session; `weighted_mds0.7`, `weighted_mds2` (`max_delta_step` variants); produced by `santander_train/train_matched_pair.py` | SHA-256 in `data/PRIMARY_ARRAYS.sha256` and the `_meta.inputs` of the result files that read them |
 | Santander earlier unweighted scorer | `predictions.npz` | `p_te_lgbm` (LightGBM one-vs-rest, no weights, 100 trees, feature/row subsampling; the robustness column LGBM-0_100) | SHA-256 `bec72a93…` |
 | Santander training counts | `data/santander/outputs_matched_pair/<config>/run_meta.json` | `n_train` and per-label `n_pos` of the training period (gives `w_j = n_-/n_+` and the training prevalence) | shipped |
 | MULAN benchmarks | fetched at run time from the public MULAN mirror | ARFF/XML for the 11 datasets of the sweep: emotions, scene, flags, yeast, birds, genbase, medical, enron, bibtex, Corel5k, delicious | content SHA-256 recorded under `fetch_provenance` in the result file |
@@ -50,8 +50,10 @@ python code/tuned_curve.py --arrays-dir <arrays> --released-dir <arrays>        
 python code/run_experiment.py --dataset instacart_t200 --part ladder --arrays-dir <arrays>   # the pair at T*=200 (also whatif, bootstrap, tie, metrics)
 ```
 
-Every result file is written atomically and carries a `_meta` block with the input hashes, the
-calibration-split seed and fraction, the dead-label policies and the MAP definition.
+Every result file is written atomically. The array-consuming ones carry a `_meta` block with the input hashes, the
+calibration-split seed and fraction, the dead-label policies and the MAP definition; `dead_label_frequency.json`
+pins no input hash, the MULAN files pin their downloads under `fetch_provenance` (five of them have no `_meta`),
+and `leaf_check.json`, `synthetic_check.json` and `mulan_cal_stats.json` record no input hashes.
 
 ## What each part computes
 

@@ -290,3 +290,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   "Section 6" -> Supp. S9), the Santander MLP inversion omitted from Figure 2B, undefined "110 cells" and T*, "that
   learner" in the abstract (now "the default LightGBM", 1,955 characters), and added a recipe pointer on p.2. Body on
   page 12. THE EASYCHAIR ABSTRACT AND THE UPLOADED PDF ARE SUPERSEDED: replace both.
+- 2026-09-15 AUDIT ROUND 12 (integrated audit against the GPT Think Deeper and Gemini Pro assessments; all P0-P2
+  units approved by the author; record in audit_response round 12). Main text: slippage stated as a measured residual,
+  headline interval beside the train-row-draw spread (new macro seedNminusSplIsoPrior), the 600-round pair reported
+  as missing its pre-registered target, Proposition 2 and Lemma 1 wording, float64 saturation share in the body,
+  abstract with the deployment value (P1-7 b, arXiv v1 wording, 2,015 characters), P2 wording; ECIR-only bib entry for
+  the Instacart data (competition URL 404). Mirror: PDFs described as shipped, reviewer quick links, artifact wording.
+  Code comments translated. CI: pre-commit manifest hook (.githooks, core.hooksPath), checkout v5 / setup-python v6.
+  Body on page 12. EASYCHAIR PLAN (author decision): replace the abstract once by 09-21 from submission/abstract.txt;
+  replace the PDF after the 10-02 final build, at the 10-03 upload.

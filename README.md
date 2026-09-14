@@ -215,8 +215,9 @@ code/instacart_train/   build_features.py, train_matched_pair.py, train_mlp_posw
                         instacart_io.py, README.md (the next-basket formulation)
 artifacts/results/canonical/    the JSON result files the paper is generated from. The array-consuming files pin their
             inputs by SHA-256 under _meta.inputs -- except dead_label_frequency, which reads the
-            arrays but pins none; mulan_dose_response, mulan_tau_select and leaf_check pin their
-            fetched ARFF/XML under fetch_provenance; gate_check hashes result files rather than
+            arrays but pins none; mulan_dose_response, mulan_tau_select, mulan_tau_select_wide,
+            mulan_metrics, mulan_dose_response_corel16k and leaf_check pin their fetched ARFF/XML under
+            fetch_provenance; gate_check hashes result files rather than
             arrays; the rest fetch or generate their inputs at run time and pin none
 data/       PRIMARY_ARRAYS.sha256; the run_meta.json of every training run under santander/ and
             instacart/; instacart/results/eda.json; instacart/SHA256SUMS_raw.txt.

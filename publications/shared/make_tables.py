@@ -438,6 +438,14 @@ def emit_seeds(prefix, sd):
         mean, s = scale * v["mean"], (scale * v["sd"] if v["sd"] is not None else None)
         fmt = ".1f" if scale == 100 else ".3f"
         put(f"{prefix}{tag}", f"{mean:{fmt}}" if s is None else f"{mean:{fmt}} \\pm {s:{fmt}}")
+    # audit round 12: the headline gap (unweighted raw minus the repaired weighted arm) over the draws, beside the
+    # bootstrap interval that holds the trained pair fixed; sample SD as in the summary block
+    gaps = [d["N_raw"]["map7_te"] - d["S_per_label_iso_prior"]["map7_te"]
+            for d in sd.get("draws", []) if "N_raw" in d and "S_per_label_iso_prior" in d]
+    if len(gaps) >= 2:
+        m = sum(gaps) / len(gaps)
+        g_sd = (sum((g - m) ** 2 for g in gaps) / (len(gaps) - 1)) ** 0.5
+        put(f"{prefix}seedNminusSplIsoPrior", f"{m:.3f} \\pm {g_sd:.3f}")
 
 
 def _median(xs):

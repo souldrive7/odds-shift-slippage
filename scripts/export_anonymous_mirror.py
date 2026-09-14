@@ -101,8 +101,11 @@ EXACT: list[tuple[str, str, str, int]] = [
         "> 2026. arXiv preprint (identifier to be added).\n"
         "> Code and results archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions; v0.4.0: [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149)).\n",
         "This repository holds the code, the result files and the compiled PDFs of\n\n"
-        "> **When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking**\n"
-        "> Anonymous submission to ECIR 2027. The online supplement is `publications/ecir/supplement.pdf`.\n",
+        "> **When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking**\n"
+        "> Anonymous submission to ECIR 2027.\n\n"
+        "**Reviewer quick links:** [main paper](publications/ecir/main.pdf) · [online supplement](publications/ecir/supplement.pdf) · "
+        "[reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · [integrity ledger](SHA256SUMS.txt) · "
+        "[result files](artifacts/results/canonical/)\n",
         1,
     ),
     (
@@ -115,8 +118,9 @@ EXACT: list[tuple[str, str, str, int]] = [
         "See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and\n"
         "figures. The recipe is packaged as a small library:\n",
         "The submitted PDFs are `publications/ecir/main.pdf` (12 pages + references) and\n"
-        "`publications/ecir/supplement.pdf`; every number in them is a macro of `publications/shared/figures/numbers.tex`,\n"
-        "regenerated from the result files by `publications/shared/make_tables.py`. The recipe is packaged as a small library:\n",
+        "`publications/ecir/supplement.pdf`; every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
+        "or a cell of a generated table body, regenerated from the result files by `publications/shared/make_tables.py`\n"
+        "(the typed exceptions are listed in `REPRODUCE.md`). The recipe is packaged as a small library:\n",
         1,
     ),
     (
@@ -193,11 +197,18 @@ EXACT: list[tuple[str, str, str, int]] = [
         "their own terms.\n",
         "To regenerate the numbers and figures behind the PDFs (the LaTeX sources are not part of this mirror):\n\n"
         "```bash\n"
-        "python publications/shared/verify_numbers.py                    # macro file and table bodies, byte for byte\n"
+        "python publications/shared/verify_numbers.py                    # macro file diffed; table bodies checked by the second sha256sum -c\n"
         "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)\n"
         "```\n\n"
         "## License\n\n"
         "Code and documentation are under the MIT license (`LICENSE`); the datasets keep their own terms.\n",
+        1,
+    ),
+    (
+        "REPRODUCE.md",
+        "- **Not shipped, build them yourself.** `main.pdf`, `supplement.pdf` and `main.bbl`.\n",
+        "- **Shipped compiled, not rebuildable here.** `publications/ecir/main.pdf` and `publications/ecir/supplement.pdf`;\n"
+        "  the LaTeX sources and `main.bbl` are not in this mirror.\n",
         1,
     ),
     (
@@ -228,7 +239,8 @@ EXACT: list[tuple[str, str, str, int]] = [
         "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
         "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S32, Fig. S1 (S8 holds\n"
-        "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin results; S9 the proofs).\n",
+        "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and\n"
+        "Corel16k results; S9 the proofs).\n",
         1,
     ),
     (

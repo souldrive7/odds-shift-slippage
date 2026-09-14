@@ -15,12 +15,12 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 
 
 def _sanitize_feature_names(X: Any) -> Any:
-    """LightGBM が拒否する JSON 特殊文字を含む列名を安全名に置換．
+    """Replace column names with JSON special characters, which LightGBM rejects, by safe names.
 
-    実 Kaggle Santander のカテゴリ値（例: '02 - PARTICULARES'）が
-    OneHotEncoder で `segmento_02 - PARTICULARES` 等を生成し，LightGBM が
-    "Do not support special JSON characters in feature name" を投げる．
-    安全策として全列を `f_NNNN` に統一する（順序保存）．
+    Categorical values of the Kaggle Santander data (e.g. '02 - PARTICULARES') make
+    OneHotEncoder emit names such as `segmento_02 - PARTICULARES`, and LightGBM
+    raises "Do not support special JSON characters in feature name".
+    As a safeguard every column is renamed to `f_NNNN` (order preserved).
     """
     try:
         import pandas as pd  # local
@@ -55,10 +55,10 @@ def build_preprocess(cat_cols: list[str], num_cols: list[str]) -> ColumnTransfor
     )
     num_pipe = Pipeline([("impute", SimpleImputer(strategy="median")), ("sc", StandardScaler())])
     ct = ColumnTransformer([("cat", cat_pipe, cat_cols), ("num", num_pipe, num_cols)])
-    # LGBM が fit 時に feature names を記録するため、pandas を通し predict でも名前付きに揃える
+    # LGBM records feature names at fit time, so predict also goes through pandas with the same names
     ct.set_output(transform="pandas")
-    # 実データのカテゴリ値由来の特殊文字（カンマ・括弧・改行等）を回避するため
-    # ColumnTransformer の出力を Pipeline で安全名にリネーム．
+    # to avoid special characters from categorical values (commas, brackets, newlines),
+    # the ColumnTransformer output is renamed to safe names inside the Pipeline.
     sanitizer = FunctionTransformer(_sanitize_feature_names, validate=False)
     sanitizer.set_output(transform="pandas")
     return Pipeline([("ct", ct), ("sanitize", sanitizer)])
@@ -80,12 +80,12 @@ def make_lgbm_pipeline(
     learning_rate: float = 0.05,
     weight_mode: WeightMode = "balanced",
 ) -> Pipeline:
-    """OvR multi-label LGBM 構築（``weight_mode`` で不均衡対処を切り替え）．
+    """Build a one-vs-rest multi-label LGBM (``weight_mode`` selects the imbalance handling).
 
-    - "none"        : 重みなし。確率は歪まないが少数派の AUC が低下しがち．
-                      **較正の上限を測る参照系**として使う．
-    - "balanced"    : sklearn の class_weight='balanced'（既存挙動）．
-                      確率を歪めるため事後校正が必要．
+    - "none"        : no weights; probabilities are not distorted, but minority-class AUC tends to drop;
+                      used as **the reference for the calibration ceiling**.
+    - "balanced"    : sklearn's class_weight='balanced' (previous behaviour);
+                      it distorts probabilities, so post-hoc calibration is needed.
     """
     if LGBMClassifier is None:
         raise RuntimeError("lightgbm not installed")
@@ -105,10 +105,10 @@ def make_lgbm_pipeline(
 
 
 class PerLabelScalePosLGBM:
-    """ラベル毎に ``scale_pos_weight=neg/pos`` で LGBM を訓練するシンプルラッパ．
+    """Simple wrapper that trains one LGBM per label with ``scale_pos_weight=neg/pos``.
 
-    MultiOutputClassifier は 1 つの推定器を全ラベルに使い回すので，
-    ラベル毎に異なる重みを与えるためには自前ループが必要．
+    MultiOutputClassifier reuses one estimator for every label,
+    so a per-label weight needs an explicit loop.
     """
 
     def __init__(
@@ -180,7 +180,7 @@ class PerLabelScalePosLGBM:
         return np.stack([clf.predict(X, raw_score=True) for clf in self.models_], axis=1)
 
     def predict_proba_matrix(self, X: Any) -> np.ndarray:
-        """(n, L) の陽性確率を返す（MultiOutputClassifier と異なり list ではなく行列）．"""
+        """Return the (n, L) positive-class probabilities (a matrix, not a list as in MultiOutputClassifier)."""
         ps = []
         for clf in self.models_:
             p = clf.predict_proba(X)
@@ -196,10 +196,10 @@ def make_lgbm_per_label_pipeline(
     learning_rate: float = 0.05,
     random_state: int = 42,
 ) -> Pipeline:
-    """ラベル毎 ``scale_pos_weight`` を使う OvR-LGBM Pipeline．
+    """One-vs-rest LGBM Pipeline with a per-label ``scale_pos_weight``.
 
-    最終 step ``clf`` は ``PerLabelScalePosLGBM`` を持ち，
-    ``pipe.named_steps['clf'].predict_proba_matrix(...)`` で (n, L) を取得．
+    The final step ``clf`` holds ``PerLabelScalePosLGBM``;
+    ``pipe.named_steps['clf'].predict_proba_matrix(...)`` returns (n, L).
     """
     pre = build_preprocess(cat_cols, num_cols)
     est = PerLabelScalePosLGBM(

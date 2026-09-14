@@ -684,3 +684,57 @@ sentence or putting the recipe into the abstract reverses the page-1 decisions o
 not adopted); Figure 2B's legend labels are minor.
 
 `make_ecir.sh`: all checks passed, body on page 12. The EasyChair abstract and the uploaded PDF must be replaced.
+
+## Round 12 (2026-09-15): integrated audit against two external assessments; all P0-P2 units approved by the author
+
+Inputs: the author's integrated audit specification (with the GPT Think Deeper assessment in its sections 2-3) and a
+Gemini Pro assessment. Roles run as Claude sub-agents (3 read-only sweeps: mirror consistency, anonymity, number
+traceability; 4 reviewers: theory+statistics, IR+novelty+red team with both assessments scored item by item,
+desk-reject+artifact+meta-review, PDF-only). No external model was called. Reports (EXECUTIVE_AUDIT,
+ASSESSMENT_COMPARISON, CLAIM_LEDGER, REBUTTAL_MATRIX, CONSISTENCY_REPORT, ANONYMITY_REPORT, REPRODUCIBILITY_REPORT,
+RELATED_WORK_NOVELTY_REPORT, EDIT_PLAN, PATCHES_FOR_APPROVAL, MOCK_REVIEWS, SUBMISSION_GATE) were delivered to the
+author from the session scratchpad. Mirror gates on a fresh copy: sha256sum -c rc=0, verify_numbers.py OK (prose scan
+vacuous: no .tex shipped), sha256sum -c rc=0 again, pytest 8 passed. CI failure e-mails of 2026-09-13/14: 13 runs
+failed on "SHA256SUMS.txt is stale" (manifest not regenerated in the same commit); green since e075faa.
+
+### Accepted and applied
+
+| # | finding (verified) | fix |
+|---|---|---|
+| P0-2 | mirror REPRODUCE.md "Not shipped, build them yourself: main.pdf, supplement.pdf, main.bbl" while the PDFs are shipped | exporter EXACT rewrite: shipped compiled, sources and main.bbl not in the mirror |
+| P0-3 | reference [14] Kaggle competition URL returns 404 (/c/ and /competitions/) | new ECIR-only bib entry `Instacart2017Data` (dataset mirror, 200) cited by the ECIR main text; `Instacart2017` unchanged for the frozen arXiv text |
+| P1-1 | "Two regimes produce it" reads as a complete causal account; ties explain 3-8% of the Santander loss (`\ntieShare`, `\ntieShareUnw`, `\ntieShareOracle`) | "a measured residual rather than a cause. Two mechanisms we can bound feed it" |
+| P1-2 | the headline interval +0.024 [+0.022, +0.026] holds the trained pair fixed; the three train-row draws give 0.0175-0.0198 | new macro `\nseedNminusSplIsoPrior` (0.019 ± 0.001, from santander_seeds.json) beside the interval, "which hold the trained pair fixed" |
+| P1-3 | the 600-round pair missed its pre-registered success criterion (tuned unweighted raw >= 0.303; observed 0.078, docs/ecir_plan.md PRE-REGISTERED) but was listed among three controls against under-fitting | "Two controls argue against under-fitting"; the pair "missed the target fixed before training" |
+| P1-4 | Proposition 2 "the intended shift is unrealizable" at T·η·c < ln w_j, although only b_j is bounded there (pointwise up to 2T·η·c; Santander c=5: 15.0 < 15.9) | "no prevalence-matching shift reaches ln w_j" |
+| P1-5 | Lemma 1's boosted-case "fixed point" sentence is unproven; for a fixed partition the leaf optimum moves by exactly ln w in logit space | "for boosting it is a heuristic … the analytic inversion fails through the partitions and leaf steps the weight changes and through margins above `\nsatMarginF` nat stored as 1.0" |
+| P1-6 | the body attributes ties to float32 only; float64 probabilities still leave 17.57% of cells at 1.0 (Supp. Table S21); an external assessment claimed float64 fixes saturation | `\nSmarginSatProbD` quoted in the Data paragraph |
+| P1-7 (b) | abstract repair value 0.784 is the test-split protocol; deployment 0.780 | abstract: "to 0.784 (0.780 with the calibrator fitted on the validation period)", the arXiv v1 wording (2,015 characters) |
+| P1-8 | REPRODUCE "arrays archived with the release" vs DATA "no prediction array is shipped"; "Everything on Santander and Instacart" reproducible although three scorers are not; DATA suggests the legacy arrays can be regenerated; code/README "every result file carries _meta with input hashes" | wording corrected in REPRODUCE.md, DATA.md, code/README.md |
+| P2-A | mirror README title `Top-$K$`; no clickable links; "every number is a macro"; verify comment "table bodies, byte for byte"; fetch_provenance list incomplete | plain "Top-K"; reviewer quick links; "every result number … or a cell of a generated table body"; "table bodies checked by the second sha256sum -c"; list completed |
+| P2-B | dead_label_survey.md: "17 implementation rows in 11 code bases" (the table has 19 rows in 11 code bases; Table S7 merges two netcal rows and omits ml-insights: 17 rows in 10); working-note wording ("session scratchpad", "WebFetch"); mirror REPRODUCE S8 list stale | counts and wording corrected; S8 list completed |
+| P2-C | ± undefined; Figure 2B reference is the uncapped unweighted model, not the capped twin (0.808 vs 0.823); Corollary 2 conditions are sufficient only; Remark 1's population-limit claim needs a monotone score; precision@7 gap −0.000 not in the body; the Santander capped twins were trained on a second machine | "mean ± SD"; "overtakes its uncapped unweighted model"; "(sufficient conditions)"; Remark 1 reworded; precision@7 gap beside NDCG; "(on a second machine)" |
+| P2-D | Japanese comments in code/santander_train (27 lines; weak identity signal) | translated |
+| CI-1 | recurrence of manifest-stale failures; Node 20 deprecation | `.githooks/pre-commit` runs `export_public_release.py --check` (core.hooksPath set locally); actions/checkout@v5, actions/setup-python@v6 (node24) |
+
+Offsetting cuts (each statement stays elsewhere in the body): the Related-Work sentence on propensity-scored metrics
+(Jain2016 cited in the Introduction); the LGBM-0 calibrated score and AUC sentence (Table 1); the odds-share draw
+spread on p.7 (Limitations); "as Proposition 2 assumes"; the Conclusion's inversion clause (abstract, Contribution 2,
+Section 3); "the ordering statements hold for any K" (same paragraph); the "Supp." gloss shortened; the Lemma
+paragraph's repeated inversion clause; "Proposition 2 holds at every cap" (Contribution 2, Figure 2 caption); "(the
+float32 rounding threshold below one)"; "which a cap prevents at training time" (Recipe (2)).
+
+### Refuted or not adopted
+
+| # | claim | why |
+|---|---|---|
+| A1 prop. | limit saturation claims to float32 | float64 probabilities still saturate (17.57%); the scope is "stored probabilities" |
+| A2-A | no Transformer sequential recommenders | object is per-label positive-class weights in one-vs-rest rankers; MLP and logistic regression covered; future work |
+| A2-C | float64 fixes saturation | refuted by Supp. Table S21 (now also in the body) |
+| A2-D | justify isotonic regression as avoiding retraining (latency vs compute) | the paper claims no compute saving; its capped-twin result argues for retraining unweighted where possible |
+| REPRODUCE chunked.py `--out-dir results` "writes to the wrong folder" | `--out-dir` is also the directory the arrays are read from (code/chunked.py:79, 88); not changed |
+| XGBoost cap count "3 vs 4" | twins exist at c in {0.3, 1, 5}; the text is correct |
+| "no per-label map … can reorder (Lemma 1)" overclaim | settled in rounds 1, 3, 10, 11 |
+| P3 items | XGBoost PR #12549 clause, clustering bound, selection rule on Corel16k, figure creation dates, shipping scrubbed .tex: proposals only, not applied |
+
+`make_ecir.sh`: all checks passed, body on page 12, References from page 13; v0.4.1 macros: 0 deletions.

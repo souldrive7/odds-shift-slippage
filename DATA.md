@@ -135,11 +135,12 @@ The `outputs_uq_regen` and `outputs_lgbm_baseline` rows have no shipped `run_met
 arrays are pinned by SHA-256 in the result files; the only descriptions of them here are the
 `_meta.models` entries of `artifacts/results/canonical/santander_ladder.json` (which record the 100-tree run's
 hyper-parameters verbatim) and the paper's Supp. Tables S1, S2 and S4 (see §0) — and there is no
-`run_meta.json` for `features_cache/` or the Instacart processed bundles either. The arrays
-themselves are derived from Kaggle data; the authors will deposit them, or provide them on request,
-where the competition terms allow. Otherwise regenerate them with
+`run_meta.json` for `features_cache/` or the Instacart processed bundles either. The matched-pair,
+MLP and XGBoost arrays are derived from Kaggle data; the authors will deposit them, or provide them on request,
+where the competition terms allow; otherwise regenerate them with
 `code/santander_train/train_matched_pair.py` (with `io_data.py`, `train_models.py`) and
-`code/instacart_train/{build_features.py,train_matched_pair.py,train_mlp_posweight.py}`.
+`code/instacart_train/{build_features.py,train_matched_pair.py,train_mlp_posweight.py}`. The `outputs_uq_regen` and
+`outputs_lgbm_baseline` arrays cannot be regenerated from this repository (the third item of the list at the top).
 
 ## 4. Precision of the stored predictions
 
