@@ -538,3 +538,48 @@ the round once (seven generated table bodies were NUL-filled and were restored f
 `make_ecir.sh` all checks passed (body on page 12, main 15 pages, supplement 15 pages); the arXiv outputs of the
 three figure scripts are unchanged (every change behind `--ecir`; the Figure 1 agent compared the regenerated arXiv
 figure pixel for pixel); the release manifest regenerated in the same commit; CI run on the pushed head.
+
+## Round 10 (2026-09-14): did the page-12 cuts cost anything; adversarial ECIR review; cross-artifact sync
+
+Three Claude agents, read-only, on HEAD d114bed (stacked Figure 2 and its offsetting cuts). Reports kept in
+`docs/audits/round10/` (cuts, review, sync). Every finding below was checked against the diff, the result JSON or
+the code before it was adopted.
+
+### Cuts impact (verdict: net better, four qualifiers had to go back)
+
+| # | lost in d114bed | fix |
+|---|---|---|
+| D1 | the raw-margin arm "ranks worse alone" (only S8 kept it), so Recipe (2) read as if storing margins fixes the ties | restored |
+| D2 | "no separable map reaches" dropped "of the stored probabilities", which the margin arm contradicts | restored |
+| D3 | "below the baseline" no longer said which baseline (nearest antecedent: Santander popularity) | "repeat-purchase baseline" |
+| D4 | "customer-months" also covered Instacart, whose rows are users | "Santander's customer-months" |
+
+### Adversarial review (scores 3 / 3 / 2.5 / 2.5, overall borderline 2.5 of 5): adopted
+
+| # | finding (verified) | fix |
+|---|---|---|
+| R1 | the body gave only the second-machine gap (0.111 vs 0.117) for the collapse depth, while `santander_seeds.json` has raw 0.032 / 0.120 / 0.125 over three train-row draws | Limitations now quotes `\nseedSraw` beside the stable odds share `\nseedOddsShare` and repair `\nseedSplIsoPrior` |
+| R2 | "AUC 0.424, the popularity level": `within_label_auc` is a per-label ROC AUC, so a constant score gives 0.5; the unweighted Instacart MLP is at 0.4235 / 0.4240 / 0.4243 on three seeds | "fails to learn (within-label AUC 0.424 on three seeds, below the 0.5 of a constant score)"; Recipe (1) sign "at or below 0.5"; Conclusion "where the unweighted fit failed"; the supplement's all-product MLP sentence likewise (derive rule) |
+| A3/A4 | "benign or mildly harmful on most datasets and collapses where the labels are many": 16 of 55 cells lose more than 0.05 on 6 of 11 datasets; one collapse cell is genbase XGBoost (27 labels) | abstract gives counts (new macros `\nnLossCells`, `\nnLossDatasets`); Figure 3 title gives the collapse count |
+| A5 | "the collapse and its repair reproduce on 11 benchmarks and 5 learners": the genbase XGBoost repair reaches 0.412 against 0.568 | Contribution 3: collapse in 8 cells, repair on delicious and Corel5k, not for XGBoost on genbase |
+| A6 | abstract "hurts where positives are scarce" vs Section 4 "no threshold on calibration positives separates the cases" | "hurts some unweighted models on small calibration splits" |
+| A7 | selection-rule failures counted, size not given (worst 0.134, genbase XGBoost w=1) | "(at worst `\ntauSelWorstLoss`)" |
+| A8 | "a step budget that makes the account falsifiable": Prop. 2 holds by construction | "A step budget that bounds the realized shift" |
+| 10 | Prop. 2 assumes a common start; argued for LightGBM only | Three learners: XGBoost arms start from the prior (`train_matched_pair_xgb.py` sets the intercept as a base margin in both arms) |
+
+Not adopted: He et al. 2014 (CTR down-sampling recalibration) - unverified citation, no space; a standard
+next-basket learner - new experiments after the 09-26 freeze; the Santander evaluation population - already stated
+in the Data paragraph; "the takeover needs a pass-through wrapper" - Remark 2 already says so.
+
+### Sync audit: adopted
+
+- Figure 2 caption said the Instacart MLP sits "near 100%"; recomputed 129.1% (Santander c=5 98.1%) -> "above it".
+- Supplement Table S18 caption said no capped unweighted arm was trained on Instacart -> points to the twins table (derive rule).
+- `make_fig1.py` comment named the other version; both ECIR figure docstrings still described side-by-side panels.
+- README withdrew wording ("decides the sign", "repairs nothing beyond tie resolution"); REPRODUCE.md used
+  another version's figure and table numbers -> figures named by content.
+- Offsets for the added text (body back to page 12): the round-200 aside in Section 3, the raw-margin restatement,
+  the association sentence and the saturation share in Limitations, and "(paired intervals)" in the Conclusion, all
+  stated elsewhere in the body.
+
+Deferred to notification (arXiv v2 errata list and public main) are listed in `docs/audits/round10/r10_sync.md` §5.

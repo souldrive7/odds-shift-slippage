@@ -252,3 +252,16 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   `\anonurl` set in main.tex and derive_from_arxiv.py; make_ecir.sh runs without ALLOW_PLACEHOLDER. Logged-out
   fetch of README.md and publications/ecir/supplement.pdf verified. After every re-export + force-push the
   author clicks Update on the anonymization (unless automatic update is on).
+- 2026-09-15 FIGURE 2 STACKED (d114bed, author request "widen the figure"): both panels at the full text width,
+  one above the other (`\begin{figure}[!t]`; a `[t]` float this tall was deferred to the end and held Figure 3
+  back), all six cap labels in panel A, legends outside on the right, panel B's two notes restored; Figure 1
+  slightly taller. This supersedes the side-by-side layout and "panel A labels 4 of its 6 caps" above.
+  About 1,200 characters of restatements were cut to keep the body on page 12.
+- 2026-09-15 AUDIT ROUND 10 (cuts impact, adversarial ECIR review, cross-artifact sync; reports in
+  docs/audits/round10/, record in audit_response round 10). Four qualifiers the cuts had removed restored; claims
+  narrowed to the evidence: train-row-draw spread of the Santander raw collapse in Limitations, the unweighted
+  Instacart MLP described as a failed fit (AUC below 0.5, not "the popularity level"), MULAN harm and collapse given
+  as counts (new macros nLossCells, nLossDatasets, tauSelWorstLoss), Contribution 2 "bounds the realized shift",
+  Contribution 3 repair scoped to delicious and Corel5k; Figure 2 caption (Instacart MLP above 100%), Table S18
+  caption, README and REPRODUCE wording, figure docstrings. Body on page 12. The abstract changed again: replace it
+  on EasyChair at the upload (submission/abstract.txt).

@@ -159,10 +159,10 @@ no finite shift moves a cell that is already there.
 
 **The repair.** Per-label isotonic regression returns Santander to 0.784, against an in-sample
 ceiling of 0.786 — but only when labels without calibration positives are mapped to their prior
-rather than passed through. The fallback, not the calibrator, decides the sign: on the unweighted
+rather than passed through. The fallback, not the calibrator, decides between dead-label takeover and repair: on the unweighted
 WGBoost scorer the same calibrator gives 0.434 with the identity fallback and 0.828 with the prior,
-from a raw 0.776. A shared (pooled) map repairs nothing beyond tie resolution, since it cannot invert
-a within-row order.
+from a raw 0.776. A shared (pooled) map can change the ranking only through ties, since it cannot
+invert a within-row order.
 
 **The bound and the regime.** A leaf-step cap of `c` bounds the realized per-label shift by `T·eta·c`
 (Proposition 2); a sweep of five caps on both benchmarks does not falsify it, and no cell saturates

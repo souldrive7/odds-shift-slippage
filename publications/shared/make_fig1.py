@@ -28,8 +28,8 @@ what-if reference; roles are also carried by position, hatch and direct labels, 
 Marker shape, not hue, separates the datasets in panel B.
 
 --ecir: the LNCS variants. Panel A alone at the 12.2 cm text width (fig1a_decomposition_ecir.pdf) and
-panel B alone at half width (fig1b_budget_ecir.pdf, placed beside the inversion-regime figure), both with
-fonts of 7-8 pt at print size; the wide two-column figure (7.4 in, two panels) is not rewritten.
+panel B alone at the full text width (fig1b_budget_ecir.pdf, stacked above the inversion-regime figure),
+both with fonts of 7-8 pt at print size; the wide two-column figure (7.4 in, two panels) is not rewritten.
 """
 
 from __future__ import annotations
@@ -291,7 +291,7 @@ ax2.set_title("A. Realized shift vs. step budget" if ECIR else "B. Realized shif
 if series:
     ax2.legend(
         loc="upper left",
-        bbox_to_anchor=((1.04, 0.78) if ECIR else (-0.02, 0.86)),  # ECIR: outside on the right, below the uncapped notes; arXiv: below the saturation notes
+        bbox_to_anchor=((1.04, 0.78) if ECIR else (-0.02, 0.86)),  # ECIR: outside on the right, below the uncapped notes; otherwise below the saturation notes
         fontsize=FSB["legend"],
         frameon=False,
         handletextpad=0.3,

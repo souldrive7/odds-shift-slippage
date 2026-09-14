@@ -68,6 +68,10 @@ for _old, _new in (
     ("raw against the canonical $\\nSraw$", "raw against that pair's $\\nSraw$"),
     ("so every twin comparison uses the canonical weighted values", "so every twin comparison uses that pair's weighted values"),
     ("level with the weighted arm's $\\nSmdsFiveplIsoPrior$", "within $\\nSmdsFiveTwinGapAbs$ of the weighted arm's $\\nSmdsFiveplIsoPrior$"),
+    # audit round 10: this version has the Instacart capped twins (Table S27)
+    ("no unweighted capped arm was trained on Instacart (``--'').", "the capped unweighted twins are in Table~\\ref{tab:twins_instacart} (``--'' here)."),
+    # audit round 10: an AUC below 0.5 is a failed fit, not "nothing learned" (a constant score gives 0.5)
+    ("learns nothing within a row (AUC $\\nIMANauc$, raw $\\nIMANraw$ at the popularity level,", "fails to learn within a label (AUC $\\nIMANauc$, below the $0.5$ of a constant score; raw $\\nIMANraw$, at the popularity level,"),
 ):
     assert s.count(_old) == 1, _old
     s = s.replace(_old, _new)

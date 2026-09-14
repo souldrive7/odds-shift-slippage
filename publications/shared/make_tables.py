@@ -1160,6 +1160,12 @@ try:
         "nOtherCollapseCells",
         sum(1 for n, _l, _a, _b in collapsed if n not in ("delicious", "corel5k")),
     )
+    # ECIR audit round 10: how many cells lose more than 0.05 of MAP@K at w=r, and on how many
+    # datasets, so the abstract can give counts instead of "benign or mildly harmful on most"
+    LOSS = 0.05
+    lossy = [(n, l) for n, l, c1, cr in cells_all if cr["map_raw"] < c1["map_raw"] - LOSS]
+    put("nLossCells", len(lossy))
+    put("nLossDatasets", len({n for n, _l in lossy}))
     # per-dataset readings for the two, default LightGBM
     for name, tag in (("corel5k", "corel"), ("delicious", "del")):
         d = mu["datasets"][name]
@@ -1502,6 +1508,11 @@ try:
             for c in d["cells"].values()
             if "error" not in c and c["map_selected"] < c["map_raw"] - 0.01
         ),
+    )
+    # ECIR audit round 10: the size of the rule's worst failure, not only the count
+    put(
+        "tauSelWorstLoss",
+        f"{max(c['map_raw'] - c['map_selected'] for d in tu['datasets'].values() for c in d['cells'].values() if 'error' not in c):.3f}",
     )
     put(
         "nTauZeroBelowRaw",
