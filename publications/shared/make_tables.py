@@ -2246,6 +2246,14 @@ try:
     _ptf = load("instacart_ptopfreq.json")
     _best = _ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"]
     _v3 = (FIG / "tab_ladder_v3_body.tex").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    # round 9: the figures' name for the repair row, and the ceiling row directly under it
+    _v3 = [l.replace("per-label iso, dead$\\to$prior", "per-label isotonic, prior fallback") for l in _v3]
+    _ceil = [l for l in _v3 if l.startswith("oracle per-label ceiling")]
+    assert len(_ceil) == 1, _ceil
+    _v3 = [l for l in _v3 if not l.startswith("oracle per-label ceiling")]
+    _ib = [i for i, l in enumerate(_v3) if l.startswith("per-label isotonic, prior fallback")]
+    assert len(_ib) == 1, _ib
+    _v3.insert(_ib[0] + 1, _ceil[0])
     _row = "repeat-purchase baseline (Instacart) & -- & -- & -- & -- & " + " & ".join(f3(_best) for _ in range(4)) + " \\\\"
     write(FIG / "tab_ladder_ecir_body.tex", "\n".join(_v3 + [_row]) + "\n")
     _tw = load("instacart_capsweep_twins.json")
