@@ -2326,16 +2326,35 @@ try:
                 put(f"tuned{_arm}teT{_k}", f3(_v[_arm]["map7_te_all"]))
                 put(f"tuned{_arm}satT{_k}", f"{100 * _v[_arm]['frac_exact_1_te']:.1f}")
     _rows = [
-        f"{_k} & {f3(_v['N']['map7_va'])} & {f3(_v['N']['map7_te_all'])} & {f3(_v['S']['map7_va'])} & {f3(_v['S']['map7_te_all'])} & {100 * _v['S']['frac_exact_1_te']:.1f} \\\\"
+        f"{_k}{' (released pair)' if _v['N'].get('released_pair') else ''} & {f3(_v['N']['map7_va'])} & {f3(_v['N']['map7_te_all'])} & {f3(_v['S']['map7_va'])} & {f3(_v['S']['map7_te_all'])} & {100 * _v['S']['frac_exact_1_te']:.1f} \\\\"
         for _k, _v in sorted(_cv["checkpoints"].items(), key=lambda kv: int(kv[0]))
         if "N" in _v and "S" in _v
     ]
     write(FIG / "tab_tuned_curve_body.tex", "\n".join(_rows) + "\n")
+    _tuned_keys = sorted((k for k, v in _cv["checkpoints"].items() if not v["N"].get("released_pair")), key=int)
+    put("tunedTmax", int(_tuned_keys[-1]))
+    put("tunedNteBestOverTuned", f3(max(_cv["checkpoints"][k]["N"]["map7_te_all"] for k in _tuned_keys)))  # best unweighted raw test score over the tuned checkpoints (all test rows)
+    put("tunedNvaBestOverTuned", f3(max(_cv["checkpoints"][k]["N"]["map7_va"] for k in _tuned_keys)))
+    put("tunedSsatTmin", f"{100 * min(_cv['checkpoints'][k]['S']['frac_exact_1_te'] for k in _tuned_keys):.1f}")
+    put("tunedSsatTmax", f"{100 * max(_cv['checkpoints'][k]['S']['frac_exact_1_te'] for k in _tuned_keys):.1f}")
+    for _rk, _rv in _cv["checkpoints"].items():
+        if _rv["N"].get("released_pair"):  # the released pair's row (its rounds come from its run_meta)
+            put("tunedTreleased", int(_rk))
+            put("tunedNvaReleased", f3(_rv["N"]["map7_va"]))
+            put("tunedNteReleased", f3(_rv["N"]["map7_te_all"]))
+            put("tunedSsatReleased", f"{100 * _rv['S']['frac_exact_1_te']:.1f}")
     _tl = load(f"instacart_t{_ts}_ladder.json")
     emit_ladder_generic("T", "TS", "TN", _tl, "S_lgbm_spw", "N_lgbm_unweighted", whatif=_try_load(f"instacart_t{_ts}_whatif.json"), bootstrap=_try_load(f"instacart_t{_ts}_bootstrap.json"))
     _ptf = load("instacart_ptopfreq.json")
     _best = _ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"]
     put("tunedNminusPtf", f"{_tl['N_lgbm_unweighted']['raw']['map7_te'] - _best:+.3f}")  # tuned unweighted raw against the repeat-purchase baseline (test split)
+    _rl = load("instacart_ladder.json")
+    def _ladder_row(name, lad):
+        _S, _N = lad["S_lgbm_spw"], lad["N_lgbm_unweighted"]
+        return (f"{name} & {f3(_N['raw']['map7_te'])} & {f3(_N['per_label_iso_prior']['map7_te'])} & {f3(_S['raw']['map7_te'])} & "
+                f"{f3(_S['elkan_inversion_known_w']['map7_all'])} & {f3(_S['per_label_iso_prior']['map7_te'])} & {100 * _S['saturation']['frac_exact_1']:.1f} \\\\")
+    _released_key = [k for k, v in _cv["checkpoints"].items() if v["N"].get("released_pair")][0]  # the released pair's rounds, from its run_meta via the curve file
+    write(FIG / "tab_ladder_tuned_body.tex", _ladder_row(f"{_released_key} (released pair)", _rl) + "\n" + _ladder_row(f"{_ts} ($T^*$)", _tl) + "\n")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 

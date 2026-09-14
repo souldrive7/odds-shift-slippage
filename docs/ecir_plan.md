@@ -141,6 +141,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (14:30) E7 RESULT (type b, reported as pre-registered): weighted arm 15.1 h, unweighted 21.1 h at 10 workers;
+  T* = 200 by the pre-registered rule. The unweighted arm's raw MAP@7 FALLS with the rounds (validation 0.097 at 200,
+  0.081 at 400/600; test-split raw 0.078 at 200 against 0.131 at the released 60 rounds) while its per-label repair
+  holds (0.249 against 0.250); the weighted arm saturates more (22.2% -> 25.1% of cells at 1.0 against 19.4%) and its
+  repair holds (0.222 against 0.225); every rung stays below P-TopFreq 0.303. Integrated as Supp. S8 'Longer training
+  on Instacart' (curve table beside the released pair + ladder at T*) and as the third under-fitting control in
+  Limitations. Not run: caps at T* (no time), AW CPU seeds 43/44 (dropped by the author's decision 2026-09-14).
 - 2026-09-14 (01:00) TITLE (author decision between two candidates; the assessment preferred the question form:
   it matches RQ1-3 and the Japanese IBIS title, covers the MLP regime where the shift IS realized, and is not the
   arXiv title or its running head): "When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking";

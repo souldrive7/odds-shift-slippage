@@ -275,7 +275,8 @@ Three files cover less than their names suggest. A reader who assumes otherwise 
   `instacart_ptopfreq` (it also pins the processed feature bundle), `santander_margin`, the seven
   `santander_xgb_*` files, `instacart_capsweep_twins`, the three `*_capsweep_twins_bootstrap` files and the two `*_mlp_seeds` files (one key
   per seed and arm, `<dataset>/seed<k>/<config>/predictions.npz`; the per-seed `run_meta` blocks are inside the file).
-  `mulan_dose_response_corel16k.json` carries `fetch_provenance` (the MULAN file URLs and hashes) and a `_meta_run`
+  From the tuned Instacart pair: `instacart_tuned_curve.json` (the eight checkpoint arrays and the released pair)
+  and the five `instacart_t200_*` files. `mulan_dose_response_corel16k.json` carries `fetch_provenance` (the MULAN file URLs and hashes) and a `_meta_run`
   block (host, wall time, peak memory) instead. `gate_check.json` is the exception in kind: its
   `_meta.inputs` hashes *result files*, not arrays.
 - **`_meta` without `inputs`** (timestamp and run parameters only): `leaf_check.json`

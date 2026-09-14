@@ -46,6 +46,8 @@ python code/capsweep_twins.py --dataset instacart --arrays-dir <arrays> --sideca
 python code/twins_bootstrap.py --dataset instacart --arrays-dir <arrays>    # instacart_capsweep_twins_bootstrap.json (paired intervals for the twins; also santander, santander_xgb)
 python code/mlp_seeds.py --dataset instacart_mlp --seed-dirs 42=<dir> 43=<dir> 44=<dir>   # instacart_mlp_seeds.json (per-seed ladders of both MLP arms; also santander_mlp)
 python code/run_experiment.py --part mulan --datasets corel16k --out-dir <tmp>          # Corel16k verification run -> rename to mulan_dose_response_corel16k.json
+python code/tuned_curve.py --arrays-dir <arrays> --released-dir <arrays>                # instacart_tuned_curve.json (checkpoint curve of the 600-round pair, T*)
+python code/run_experiment.py --dataset instacart_t200 --part ladder --arrays-dir <arrays>   # the pair at T*=200 (also whatif, bootstrap, tie, metrics)
 ```
 
 Every result file is written atomically and carries a `_meta` block with the input hashes, the

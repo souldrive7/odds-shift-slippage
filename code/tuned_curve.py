@@ -30,31 +30,36 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arrays-dir", type=Path, required=True)
     ap.add_argument("--checkpoints", type=str, default="200,400,600")
+    ap.add_argument("--released-dir", type=Path, default=None, help="the released 60-round pair (unweighted/, weighted/): reported as the first row of the curve, outside the T* choice")
     ap.add_argument("--out-dir", type=Path, default=EXP / "artifacts" / "results" / "canonical")
     args = ap.parse_args()
     t0 = time.time()
     ckpts = [int(c) for c in args.checkpoints.split(",")]
     curve: dict = {}
     inputs: dict = {}
-    for k in ckpts:
-        for arm, cfg in (("N", f"unweighted_t{k}"), ("S", f"weighted_t{k}")):
-            p = args.arrays_dir / cfg / "predictions.npz"
-            if not p.exists():
-                print(f"missing {p}")
-                continue
-            with np.load(p) as z:
-                row = {
-                    "map7_va": map_at_k(z["Y_va"].astype(np.int8), z["p_va"].astype(np.float64)),
-                    "map7_te_all": map_at_k(z["Y_te"].astype(np.int8), z["p_te"].astype(np.float64)),
-                    "frac_exact_1_te": float((z["p_te"] >= 1.0).mean()),
-                }
-            meta = json.loads((args.arrays_dir / cfg / "run_meta.json").read_text(encoding="utf-8"))
-            row["n_trees"] = meta["n_trees"]
-            row["wall_sec_of_training_run"] = meta.get("wall_sec")
-            curve.setdefault(str(k), {})[arm] = row
-            inputs[f"instacart/{cfg}/predictions.npz"] = sha256(p)
-            print(f"[tuned-curve] T={k} {arm}: va {row['map7_va']:.4f} te {row['map7_te_all']:.4f} sat {row['frac_exact_1_te']:.4f}", flush=True)
-    n_va = {k: v["N"]["map7_va"] for k, v in curve.items() if "N" in v}
+    jobs = [(k, arm, args.arrays_dir / cfg, cfg, False) for k in ckpts for arm, cfg in (("N", f"unweighted_t{k}"), ("S", f"weighted_t{k}"))]
+    if args.released_dir is not None:  # the released pair is the reference row of the curve; it does not enter the pre-registered choice
+        jobs = [(None, arm, args.released_dir / cfg, cfg, True) for arm, cfg in (("N", "unweighted"), ("S", "weighted"))] + jobs
+    for k, arm, d, cfg, released in jobs:
+        p = d / "predictions.npz"
+        if not p.exists():
+            print(f"missing {p}")
+            continue
+        with np.load(p) as z:
+            row = {
+                "map7_va": map_at_k(z["Y_va"].astype(np.int8), z["p_va"].astype(np.float64)),
+                "map7_te_all": map_at_k(z["Y_te"].astype(np.int8), z["p_te"].astype(np.float64)),
+                "frac_exact_1_te": float((z["p_te"] >= 1.0).mean()),
+            }
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        row["n_trees"] = meta["n_trees"]
+        row["wall_sec_of_training_run"] = meta.get("wall_sec")
+        row["released_pair"] = released
+        key = str(meta["n_trees"]) if released else str(k)
+        curve.setdefault(key, {})[arm] = row
+        inputs[f"instacart/{cfg}/predictions.npz"] = sha256(p)
+        print(f"[tuned-curve] T={key} {arm}{' (released)' if released else ''}: va {row['map7_va']:.4f} te {row['map7_te_all']:.4f} sat {row['frac_exact_1_te']:.4f}", flush=True)
+    n_va = {k: v["N"]["map7_va"] for k, v in curve.items() if "N" in v and not v["N"]["released_pair"]}  # the choice is over the tuned run's checkpoints only
     t_star = None
     if n_va:
         best = max(n_va.values())
