@@ -281,7 +281,7 @@ ax2.axvspan(len(CAPS) - 0.5, len(CAPS) + 0.6, color=GRAY, alpha=0.08, lw=0, zord
 ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=FSB["small"], ha="right", va="bottom", color=GRAY)
 ax2.set_xticks(xt, [(f"{c:g}" if (not ECIR or c in (0.3, 1.0, 5.0)) else "") for c in CAPS] + ["none"])
 ax2.set_xlim(-0.4, len(CAPS) + 0.6)
-if ECIR:  # the arXiv figure keeps its rcParams tick size
+if ECIR:  # the wide figure keeps its rcParams tick size
     ax2.tick_params(labelsize=FSB["tick"])
 ax2.set_ylim(0, ytop)
 # matplotlib is not LaTeX: an escaped underscore outside mathtext prints the backslash.

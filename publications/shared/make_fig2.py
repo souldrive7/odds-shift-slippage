@@ -9,7 +9,7 @@ S_lgbm_spw.saturation.frac_exact_1_per_label.
 (.85 of the acmart two-column text width, no tight bbox) with 7.5 pt text, Type 42 fonts, and the main
 paper's colours: orange is the weighted model, so the realized shifts stay orange and the labels whose
 shift is not identifiable are open grey triangles (blue is the unweighted model there). Without the flag the
-arXiv figure is drawn exactly as before.
+wide figure is drawn exactly as before.
 """
 
 from __future__ import annotations
