@@ -658,3 +658,29 @@ Every macro shared with v0.4.1 has the same value (the freeze check in `make_eci
 
 `make_ecir.sh`: all checks passed, body on page 12, References from page 13; EasyChair abstract 1,947 characters,
 324 words (was 1,960 / 326); 7 keywords unchanged; title unchanged.
+
+### Round 11b (2026-09-14): the main PDF alone, as a reviewer who never opens the supplement
+
+Trigger: the author uploaded the PDF to EasyChair (Sep 14, 13:50) and asked whether title, abstract and main PDF carry
+the paper without the supplement. EasyChair rewrites the uploaded file (metadata stripped, 686,157 bytes, SHA-256
+ae85d2cb…), but its 15 pages have identical text, fonts and images to the submission copy (a0c4af5f…). One read-only
+Claude agent reviewed only the main PDF, and a script checked every cross-reference and supplement pointer.
+
+| # | finding (verified) | fix |
+|---|---|---|
+| P1 | p.3 "the derivations are in the online supplement (Section 6)": `\cref{sec:discussion}` printed Section 6 (Discussion); the proofs are Supp. S9 (missed by round 11) | `(\Supp{S9})` |
+| P2 | the recipe is first reachable on p.11 | Introduction: "... answer them in order, and Section 6 turns the answers into a recipe" (no added line) |
+| P3 | abstract "removes for that learner": antecedent ambiguous after "some unweighted models" | "for the default LightGBM" (1,955 characters) |
+| P4 | Table 1 shows the saturated Santander MLP's inversion 0.112 -> 0.247 (`\nMelkanShare` = 21% of the loss), while Figure 2B omits it and p.8 says the inversion "barely moves the uncapped models" | p.8 "pays (returns most of the loss)" and "the uncapped boosters"; Figure 2 caption: the omitted Santander MLP's "inversion returns 21% of the loss" |
+| P5 | "6 of 110 cells" never says what a cell is there (a cell is defined as a (row, label) score; "learner cells" are dataset x learner) | Section 4: "of the 110 dataset--learner--weight cells" |
+| P6 | Limitations "the pre-registered T*=200" undefined; "the larger Corel16k (153 labels)" reads as more labels than Corel5k (374) | "T*=200, the checkpoint a rule fixed in advance picks on the validation period"; "larger" cut; offset: "Without a cap the budget bounds nothing, and the realized shift is measurable only where no cell saturates." (Corollary 2 and Section 3 state it) |
+
+Refuted or not adopted: the reviewer's wording for the tuned pair ("repair of its weighted arm") was wrong: 0.249 is
+`\nTNplIsoPrior`, the unweighted arm; the XGBoost "ahead at the other 2 caps" is correct (twins at c in {0.3, 1, 5});
+"no per-label map ... can reorder (Lemma 1)" was settled in rounds 1, 3, 10 and 11; "Proposition 2 holds at every cap"
+is not vacuous (the check caught XGBoost's base_score clamp, E5); the twin intervals at the other caps, the tau choices
+and the WGB ceiling stay in the supplement (page limit; every headline number is in the body); replacing the RQ
+sentence or putting the recipe into the abstract reverses the page-1 decisions of rounds 3 and 9 (author decision,
+not adopted); Figure 2B's legend labels are minor.
+
+`make_ecir.sh`: all checks passed, body on page 12. The EasyChair abstract and the uploaded PDF must be replaced.

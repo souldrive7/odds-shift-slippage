@@ -285,3 +285,8 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   prediction arrays only where the Kaggle terms allow, DATA.md §3); GPUs YES; plagiarism check yes; GenAI use;
   author conflicts none. Paper field empty until the 10-03 upload. At 10-03: upload the frozen main PDF and
   re-paste the abstract only if submission/abstract.txt changed after this date.
+- 2026-09-14 PDF uploaded to Submission 75 by the author (Sep 14, 13:50); EasyChair's stored copy is re-written
+  (metadata stripped) with identical page text. ROUND 11B (main PDF read alone) then fixed a wrong pointer (p.3
+  "Section 6" -> Supp. S9), the Santander MLP inversion omitted from Figure 2B, undefined "110 cells" and T*, "that
+  learner" in the abstract (now "the default LightGBM", 1,955 characters), and added a recipe pointer on p.2. Body on
+  page 12. THE EASYCHAIR ABSTRACT AND THE UPLOADED PDF ARE SUPERSEDED: replace both.
