@@ -144,7 +144,7 @@ plt.rcParams.update(
 )
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
-fig, ax = plt.subplots(figsize=(2.46, 2.30) if ECIR else (3.5, 2.8))
+fig, ax = plt.subplots(figsize=(2.46, 2.29) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
 XMIN, XMAX = 0.07, 1.75
@@ -179,6 +179,7 @@ LABELLED = {
 if ECIR:  # the half-width panel: the Instacart no-cap note goes below its marker, the c=5 note to the left
     LABELLED[("Instacart", "no cap")] = (-6, -11, "right")
     LABELLED[("Santander", "no cap")] = (8, 2, "left")
+    LABELLED[("Instacart", "MLP")] = (7, -2, "left")  # right of its square, clear of the c=5 circle and the title
 for p in points:
     saturated = p["sat"] >= SAT_EPS
     x = max(p["ratio"], CLIP)
@@ -221,7 +222,7 @@ ax.set_xlim(XMIN, XMAX)
 ax.set_xticks([0.1, 0.2, 0.5, 1.0], ["0.1", "0.2", "0.5", "1"])
 ax.set_ylim(-110, 150)
 ax.set_yticks([-100, -50, 0, 50, 100, 150])
-ax.set_xlabel("realized $/$ intended shift  (median $b_j/\\ln w_j$)")
+ax.set_xlabel("realized / intended shift\n(median $b_j/\\ln w_j$)" if ECIR else "realized $/$ intended shift  (median $b_j/\\ln w_j$)")
 ax.set_ylabel("loss returned by the\nanalytic inversion (%)")
 handles = [
     plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=6, label="Santander"),
@@ -230,7 +231,7 @@ handles = [
 ]
 if ECIR:  # outside, below the axes: the half-width panel has no empty corner large enough
     # the third handle ("cells saturate") is what the caption explains; dropping it keeps the panel narrow
-    ax.legend(handles=handles[:2], loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.0)
+    ax.legend(handles=handles[:2], loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=1, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.0)
 else:
     ax.legend(handles=handles, loc="lower right", fontsize=FS["legend"], frameon=False, handletextpad=0.2)
 if ECIR:

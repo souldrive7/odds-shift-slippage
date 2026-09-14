@@ -141,6 +141,16 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (21:30) FORCED REBOOT recovered: seven generated table bodies (tab_capsweep_instacart_twins, tab_capsweep_santander_xgb,
+  tab_ladder_tuned, tab_ladder_xgb, tab_margin, tab_metrics_compact, tab_tuned_curve) were NUL-filled at their old length
+  (write in progress at the crash) and were restored from HEAD; supplement.log likewise; all scripts parsed; a scan of every
+  text/build file found no other NUL damage. FIGURE 2 LEGIBILITY (author request): both panels had been placed at 0.89 and
+  0.93 of natural size, so 7.5 pt type printed at 6.7-7.0 pt and panel A cap labels collided. Now: both panels designed at
+  8.3 pt and placed at the same 0.90 scale (7.5 pt printed), equal printed height (139 pt); panel A labels 4 of its 6 caps;
+  panel B legend inside, x label on two lines, in-plot notes trimmed, and the caption carries the dashed line, the shaded
+  band and the saturation shares. The larger type is scoped to panel A, so Figure 1 is byte-identical to its approved
+  version, and every change is ECIR-only (the arXiv figure scripts produce what they did). make_ecir.sh now repeats
+  pdflatex until the labels settle (a fourth pass was needed).
 - 2026-09-14 (16:45) CI had been RED since 2026-09-13 18:53 and nobody noticed: `export_public_release.py --check`
   reported 'SHA256SUMS.txt is stale'. Two causes, both fixed (commits 2215182, 527080e): the manifest had not been
   regenerated since the ECIR revision began, and audit_public_surface.py carried one CRLF in the working tree while
