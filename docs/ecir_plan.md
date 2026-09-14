@@ -275,3 +275,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   (checked 2026-09-14) allows arXiv preprints if not cited. RECOMMENDED EASYCHAIR EDIT NOW: the registered title is the
   arXiv v1 title word for word; replace title, abstract and keywords from submission/ and set GPUs = yes before
   09-21, then re-paste the abstract at 10-03.
+- 2026-09-14 EASYCHAIR SUBMISSION 75 UPDATED by the author (last update Sep 14, 13:45 EasyChair time; screenshot
+  checked against submission/): title, abstract (1,947 characters) and keywords identical to submission/*.txt;
+  topics unchanged (Machine Learning and Large Language Models for IR; Recommender systems); student paper yes;
+  participation yes; open-source libraries yes: LightGBM, XGBoost, scikit-learn, PyTorch, NumPy, SciPy, pandas;
+  public data yes: Santander Product Recommendation (Kaggle), Instacart Online Grocery Shopping Dataset 2017
+  (Kaggle), MULAN emotions, scene, flags, yeast, birds, genbase, medical, enron, bibtex, Corel5k, delicious,
+  Corel16k001; own dataset no / does not apply; source code yes; developed models NO (no model files are released;
+  prediction arrays only where the Kaggle terms allow, DATA.md §3); GPUs YES; plagiarism check yes; GenAI use;
+  author conflicts none. Paper field empty until the 10-03 upload. At 10-03: upload the frozen main PDF and
+  re-paste the abstract only if submission/abstract.txt changed after this date.
