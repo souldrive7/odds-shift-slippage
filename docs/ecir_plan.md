@@ -141,6 +141,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (19:30) round 8 second half (copy-editing, notation, bibliography, LNCS source): the reference list
+  printed 'Xgboost', 'Lightgbm' and 'Mulan: A java library' because splncs04 sentence-cases titles - seven entries
+  brace-protected; the PDF was US LETTER and is now A4 (a4paper; pagination unchanged); two comma splices, a
+  dangling participle, a singular verb on a compound subject and Figure 2's caption fixed; delta_j defined in the
+  Corollary 2 proof; the 21.4 pt and 48.8 pt overfull boxes fixed (main.log now has none); Table S32's caption no
+  longer borrows the MLP gloss; \Supp now prints 'Supp. S<n>' with one sentence at first use saying it is the
+  online supplement and not an appendix (this paid for the round's additions). Record: audit_response round 8.
 - 2026-09-14 (18:10) FORMAT COMPLIANCE settled (author's decision A, conditional on this check): the ECIR 2027 call
   requires Springer's LNCS template and desk-rejects only over-length papers; Springer's instructions name the
   typing area (122x193 mm), 10 pt text, single line spacing and about 45 lines on a full-text page, and say the

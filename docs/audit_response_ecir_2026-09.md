@@ -453,3 +453,35 @@ needed". Body ends on page 12; main 15 pages; supplement 15 pages (the figure th
 `make_ecir.sh` all checks passed; `pytest` 8 passed; `verify_numbers.py` OK; `check_release_safety.py` 0 matches;
 `check_result_provenance.py` OK; Figure S1 present in the supplement (caption, label and form XObjects).
 Open for the author: the float-spacing decision, and the arXiv v2 fix of the same figure defect.
+
+## Round 8, second half: copy-editing, notation, bibliography and LNCS source compliance (reviewer F3)
+
+Fifty items, each with the replacement; the ten marked MUST are applied, with the bibliography and the page
+setup. The reviewer's two deliberate non-items were the abstract length (settled in round 5; 331 words) and
+the compressed float spacing (settled by the author, see the format-compliance entry in `docs/ecir_plan.md`).
+
+| # | finding | fix |
+|---|---|---|
+| 1 | **the submitted reference list printed "Xgboost", "Lightgbm" and "Mulan: A java library"**: `splncs04` sentence-cases titles, and seven entries were not brace-protected | `{XGBoost}`, `{LightGBM}`, `{MULAN}: A {J}ava`, `{SmartCal}`, `Top-{N}`, `? {A}n`, `{Santander Product Recommendation}`; the rendered list now reads correctly |
+| 2 | **the PDF was US Letter**; LNCS is an A4 series and the build script printed the page size without checking it | `\documentclass[runningheads,a4paper]{llncs}`; measured: the type area is fixed by the class, so the pagination is unchanged (body still ends on page 12) |
+| 3 | two comma splices (the NDCG interval sentence; the Instacart MLP sentence) and one dangling participle ("retrained with margins stored, the margin orders …") | semicolons; "when the pair is retrained with margins stored" |
+| 4 | the abstract's compound subject took a singular verb ("how far a learner realizes …, and which repair then works, **has** not been measured") | "have not been measured" |
+| 5 | Figure 2's caption used "fewer" for a share and an elliptical "filled:" | "models with cells at exactly 1.0 (share shown); filled: a saturated share below $10^{-4}$" |
+| 6 | $\delta_j$ was used three times in the Corollary 2 proof without being defined | the proof now opens by defining the residual |
+| 7 | **overfull boxes**: 21.4 pt in the main text (the unbreakable weight set $w_j\in\{1,\sqrt{r_j},r_j,10r_j\}$) and 48.8 pt in the supplement (Table S22, the only table set in `\small`) | break points inside the set; the table set in `\scriptsize` like its siblings. `main.log` now reports **no** overfull box; the supplement's worst is 4.3 pt |
+| 8 | Table S32 inherited Table S28's column gloss, which names `pos_weight`, although S32 is a LightGBM pair | the caption names the per-label weight of a LightGBM pair |
+| 9 | the 32 references to the supplement each expanded to "online supplement, S<n>" | the macro prints "Supp.~S<n>" and the first citation says once what "Supp." is and that it is not an appendix (appendices count against the ECIR page limit). This paid for the round's additions |
+| 10 | five bibliography entries are never cited (carried over from the longer version): Alexandari2020MLLS, Dembczynski2012Univariate, Lipton2018LabelShift, Rahimi2020IntraOrder, Thies2026LabelRankingCalib | left in the `.bib` (they do not reach `main.bbl`, so the reference list is unaffected); recorded here |
+
+Clean, with the check named: every `\cite` key resolves (no missing key); theorem numbering matches the
+supplement's hard-coded references; the ladder-style tables S28, S29 and S32 have byte-identical headers; the
+"--" convention and the decimal places are consistent; anonymity clean (no `\thanks`, acknowledgement, funding,
+footnote, institution or self-citation; the PDF Author field is empty; the only URL is the anonymous mirror);
+LNCS source compliance clean (`\keywords`, no author block, section numbering, `\paragraph` usage); spelling is
+consistently Oxford English.
+
+### Verification after the round
+
+`make_ecir.sh` all checks passed (A4, body on page 12, 15 pages, supplement 15 pages with Figure S1 present);
+`pytest` 8 passed; `verify_numbers.py` OK; `check_release_safety.py` 0 matches; `check_result_provenance.py` OK;
+`build_primary_arrays.py --check` OK (46 lines); no overfull box in the main text.

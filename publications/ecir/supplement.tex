@@ -375,7 +375,7 @@ representation & $\mapseven$ & P@7 & NDCG@7 & $\mapseven$ & (\%) & (\%) \\
 \end{table}
 
 \begin{table}[t]
-\centering\small
+\centering\scriptsize
 \caption{Paired row-bootstrap intervals (95\%) for the capped unweighted twins against the capped weighted arms of the same cap ($\mapseven$, test-split protocol, 70\% evaluation split; the same rows, calibration split and per-label isotonic calibrator with the prior fallback on both arms). Positive values favour the twin.}
 \label{tab:twins_ci}
 \begin{tabular}{@{}llrr@{}}
@@ -546,7 +546,7 @@ rounds & validation & test & validation & test & at $1.0$ (\%) \\
 \end{table}
 
 \begin{table}[H]
-\caption{The repair ladder of the Instacart pair at $T^*{=}\ntunedTstar$ rounds beside the released 60-round pair ($\mapseven$, test-split protocol, 70\% evaluation split; the inversion on all test rows). Columns as in Table~\ref{tab:seeds_instacart}.}
+\caption{The repair ladder of the Instacart pair at $T^*{=}\ntunedTstar$ rounds beside the released 60-round pair ($\mapseven$, test-split protocol, 70\% evaluation split; the inversion on all test rows). Columns as in Table~\ref{tab:seeds_instacart}, with the per-label weight $w_j=r_j$ of a LightGBM pair in place of \texttt{pos\_weight}.}
 \label{tab:ladder_tuned}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -573,7 +573,7 @@ rounds & raw & pl-iso & raw & inversion & pl-iso & at $1.0$ (\%) \\
 
 \paragraph{Proposition~2 (step budget).} Each round adds at most $\eta c$ in absolute value, so the first two bounds telescope. The mean of $\sigma(F^{w}_j(x_i)-b)$ over $i$ is decreasing in $b$; at $b=T\eta c$ every argument is at most $\operatorname{logit}\hat\pi_j$, so the mean is at most $\hat\pi_j$, and at $b=-T\eta c$ it is at least $\hat\pi_j$; the solution therefore lies in $[-T\eta c,T\eta c]$. The last claim compares the prevalence-matching shift, $|b_j|\le T\eta c$, with the analytic correction $\ln w_j$ of Proposition~1; it bounds their difference, not the pointwise ranking error.
 
-\paragraph{Corollary~2 (when the inversion is exact).} The inverted score of label $j$ at $x$ is $F^{0}_j(x)+\delta_j(x)$. If $\delta_j(x)$ does not depend on $j$ it shifts every label of the row equally and leaves the within-row order of $F^{0}$ unchanged; $\delta\equiv0$ is the special case. Under a cap, write $D_j(x)=F^{w}_j(x)-F^{0}_j(x)$, so $|D_j|\le 2T\eta c$ by Proposition~2: pointwise equality is $D_j(x)=\ln w_j$, giving $\ln w_j\le 2T\eta c$; a row-constant residual gives $\ln w_j-\ln w_k=D_j(x)-D_k(x)$, which bounds the spread $\max_j\ln w_j-\min_j\ln w_j$ by $4T\eta c$ and leaves the magnitude free, which is why a common weight (Corollary~1(a)) escapes the bound entirely.
+\paragraph{Corollary~2 (when the inversion is exact).} Write $\delta_j(x)=F^{w}_j(x)-\ln w_j-F^{0}_j(x)$ for the residual of Corollary~2, so the inverted score of label $j$ at $x$ is $F^{0}_j(x)+\delta_j(x)$. If $\delta_j(x)$ does not depend on $j$ it shifts every label of the row equally and leaves the within-row order of $F^{0}$ unchanged; $\delta\equiv0$ is the special case. Under a cap, write $D_j(x)=F^{w}_j(x)-F^{0}_j(x)$, so $|D_j|\le 2T\eta c$ by Proposition~2: pointwise equality is $D_j(x)=\ln w_j$, giving $\ln w_j\le 2T\eta c$; a row-constant residual gives $\ln w_j-\ln w_k=D_j(x)-D_k(x)$, which bounds the spread $\max_j\ln w_j-\min_j\ln w_j$ by $4T\eta c$ and leaves the magnitude free, which is why a common weight (Corollary~1(a)) escapes the bound entirely.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../../tex/bibliography/references}
