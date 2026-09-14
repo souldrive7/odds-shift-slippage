@@ -55,6 +55,7 @@ RES = next(
 )
 BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 LIGHT_ORANGE = "#F0B27A"  # the inversion rung: the weighted arm's hue, lightened
+OI_ORANGE = "#E69F00"  # Okabe-Ito orange: the inversion rung in the ECIR figure (darker in greyscale than the slippage bar)
 INK = "#333333"
 SEARCH_BOUND = (
     39.9  # bisection bound of the label-free prevalence-matching shift (run_experiment.py)
@@ -115,6 +116,7 @@ ROWS = [
 ]
 GROUP = len(ROWS) + 1.7
 BAR_H = 0.62
+REF_DY, REF_HALF = 0.85, 0.22  # ECIR reference row: nearer the repair row and shorter, so its label clears the next dataset header
 yticks, ylabels = [], []
 x_right = 1.0
 for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
@@ -146,11 +148,14 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     bar(ys[1], whatif, n_raw, GRAY)
     bar(ys[2], s_raw, whatif, ORANGE, alpha=0.45)
     bar(ys[3], 0, s_raw, ORANGE)
-    bar(ys[4], s_raw, inv, LIGHT_ORANGE)
+    bar(ys[4], s_raw, inv, OI_ORANGE if ECIR else LIGHT_ORANGE)  # ECIR: a hue and grey level apart from the slippage bar
     if ECIR:  # a faint band behind the headline rung (the repair)
         ax1.axhspan(ys[5] - 0.5, ys[5] + 0.5, color=ORANGE, alpha=0.08, lw=0, zorder=0)
     bar(ys[5], s_raw, rep, ORANGE, hatch="////")
-    ax1.plot([ceil, ceil], [ys[5] - 0.45, ys[5] + 0.45], color=ORANGE, lw=1.3, zorder=4)
+    if ECIR:  # the ceiling sits within a few thousandths of the bar end: a dark tick standing out above and below the bar
+        ax1.plot([ceil, ceil], [ys[5] - 0.5, ys[5] + 0.5], color=INK, lw=1.0, zorder=4, solid_capstyle="butt")
+    else:
+        ax1.plot([ceil, ceil], [ys[5] - 0.45, ys[5] + 0.45], color=ORANGE, lw=1.3, zorder=4)
     # open marker: where the same per-label map takes the unweighted model (like-for-like reference)
     ax1.scatter(
         [n_cal], [ys[0]], marker="o", s=24, facecolor="white", edgecolor=BLUE, lw=1.1, zorder=5
@@ -161,10 +166,12 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     rep_note = (
         f"{rep:.3f}  returns {100 * rep_share:.0f}%, ceiling {ceil:.3f}"
         if rep_share <= 1.0
-        else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}"
+        else (f"{rep:.3f}  ($w{{=}}1$ calibrated {n_cal:.3f}), ceiling {ceil:.3f}" if ECIR else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}")
     )
+    # ECIR: when the open marker lies right of the bar end, the text after it starts with the marker's own value
+    flip0 = ECIR and n_cal > n_raw
     labels = [
-        (max(n_raw, n_cal), f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same calibrator)"),
+        (max(n_raw, n_cal), (f"{n_cal:.3f} same calibrator, raw {n_raw:.3f}" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same calibrator)")),
         (n_raw, f"$-${n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
         (whatif, f"$-${whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
         (s_raw, f"{s_raw:.3f}"),
@@ -173,19 +180,23 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     ]
     for i_row, (y, (x, text)) in enumerate(zip(ys, labels, strict=True)):
         key = ECIR and i_row == 5  # the repair row carries the headline number
+        if flip0 and i_row == 0:  # clear the marker (radius about 2.5 pt) by about 2 pt
+            ax1.annotate(text, (x, y), xytext=(5.0, 0), textcoords="offset points", va="center", fontsize=FS["ann"], color=INK)
+            continue
         ax1.text(x + 0.012, y, text, va="center", fontsize=FS["ann"], color=("#9A3E00" if key else INK), fontweight=("bold" if key else "normal"))
     ax1.text(0.0, base - 1.0, title, fontsize=FS["title"], fontweight="bold", ha="left", va="center")
     if ECIR:  # reference row: popularity (train prevalence) and, on Instacart, the repeat-purchase baseline
-        y_ref = ys[-1] + 1.0
+        y_ref = ys[-1] + REF_DY
         refs = [(lad["popularity_train_prevalence"]["map7_te"], "pop.")]
         if _key == "instacart":
             _ptf = _load("instacart_ptopfreq.json")
-            if _ptf is not None:
-                refs.append((_ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"], "P-TopFreq"))
+            if _ptf is not None:  # named as in Table 1 and the text
+                refs.append((_ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"], "repeat-purchase"))
         for ri, (xr, name) in enumerate(refs):
-            ax1.plot([xr, xr], [y_ref - 0.3, y_ref + 0.3], color=GRAY, lw=1.2, zorder=3)
+            ax1.plot([xr, xr], [y_ref - REF_HALF, y_ref + REF_HALF], color=GRAY, lw=1.2, zorder=3)
             side = -1 if (ri == 0 and len(refs) > 1) else 1  # two ticks: the first label goes to the left
-            ax1.text(xr + side * 0.012, y_ref, f"{name} {xr:.3f}", va="center", ha="left" if side > 0 else "right", fontsize=FS["small"], color=GRAY)
+            # offset in points: half the tick width (0.6 pt) plus about 2 pt of padding at print size
+            ax1.annotate(f"{name} {xr:.3f}", (xr, y_ref), xytext=(side * 3.0, 0), textcoords="offset points", va="center", ha="left" if side > 0 else "right", fontsize=FS["small"], color=GRAY)
     yticks += ys
     ylabels += ROWS
 ax1.set_yticks(yticks, ylabels, fontsize=FS["tick"])
