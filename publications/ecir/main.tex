@@ -149,9 +149,9 @@ Let label $d$ have no calibration positives and keep its raw score $s_{id}$ (ide
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.455\textwidth]{figures/fig1b_budget_ecir.pdf}\hfill
-\includegraphics[width=.515\textwidth]{figures/fig2_inversion_regime_ecir.pdf}
-\caption{\textbf{A. Every realized shift stays inside the step budget. B. Inverting by the known $\ln w_j$ pays only where the learner realized the shift \emph{and} no cell saturated.} \textbf{A.} Largest realized per-label shift $\max_j|b_j|$ (label-free prevalence matching) against the leaf-step cap $c$; the dashed line is the step budget $T\eta c$ of \cref{prop:budget}. Every point lies below the line and no cell saturates under any cap; without a cap the shift runs into the search bound (triangle, drawn at the top of the axis) and cells saturate (shares beside the markers). \textbf{B.} One marker per weighted model (both datasets, LightGBM and MLP, each leaf-step cap; XGBoost in \Supp{S8}). Above 100\% the inverted model overtakes its twin. Open markers: models with cells at exactly $1.0$ (share shown); filled: a saturated share below $10^{-4}$. Omitted: two Instacart caps with no loss to return and the Santander MLP, whose shift is identified on \nMSnIdentShift{} of \nnLabels{} labels.}
+\includegraphics[width=.495\textwidth]{figures/fig1b_budget_ecir.pdf}\hfill
+\includegraphics[width=.480\textwidth]{figures/fig2_inversion_regime_ecir.pdf}
+\caption{\textbf{A. Every realized shift stays inside the step budget. B. Inverting by the known $\ln w_j$ pays only where the learner realized the shift \emph{and} no cell saturated.} \textbf{A.} Largest realized per-label shift $\max_j|b_j|$ (label-free prevalence matching) against the leaf-step cap $c$; the dashed line is the step budget $T\eta c$ of \cref{prop:budget}. Every point lies below the line and no cell saturates under any cap; without a cap the shift runs into the search bound (triangle, drawn at the top of the axis) and cells saturate (the share at exactly $1.0$ is printed beside each uncapped marker). \textbf{B.} One marker per weighted model (both datasets, LightGBM and MLP, each leaf-step cap; XGBoost in \Supp{S8}). Above 100\% the inverted model overtakes its twin. Open markers: models with cells at exactly $1.0$ (share shown); filled: a saturated share below $10^{-4}$. Omitted: two Instacart caps with no loss to return and the Santander MLP, whose shift is identified on \nMSnIdentShift{} of \nnLabels{} labels.}
 \label{fig:regime}
 \end{figure}
 

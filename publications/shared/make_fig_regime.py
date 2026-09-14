@@ -47,7 +47,7 @@ SEARCH_BOUND = 39.9  # bisection bound of the prevalence-matching shift (run_exp
 SAT_EPS = 1e-4  # below this share of cells at exactly 1.0 we call the model unsaturated
 MIN_IDENT = 3  # a median over fewer identifiable labels than this is not a measurement
 ECIR = "--ecir" in sys.argv
-FS = dict(base=7.5, note=7.0, small=7.0, legend=7.0, title=8.0) if ECIR else dict(base=8, note=6.5, small=6.0, legend=6.5, title=8)
+FS = dict(base=8.3, note=7.8, small=7.8, legend=7.8, title=8.8) if ECIR else dict(base=8, note=6.5, small=6.0, legend=6.5, title=8)
 
 
 def _load(name):
@@ -144,7 +144,7 @@ plt.rcParams.update(
 )
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
-fig, ax = plt.subplots(figsize=(2.5, 2.5) if ECIR else (3.5, 2.8))
+fig, ax = plt.subplots(figsize=(2.46, 2.30) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
 XMIN, XMAX = 0.07, 1.75
@@ -152,10 +152,9 @@ CLIP = 0.073  # a model that realized no shift at all would sit on the left edge
 ax.axhspan(-110, 0, color=GRAY, alpha=0.08, lw=0)
 ax.axhline(0, color=GRAY, lw=0.8)
 ax.axvline(1.0, color=BLUE, lw=0.8, ls=(0, (4, 3)))
-ax.text(0.97, 148, "shift fully realized", fontsize=FS["note"], ha="right", va="top", color=BLUE)
-if ECIR:
-    ax.text(0.075, -104, "inversion makes it worse", fontsize=FS["note"], ha="left", va="bottom", color=GRAY)
-else:
+if not ECIR:
+    ax.text(0.97, 148, "shift fully realized", fontsize=FS["note"], ha="right", va="top", color=BLUE)
+if not ECIR:
     ax.text(0.075, -66, "inversion makes it worse", fontsize=FS["note"], ha="left", va="center", color=GRAY)
 if not ECIR:
   ax.text(
@@ -178,7 +177,7 @@ LABELLED = {
     ("Santander", "$c{=}0.3$"): (0, 9, "center"),
 }
 if ECIR:  # the half-width panel: the Instacart no-cap note goes below its marker, the c=5 note to the left
-    LABELLED[("Instacart", "no cap")] = (4, -10, "left")
+    LABELLED[("Instacart", "no cap")] = (-6, -11, "right")
     LABELLED[("Santander", "no cap")] = (8, 2, "left")
 for p in points:
     saturated = p["sat"] >= SAT_EPS
@@ -205,7 +204,7 @@ for p in points:
         continue
     dx, dy, ha = off
     name = f"{p['label'][0]}: {p['name']}" if p["name"] == "MLP" else p["name"]
-    note = name + ((f"\n{100 * p['sat']:.1f}% at 1.0" if ECIR else f"\n{100 * p['sat']:.0f}% at 1.0") if saturated else "")
+    note = name if ECIR else (name + (f"\n{100 * p['sat']:.0f}% at 1.0" if saturated else ""))
     ax.annotate(
         note,
         (x, p["share"]),
@@ -230,7 +229,8 @@ handles = [
     plt.Line2D([], [], ls="", marker="o", mfc="none", mec=ORANGE, ms=6, label="cells saturate"),
 ]
 if ECIR:  # outside, below the axes: the half-width panel has no empty corner large enough
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, -0.3), ncol=3, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=0.8, borderaxespad=0.0)
+    # the third handle ("cells saturate") is what the caption explains; dropping it keeps the panel narrow
+    ax.legend(handles=handles[:2], loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.0)
 else:
     ax.legend(handles=handles, loc="lower right", fontsize=FS["legend"], frameon=False, handletextpad=0.2)
 if ECIR:

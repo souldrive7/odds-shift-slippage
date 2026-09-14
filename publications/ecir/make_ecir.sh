@@ -3,7 +3,7 @@
 # Usage (Git Bash, from anywhere; MiKTeX's bin dir must be on PATH):
 #   bash publications/ecir/make_ecir.sh              # fails while \anonurl is still the XXXX placeholder
 #   ALLOW_PLACEHOLDER=1 bash publications/ecir/make_ecir.sh
-# Steps: regenerate supplement.tex -> numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex x4 for main and
+# Steps: regenerate supplement.tex -> numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex until the labels settle for main and
 # supplement -> page counts -> the body ends on page 12 (label end:body in main.aux and pdftotext) ->
 # no undefined references -> anonymity grep on the sources and on the PDF text -> PDF metadata and fonts
 # -> the only link is the anonymous URL -> copies to submission/ with SHA-256 -> EasyChair text fields.
@@ -52,8 +52,11 @@ for doc in main supplement; do
   rm -f "$doc.aux" "$doc.bbl" "$doc.blg" "$doc.out"
   pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
   bibtex "$doc" > /dev/null
-  pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
-  pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
+  # keep running until the labels settle: a float that sits near a page boundary can need four passes
+  for _pass in 1 2 3 4 5; do
+    pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
+    grep -q "Label(s) may have changed\|Rerun to get" "$doc.log" || break
+  done
   grep "Output written" "$doc.log"
 done
 

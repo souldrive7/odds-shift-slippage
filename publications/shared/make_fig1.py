@@ -61,6 +61,7 @@ SEARCH_BOUND = (
 )
 ECIR = "--ecir" in sys.argv
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
+FSB = dict(base=8.3, ann=7.8, tick=8.3, title=8.8, small=7.2, legend=7.8) if ECIR else FS  # the step-budget panel prints at about 0.9 of its natural size
 
 
 def _load(name):
@@ -97,7 +98,7 @@ if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
 if ECIR:
     fig, ax1 = plt.subplots(figsize=(4.75, 1.1 + 1.0 * len(panels)))
-    fig_b, ax2 = plt.subplots(figsize=(2.2, 2.3))
+    fig_b, ax2 = plt.subplots(figsize=(2.62, 2.24))
 else:
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(7.4, 1.7 + 1.25 * len(panels)), gridspec_kw={"width_ratios": [1.5, 1.0], "wspace": 0.42}
@@ -224,7 +225,7 @@ for _key, title, marker, _lad, _wi, cs in panels:
     if not bound_drawn and any(b is not None for b in bounds):
         bx = [x for x, b in zip(xs, bounds, strict=True) if b is not None]
         by = [b for b in bounds if b is not None]
-        ax2.plot(bx, by, color=GRAY, lw=1.0, ls="--", label="step budget $T\\eta c$ (Prop. 2)")
+        ax2.plot(bx, by, color=GRAY, lw=1.0, ls="--", label=("budget $T\\eta c$ (Prop. 2)" if ECIR else "step budget $T\\eta c$ (Prop. 2)"))
         ymax = max(ymax, max(by))
         bound_drawn = True
     ymax = max(
@@ -254,27 +255,27 @@ for si, (title, marker, xs, ys_, sats, at_bound) in enumerate(series):
         color=ORANGE,
         zorder=3,
     )
-    dx, ha = (
-        (-0.12, "right") if si == 0 else (0.12, "left")
-    )  # labels of the two datasets go to opposite sides
+    dx, ha = (-0.12, "right") if si == 0 else (0.12, "left")  # the two datasets label to opposite sides
+    dy_note = 0.0  # the short share fits beside the marker
     for x, y, s, ab in zip(xs, draw_y, sats, at_bound, strict=True):
         if ab or s >= 0.005:
             ax2.text(
-                x + dx, y, f"{100 * s:.1f}% at $1.0$", fontsize=FS["small"], ha=ha, va="center", color=INK
+                x + dx, y + dy_note, (f"{100 * s:.1f}%" if ECIR else f"{100 * s:.1f}% at $1.0$"), fontsize=FSB["small"], ha=ha, va="center", color=INK
             )
 if any(ab for _t, _m, _x, _y, _s, at_bound in series for ab in at_bound):
     ax2.scatter(
-        [], [], marker="^", s=34, color=ORANGE, label=(f"at the bound ($\\geq{SEARCH_BOUND}$)" if ECIR else f"at the search bound ($\\geq{SEARCH_BOUND}$)")
+        [], [], marker="^", s=34, color=ORANGE, label=("at the bound" if ECIR else f"at the search bound ($\\geq{SEARCH_BOUND}$)")
     )
 ax2.axvspan(len(CAPS) - 0.5, len(CAPS) + 0.6, color=GRAY, alpha=0.08, lw=0, zorder=0)
-ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=FS["small"], ha="right", va="bottom", color=GRAY)
-ax2.set_xticks(xt, [f"{c:g}" for c in CAPS] + ["none"])
+ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=FSB["small"], ha="right", va="bottom", color=GRAY)
+ax2.set_xticks(xt, [(f"{c:g}" if (not ECIR or c in (0.3, 1.0, 5.0)) else "") for c in CAPS] + ["none"])
 ax2.set_xlim(-0.4, len(CAPS) + 0.6)
+ax2.tick_params(labelsize=FSB["tick"])
 ax2.set_ylim(0, ytop)
 # matplotlib is not LaTeX: an escaped underscore outside mathtext prints the backslash.
-ax2.set_xlabel("leaf-step cap $c$ (max_delta_step)")
-ax2.set_ylabel(r"largest realized shift $\max_j |b_j|$ (nat)", fontsize=FS["ann"])
-ax2.set_title("A. Realized shift vs. step budget" if ECIR else "B. Realized shift vs. step budget", fontsize=FS["title"], loc="left")
+ax2.set_xlabel("leaf-step cap $c$ (max_delta_step)", fontsize=FSB["base"])
+ax2.set_ylabel(r"realized shift $\max_j |b_j|$ (nat)" if ECIR else r"largest realized shift $\max_j |b_j|$ (nat)", fontsize=FSB["ann"])
+ax2.set_title("A. Realized shift vs. step budget" if ECIR else "B. Realized shift vs. step budget", fontsize=FSB["title"], loc="left")
 if series:
     ax2.legend(
         loc="upper left",
@@ -282,7 +283,7 @@ if series:
             -0.02,
             0.86,
         ),  # below the saturation annotations, above the small-cap points
-        fontsize=FS["legend"],
+        fontsize=FSB["legend"],
         frameon=False,
         handletextpad=0.3,
     )
