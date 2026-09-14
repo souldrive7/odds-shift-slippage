@@ -141,6 +141,17 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (17:10) audit round 8 (whole paper, Claude F1 numbers/consistency + F2 adversarial IR, re-run after
+  the rate limit). Twelve accepted items. The serious one: Figure S1 was in NO build of the supplement because
+  egin{figure*}[H] is a starred float with the float package's [H], which acmart drops silently - the ARXIV
+  SUPPLEMENT HAS THE SAME DEFECT and must be fixed in v2 (change [H] to [t] in publications/arxiv/supplement.tex
+  line 88 when v2 is prepared). Others: selective reporting of the two MLP odds shares (98% quoted, 113% not),
+  the abstract's definition of slippage did not match the body's, Recipe (1)'s common-weight advice is an ideal-case
+  claim, the Santander dose (sqrt r, 10r) was computed and quoted nowhere and is now in the Limitations, the
+  deployment-protocol bound and the dead-label share were scoped, 'within 0.000' became 'within 0.001'.
+  MEASURED for the author's decision: with the llncs default float spacing (and with half-way values) the body
+  runs to page 13; the tight 	extfloatsep=4pt in main.tex lines 40-43 is what keeps it on 12. Margins, class,
+  font size and leading are untouched. Record: audit_response round 8.
 - 2026-09-14 (15:40) audit round 7 (WHOLE paper, supplement and repository documents; gpt-oss IR+theory, Qwen IR,
   one Claude agent on the documents; the three Claude whole-paper reviewers were cut off by a model rate limit and
   are re-run in round 8). Ten accepted items, the four that mattered: three REPRODUCE.md rows were broken by a

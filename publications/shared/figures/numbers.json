@@ -2179,7 +2179,7 @@
  "nCollapseCellsPrecMetrics": 6,
  "nCollapseCellsRecMetrics": 5,
  "nCollapseCellsNdcgMetrics": 7,
- "SmdsFiveTwinGapAbs": "0.000",
+ "SmdsFiveTwinGapAbs": "0.001",
  "XSmdsFiveTwinGapAbs": "0.001",
  "IptfTwinGap": "0.016",
  "SmdsPointThreeciTwinPlIso": "+0.198~[+0.194,\\,+0.201]",

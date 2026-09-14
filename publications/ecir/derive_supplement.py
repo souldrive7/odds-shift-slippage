@@ -54,6 +54,9 @@ s = s.replace("and (Section~S7) the cap-sweep tables, tie attribution, all-produ
 s = s.replace("are omitted from Figure~3 of the main text", "are omitted from Figure~2 of the main text")  # the ECIR main text has no schematic figure
 # R3 (audit round 2): the S7 cap-sweep caption still said "canonical" and "level with"; the title says "Supplementary Material"
 for _old, _new in (
+    # the starred float carried the float package's [H]: acmart drops such a float silently, so Figure S1
+    # was absent from every build of this supplement (and of the arXiv one, which is fixed at v2).
+    ("\\begin{figure*}[H]", "\\begin{figure*}[t]"),
     ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
     ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (author decision 2026-09-14)
     ("LightGBM did not reproduce the canonical uncapped pair bit for bit", "LightGBM did not reproduce the uncapped pair of Table~1 of the main text bit for bit"),

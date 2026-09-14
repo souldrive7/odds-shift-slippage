@@ -403,3 +403,53 @@ before writing their reports and are re-run in round 8.
 page 12, anonymity grep, fonts, links, submission copies); `pytest` 8 passed; `check_result_provenance.py` OK (48
 result files, 46 ledger lines); `build_primary_arrays.py --check` OK; `check_release_safety.py` 0 matches over 240
 files; the mirror re-exported and force-pushed. Still open: the three Claude whole-paper reviewers (round 8).
+
+# Audit round 8 (2026-09-14, from commit `ba007d9`): the whole paper, re-run after the rate limit
+
+Reviewers: two Claude agents on the whole paper and supplement (F1 numbers and consistency, F2 adversarial
+IR reviewer). Round 7's local-model pass and repository-document pass are recorded above. F1 re-derived about
+seventy quoted values from the result files and found **no wrong number**; every finding below is scope,
+attribution, rounding direction, or a build defect.
+
+## Accepted and fixed
+
+| # | finding | fix |
+|---|---|---|
+| 1 | **Figure S1 was in no build of the supplement.** `\begin{figure*}[H]` is a starred (two-column) float carrying the float package's `[H]`; acmart drops such a float silently. `supplement.aux` had no `\newlabel{fig:two}`, the PDF had no form XObject and no DejaVu font, and the caption text was absent — while the main text cites `(\Supp{Fig.~S1})`, the supplement's abstract promises "the Santander tables and figure", and Section S1 is titled "Santander: figure and additional tables". **The same defect is in the published arXiv supplement**, which is frozen until v2. | `derive_supplement.py` rewrites the specifier to `[t]` for this version; the figure, its label and its caption are now in the PDF (5 form XObjects, supplement 15 pages). The arXiv parent is fixed at v2 (recorded in the plan) |
+| 2 | the dead-label sentence quoted \Wm's share (`\nWdeadAllRowsPct`) in a sentence whose other subject is the weighted booster, whose value is far smaller; the arXiv parent scopes it with "on \Wm" and the condensation dropped the scope | "so on \Wm all three sit in the top 7 of …" |
+| 3 | Table 1's caption bounded the deployment-protocol difference with the Santander-only macro over a table that spans both datasets (Instacart is larger) and two MLP pairs that were never run under that protocol | the bound is now the larger value and is scoped to "the two boosted pairs" |
+| 4 | the Limitations' third control opens with "trained to \ntunedTmax{} rounds" and then quotes the saturation at $T^*$, which S8 reports as a smaller number than at 600 rounds | both values are quoted, each with its checkpoint |
+| 5 | **selective reporting**: the Santander MLP's odds share was quoted in Contribution 1 and the Instacart MLP's (above 100\%, the case where the ideal shift over-predicts the loss) was quoted nowhere, after round 6 cut it from the Conclusion | both are quoted, with what a share above 100\% means |
+| 6 | the abstract defined slippage as the gap between the promised and the realized shift, while the body measures the part of the top-$K$ loss the ideal shift does not explain; where the shift is identifiable it is nearly fully realized, so the two definitions do not name the same quantity | the abstract now uses the body's definition |
+| 7 | Recipe (1) advised a common weight as "rank-neutral" on Corollary 1(a), which is a statement about the ideal weighted model; in the finite case Lemma 1's saturation does not depend on whether the weight is per-label, and no common-weight arm was trained | "rank-neutral in the ideal, Corollary 1(a); we trained no such arm" |
+| 8 | the selection rule's failure count was quoted inside a clause scoped to the unweighted model, but the cells it counts span both weights | "of the \nnTauCells{} cells of both weights" |
+| 9 | "within $\nSmdsFiveTwinGapAbs$" printed 0.000, a rounding of a positive gap that reads as an exact tie and is a floor, not the ceiling round 2 adopted | the emitter now prints the tightest bound the printed precision carries (0.001) |
+| 10 | "This is the one pair that meets both conditions" contradicts S7, which says the all-product pair meets them too | "This pair meets both conditions" |
+| 11 | the Conclusion credited the MLP pairs with realizing the shift; the Santander MLP's shift is identifiable on one of its labels, and its 98\% is the ideal shift's share of the loss, not a realization | the clause now states only what Figure 2 supports: the inversion pays where nothing saturated |
+| 12 | **the Santander weight-strength arms were computed for the release and quoted nowhere in this version**, leaving "one headline weight regime" as a bare caveat in a paper whose Section 4 is a dose-response | the Limitations now carry the dose on the headline dataset: raw and saturation at $\sqrt r$ and at $10r$, and the per-label repair of both |
+
+## Refuted
+
+| reviewer | claim | why |
+|---|---|---|
+| F1 | "$\ln w_j$ up to 15.9" is a floor | the macro is not used in this version's main text or supplement |
+| F1 | Table 1's caption claims "within 0.005 of its ceiling" where the Santander MLP repair exceeds its ceiling | the bound is over the four pairs and holds in absolute value (the four gaps are 0.003, 0.005, -0.000 and 0.004) |
+| F2 | the 12-page body relies on compressed float spacing | true but not a defect: the class, margins, font size and leading are untouched; only `\textfloatsep`, `\floatsep` and the caption skips are reduced. Measured: at the llncs defaults, and at half-way values, the body runs to page 13. Left to the author (reported) |
+| F2 | Figure 2B should become a table and the related-work section needs the CTR negative-downsampling line | held for the next revision: both cost body space that the page limit does not have |
+
+## Offsetting cuts (no evidence removed)
+
+Related Work: "applies to top-$N$ predictions within rank groups" → "applies within rank groups"; "while per-label
+calibration is deferred to future work" → "per-label calibration being left to future work"; "the residual
+reliability of fixed decisions" → "the reliability of fixed decisions"; "but that residual is defined on" → "but
+defined on"; "Per-class residual offsets" → "Per-class offsets"; two sentences about long-tailed recognition and the
+tree-ensemble control tightened. Section 4: the wide-grid sentence. Limitations: "The large-scale evidence is two
+recommendation benchmarks" → "The evidence is two benchmarks"; three clauses tightened. Conclusion: "On two
+recommendation benchmarks" → "On two benchmarks"; "On our benchmarks a weight that was not needed" → "A weight not
+needed". Body ends on page 12; main 15 pages; supplement 15 pages (the figure that was missing now occupies one).
+
+## Verification after the round
+
+`make_ecir.sh` all checks passed; `pytest` 8 passed; `verify_numbers.py` OK; `check_release_safety.py` 0 matches;
+`check_result_provenance.py` OK; Figure S1 present in the supplement (caption, label and form XObjects).
+Open for the author: the float-spacing decision, and the arXiv v2 fix of the same figure defect.

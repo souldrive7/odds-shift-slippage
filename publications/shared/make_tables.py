@@ -2185,6 +2185,7 @@ try:
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 
+import math
 # ---- MULAN cells under four metrics (mulan_metrics.json; retrained, so the MAP drift against the canonical
 # dose-response file is recorded as a macro). K = min(7, L) per dataset, so the metric keys carry that K.
 try:
@@ -2237,7 +2238,8 @@ except (FileNotFoundError, KeyError) as e:
 # ---- |twin gap| at c=5 for "within ... of" (the signed macros keep their sign for the tables)
 for _t in ("SmdsFive", "XSmdsFive"):
     if (_t + "NminusSplIsoPrior") in NUM:
-        put(_t + "TwinGapAbs", f3(abs(float(NUM[_t + "NminusSplIsoPrior"]))))
+        _gap = abs(float(NUM[_t + "NminusSplIsoPrior"]))
+        put(_t + "TwinGapAbs", f3(max(0.001, math.ceil(_gap * 1000 - 1e-9) / 1000)))  # quoted after "within": the tightest bound the printed precision carries
 
 # ---- ECIR Table 1: the v3 ladder body plus the repeat-purchase reference row (audit round 4, R2)
 try:
