@@ -62,7 +62,7 @@ SEARCH_BOUND = (
 )
 ECIR = "--ecir" in sys.argv
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
-FSB = dict(base=8.3, ann=7.8, tick=8.3, title=8.8, small=7.2, legend=7.8) if ECIR else FS  # the step-budget panel prints at about 0.9 of its natural size
+FSB = dict(base=7.8, ann=7.4, tick=7.8, title=8.3, small=7.0, legend=7.4) if ECIR else FS  # the step-budget panel is drawn at the text width and prints at about 1.0
 
 
 def _load(name):
@@ -98,8 +98,8 @@ plt.rcParams.update(
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
 if ECIR:
-    fig, ax1 = plt.subplots(figsize=(4.75, 1.1 + 1.0 * len(panels)))
-    fig_b, ax2 = plt.subplots(figsize=(2.62, 2.24))
+    fig, ax1 = plt.subplots(figsize=(4.75, 1.2 + 1.08 * len(panels)))
+    fig_b, ax2 = plt.subplots(figsize=(4.8, 1.78))
 else:
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(7.4, 1.7 + 1.25 * len(panels)), gridspec_kw={"width_ratios": [1.5, 1.0], "wspace": 0.42}
@@ -279,7 +279,7 @@ if any(ab for _t, _m, _x, _y, _s, at_bound in series for ab in at_bound):
     )
 ax2.axvspan(len(CAPS) - 0.5, len(CAPS) + 0.6, color=GRAY, alpha=0.08, lw=0, zorder=0)
 ax2.text(len(CAPS) + 0.55, ytop * 0.02, "no cap:\nsaturation", fontsize=FSB["small"], ha="right", va="bottom", color=GRAY)
-ax2.set_xticks(xt, [(f"{c:g}" if (not ECIR or c in (0.3, 1.0, 5.0)) else "") for c in CAPS] + ["none"])
+ax2.set_xticks(xt, [f"{c:g}" for c in CAPS] + ["none"])
 ax2.set_xlim(-0.4, len(CAPS) + 0.6)
 if ECIR:  # the wide figure keeps its rcParams tick size
     ax2.tick_params(labelsize=FSB["tick"])
@@ -291,10 +291,7 @@ ax2.set_title("A. Realized shift vs. step budget" if ECIR else "B. Realized shif
 if series:
     ax2.legend(
         loc="upper left",
-        bbox_to_anchor=(
-            -0.02,
-            0.86,
-        ),  # below the saturation annotations, above the small-cap points
+        bbox_to_anchor=((1.04, 0.78) if ECIR else (-0.02, 0.86)),  # ECIR: outside on the right, below the uncapped notes; arXiv: below the saturation notes
         fontsize=FSB["legend"],
         frameon=False,
         handletextpad=0.3,

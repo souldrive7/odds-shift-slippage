@@ -47,7 +47,7 @@ SEARCH_BOUND = 39.9  # bisection bound of the prevalence-matching shift (run_exp
 SAT_EPS = 1e-4  # below this share of cells at exactly 1.0 we call the model unsaturated
 MIN_IDENT = 3  # a median over fewer identifiable labels than this is not a measurement
 ECIR = "--ecir" in sys.argv
-FS = dict(base=8.3, note=7.8, small=7.8, legend=7.8, title=8.8) if ECIR else dict(base=8, note=6.5, small=6.0, legend=6.5, title=8)
+FS = dict(base=7.8, note=7.4, small=7.4, legend=7.4, title=8.3) if ECIR else dict(base=8, note=6.5, small=6.0, legend=6.5, title=8)
 
 
 def _load(name):
@@ -144,7 +144,7 @@ plt.rcParams.update(
 )
 if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
-fig, ax = plt.subplots(figsize=(2.46, 2.29) if ECIR else (3.5, 2.8))
+fig, ax = plt.subplots(figsize=(4.8, 1.9) if ECIR else (3.5, 2.8))
 
 # no model's median ratio reaches 1.1, so the axis stops just above 1
 XMIN, XMAX = 0.07, 1.75
@@ -152,9 +152,9 @@ CLIP = 0.073  # a model that realized no shift at all would sit on the left edge
 ax.axhspan(-110, 0, color=GRAY, alpha=0.08, lw=0)
 ax.axhline(0, color=GRAY, lw=0.8)
 ax.axvline(1.0, color=BLUE, lw=0.8, ls=(0, (4, 3)))
-if not ECIR:
+if True:  # at full width the note fits in the ECIR panel too
     ax.text(0.97, 148, "shift fully realized", fontsize=FS["note"], ha="right", va="top", color=BLUE)
-if not ECIR:
+if True:
     ax.text(0.075, -66, "inversion makes it worse", fontsize=FS["note"], ha="left", va="center", color=GRAY)
 if not ECIR:
   ax.text(
@@ -222,7 +222,7 @@ ax.set_xlim(XMIN, XMAX)
 ax.set_xticks([0.1, 0.2, 0.5, 1.0], ["0.1", "0.2", "0.5", "1"])
 ax.set_ylim(-110, 150)
 ax.set_yticks([-100, -50, 0, 50, 100, 150])
-ax.set_xlabel("realized / intended shift\n(median $b_j/\\ln w_j$)" if ECIR else "realized $/$ intended shift  (median $b_j/\\ln w_j$)")
+ax.set_xlabel("realized $/$ intended shift  (median $b_j/\\ln w_j$)")
 ax.set_ylabel("loss returned by the\nanalytic inversion (%)")
 handles = [
     plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=6, label="Santander"),
@@ -231,7 +231,7 @@ handles = [
 ]
 if ECIR:  # outside, below the axes: the half-width panel has no empty corner large enough
     # the third handle ("cells saturate") is what the caption explains; dropping it keeps the panel narrow
-    ax.legend(handles=handles[:2], loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=1, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.0)
+    ax.legend(handles=handles[:2], loc="upper left", bbox_to_anchor=(1.01, 1.0), ncol=1, fontsize=FS["legend"], frameon=False, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.0)
 else:
     ax.legend(handles=handles, loc="lower right", fontsize=FS["legend"], frameon=False, handletextpad=0.2)
 if ECIR:
