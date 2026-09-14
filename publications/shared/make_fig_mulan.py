@@ -17,7 +17,9 @@ Palette: Okabe-Ito blue/orange for the two arms (same roles as in Fig. 1), grey 
 baseline; identity is also carried by fill and by the legend, never by hue alone.
 
 --ecir: fig3_mulan_collapse_ecir.pdf at the LNCS text width with 7 pt fonts and two-line panel titles;
-the wide figure is not rewritten.
+the wide figure is not rewritten. For greyscale print the ECIR figure draws the unweighted model as a blue square
+above the row and the weighted markers below it, the orange segment joins the weighted raw score to its repaired
+score, the popularity legend glyph is a tick only, and the "0" tick label is kept on the first panel only.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ INK = "#333333"
 COLLAPSE_RATIO = 0.5  # same threshold as make_tables.py (nnCollapseCells)
 ECIR = "--ecir" in sys.argv
 FS = dict(base=7.5, tick=7.0, title=7.5, legend=7.0, xlabel=7.5) if ECIR else dict(base=8, tick=6.5, title=7, legend=6.5, xlabel=7.5)
+ECIR_DY = 0.17  # vertical offset (rows) of the unweighted marker above and the weighted markers below the row
 ECIR_TITLES = {
     "lgbm_default": "LightGBM\n(default)",
     "lgbm_strong": "LightGBM\n(regularized)",
@@ -95,6 +98,14 @@ for ax, (lk, title) in zip(axes, learners, strict=True):
             ax.axhspan(y - 0.5, y + 0.5, color=ORANGE, alpha=(0.18 if ECIR else 0.10), lw=0, zorder=0)
         pop = v["popularity_map"]
         ax.plot([pop, pop], [y - 0.32, y + 0.32], color=GRAY, lw=1.0, zorder=1)
+        if ECIR:  # blue square above, orange dot below: both stay visible when they coincide and differ in greyscale;
+            # the orange segment joins the weighted raw score to its repaired score (unlike the grey tick glyph)
+            y1, yr = y + ECIR_DY, y - ECIR_DY
+            ax.plot([rawr, rep], [yr, yr], color=ORANGE, lw=0.8, zorder=2)
+            ax.scatter([raw1], [y1], s=15, marker="s", color=BLUE, zorder=4, linewidths=0)
+            ax.scatter([rawr], [yr], s=18, color=ORANGE, zorder=4, linewidths=0)
+            ax.scatter([rep], [yr], s=22, facecolor="white", edgecolor=ORANGE, linewidths=1.0, zorder=3)
+            continue
         ax.plot([raw1, rawr], [y, y], color=GRAY, lw=0.8, zorder=2)
         ax.scatter([raw1], [y], s=18, color=BLUE, zorder=4, linewidths=0)
         ax.scatter([rawr], [y], s=18, color=ORANGE, zorder=4, linewidths=0)
@@ -116,16 +127,19 @@ if ECIR:  # the datasets where the default learner collapses, in bold
 axes[0].set_ylim(-0.7, n_rows - 0.3)
 for ax in axes:
     ax.tick_params(axis="y", length=0)
+if ECIR:  # "1" of one panel and "0" of the next would read as "1 0": the "0" label only on the first panel
+    for ax in axes[1:]:
+        ax.xaxis.get_major_ticks()[0].label1.set_visible(False)
 fig.supxlabel("MAP@K on the standard test split,  $K=\\min(7,L)$", fontsize=FS["xlabel"], y=0.245 if ECIR else 0.135)
 
 handles = [
-    plt.Line2D([], [], ls="", marker="o", mfc=BLUE, mec=BLUE, ms=5, label="unweighted ($w{=}1$), raw"),
+    plt.Line2D([], [], ls="", marker="s" if ECIR else "o", mfc=BLUE, mec=BLUE, ms=4.5 if ECIR else 5, label="unweighted ($w{=}1$), raw"),
     plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=5, label="weighted ($w_j{=}n_-/n_+$), raw"),
     plt.Line2D(
         [], [], ls="", marker="o", mfc="white", mec=ORANGE, ms=5.5,
         label="weighted $+$ per-label isotonic,\nprior fallback" if ECIR else "weighted $+$ per-label isotonic (prior fallback)",
     ),
-    plt.Line2D([], [], ls="-", color=GRAY, lw=1.0, marker="|", ms=7, label="popularity baseline"),
+    plt.Line2D([], [], ls="" if ECIR else "-", color=GRAY, lw=1.0, marker="|", ms=7, mew=1.0 if ECIR else None, label="popularity baseline"),
     plt.matplotlib.patches.Patch(
         facecolor=ORANGE, alpha=(0.18 if ECIR else 0.10), lw=0,
         label=(f"collapse: weighted raw below\nhalf of unweighted ({n_collapse} cells)" if ECIR else f"collapse: weighted raw below half of unweighted ({n_collapse} cells)"),
