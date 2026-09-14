@@ -265,3 +265,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Contribution 3 repair scoped to delicious and Corel5k; Figure 2 caption (Instacart MLP above 100%), Table S18
   caption, README and REPRODUCE wording, figure docstrings. Body on page 12. The abstract changed again: replace it
   on EasyChair at the upload (submission/abstract.txt).
+- 2026-09-14 AUDIT ROUND 11 (submission package: abstract evidence, arXiv v1 continuity, EasyChair/CFP, supplement
+  and mirror, bidding-time reviewer, copy-edit; 13-agent workflow with a refutation pass; record in audit_response
+  round 11). Abstract: "only if ... prior" corrected (exclusion also repairs), repair scoped to the default
+  LightGBM, odds shares scoped to the LightGBM pairs, three long sentences split, "nat" gone, term bridge "odds-shift
+  or class-weight slippage" (1,947 characters, 324 words). Body: the 16-cell loss count now in Section 4 (i),
+  Contribution 1 and 3 wording, Figure 3 title scoped. Supplement: "this section", the typed S7 count named. README
+  TL;DR and the inversion sentence narrowed; mirror-only verify instructions corrected. Body on page 12. The CFP
+  (checked 2026-09-14) allows arXiv preprints if not cited. RECOMMENDED EASYCHAIR EDIT NOW: the registered title is the
+  arXiv v1 title word for word; replace title, abstract and keywords from submission/ and set GPUs = yes before
+  09-21, then re-paste the abstract at 10-03.

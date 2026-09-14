@@ -583,3 +583,78 @@ in the Data paragraph; "the takeover needs a pass-through wrapper" - Remark 2 al
   stated elsewhere in the body.
 
 Deferred to notification (arXiv v2 errata list and public main) are listed in `docs/audits/round10/r10_sync.md` §5.
+
+## Round 11 (2026-09-14): the submission package (EasyChair fields, abstract, attachments) and continuity with arXiv v1
+
+A workflow of 13 Claude agents on HEAD e3d7fc4. Six read-only auditors, one lens each: A the abstract's claims against
+the evidence, B continuity with arXiv v1 (v0.4.1), C EasyChair fields and CFP compliance, D the supplement and the live
+anonymous mirror, E an adversarial PC member at bidding time, F copy-editing. One skeptic per lens tried to refute every
+finding, and an editor merged the survivors. The EasyChair page needs a login, so the registered state was rebuilt
+from git a4ef140 and `ecir_plan.md` (title = the arXiv v1 title, the 09-12 abstract, GPUs = no). Every adopted item was
+re-checked against the files before it was applied. ECIR 2027 CFP checked on 2026-09-14: preprints allowed, but they
+must not be cited; appendices count toward the 12 pages; nothing is said about supplementary files. The skeptic for
+lens E was flagged by the harness for a destructive git command. Its transcript shows only `git show`, and the
+working tree, HEAD and `dev` were unchanged.
+
+### Accepted and fixed
+
+| # | finding (verified) | fix |
+|---|---|---|
+| A1 | abstract "but only if labels without calibration positives are mapped to their prior": exclusion repairs as well (`\nSplIsoExcl` 0.785 vs `\nSplIsoPrior` 0.784; identity `\nSplIsoId` 0.465) | "... to `\nSplIsoPrior` if labels without calibration positives are mapped to their prior, but not if they are passed through" |
+| A2 | "on delicious and Corel5k the same repair returns it to the unweighted level": 5 of the 7 collapsed cells there stay 0.003-0.014 below the unweighted model under the same calibrator; only the default LightGBM reaches it (as `main.tex` (i) says) | abstract, Contribution 3 and the Figure 3 title scoped to the default LightGBM; "public" cut from "public MULAN benchmarks" |
+| A3 | `\nnLossCells`/`\nnLossDatasets` appeared only in the abstract | Section 4 (i) states them; offsets in the same paragraph: ", both below their popularity baselines" and the second "(Supp. S6)" (still cited in the lead sentence and in the Figure 3 caption) |
+| A4 | "for the boosted pairs ... 23%" also covers the XGBoost pair (22%) | "for the LightGBM pairs" (abstract, Contribution 1) |
+| A7 | "the default learner" undefined in the abstract | "for that learner" (the default LightGBM just named); Contribution 3 "for the default LightGBM" |
+| F | copy-edit: sentence 2 split at the gap statement; sentence 5 split ("Without a cap, ..."); sentence 6 split (no dash); "nat of shift" -> "a log-odds shift of at most"; the line-initial "8. On delicious" -> "in 8 cells."; term bridge "\emph{odds-shift} or \emph{class-weight slippage}" (leads with the arXiv and body term, names the title term); Contribution 1 "Slippage has two parts", "for the MLP pairs the share is far larger, so it is a property of the pair"; Contribution 3 "where" no longer attaches the calibration harm to genbase XGBoost; "akin to" | applied |
+| D1 | README (shipped in the mirror): "the paper states them as conditions" vs the body's "an association rather than a proven condition" | "reports the two properties as an association across the evaluated models, not as a proven condition" |
+| D2/E5 | README TL;DR: "repairs the rest, and the same collapse and repair reproduce on 11 public MULAN benchmarks and 5 learners. Don't reweight, calibrate" | collapse in 8 of 55 learner cells; repair for the default LightGBM on delicious and Corel5k, not XGBoost on genbase; "Prefer an unweighted fit; if label-specific weights are kept, calibrate per label" (Recipe (1)-(2)) |
+| D3 | mirror README promised a prose check and a `git status` check that cannot run in a mirror without `.tex` sources or git; the exporter's text said the gate "fails on any byte difference" of the table bodies (it diffs only `numbers.tex`) | mirror-only rewrites in `export_anonymous_mirror.py`: `sha256sum -c SHA256SUMS.txt` after the gate; "steps 2 and 3 have nothing to check here"; "fails if the macro file differs" |
+| D4 | supplement "Every number is a macro": the Table S7 caption types "10 code bases" | derive rule: "Every result number except the code-base count in the Table~S7 caption is a macro" |
+| D5 | supplement S6 "The tables of this appendix": the main text says the supplement is not an appendix | derive rule: "this section" |
+| B1/C1/C3 | EasyChair Submission 75 still carries the arXiv v1 title word for word, the 09-12 abstract (arXiv-only clauses) and GPUs = no | author action recommended now (before 09-21), abstract re-pasted at 10-03; not a file change |
+| B2-B5 | arXiv v1 overclaims that ECIR corrected are missing from the v2 errata list | added to `docs/audits/round10/r10_sync.md` §5 |
+
+### Refuted or not adopted
+
+| # | claim | why |
+|---|---|---|
+| A5 | "cell" used in two senses in the abstract | the dataset-by-learner sense is always "learner cells"; "saturated cells" is the body's definition and is used in the lemma and figures |
+| A6 | "beyond the reach of any separable map of the stored probabilities" overstates | settled in rounds 1, 3 and 10: within a label every stored 1.0 maps to one value; across labels only a fixed label order is possible |
+| B6 | arXiv "the one dataset with such twins" outdated | true of v1's evidence; a v2 decision (§5 item 13), not an erratum |
+| B7 | "odds-shift slippage" absent from the ECIR title and keywords | deliberate during review; the abstract bridges both terms |
+| C2 | abstract above the LNCS 150-250-word guidance | settled in rounds 5 and 8; the CFP desk-rejects only over-length papers; cutting would remove the gap statement, the term bridge, the proof pointer or the counts. Round 11 shortens it (1,960 -> 1,947 characters) |
+| C4 | GenAI statement needed in the review PDF | radio answer recorded; disclosure sentence at camera-ready; no CFP rule requires it at review |
+| C5 | seven keywords | llncs sets no limit; verified in round 5 |
+| C6 | plain-text "Tηc" | deliberate (make_abstract.py); juxtaposition is standard |
+| C7 | reduced float and caption skips | author decision A |
+| D6 | supplement XMP names ACM (acmart) | cosmetic, no identity; the proposed pdfcreator change would not remove dc:publisher |
+| E1 | the abstract should list the recipe | a deliberate page cut in round 9; page 1 and page 12 are full |
+| E2 | the abstract and title read as ML theory to RecSys bidders | ordering fixed in round 2; the proposed "empty the top-K list" widens a claim; title is the author's decision |
+| E3 | the Instacart baseline should be in the abstract or Introduction | disclosed in the Figure 1 caption, Table 1, Section 3 and Limitations; the offset would delete a round-10 qualifier |
+| E4 | Caplin et al. should move to the Contributions | handled in round 3 (P0-3); Contribution 3 states what is new; no page room |
+| E6 | name the Santander task in the abstract | +23 characters with no cut left that is not an accepted fix; the Introduction says "product-recommendation benchmarks" |
+| E7 | 23% is the highest draw | a higher odds share is the conservative value for the slippage thesis; the spread is in Limitations |
+| E8 | "When Weighted Odds Fail" implies Elkan's identity is false | the model ranks by weighted odds, and that ranking fails; title is the author's decision |
+
+### Continuity with arXiv v1 (v0.4.1): every change is a narrowing, a correction or new evidence
+
+| claim | arXiv v1 | ECIR | type |
+|---|---|---|---|
+| slippage | "the gap between the promised shift and the realized one" | "the top-K loss that the promised shift does not explain", named odds-shift or class-weight slippage | corrected (round 8) |
+| gap | "has not been measured" | "... for the cross-label top-K ranking such weights are used in" | narrowed (round 3) |
+| pairs | LightGBM and MLP | LightGBM, XGBoost and MLP; the odds shares scoped to the LightGBM pairs | new evidence |
+| step budget | "at most Tηc nat of shift ..., which a cap sweep confirms"; "makes the account falsifiable" | "a log-odds shift of at most Tηc"; "bounds the realized shift" | narrowed (round 4) |
+| ties | "beyond the reach of any separable map" | "... of the stored probabilities" | narrowed (round 1) |
+| inversion | "therefore pays only where ..." | "In the evaluated models ... pays only where ..." | narrowed (round 4) |
+| dead labels | "but only if ... mapped to their prior rather than passed through" | "if ... mapped to their prior, but not if they are passed through" | corrected (round 11) |
+| MULAN collapse | "loses more than half of its MAP@K in 8 of 55 cells" | "collapses the ranking (below half the unweighted score) in 8 cells"; loss above 0.05 in 16 cells on 6 datasets | wording, same count; new count |
+| MULAN repair | "returns it to the unweighted level"; "the collapse and its repair reproduce on 11 benchmarks and 5 learners" | the default LightGBM on delicious and Corel5k; not XGBoost on genbase | narrowed (rounds 4, 11) |
+| calibration harm | "hurts where positives are scarce" | "hurts some unweighted models on small calibration splits" | corrected (round 4) |
+| title | "Odds-Shift Slippage in One-vs-Rest Rankers: ..." | "When Weighted Odds Fail: ... Class-Weight Slippage ..." | author decision 09-14; body term unchanged |
+
+Every macro shared with v0.4.1 has the same value (the freeze check in `make_ecir.sh` passes).
+
+### Verification after the round
+
+`make_ecir.sh`: all checks passed, body on page 12, References from page 13; EasyChair abstract 1,947 characters,
+324 words (was 1,960 / 326); 7 keywords unchanged; title unchanged.

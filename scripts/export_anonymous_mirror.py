@@ -124,7 +124,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "code rather than from a result file: six macros, named under Verify below. `make_bundle.sh` refuses\n"
         "to pack the arXiv upload if the number gate fails (a plain `pdflatex` run does not call the gate).\n",
         "code rather than from a result file: six macros, named under Verify below. `publications/shared/verify_numbers.py`\n"
-        "is the gate: it regenerates the macro file and every table body and fails on any byte difference.\n",
+        "is the gate: it regenerates the macro file and every table body and fails if the macro file differs.\n",
         1,
     ),
     (
@@ -226,7 +226,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
         "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
-        "on any byte difference.\n\n"
+        "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S32, Fig. S1 (S8 holds\n"
         "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost and Instacart-twin results; S9 the proofs).\n",
         1,
@@ -258,6 +258,32 @@ EXACT: list[tuple[str, str, str, int]] = [
         "publications/shared/verify_numbers.py",
         ")  # every version (full-paper, arxiv, ecir, ...) shares numbers.tex",
         ")  # every paper version shares numbers.tex (no .tex source in the anonymous mirror: the macro check is vacuous there)",
+        1,
+    ),
+    # audit round 11 (D3): the mirror ships no .tex source and is not a git checkout
+    (
+        "README.md",
+        "python publications/shared/verify_numbers.py   # regenerate the numbers, then check the prose\n",
+        "python publications/shared/verify_numbers.py   # regenerate the macro file and compare it byte for byte\n",
+        1,
+    ),
+    (
+        "README.md",
+        "so a stale table body is caught by the `git status --porcelain publications/shared/figures` check below, not by\n   the gate.\n",
+        "so a stale table body is caught by running `sha256sum -c SHA256SUMS.txt` again afterwards, not by\n   the gate.\n",
+        1,
+    ),
+    (
+        "README.md",
+        "3. The prose of both files is scanned for hand-typed result numbers.\n",
+        "3. The prose of both files is scanned for hand-typed result numbers.\n\n"
+        "This mirror ships no `.tex` source, so steps 2 and 3 have nothing to check here.\n",
+        1,
+    ),
+    (
+        "README.md",
+        "After the gate has run, `git status --porcelain publications/shared/figures` should be empty: that is the statement\n",
+        "After the gate has run, `sha256sum -c SHA256SUMS.txt` should still pass: that is the statement\n",
         1,
     ),
 ]

@@ -106,8 +106,15 @@ All match (§0). Nothing to fix. After any FIX-NOW edit to main.tex (Figure 2 ca
    - "beyond the reach of any separable map" lacks "of the stored probabilities"; the raw-margin arm recovers most of the residue (round 1).
    - "therefore pays" states an association as a consequence (round 4 R1 7).
    - "has not been measured" with a compound subject (round 8 F3 #4).
+   - "hurts where positives are scarce" -> "hurts some unweighted models on small calibration splits" (round 4 A6; added in round 11).
+   - "loses more than half of its MAP@K" -> "falls below half of its unweighted MAP@K" (wording, same count; round 11 B5).
+   - "but only if labels without calibration positives are mapped to their prior rather than passed through": exclusion repairs as well (0.785 vs 0.784); only the identity fallback fails (round 11 A1).
+   - "which a cap sweep confirms": Proposition 2 holds by construction; dropped (round 4 A8; added in round 11).
+   - "on delicious and Corel5k the same repair returns it to the unweighted level": only the default LightGBM reaches it (round 11 A2).
 4. **"Decides the sign" wording** (round 3 P1-1): `main.tex:109` "the repair that travels" and "the fallback that decides the sign"; `:222` paragraph title "The fallback decides the sign."; `:295` "decides its sign".
 5. **`main.tex:109` and `:127`** "repairs nothing beyond tie resolution" (round 4 R1 9).
+   - Also `main.tex:109`: "The collapse and its repair reproduce on 11 MULAN benchmarks and 5 learners" -> collapse in 8 cells, repair on delicious and Corel5k for the default LightGBM, not for XGBoost on genbase (round 4 A5, round 11 B2/A2).
+   - Also `main.tex:108`: heading "A step budget that makes the account falsifiable" -> "bounds the realized shift" (round 4 A8; added in round 11).
 6. **`main.tex:144`, Lemma 1:** "tie near one and lose their order across those leaves" is stronger than the proof (round 4 Codex 2).
 7. **`main.tex:153`, Proposition 2:** "the analytic inversion … overshoots the label-free shift by at least ln w_j − Tηc" reads as a pointwise ranking bound (round 3 P0-2). Also `\hat\pi_j` is used and never defined (round 9 m4).
 8. **`main.tex:160`, Corollary 2:** the float32 rounding and "order them only by label index" are not proven (round 4 Codex 3).

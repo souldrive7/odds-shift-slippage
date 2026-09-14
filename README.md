@@ -13,9 +13,11 @@ log-odds by `ln w_j`; a finite one-vs-rest learner realizes something else, and 
 *odds-shift slippage* -- is most of what the weight costs a top-K ranking. On matched LightGBM pairs
 the textbook shift explains 23% (Santander) and 32% (Instacart) of the loss; the analytic inversion
 repairs only models that realized the shift *and* saturated nothing; per-label isotonic regression
-with an explicit prior fallback repairs the rest, and the same collapse and repair reproduce on 11
-public MULAN benchmarks and 5 learners. Don't reweight, calibrate -- and send dead labels to their
-prior.
+with an explicit prior fallback repairs the other models up to the ties that saturation leaves. On 11
+public MULAN benchmarks and 5 learners the weight collapses the ranking in 8 of 55 learner cells, and
+the same repair returns the default LightGBM to its unweighted level on delicious and Corel5k (not
+XGBoost on genbase). Prefer an unweighted fit; if label-specific weights are kept, calibrate per label
+-- and send dead labels to their prior.
 
 ![Loss decomposition and step budget](publications/shared/figures/fig1_decomposition_mechanism.png)
 
@@ -169,8 +171,8 @@ invert a within-row order.
 under any cap. The analytic inversion is the repair that does not travel: among the weighted models
 of Figure 2 it pays in exactly two, the two that realized the shift *and* saturated nothing. The
 all-product Instacart MLP, which is not in that figure, meets the same two conditions and the
-inversion pays there too (0.001 to 0.050), which is why the paper states them as conditions rather
-than as a list of models. A synthetic study with known marginals reproduces the shift, its exact
+inversion pays there too (0.001 to 0.050); the paper reports the two properties as an association
+across the evaluated models, not as a proven condition. A synthetic study with known marginals reproduces the shift, its exact
 inversion under a realizable learner, and its failure under saturation.
 
 **The collapse reproduces on public data.** A sweep over 11 MULAN benchmarks and 5 learners — every
