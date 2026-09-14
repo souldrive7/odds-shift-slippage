@@ -121,7 +121,7 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   0.075 at c=0.3, 0.259 vs 0.132 at c=1, 0.289 vs 0.253 at c=5); no twin cell saturates; retrain_check: the
   canonical Instacart weighted/unweighted arrays are identical to the local ones. "The cap, not the weight" now
   holds on both datasets and both libraries.
-- EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the then-current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; the GenAI question is a radio button ("GenAI use" chosen, no text field); it matches the camera-ready sentence (Claude and Codex as coding, language-editing and manuscript-review tools; all content by the author), which the review PDF omits. GPUs: no (all trainers are CPU-only). Abstract on EasyChair is the 09-12 text; replace it at the upload.
+- EasyChair: Submission 75 (Full papers track), registered 2026-09-12 11:17 EasyChair time with the then-current abstract, no PDF; topics: Machine Learning and LLMs for IR, Recommender systems; student paper yes; the GenAI question is a radio button ("GenAI use" chosen, no text field); it matches the camera-ready sentence (Claude and Codex as coding, language-editing and manuscript-review tools; all content by the author), which the review PDF omits. GPUs: no at registration (all trainers CPU-only then); CHANGE TO YES at the 10-03 upload (the MLP seed replications 43/44 were trained with --device cuda on the pod). Abstract on EasyChair is the 09-12 text; replace it at the upload.
 - 2026-09-13 audit round 2 applied (commit after 8a31756): mirror allowlist, ceiling-formatted bounds after "within" (drift 0.003, XGBoost gap 0.003), |twin gap| macros, residue wording, S7 caption without "canonical", online-supplement wording everywhere, run_meta counts 52/37, repository documents brought current (paths, numbering, build instructions, file lists). Body still on page 12.
 - 2026-09-13 round 3 (ChatGPT zero-based audit, 77/100, + the author's legibility finding): the main-text figures were
   rendered at 2.0-3.6 pt (arXiv two-column figures scaled to .33-.55 of the LNCS text width). New ECIR variants
@@ -141,6 +141,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   bridge (Hu 2008, Abdollahpouri 2017), Steck 2018 + Sato 2024 for "calibration", NDCG@7 in the body, the
   repeat-purchase row in Table 1 and reference ticks in Fig. 1, Limitations as a defence from the paper's own controls;
   Lemma 1 / Cor. 2 restated to what S9 proves. Body on page 12, main 15 pages. Record: audit_response round 4.
+- 2026-09-14 (17:30) audit round 6 on the changed passages (Claude R1/R2/AC; Codex quota exhausted until 09-17 so
+  Codex ran in OSS mode on the pod's gpt-oss; gpt-oss and Qwen directly): 20 accepted wording/table items (Corel16k at
+  all four doses, machine-effect bounds as ceilings, 'machine' not 'device', 'consistent with Lemma 1', T* rule domain,
+  the four-metric pointer, 'not yet comparable', 'repairs the loss', doc table numbers S22/S32, the t600 run_meta
+  shipped), every local-model numeric dispute refuted by recomputation; old-title submission copies deleted; the live
+  mirror was found stale (Update not clicked after the E7 push). Body on page 12. Record: audit_response round 6.
 - 2026-09-14 (14:30) E7 RESULT (type b, reported as pre-registered): weighted arm 15.1 h, unweighted 21.1 h at 10 workers;
   T* = 200 by the pre-registered rule. The unweighted arm's raw MAP@7 FALLS with the rounds (validation 0.097 at 200,
   0.081 at 400/600; test-split raw 0.078 at 200 against 0.131 at the released 60 rounds) while its per-label repair

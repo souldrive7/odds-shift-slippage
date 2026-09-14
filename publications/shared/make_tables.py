@@ -2348,6 +2348,7 @@ try:
     _ptf = load("instacart_ptopfreq.json")
     _best = _ptf["variants"][_ptf["best_variant_te_map"]]["te"]["map7"]
     put("tunedNminusPtf", f"{_tl['N_lgbm_unweighted']['raw']['map7_te'] - _best:+.3f}")  # tuned unweighted raw against the repeat-purchase baseline (test split)
+    put("tunedPtfMinusN", f3(_best - _tl['N_lgbm_unweighted']['raw']['map7_te']))  # the same gap, unsigned (baseline minus the tuned unweighted raw)
     _rl = load("instacart_ladder.json")
     def _ladder_row(name, lad):
         _S, _N = lad["S_lgbm_spw"], lad["N_lgbm_unweighted"]
@@ -2357,6 +2358,8 @@ try:
     write(FIG / "tab_ladder_tuned_body.tex", _ladder_row(f"{_released_key} (released pair)", _rl) + "\n" + _ladder_row(f"{_ts} ($T^*$)", _tl) + "\n")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
+
+import math
 
 # ---- MLP seed table rows with the machine-effect entries (keys "<seed>_<label>" from mlp_seeds.py --merge-tagged)
 for _tag, _dsk in (("IM", "instacart_mlp"), ("M", "santander_mlp")):
@@ -2382,9 +2385,9 @@ for _tag, _dsk in (("IM", "instacart_mlp"), ("M", "santander_mlp")):
         _tagged = [k for k in _sd["seeds"] if not k.isdigit()]
         if _tagged:  # machine effect: the largest absolute difference of the repaired weighted arm between the same seed on two machines
             _diff = max(abs(_sd["seeds"][k]["S_mlp_posweight"]["per_label_iso_prior"]["map7_te"] - _sd["seeds"][k.split("_")[0]]["S_mlp_posweight"]["per_label_iso_prior"]["map7_te"]) for k in _tagged)
-            put(f"{_tag}SmachinePlIsoPriorDiff", f3(_diff))
+            put(f"{_tag}SmachinePlIsoPriorDiff", f3(math.ceil(_diff * 1000 - 1e-9) / 1000))  # ceiling at three decimals ("within")
             _diff = max(abs(_sd["seeds"][k]["S_mlp_posweight"]["raw"]["map7_te"] - _sd["seeds"][k.split("_")[0]]["S_mlp_posweight"]["raw"]["map7_te"]) for k in _tagged)
-            put(f"{_tag}SmachineRawDiff", f3(_diff))
+            put(f"{_tag}SmachineRawDiff", f3(math.ceil(_diff * 1000 - 1e-9) / 1000))
     except (FileNotFoundError, KeyError) as e:
         print("skipped section:", _why(e))
 
@@ -2398,17 +2401,30 @@ try:
     put("corelXVIRssGB", f"{_c16['_meta_run']['max_rss_mb'] / 1024:.1f}")
     _rows = []
     _worst_ratio, _n_repair_ge = 1.0, 0
+    _worst_ten, _n_repair_ten, _n_collapse_ten, _n_collapse_r = 1.0, 0, 0, 0
     for _lk, _lname, _ltag in (("lgbm_default", "LightGBM (default)", "Default"), ("lgbm_strong", "LightGBM (regularized)", "Strong"), ("xgb", "XGBoost", "Xgb"), ("logreg", "Logistic regression", "Logreg"), ("mlp_posweight", "MLP (pos\\_weight)", "Mlp")):
         _a, _b = _v["cells"][f"{_lk}|w=1"], _v["cells"][f"{_lk}|w=r"]
+        _q, _t = _v["cells"][f"{_lk}|w=sqrt(r)"], _v["cells"][f"{_lk}|w=10r"]
         put(f"corelXVIRawWone{_ltag}", f3(_a["map_raw"]))
         put(f"corelXVIRawWr{_ltag}", f3(_b["map_raw"]))
         put(f"corelXVIPlIsoPriorWr{_ltag}", f3(_b["map_per_label_iso_prior"]))
         put(f"corelXVIPooledWr{_ltag}", f3(_b["map_pooled_iso"]))
+        put(f"corelXVIRawWsqrt{_ltag}", f3(_q["map_raw"]))
+        put(f"corelXVIRawWten{_ltag}", f3(_t["map_raw"]))
+        put(f"corelXVIPlIsoPriorWten{_ltag}", f3(_t["map_per_label_iso_prior"]))
         _worst_ratio = min(_worst_ratio, _b["map_raw"] / _a["map_raw"])
         _n_repair_ge += int(_b["map_per_label_iso_prior"] >= _a["map_raw"] - 0.01)
-        _rows.append(f"{_lname} & {f3(_a['map_raw'])} & {f3(_b['map_raw'])} & {f3(_b['map_per_label_iso_prior'])} & {f3(_b['map_pooled_iso'])} \\\\")
-    put("corelXVIWorstKeptShare", f"{100 * _worst_ratio:.0f}")  # the weighted model keeps at least this share of its unweighted score (worst learner)
-    put("nCorelXVIRepairWithin", _n_repair_ge)  # learners whose per-label repair is within 0.01 of (or above) the unweighted raw score
+        _n_collapse_r += int(_b["map_raw"] < 0.5 * _a["map_raw"])
+        _worst_ten = min(_worst_ten, _t["map_raw"] / _a["map_raw"])
+        _n_repair_ten += int(_t["map_per_label_iso_prior"] >= _a["map_raw"] - 0.01)
+        _n_collapse_ten += int(_t["map_raw"] < 0.5 * _a["map_raw"])
+        _rows.append(f"{_lname} & {f3(_a['map_raw'])} & {f3(_q['map_raw'])} & {f3(_b['map_raw'])} & {f3(_b['map_per_label_iso_prior'])} & {f3(_b['map_pooled_iso'])} & {f3(_t['map_raw'])} & {f3(_t['map_per_label_iso_prior'])} \\\\")
+    put("corelXVIWorstKeptShare", f"{100 * _worst_ratio:.0f}")  # at w=r: the weighted model keeps at least this share of its unweighted score (worst learner)
+    put("nCorelXVIRepairWithin", _n_repair_ge)  # at w=r: learners whose per-label repair is within 0.01 of (or above) the unweighted raw score
+    put("nCorelXVICollapseWr", _n_collapse_r)  # cells below half of the unweighted score at w=r (Figure 3's threshold)
+    put("corelXVIWorstKeptShareTen", f"{100 * _worst_ten:.0f}")  # the same at w=10r
+    put("nCorelXVIRepairWithinTen", _n_repair_ten)
+    put("nCorelXVICollapseWten", _n_collapse_ten)
     write(FIG / "tab_mulan_corel16k_body.tex", "\n".join(_rows) + "\n")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))

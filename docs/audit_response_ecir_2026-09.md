@@ -287,3 +287,77 @@ reviewer and a statistics/theory reviewer. Every finding checked against the sou
 Verdict of the round: no defect in the paper; one wording addition (bootstrap protocol in S8) and the seed
 replications, which were already planned. Local models at this size are useful as a smoke test of clarity,
 not as a substitute for the Codex/Claude rounds.
+
+# Audit round 6 (2026-09-14, from commit `4cce580`): the changed passages only
+
+Scope: the material changed since round 5: the new title and running head ("When Weighted Odds Fail: Diagnosing and
+Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking"), one abstract clause, the MLP seed replications (Supp.
+Tables S28–S29), the Corel16k verification run (S30), the tuned Instacart pair (S31–S32), the rewritten Limitations
+(seed ranges, Corel16k clause, third under-fitting control) and the shortened Conclusion and Recipe. Inputs: a
+sentence-level diff of the 09-13 and current PDFs (`r6_changed.diff`), the current PDFs as text, the result files.
+Reviewers: Claude R1 (experiments), R2 (consistency, stale text), AC (compliance, anonymity); Codex (ChatGPT quota
+exhausted until 09-17 → run in OSS mode on the pod's gpt-oss:120b through Codex's own harness); gpt-oss:120b and
+Qwen3-32B directly (S8 + Limitations/Conclusion + the diff as context).
+
+## Local models (gpt-oss direct, Codex-OSS on gpt-oss, Qwen): every numeric dispute recomputed
+
+| reviewer | claim | verdict | evidence |
+|---|---|---|---|
+| Codex-OSS 3 | seed ranges are 0.038 (Instacart) / 0.005 (Santander), the text's 0.032 / 0.002 "underestimate" | **refuted** | recomputed from the two seed files: repaired-arm range over the numeric seeds 0.0016 (Instacart) and 0.0319 (Santander); the text pairs them the other way round (Santander first) and rounds up |
+| Codex-OSS 4 | Corel16k keeps 48%, only 3 of 5 within 0.01, the shared map improves 2 cells | **refuted** | worst kept share 0.535 (regularized LightGBM 0.122/0.228); per-label repair ≥ unweighted raw − 0.01 in 5 of 5; pooled map in 0 of 5 |
+| Codex-OSS 5 | tuned pair raw 0.080, saturation 21.7%, repair 0.247 | **refuted** | instacart_t200_ladder.json: N raw 0.0778, N per-label prior 0.2493, S cells at 1.0 22.2% |
+| Codex-OSS 6 | the Conclusion's "the same cap did not buy without it" / "recovered it" are unanchored | **refuted** | the first is the twins result with its paired intervals (S8, Table S27); the second is the Instacart MLP ladder (Table 1) |
+| gpt-oss 2, 3, 5, 10a | LightGBM's initialization, the weight range 6–2,301, the 6-of-110 cells and 0.111-vs-0.117 are "not in S8" | **refuted** | these sentences did not change; their evidence is in the main text and S7 (Table S1, the tau table, the second-machine pair), which the local model did not receive |
+| gpt-oss 10b | the seed numbers 0.032 / 0.002 are "inflated"; the true ranges are ≤ 0.003 and ≤ 0.101 | **refuted** | the model read the raw range (Instacart 0.001) and the inversion range (Santander 0.101) instead of the repaired arm's; the quoted numbers are the repaired arm's, as the sentence says |
+| gpt-oss 7 | a malformed reference line "…(ICLR) (2021) When Weighted Odds Fail 15 30." | **refuted** | pdftotext merged the page-15 running head into the reference list; the PDF is fine |
+| Qwen 2, 5, 13 | "two boosting libraries on Santander" is unsupported | **refuted** | the XGBoost pair is Tables S25–S26 of the same S8 section the model received |
+| Qwen 2 (defect list) | "When Weighted Odds Fail" appears in the body as a stray reference | **refuted** | it is the running head captured by pdftotext |
+| Codex-OSS 1, Qwen 3 | the title's "When" promises a characterization; the Limitations say Fig. 2's two conditions are an association | **noted, decision for the author** | the paper does characterize the boosted case (Prop. 2: the cap bounds the realized shift; Lemma 1: saturation grows with the fit; Cor. 2: the inversion is exact only where the shift is realized and nothing saturates); the caveat concerns the empirical regime plot, not the propositions. Alternatives recorded below |
+| Codex-OSS 2 | "class-weight slippage" (title) is never defined; the body says "odds-shift slippage" | **accepted (wording)** | the abstract's definition ties the term to the class weight; a bridge is added where the term is introduced in the Introduction (see "Accepted and fixed") |
+| gpt-oss title, Qwen 1 | the title is consistent with the content; the abstract's definition is fine | knowledge only | — |
+
+## Claude reviewers (R1 experiments, R2 consistency, AC compliance)
+
+Every number quoted in the changed sentences reproduces from the result files (R1: 24 rows, all values; R2: every
+cross-reference S6/S7/S8 and Tables S28–S32 resolves; AC: anonymity grep over the mirror tree clean, no old title in
+any PDF text, metadata, outline or the mirror, fonts embedded, body ends on page 12).
+
+| reviewer | claim | verdict | what changed |
+|---|---|---|---|
+| R1-1 | Corel16k reported only at w ∈ {1, r} although the file holds the four S6 doses; at 10r XGBoost keeps 48% (a collapse cell by Fig. 3's threshold) and the repair is within 0.01 for 3 of 5 | **accepted** | Table S30 now has the √r and 10r columns; the S8 paragraph reports 10r (worst share 48%, one cell below half, repair within 0.01 in 3 of 5, "as on the other datasets at that dose"); the Limitations clause says "no collapse cell at w=r"; new macros `corelXVI…W{sqrt,ten}…`, `nCorelXVICollapseW{r,ten}`, `corelXVIWorstKeptShareTen`, `nCorelXVIRepairWithinTen` |
+| R1-2 | "within 0.000 (raw within 0.001)" are floors of 0.00014 / 0.00111 | **accepted** | the two machine-effect macros are ceilings at three decimals (0.001 / 0.002), the sentence says so |
+| R1-3 | "neither a seed nor a device exception": the retrain was CPU→CPU on another machine | **accepted** | "machine exception" |
+| R1-4 | "as Lemma 1 predicts" credits the lemma with the commentary's argument | **accepted** | "consistent with Lemma 1" (main text and S8) |
+| R1-5 | the T* rule should say it ranges over the three stored checkpoints (60 would win otherwise) | **accepted** | S8 says "the smallest of the three stored checkpoints … the best of the three (the released 60-round pair is outside the rule and scores above all three)" |
+| R1-6 | "move neither the repaired rungs nor the plateau" is supported only at T* | **accepted** | scoped to T*, with the note that the repaired rungs were not computed at 400 and 600 |
+| R1-7 | "trails by −0.226" double negative; datasets of the seed ranges unnamed | **accepted** | unsigned macro `tunedPtfMinusN`; "0.032 on Santander and 0.002 on Instacart" |
+| R1-8 | "class-weight slippage" (title) absent from the body | **accepted** | abstract: "odds-shift slippage (class-weight slippage)" |
+| R2-1 | REPRODUCE.md says the supplement has Tables S1–S26 | **accepted** | S1–S32 |
+| R2-2 | the four-metric pointer sat inside the Corel16k parenthesis and read as a Corel16k result | **accepted** | "(…; S8, which also has precision, recall and NDCG at 7 for the headline rungs)" |
+| R2-3 | Sec. 3 "after 60 rounds the scores … are not yet comparable" now contradicts S8 | **accepted** | "at 60 rounds (and no better at 200, S8) the scores … are not comparable" |
+| R2-4 | "the size cut hides no other regime" over-claims (tmc2007 was also cut) | **accepted** | "the larger of the two datasets cut for size (tmc2007 is the other)" |
+| R2-5 | Conclusion "repairs it" lost its antecedent | **accepted** | "repairs the loss" |
+| R2-6, R2-7 | REPRODUCE.md interval-table pointer (S23 → S6, S22, S24) and the twins-interval table cited as S27 (now S22) | **accepted** | fixed in REPRODUCE.md; the dated entries of the plan and of round 4 keep their historical numbers |
+| R2-8 | DATA.md's Instacart config list omits the six checkpoint directories | **accepted** | 22 configurations listed with their consumers |
+| R2-9 | the 600-round pair's arms had no shipped run_meta | **accepted** | `data/instacart/outputs_matched_pair/{unweighted,weighted}_t600/run_meta.json` shipped (no local paths inside); counts 52 → 54, 16 → 18 in DATA.md/REPRODUCE.md |
+| R2 notes | T* undefined in the main text; "every headline rung" in S8; help string of run_experiment.py; the 09-12/09-13 supplement copies carried the arXiv title | **partly accepted** | the main text names T* with its value and points to S8 for the rule; the old submission copies deleted (AC MUST-FIX 2); the rest left |
+| AC-1 | the live mirror still served the 07:39 build (the source repository had the 14:13 build): the author's Update had not been clicked after the E7 push | **accepted (procedure)** | re-export after this round; the author clicks Update (or turns on automatic update); the check of the live sha256 against SHA256SUMS.txt is the author's step before upload |
+| AC-2 | old-title PDFs in submission/ | **accepted** | the 09-12 and 09-13 copies deleted; only the 09-14 pair remains, listed in SHA256SUMS.txt |
+| AC-3 | EasyChair: GPUs must become "yes" (seeds 43/44 trained with --device cuda) | **accepted (upload step)** | recorded in docs/ecir_plan.md; title, abstract (1,984 chars) and GPUs change at the 10-03 upload |
+| AC note | `_meta_run.host` of the Corel16k file said "university pod" | **accepted** | "second machine (32-core CPU, no GPU used)" |
+
+## Offsetting cuts (no evidence removed)
+
+Related Work: "rather than by the deployed metric" → "not the deployed one"; "that a training weight distorts" → "a training
+weight distorts"; "and is not traced" → "not traced"; "shared or class-wise" → "shared or per class"; "accuracy that
+independent" → "accuracy independent". Recipe: "per-label versus shared" → "per-label or shared"; "for an unweighted
+model; the shared map" → "for the unweighted model, the shared map". Limitations: "reproduce every other rung" → "reproduce
+the other rungs"; "not all post-hoc procedures, and" → "not every post-hoc procedure;"; "a single run" → "one run"; "which
+also reports" → "which also has". Body ends on page 12; main 15 pages; supplement 14 pages.
+
+## Verification after the round
+
+`make_ecir.sh` all checks passed (numbers gate, freeze: 1142 v0.4.1 keys, 0 moved; body on page 12; anonymity grep with
+the arXiv title as a token; Type 1/42 fonts; links); `pytest` 8 passed; `check_release_safety.py` 0 matches; mirror
+re-exported and force-pushed. Decision left to the author: the title's "When" (kept; the propositions characterize the
+boosted case, the caveat concerns the empirical regime plot).

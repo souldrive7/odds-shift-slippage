@@ -94,7 +94,7 @@ time (§5) and the synthetic study is generated from fixed seeds (§6).
   splits. See `code/instacart_train/README.md`.
 - **Label set.** The 4,000 most frequent products among the 9,035 with at least 20 positives in the
   training rows (cut at 4,000 for compute budget); the rule and the counts are in every Instacart
-  `outputs_matched_pair/<config>/run_meta.json` under `label_set` (16 of the 52 shipped files; the
+  `outputs_matched_pair/<config>/run_meta.json` under `label_set` (18 of the 54 shipped files; the
   two Instacart MLP and the 34 Santander `run_meta.json` files do not carry the key). The
   all-product MLP arms score all labels; see §3.
 - `data/instacart/results/eda.json` records the data description (users, orders, basket sizes), the
@@ -117,7 +117,7 @@ Santander root only. Every path below is relative to `data/`.
 | `santander/outputs_uq_regen/uq_arrays.npz` | 1 | `Y_te`, `p_te_br` (earlier weighted run), `p_te_wg` (WGBoost) | `santander_ladder`, `_bootstrap`, `_calsize`, `_whatif` |
 | `santander/outputs_lgbm_baseline/predictions.npz` | 1 | `p_te_lgbm` (earlier unweighted 100-tree run) | `santander_ladder`, `_bootstrap`, `_calsize`, `_whatif` |
 | `instacart/data/processed/{features,labels_topN,labels_all,split}.npz` | — | features, top-4,000 labels, all-product labels, split index | written by `code/instacart_train/build_features.py`; read by `train_matched_pair.py` and `train_mlp_posweight.py`; label bundles are re-checked against every `Y_te` |
-| `instacart/outputs_matched_pair/<config>/predictions.npz` | 16: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (the capped unweighted twins, ECIR revision), `weighted_sub{0,1,2}`, `unweighted_sub{0,1,2}` (no dose variants) | `p_te`, `p_va` (float32), `Y_te`, `Y_va` (int8) | `instacart_ladder`, `_whatif`, `_tie`, `_capsweep`, `_calsize`, `_bootstrap`, `_deploy`, `_seeds` |
+| `instacart/outputs_matched_pair/<config>/predictions.npz` | 22: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (the capped unweighted twins, ECIR revision), `weighted_sub{0,1,2}`, `unweighted_sub{0,1,2}` (no dose variants), `{unweighted,weighted}_t{200,400,600}` (the checkpoints of the 600-round pair, ECIR revision; read by `tuned_curve.py` and the `instacart_t200` parts) | `p_te`, `p_va` (float32), `Y_te`, `Y_va` (int8) | `instacart_ladder`, `_whatif`, `_tie`, `_capsweep`, `_calsize`, `_bootstrap`, `_deploy`, `_seeds` |
 | `instacart/outputs_mlp/<w1\|wr>/predictions.npz` | 2 | same keys, top-4,000 columns | `instacart_mlp_ladder`, `instacart_mlp_whatif` |
 | `instacart/outputs_mlp/<w1\|wr>/{p_te_all,p_va_all}.npy` | 4 | float32 label-major `(L, n)` memmaps over all products | `instacart_mlp_all_ladder_w1`, `..._wr` (via `code/chunked.py`) |
 
@@ -128,7 +128,7 @@ are used only by `instacart_seeds`, `_bootstrap`, `_calsize` and `_deploy`, and 
 each run saw them and differ in shape between result files; the SHA-256 is what identifies an array,
 not the key.
 
-Only the 52 matched-pair, MLP, XGBoost and margin-arm `run_meta.json` files are shipped
+Only the 54 matched-pair, MLP, XGBoost and margin-arm `run_meta.json` files are shipped
 (`data/…/outputs_{matched_pair,mlp}/<config>/run_meta.json`, local paths stripped by the export).
 The `outputs_uq_regen` and `outputs_lgbm_baseline` rows have no shipped `run_meta.json` — their
 arrays are pinned by SHA-256 in the result files; the only descriptions of them here are the

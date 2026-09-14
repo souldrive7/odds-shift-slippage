@@ -432,7 +432,7 @@
   "w=10r"
  ],
  "_meta_run": {
-  "host": "university pod (32-core CPU, no GPU used)",
+  "host": "second machine (32-core CPU, no GPU used)",
   "wall_sec": 1109.8,
   "max_rss_mb": 984,
   "note": "Corel16k sample 001 of ten, the standard train/test split of the MULAN distribution; the same run_experiment --part mulan as the canonical dose-response file, run in isolation so that file is untouched",
