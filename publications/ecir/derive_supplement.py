@@ -57,6 +57,11 @@ for _old, _new in (
     # the starred float carried the float package's [H]: acmart drops such a float silently, so Figure S1
     # was absent from every build of this supplement (and of the arXiv one, which is fixed at v2).
     ("\\begin{figure*}[H]", "\\begin{figure*}[t]"),
+    # Figure S1 legibility: the ECIR variant is drawn at .85 of this text width (make_fig2.py --ecir), so it prints
+    # at 7.5 pt instead of 5.6-6.9 pt, and its non-identifiable labels are grey, not the main paper's unweighted blue.
+    # The frozen v0.4.1 file stays untouched; the caption names shapes and the dashed line only, no colours.
+    ("\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw.pdf}",
+     "\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw_ecir.pdf}"),
     ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
     ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (author decision 2026-09-14)
     ("LightGBM did not reproduce the canonical uncapped pair bit for bit", "LightGBM did not reproduce the uncapped pair of Table~1 of the main text bit for bit"),

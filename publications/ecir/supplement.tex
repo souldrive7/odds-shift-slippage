@@ -80,7 +80,7 @@ This supplement collects the Santander tables and figure, the MULAN selection ru
 \label{app:santander}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.85\textwidth]{figures/fig2_shift_vs_lnw.pdf}
+\includegraphics[width=.85\textwidth]{figures/fig2_shift_vs_lnw_ecir.pdf}
 \Description{Two scatter plots over the 24 Santander labels. Left: the realized per-label logit shift against the intended shift ln w. The five labels with no saturated cell sit on the identity line; the other nineteen are drawn as triangles at the top, marking that their shift is not identifiable. Right: the share of saturated cells against ln w, showing that every one of those nineteen has saturated cells.}
 \caption{\textbf{Elkan's shift holds exactly where the learner does not saturate and breaks where it does.} \textbf{A.} For each Santander label, the intended shift $\ln w_j$ against the label-free prevalence-matching shift $b_j$ of \Sm (the constant that returns the mean prediction to the training prevalence); the dashed line is $b_j=\ln w_j$, the behaviour Proposition~1 of the main text predicts. The \nSnIdentShift{} labels with no saturated cell lie on the line. On the other \nnCappedShift{} (triangles) $b_j$ is not identified at all: a cell at exactly $1.0$ cannot be moved by any finite shift, so it contributes a constant whatever $b$ is and the bisection settles near its bound. Those labels are drawn at the bound rather than at a value, because the value would be the clipping constant and not a property of the learner. \textbf{B.} Share of test cells at exactly $1.0$ per label against $\ln w_j$. Santander, \nnLabels{} labels, \nnTest{} test rows.}
 \label{fig:two}
