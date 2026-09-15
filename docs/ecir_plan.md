@@ -390,3 +390,26 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     calibrated weighted arm on Santander (+0.0146, paired interval [0.0132, 0.0158]) and Instacart (+0.0363,
     [0.0353, 0.0374]); XGBoost has no twin at c=2. Recipe (2) therefore recommends the unweighted twin at the
     validation-selected cap.
+- 2026-09-15 RESULT T1 (training, selection and ladder computed twice on AW, all identical;
+  artifacts/results/canonical/instacart_mlp_prior_select.json and instacart_mlp_prior_ladder.json): outcome (b).
+  - Selection: the unweighted prior-initialized arm reaches the same validation raw MAP@7 at lr 1e-3 and lr 3e-4
+    (0.05534593961487538 both); the tie rule selects 1e-3.
+  - Evaluation rows: its raw MAP@7 equals popularity exactly (0.05597) and its within-label AUC is 0.500, i.e. it
+    outputs a per-label constant. Prior initialization replaces the released failure (AUC 0.424, row effect
+    anti-correlated with basket size) by a constant-output failure; the training loss ends at 0.0132 (lr 1e-3) and
+    0.00186 (lr 3e-4), both above the prevalence-only loss 0.00150.
+  - The weighted prior-initialized arm: raw 0.0138, within-label AUC 0.851, per-label isotonic (prior) 0.0843
+    (released: 0.0075, 0.836, 0.0813).
+  - Per the rule the main text keeps the released pair and states that prior-initialized output biases and a lower
+    learning rate (3e-4) also fail to learn; T1b (EB seeds 43-44) is not run.
+- 2026-09-15 AUTHOR DECISION ON THE DOUBLE COMPUTATION (evening): it may be relaxed when other work has priority.
+  Applied from the resumed AW chain on: results that can enter the main text (T1 Instacart pair, T5) are computed
+  twice; supplement-only results (the Santander prior-initialized MLP) and the verification runs V0-V2 once.
+- 2026-09-15 RESULT T5 (training and ladder computed twice on AW, identical; santander_common_ladder.json): one
+  scale_pos_weight, 2598.8, for all 24 labels. Weighted raw MAP@7 0.1997 against 0.8077 for the unweighted model
+  (per-label weights: 0.1174); 10.67% of the cells sit at exactly 1.0 (per-label weights: 16.57%), above the 1%
+  threshold, so Recipe (1) notes that a common weight also saturates. Per-label isotonic regression with the prior
+  fallback returns it to 0.7709 (in-sample reference 0.7727); within-label AUC 0.773.
+- 2026-09-15 RESULT T1, SANTANDER (supplement only; computed once): the prior-initialized unweighted MLP scores raw
+  0.7664 (released 0.7659) and 0.7842 after the per-label calibrator (released 0.7865); the weighted arm 0.1876 raw
+  (released 0.1116) and 0.5263 repaired (released 0.5485). The initialization does not change the Santander reading.
