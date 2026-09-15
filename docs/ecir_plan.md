@@ -450,3 +450,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   row split (difference 0.0004 <= 0.010), so one sentence with the number goes to Limitations. In the released split
   46.9% of the evaluation rows belong to a customer who also has calibration rows; the unweighted model moves by
   +0.0008.
+- 2026-09-16 RESULT G3a, SANTANDER (prereg/PREREG_v1.md section 4, F1; computed twice on AW, identical;
+  artifacts/results/canonical/santander_tail_utility.json; prereg_commit aca0c96, prereg_dir_commit de0a1bb, no
+  uncommitted changes at run time; customer-cluster bootstrap with the T3 ids): alpha* = 0 (on the calibration rows
+  the P@7 constraint holds up to alpha 0.5 and PSP@7 is highest at alpha 0). N+iso minus W on the evaluation rows:
+  dP@7 = +0.00107 [0.00084, 0.00130] (non-inferior, not equivalent within 0.001) and dPSP@7 = +0.00475
+  [0.00336, 0.00616] (above zero, not beyond the 0.005 margin; p = 0.62). Registered outcome: indeterminate. The Holm
+  step over F1 waits for G1a; the Instacart G3a (F2) is exploratory because F1 is not supported or equivalent.
+  Descriptive only: the weighted model puts the 8 rarest labels in the top 7 far more often (tail recall@7 0.687
+  against 0.101) and covers fewer labels (coverage@7 0.667 against 0.875); the five tie-rule permutations leave both
+  contrasts unchanged.
