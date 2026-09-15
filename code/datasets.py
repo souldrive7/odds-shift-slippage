@@ -276,6 +276,8 @@ REGISTRY: dict[str, dict] = {
     "santander_common": {"arrays": lambda: _santander_dir() / "outputs_matched_pair", "specs": COMMON_SPECS, "learner": "lightgbm", "labels": None},
     # ECIR revision: a second boosting library on the same Santander rows (code/santander_train/train_matched_pair_xgb.py)
     "santander_xgb": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb", "specs": _gbdt_specs("xgb", draws=False), "learner": "xgboost", "labels": None},
+    # PREREG_v1 XGB-default: the same XGBoost pair with the library defaults reg_lambda=1, min_child_weight=1
+    "santander_xgb_default": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb_default", "specs": _gbdt_specs("xgb", caps=(), draws=False), "learner": "xgboost", "labels": None},
     # ECIR revision: the Santander LightGBM pair retrained with raw margins stored (--save-margins); a second-machine pair
     "santander_margin": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": None},
     # ECIR revision, T2: the Instacart LightGBM pair retrained with float32 raw margins stored (--save-margins), on
