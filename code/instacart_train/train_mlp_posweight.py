@@ -4,7 +4,8 @@ One network scores every label: Linear(d, h) - ReLU - Linear(h, h) - ReLU - Line
 with BCE-with-logits and per-label ``pos_weight`` = w_j (config ``wr``: w_j = n_-/n_+ on the fit
 rows; config ``w1``: 1). Same recipe as learners.py:mlp_posweight,
 scaled up: sparse inputs, minibatches with dense per-batch targets, width 256, fixed 20 epochs,
-no early stopping, seed fixed, CPU only.
+no early stopping, seed fixed, CPU only. Configs ``w1p`` / ``wrp`` (ECIR revision, T1) are the same pair with the
+output bias initialized at the logit of each label's training prevalence instead of PyTorch's default.
 
 Datasets:
   --dataset instacart   features.npz (CSR, top-N product columns + dense block) and labels_all.npz
@@ -40,7 +41,22 @@ sys.path.insert(0, str(HERE))
 from build_features import load_csr_bundle  # noqa: E402
 from instacart_io import atomic_savez, atomic_write_json, log, redirect_log, sha256  # noqa: E402
 
-CONFIGS = {"w1": {"weighted": False}, "wr": {"weighted": True}}
+CONFIGS = {
+    "w1": {"weighted": False, "bias_init": "default"},
+    "wr": {"weighted": True, "bias_init": "default"},
+    # ECIR revision, T1 (docs/ecir_plan.md, pre-registered 2026-09-15): the same pair with the output bias of
+    # label j initialized at logit(n_pos_j / n) on the fit rows; the released w1 ended above the
+    # prevalence-only loss on Instacart
+    "w1p": {"weighted": False, "bias_init": "prior"},
+    "wrp": {"weighted": True, "bias_init": "prior"},
+}
+
+
+def prior_bias(n_pos: np.ndarray, n: int) -> np.ndarray:
+    """logit of the training prevalence per label, clipped to [0.5/n, 1 - 0.5/n] so that labels without
+    positives (or without negatives) get a finite bias."""
+    p = np.clip(np.asarray(n_pos, dtype=np.float64) / n, 0.5 / n, 1.0 - 0.5 / n)
+    return np.log(p / (1.0 - p)).astype(np.float32)
 
 
 def dense_rows(X, idx: np.ndarray) -> np.ndarray:
@@ -114,6 +130,9 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
     net = torch.nn.Sequential(
         torch.nn.Linear(d, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, L)
     ).to(dev)
+    if cfg["bias_init"] == "prior":
+        with torch.no_grad():
+            net[-1].bias.copy_(torch.from_numpy(prior_bias(n_pos, n)).to(dev))
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w).to(dev))
     opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     rng = np.random.default_rng(args.seed)
@@ -237,6 +256,7 @@ def main() -> None:
             "lr": float(args.lr),
             "weight_decay": float(args.weight_decay),
             "early_stopping": False,
+            "bias_init": cfg["bias_init"] if cfg["bias_init"] == "default" else "prior: logit(n_pos/n) per label on the fit rows, clipped to [0.5/n, 1-0.5/n]",
             "random_state": int(args.seed),
             "threads": int(args.threads),
             "device": str(args.device),

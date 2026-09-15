@@ -122,12 +122,15 @@ class PerLabelScalePosLGBM:
         max_delta_step: float = 0.0,
         weight_power: float = 1.0,
         weight_multiplier: float = 1.0,
+        weight_fixed: float | None = None,
     ) -> None:
         """``weighted=False`` trains the identical configuration without ``scale_pos_weight``
         (the matched unweighted control); ``max_delta_step`` caps the leaf step per round
         (LightGBM default 0.0 = unbounded). ``weight_power`` / ``weight_multiplier`` set
         ``scale_pos_weight = multiplier * (n_neg/n_pos) ** power`` (dose-response: 0.5 -> sqrt(r),
-        multiplier 10 -> 10r). Defaults reproduce the original behaviour.
+        multiplier 10 -> 10r). ``weight_fixed`` gives every label the same ``scale_pos_weight``
+        (the common-weight arm, T5 of the ECIR revision) and overrides power and multiplier.
+        Defaults reproduce the original behaviour.
         """
         if LGBMClassifier is None:
             raise RuntimeError("lightgbm not installed")
@@ -139,6 +142,7 @@ class PerLabelScalePosLGBM:
         self.max_delta_step = float(max_delta_step)
         self.weight_power = float(weight_power)
         self.weight_multiplier = float(weight_multiplier)
+        self.weight_fixed = None if weight_fixed is None else float(weight_fixed)
         self.models_: list[Any] = []
         self.n_labels_: int = 0
         self.scale_pos_: list[float] = []
@@ -154,7 +158,12 @@ class PerLabelScalePosLGBM:
             yj = Y[:, j]
             n_pos = int(yj.sum())
             n_neg = int(n - n_pos)
-            spw = float(self.weight_multiplier * (n_neg / max(n_pos, 1)) ** self.weight_power) if self.weighted else 1.0
+            if not self.weighted:
+                spw = 1.0
+            elif self.weight_fixed is not None:
+                spw = float(self.weight_fixed)
+            else:
+                spw = float(self.weight_multiplier * (n_neg / max(n_pos, 1)) ** self.weight_power)
             extra: dict[str, Any] = {}
             if self.weighted:
                 extra["scale_pos_weight"] = spw

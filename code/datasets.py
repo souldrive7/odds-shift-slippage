@@ -89,6 +89,19 @@ MLP_SPECS = [
     ModelSpec("N_mlp_unweighted", "w1", "N", None, "same MLP with pos_weight=1"),
 ]
 
+# ECIR revision, T1: the MLP pair with the output bias initialized at the logit of the training prevalence
+# (configs w1p / wrp); the same result keys, so that every emitter of the ladder applies unchanged
+MLP_PRIOR_SPECS = [
+    ModelSpec("S_mlp_posweight", "wrp", "S", None, "shared-trunk MLP, BCEWithLogits pos_weight=n_-/n_+ per label, output bias at logit(prior)"),
+    ModelSpec("N_mlp_unweighted", "w1p", "N", None, "same MLP with pos_weight=1, output bias at logit(prior)"),
+]
+
+# ECIR revision, T5: one scale_pos_weight for all Santander labels against the released unweighted model
+COMMON_SPECS = [
+    ModelSpec("S_lgbm_common", "weighted_common", "S", None, "LightGBM 60 trees, lr 0.05, 31 leaves, seed 42, scale_pos_weight = exp(median_j ln(n_-/n_+)) for every label"),
+    ModelSpec("N_lgbm_unweighted", "unweighted", "N", None, "same without scale_pos_weight"),
+]
+
 
 class Dataset:
     def __init__(self, key: str, arrays_dir: Path, specs: list[ModelSpec], learner: str, labels_bundle: Path | None = None, all_labels_layout: bool = False) -> None:
@@ -256,6 +269,11 @@ REGISTRY: dict[str, dict] = {
     "instacart": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _lgbm_specs(), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
     "santander_mlp": {"arrays": lambda: _santander_dir() / "outputs_mlp", "specs": MLP_SPECS, "learner": "mlp", "labels": None},
     "instacart_mlp": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_mlp", "specs": MLP_SPECS, "learner": "mlp", "labels": None},
+    # ECIR revision, T1: the prior-initialized MLP pairs (pass --arrays-dir: one directory per learning rate)
+    "santander_mlp_prior": {"arrays": lambda: _santander_dir() / "outputs_mlp_prior", "specs": MLP_PRIOR_SPECS, "learner": "mlp", "labels": None},
+    "instacart_mlp_prior": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_mlp_prior", "specs": MLP_PRIOR_SPECS, "learner": "mlp", "labels": None},
+    # ECIR revision, T5: the Santander common-weight arm beside the released unweighted model
+    "santander_common": {"arrays": lambda: _santander_dir() / "outputs_matched_pair", "specs": COMMON_SPECS, "learner": "lightgbm", "labels": None},
     # ECIR revision: a second boosting library on the same Santander rows (code/santander_train/train_matched_pair_xgb.py)
     "santander_xgb": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb", "specs": _gbdt_specs("xgb", draws=False), "learner": "xgboost", "labels": None},
     # ECIR revision: the Santander LightGBM pair retrained with raw margins stored (--save-margins); a second-machine pair
@@ -269,4 +287,4 @@ def get_dataset(key: str, arrays_dir: Path | None = None) -> Dataset:
     if key not in REGISTRY:
         raise KeyError(f"unknown dataset {key}; choose from {list(REGISTRY)}")
     r = REGISTRY[key]
-    return Dataset(key, arrays_dir or r["arrays"](), r["specs"], r["learner"], r["labels"], all_labels_layout=key.endswith("_mlp"))
+    return Dataset(key, arrays_dir or r["arrays"](), r["specs"], r["learner"], r["labels"], all_labels_layout=key.endswith("_mlp") or key.endswith("_mlp_prior"))

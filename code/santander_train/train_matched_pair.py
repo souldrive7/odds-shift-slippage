@@ -39,8 +39,15 @@ import pandas as pd
 from io_data import build_xy_pairs_fast, featurize, load_panel_csv
 from train_models import PerLabelScalePosLGBM, build_preprocess, split_cat_num
 
-def _cfg(weighted: bool, mds: float = 0.0, power: float = 1.0, mult: float = 1.0, sub: float | None = None, sub_seed: int | None = None) -> dict:
-    return {"weighted": weighted, "max_delta_step": float(mds), "weight_power": float(power), "weight_multiplier": float(mult), "train_subsample": sub, "subsample_seed": sub_seed}
+def _cfg(weighted: bool, mds: float = 0.0, power: float = 1.0, mult: float = 1.0, sub: float | None = None, sub_seed: int | None = None, common: bool = False) -> dict:
+    return {"weighted": weighted, "max_delta_step": float(mds), "weight_power": float(power), "weight_multiplier": float(mult), "train_subsample": sub, "subsample_seed": sub_seed, "common_weight": common}
+
+
+def common_weight(y_pos: np.ndarray, n: int) -> float:
+    """exp(median_j ln(n_neg_j / n_pos_j)) over the labels with positives: one scale_pos_weight for every label."""
+    y_pos = np.asarray(y_pos, dtype=np.float64)
+    alive = y_pos > 0
+    return float(np.exp(np.median(np.log((n - y_pos[alive]) / y_pos[alive]))))
 
 
 CONFIGS: dict[str, dict] = {
@@ -68,6 +75,9 @@ CONFIGS: dict[str, dict] = {
     "unweighted_mds1": _cfg(False, 1.0),
     "unweighted_mds2": _cfg(False, 2.0),
     "unweighted_mds5": _cfg(False, 5.0),
+    # ECIR revision, T5 (docs/ecir_plan.md, pre-registered 2026-09-15): one scale_pos_weight for every label,
+    # exp(median_j ln(n_-/n_+)) on the fit rows -- rank-neutral in the ideal, the arm Recipe (1) had not trained
+    "weighted_common": _cfg(True, common=True),
 }
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
 V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS)
@@ -224,11 +234,13 @@ def main() -> None:
         else:
             X_fit, Y_fit = X_tr_t, Y_tr
         y_tr_pos = Y_fit.sum(0).astype(int)
+        w_fixed = common_weight(y_tr_pos, len(X_fit)) if cfg["common_weight"] else None
         _log(
             f"[{cname}] training {n_labels} LightGBM models on {len(X_fit):,} rows "
             f"(n_estimators={args.n_trees}, lr={args.learning_rate}, num_leaves={args.num_leaves}, "
             f"random_state={args.seed}, weighted={cfg['weighted']}, max_delta_step={cfg['max_delta_step']}, "
-            f"weight_power={cfg['weight_power']}, weight_multiplier={cfg['weight_multiplier']}, train_subsample={cfg['train_subsample']})"
+            f"weight_power={cfg['weight_power']}, weight_multiplier={cfg['weight_multiplier']}, train_subsample={cfg['train_subsample']}, "
+            f"common_weight={w_fixed})"
         )
         model = PerLabelScalePosLGBM(
             n_estimators=args.n_trees,
@@ -239,6 +251,7 @@ def main() -> None:
             max_delta_step=cfg["max_delta_step"],
             weight_power=cfg["weight_power"],
             weight_multiplier=cfg["weight_multiplier"],
+            weight_fixed=w_fixed,
         )
         # Fit label by label (same loop as PerLabelScalePosLGBM.fit) so that progress is logged.
         t_total = time.time()
@@ -257,6 +270,7 @@ def main() -> None:
                 max_delta_step=cfg["max_delta_step"],
                 weight_power=cfg["weight_power"],
                 weight_multiplier=cfg["weight_multiplier"],
+                weight_fixed=w_fixed,
             )
             sub.fit(X_fit, Y_fit[:, j : j + 1])
             model.models_.append(sub.models_[0])
@@ -305,9 +319,10 @@ def main() -> None:
             "num_leaves": int(args.num_leaves),
             "random_state": int(args.seed),
             "weighted": bool(cfg["weighted"]),
-            "scale_pos_weight": (f"{cfg['weight_multiplier']} * (n_neg/n_pos) ** {cfg['weight_power']} per label" if cfg["weighted"] else None),
+            "scale_pos_weight": (None if not cfg["weighted"] else f"{w_fixed} for every label (exp of the median over labels of ln(n_neg/n_pos))" if w_fixed is not None else f"{cfg['weight_multiplier']} * (n_neg/n_pos) ** {cfg['weight_power']} per label"),
             "weight_power": float(cfg["weight_power"]),
             "weight_multiplier": float(cfg["weight_multiplier"]),
+            "common_weight": w_fixed,  # one scale_pos_weight for every label (T5), else None
             "train_subsample": cfg["train_subsample"],
             "subsample_seed": cfg["subsample_seed"],
             "max_delta_step": float(cfg["max_delta_step"]),
