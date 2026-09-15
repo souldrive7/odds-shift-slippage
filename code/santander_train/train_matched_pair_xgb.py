@@ -89,6 +89,8 @@ def main() -> None:
     p.add_argument("--max-bin", type=int, default=255)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--nthread", type=int, default=16)
+    p.add_argument("--reg-lambda", type=float, default=0.0, help="L2 on leaf values; 0 = the released pair (matched to LightGBM's lambda_l2=0); 1 = the library default (PREREG_v1 XGB-default)")
+    p.add_argument("--min-child-weight", type=float, default=1e-3, help="minimum hessian sum per leaf; 1e-3 = the released pair; 1 = the library default (PREREG_v1 XGB-default)")
     p.add_argument("--n-labels", type=int, default=None, help="smoke: first k labels only")
     p.add_argument("--max-rows", type=int, default=None, help="smoke: first k training rows only")
     p.add_argument("--log", type=Path, default=None)
@@ -160,9 +162,9 @@ def main() -> None:
                 "max_depth": 0,
                 "eta": float(args.learning_rate),
                 "max_bin": int(args.max_bin),
-                "reg_lambda": 0.0,
+                "reg_lambda": float(args.reg_lambda),
                 "reg_alpha": 0.0,
-                "min_child_weight": 1e-3,
+                "min_child_weight": float(args.min_child_weight),
                 "subsample": 1.0,
                 "colsample_bytree": 1.0,
                 "nthread": int(args.nthread),
@@ -203,8 +205,8 @@ def main() -> None:
             "max_leaves": int(args.max_leaves),
             "grow_policy": "lossguide",
             "max_depth": 0,
-            "min_child_weight": 1e-3,
-            "reg_lambda": 0.0,
+            "min_child_weight": float(args.min_child_weight),
+            "reg_lambda": float(args.reg_lambda),
             "reg_alpha": 0.0,
             "max_bin": int(args.max_bin),
             "nthread": int(args.nthread),

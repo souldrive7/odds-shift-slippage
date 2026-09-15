@@ -17,3 +17,19 @@ Each entry states what differed from the registered text, when, and whether any 
 | 10 | T1b | Not run: T1 outcome (b), as the amendment allows | 8bcb266 | none |
 | 11 | T5b | A 20-label smoke test (24% of cells at 1.0) was seen before the full run | PREREG_v1 §0 | reported with the flag "prior information seen" |
 | 12 | V0 | The Santander cap sweep recomputed on EB lacks the twin blocks of the arXiv v1 file (EB holds no twin arrays); all common numbers are identical | EB report 2026-09-15 | the twin blocks are checked by V1 on AW |
+
+## Clarifications fixed before the first governed run of PREREG_v1 (2026-09-16)
+
+No G1a, G3a, XGB-default or P4 result had been computed on real data when these were committed; the scripts were
+exercised only on synthetic arrays.
+
+| # | Item | Clarification of `prereg/PREREG_v1.md` |
+|---|---|---|
+| C1 | G3a | The PSP@7 margin is the dataset's MAP@7 margin (Santander 0.005, Instacart 0.0015); the P@7 margin is 0.001 |
+| C2 | G3a | alpha* is selected from {0, 0.1, ..., 1.0} only; 1.25 and 1.5 are reported as a policy extension and never selected |
+| C3 | G3a | dP@7 is non-inferior when the bootstrap 5th percentile is above -0.001, equivalent when the 90% interval lies inside (-0.001, 0.001), and W is better on P@7 when the 95th percentile is below -0.001 |
+| C4 | G3a | dPSP@7 is "supported" in a direction when the share of bootstrap draws on the null side of +delta (or -delta) is below 0.05; the Holm step over F1 = {G1a C4, G3a} is applied once both results exist |
+| C5 | G3a | The tie-rule sensitivity applies the five column permutations with alpha* held fixed and reports the point contrasts |
+| C6 | G3a | Descriptive tail: the 8 labels with the fewest training positives (Santander) or a third of the labels (Instacart); PSP_w@7 uses w_j as inverse propensity on labels with at least 10 training positives |
+| C7 | G3a | Both calibrated arms (S+iso, N+iso) are fitted on the calibration rows and evaluated in-sample there for the alpha* choice, symmetrically |
+| C8 | XGB-default | Implemented as `--reg-lambda 1 --min-child-weight 1` on `code/santander_train/train_matched_pair_xgb.py`, output directory `outputs_matched_pair_xgb_default` |
