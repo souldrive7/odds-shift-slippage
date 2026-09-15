@@ -326,3 +326,39 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   mirror). Both weak-reject-leaning borderline; reports in docs/audits/round13/, summary and hand-checked numbers in
   docs/handoff_2026-09-15_session2.md. Mirror e4bbcd1 live after Force update (expiry 2027-06-30). The Downloads
   files named 2026-09-14 are the stale round-8 build; EasyChair holds round 11 (ae85d2cb).
+- 2026-09-15 PRE-REGISTRATION OF THE PRE-FREEZE EXPERIMENTS (author approval of unit E0; written before any
+  run). Each result goes to a new sidecar JSON; canonical files and the v0.4.1 macros stay unchanged. Cutoff for
+  any trained result 2026-09-24 (a result that misses it is not reported); freeze 2026-09-26.
+  - T1 Instacart MLP, output bias initialized at the logit of the train prevalence (`--bias-init prior`, configs
+    w1p/wrp), lr in {1e-3, 3e-4}, both arms at the same lr, everything else as released (CPU, seed 42, 20 epochs).
+    Motivation: the released w1 ends at train loss 0.00217, above the prevalence-only loss 0.00150. The lr is chosen
+    by the unweighted arm's validation-period raw MAP@7 (tie: 1e-3). (a) If the unweighted test raw MAP@7 is at least
+    popularity (0.056) + 0.010 and its within-label AUC exceeds 0.5, the main-text Instacart MLP pair becomes the
+    prior-initialized pair, the released pair is reported in the supplement as an untuned failure, and the
+    AUC <= 0.5 trigger of Recipe (1) is removed. (b) Otherwise the released pair stays and the text states that
+    prior initialization and lr 3e-4 also fail. Santander MLP: the same flag at the released lr, supplement only.
+  - T2 Instacart LightGBM pair (released uncapped configuration) retrained on this machine with float32 raw
+    margins stored (`--save-margins`), with a retrain_check against the released arrays. Reported: raw MAP@7, odds
+    share and per-label isotonic regression (prior fallback), ranked by stored probability and by margin. If the
+    margin-ranked weighted raw MAP@7 stays below half of the unweighted raw, the collapse is not a tie artefact and
+    the Instacart share stays in the abstract with its tie note; otherwise the abstract cites the Santander share
+    only and calls Instacart a tie-saturation case.
+  - T3 Santander customer-grouped calibration split: calibration = the test-period rows of 30% of the distinct
+    ncodpers (numpy default_rng(42)), evaluation = the rows of the other customers; customer-cluster bootstrap
+    (1,000 draws, seed 42) of the repair minus raw. Guard: the reconstructed test labels must hash-equal
+    predictions.npz Y_te, or the analysis stops. If the grouped repair is within 0.010 of the released value, one
+    sentence with the number goes to Limitations; otherwise both values are printed in Sec. 3.
+  - T4 Twin-referenced realized shift: for each capped pair with a same-cap unweighted twin, the median over
+    labels of the median over cells strictly inside (0,1) in both arms of logit p^w - logit p^0, divided by
+    ln w_j. If every point whose twin-referenced inversion share is at least 50% has a ratio of at least 0.5 and
+    no saturation, Fig. 2B uses this axis and the "pays only where" statement stays; otherwise it is removed from
+    the abstract and Contribution 2.
+  - T5 Santander common-weight arm: one scale_pos_weight for all 24 labels, exp(median ln w_j), otherwise the
+    released weighted configuration. Reported: fraction of cells at exactly 1.0, raw and repaired MAP@7. If more
+    than 1% of cells saturate, Recipe (1) notes that a common weight also saturates.
+  - T6 Cap selection rule: c in {0.3, 0.7, 1, 2, 5} chosen by the weighted arm's validation-period raw MAP@7
+    (Santander LightGBM, Santander XGBoost, Instacart). Reported: the selected c, its test raw and repaired MAP@7,
+    and the same-cap twin difference where a twin exists. Recipe (2) states this rule; if the selected arm is
+    below its twin beyond the paired interval, Recipe (2) recommends the unweighted twin.
+  - T7 (optional) One Santander label with the booster saved; leaf values per round (Newton step size against
+    1/p0). Supplement only, no rule.
