@@ -1102,11 +1102,94 @@ def part_margin(ds: Dataset) -> dict:
     return res
 
 
+def part_custsplit(ds: Dataset, ids_path: Path, B: int = 1000, seed: int = 42) -> dict:
+    """Customer-grouped calibration split (ECIR revision, T3; docs/ecir_plan.md, pre-registered 2026-09-15).
+
+    The released test-split protocol fits calibrators on a random 30% of the test rows, so one customer can have
+    rows on both sides. Here the calibration rows are all test-period rows of a random 30% of the customers
+    (default_rng(42) permutation of the sorted unique ncodpers from code/santander_train/customer_ids.py) and the
+    evaluation rows are the other customers' rows. For S and N: raw and per-label isotonic (prior fallback) MAP@7
+    under both splits, with customer-cluster bootstrap intervals (B draws of customers with replacement)."""
+    t0 = time.time()
+    y = ds.y("te")
+    with np.load(ids_path) as z:
+        cust = z["te_ncodpers"]
+    if len(cust) != len(y):
+        raise SystemExit(f"{ids_path}: {len(cust)} customer ids for {len(y)} test rows")
+    uniq, inv = np.unique(cust, return_inverse=True)
+    n_cust = len(uniq)
+    in_cal = np.zeros(n_cust, dtype=bool)
+    in_cal[np.random.default_rng(CAL_SEED).permutation(n_cust)[: int(n_cust * CAL_FRAC)]] = True
+    splits = {"customer_grouped": (np.flatnonzero(in_cal[inv]), np.flatnonzero(~in_cal[inv])), "released_row_split": cal_split(len(y))}
+    va_r, te_r = splits["released_row_split"]
+    has_cal_row = np.zeros(n_cust, dtype=bool)
+    has_cal_row[inv[va_r]] = True
+    res: dict = {
+        "customers": {
+            "n_test_rows": int(len(y)),
+            "n_customers": int(n_cust),
+            "n_calibration_customers": int(in_cal.sum()),
+            "released_split_evaluation_rows_whose_customer_has_a_calibration_row": float(has_cal_row[inv[te_r]].mean()),
+        },
+        "arms": {},
+    }
+    pi_train = ds.pi_train
+    rng = np.random.default_rng(seed)
+
+    def ci(v: list[float]) -> list[float]:
+        return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+
+    for spec in (ds.S, ds.N):
+        _log(f"[custsplit:{ds.key}] {spec.name}")
+        q = ds.scores(spec.config)
+        arm: dict = {"model": spec.name, "config": spec.config}
+        for split_name, (va, te) in splits.items():
+            cal, n_dead, _ = per_label_iso_multi(q, y, va, pi_train, ("prior",))
+            keep = y[te].sum(1) > 0
+            raw = _row_ap(y[te], q[te])
+            rep = _row_ap(y[te], cal["prior"][te])
+            del cal
+            present, c_local = np.unique(inv[te][keep], return_inverse=True)  # customer of every evaluated row
+            n_c = len(present)
+            s_raw = np.bincount(c_local, weights=raw, minlength=n_c)
+            s_rep = np.bincount(c_local, weights=rep, minlength=n_c)
+            cnt = np.bincount(c_local, minlength=n_c).astype(np.float64)
+            b_raw, b_rep, b_diff = [], [], []
+            for _ in range(B):
+                w = np.bincount(rng.integers(0, n_c, size=n_c), minlength=n_c).astype(np.float64)
+                n_rows = float((w * cnt).sum())
+                r_raw, r_rep = float((w * s_raw).sum()) / n_rows, float((w * s_rep).sum()) / n_rows
+                b_raw.append(r_raw)
+                b_rep.append(r_rep)
+                b_diff.append(r_rep - r_raw)
+            arm[split_name] = {
+                "n_calibration_rows": int(len(va)),
+                "n_evaluation_rows": int(len(te)),
+                "n_evaluation_rows_with_positives": int(keep.sum()),
+                "n_evaluation_customers_with_positives": int(n_c),
+                "n_dead_in_cal": int(n_dead),
+                "raw_map7": float(raw.mean()),
+                "per_label_iso_prior_map7": float(rep.mean()),
+                "cluster_bootstrap": {"raw_ci95": ci(b_raw), "per_label_iso_prior_ci95": ci(b_rep), "repair_minus_raw": {"point": float(rep.mean() - raw.mean()), "ci95": ci(b_diff)}},
+            }
+        arm["grouped_minus_released_repair"] = arm["customer_grouped"]["per_label_iso_prior_map7"] - arm["released_row_split"]["per_label_iso_prior_map7"]
+        res["arms"][spec.role] = arm
+        del q
+    gap = abs(res["arms"]["S"]["grouped_minus_released_repair"])
+    res["decision"] = {
+        "rule": "S arm: |customer-grouped repair - released repair| <= 0.010 -> one sentence with the number in Limitations; otherwise both values in Sec. 3",
+        "abs_difference": gap,
+        "outcome": "limitations_sentence" if gap <= 0.010 else "both_values_in_section_3",
+    }
+    res["_meta"] = _meta(ds, t0, inputs={f"customer_ids/{ids_path.name}": sha256(ids_path)}, B=B, seed=seed, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "unit": "customer (default_rng permutation of the sorted unique ncodpers)"})
+    return res
+
+
 # --------------------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------------------
 
-DATASET_PARTS = ("ladder", "santander", "whatif", "bootstrap", "deploy", "calsize", "dead_freq", "tie", "capsweep", "seeds", "metrics", "ptopfreq", "margin")
+DATASET_PARTS = ("ladder", "santander", "whatif", "bootstrap", "deploy", "calsize", "dead_freq", "tie", "capsweep", "seeds", "metrics", "ptopfreq", "margin", "custsplit")
 GLOBAL_PARTS = ("mulan", "mulan_stats", "mulan_tau", "mulan_tau_wide", "mulan_metrics", "leaf", "synthetic")
 
 
@@ -1123,6 +1206,7 @@ def main() -> None:
     ap.add_argument("--log", type=Path, default=None)
     ap.add_argument("--processed-dir", type=Path, default=None, help="ptopfreq: the Instacart processed bundle (features.npz, feature_names.json, split.npz)")
     ap.add_argument("--core-only", action="store_true", help="metrics: the S and N arms only")
+    ap.add_argument("--customer-ids", type=Path, default=None, help="custsplit: te_ncodpers written by code/santander_train/customer_ids.py")
     args = ap.parse_args()
     N_JOBS = int(args.n_jobs)
     global OUT_DIR
@@ -1162,13 +1246,17 @@ def main() -> None:
         if args.labels_bundle is not None:
             ds.labels_bundle = args.labels_bundle
         _log(f"dataset {ds.key}: arrays {ds.arrays_dir}; available models {[s.name for s in ds.specs if ds.available(s.config)]}")
-        fn = {"ladder": part_ladder, "whatif": part_whatif, "bootstrap": part_bootstrap, "deploy": part_deploy, "calsize": part_calsize, "dead_freq": part_dead_freq, "tie": part_tie, "capsweep": part_capsweep, "seeds": part_seeds, "metrics": part_metrics, "ptopfreq": part_ptopfreq, "margin": part_margin}[part]
+        fn = {"ladder": part_ladder, "whatif": part_whatif, "bootstrap": part_bootstrap, "deploy": part_deploy, "calsize": part_calsize, "dead_freq": part_dead_freq, "tie": part_tie, "capsweep": part_capsweep, "seeds": part_seeds, "metrics": part_metrics, "ptopfreq": part_ptopfreq, "margin": part_margin, "custsplit": part_custsplit}[part]
         if part == "metrics":
             res = part_metrics(ds, core_only=args.core_only)
         elif part == "ptopfreq":
             if args.processed_dir is None:
                 raise SystemExit("--part ptopfreq needs --processed-dir")
             res = part_ptopfreq(ds, args.processed_dir)
+        elif part == "custsplit":
+            if args.customer_ids is None:
+                raise SystemExit("--part custsplit needs --customer-ids")
+            res = part_custsplit(ds, args.customer_ids)
         else:
             res = fn(ds)
         out = OUT_DIR / ("dead_label_frequency.json" if part == "dead_freq" else (f"{ds.key}.json" if ds.key.endswith(f"_{part}") else f"{ds.key}_{part}.json"))  # santander_margin + margin -> santander_margin.json
