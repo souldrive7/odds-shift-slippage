@@ -531,3 +531,14 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Theorem 1 and Propositions 2-3 in S9; renumbered references (Table 1 -> Table 2, Remark 2, Corollary 2, Lemma 1 as
   a cause at three places, the old Figure 2 note); Supp. Table S-P (plans, SHA-256, commit order); S8 material for
   T1-T6, G1a, G3a, XGB-default and the uncapped extension; the Santander margin value; sqrt(r) and 10r numbers in S7.
+- 2026-09-16 SUPPLEMENT UPDATE (unit D-pkg, part 1): derive_supplement.py now writes S9 in the new numbering
+  (Proposition 1, Corollary 1, Theorem 1 (a)-(c), Proposition 2 (i)-(ii), Proposition 3, the single-tree leaf optimum
+  and the Newton-step heuristic) and replaces the stale references of the arXiv-derived text (Remark 2 -> Proposition
+  3, Lemma 1 as a cause -> the leaf optimum of S9, Proposition 2 -> Theorem 1, the T2 wording of the Instacart tie
+  paragraph, "two conditions of Corollary 2" removed, Table 1 -> Table 2 and Section 4 -> Section 5 of the main text,
+  a note that the "ceiling" rows are the in-sample isotonic reference). supplement_extra.tex adds the Santander dose
+  sentence (sqrt(r), 10r; the main text now cites S8) and the pre-registered checks T1-T6, G1a, G3a and XGB-default
+  with four generated table bodies (tab_twin_shift, tab_cap_select, tab_nonseparable, tab_xgb_default) and Table S-P
+  (plan files with the first 16 hex digits of their SHA-256, commit order, times in UTC so that no time zone is
+  given). The supplement has 17 pages; all build checks pass. Still open for D-pkg: REPRODUCE.md rows for the new
+  results, the mirror README wording, and a round-14 blind audit on the final build.
