@@ -298,6 +298,13 @@ EXACT: list[tuple[str, str, str, int]] = [
         "After the gate has run, `sha256sum -c SHA256SUMS.txt` should still pass: that is the statement\n",
         1,
     ),
+    # locale hint (2026-09-15): the verdict lines are ASCII; the comment named the author's console encoding
+    (
+        "code/gate_check.py",
+        "  # the verdict lines are Japanese; a CP932 console must not garble them",
+        "  # a non-UTF-8 console must not garble the verdict lines",
+        1,
+    ),
 ]
 # Global rewrites over every shipped Markdown file: version-neutral wording (the anonymity scan catches what they miss).
 GLOBAL_MD: list[tuple[str, str]] = [
@@ -445,8 +452,12 @@ def main() -> int:
 
     # 9. one anonymous commit
     if not args.no_git:
-        env = {"GIT_AUTHOR_NAME": "Anonymous", "GIT_AUTHOR_EMAIL": "anonymous@anonymous.invalid", "GIT_COMMITTER_NAME": "Anonymous", "GIT_COMMITTER_EMAIL": "anonymous@anonymous.invalid"}
         import os
+        from datetime import datetime, timezone
+
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000")  # UTC: a local offset is a locale hint
+        env = {"GIT_AUTHOR_NAME": "Anonymous", "GIT_AUTHOR_EMAIL": "anonymous@anonymous.invalid", "GIT_COMMITTER_NAME": "Anonymous", "GIT_COMMITTER_EMAIL": "anonymous@anonymous.invalid",
+               "GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}
 
         e = {**os.environ, **env}
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=out, check=True, env=e)
