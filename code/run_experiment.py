@@ -1028,6 +1028,10 @@ def part_margin(ds: Dataset) -> dict:
     y = ds.y("te")
     va, te = cal_split(len(y))
     pi_train = ds.pi_train
+    base_key = ds.key.removesuffix("_margin")  # santander_margin -> santander, instacart_margin -> instacart
+    with np.load(ds.margins_npz(ds.N.config)) as z:
+        # Santander stores float64 margins and probabilities; Instacart (T2) stores float32 margins only
+        has64 = "p_te_f64" in z.files
     thr_f = math.log1p(-(2.0**-25)) - math.log(2.0**-25)  # a margin at or above this rounds to 1.0f
     thr_d = math.log1p(-(2.0**-54)) - math.log(2.0**-54)
     res: dict = {"thresholds_nat": {"float32_rounds_to_one": thr_f, "float64_rounds_to_one": thr_d}, "arms": {}}
@@ -1035,10 +1039,14 @@ def part_margin(ds: Dataset) -> dict:
     for spec in (ds.N, ds.S):
         _log(f"[margin:{ds.key}] {spec.name}")
         p32 = ds.scores(spec.config)
-        p64 = ds.margins(spec.config, "te", key="p_te_f64")
         m64 = ds.margins(spec.config, "te", key="m_te")
         m32 = m64.astype(np.float32).astype(np.float64)
-        reps = {"p32": p32, "p64": p64, "m32": m32, "m64": m64}
+        if has64:
+            p64 = ds.margins(spec.config, "te", key="p_te_f64")
+            reps = {"p32": p32, "p64": p64, "m32": m32, "m64": m64}
+        else:
+            p64 = None
+            reps = {"p32": p32, "m32": m32}
         arm: dict = {"representations": {}, "saturation": {}, "ties": {}}
         for name, s in reps.items():
             cal, n_dead, _ = per_label_iso_multi(s, y, va, pi_train, ("prior",))
@@ -1046,59 +1054,175 @@ def part_margin(ds: Dataset) -> dict:
             del cal
         raw_te[spec.role] = {name: arm["representations"][name]["raw"]["te"]["map7"] for name in reps}
         sat32 = p32 >= 1.0
-        arm["saturation"] = {
-            "frac_p32_exact_1": float(sat32.mean()),
-            "frac_p64_exact_1": float((p64 >= 1.0).mean()),
-            "frac_m64_ge_float32_threshold": float((m64 >= thr_f).mean()),
-            "frac_m64_ge_float64_threshold": float((m64 >= thr_d).mean()),
-            "max_margin": float(m64.max()),
-            "frac_p32_ne_p64_cast": float((p32 != p64.astype(np.float32).astype(np.float64)).mean()),
-        }
+        if has64:
+            arm["saturation"] = {
+                "frac_p32_exact_1": float(sat32.mean()),
+                "frac_p64_exact_1": float((p64 >= 1.0).mean()),
+                "frac_m64_ge_float32_threshold": float((m64 >= thr_f).mean()),
+                "frac_m64_ge_float64_threshold": float((m64 >= thr_d).mean()),
+                "max_margin": float(m64.max()),
+                "frac_p32_ne_p64_cast": float((p32 != p64.astype(np.float32).astype(np.float64)).mean()),
+            }
+        else:
+            arm["saturation"] = {
+                "frac_p32_exact_1": float(sat32.mean()),
+                "frac_m32_ge_float32_threshold": float((m32 >= thr_f).mean()),
+                "max_margin": float(m32.max()),
+            }
         per_row = sat32.sum(1)
         multi = per_row >= 2
         if multi.any():
             unresolved64 = unresolved32 = unresolved_p64 = 0
             total = 0
-            full64 = 0
+            full64 = full32 = 0
             for i in np.flatnonzero(multi):
                 cols = np.flatnonzero(sat32[i])
                 total += len(cols)
-                u64 = len(np.unique(m64[i, cols]))
-                unresolved64 += len(cols) - u64
-                unresolved32 += len(cols) - len(np.unique(m32[i, cols]))
-                unresolved_p64 += len(cols) - len(np.unique(p64[i, cols]))
-                full64 += u64 == len(cols)
-            arm["ties"] = {
-                "n_rows_with_ge2_saturated_cells": int(multi.sum()),
-                "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
-                "saturated_cells_in_those_rows": int(total),
-                "frac_tied_cells_resolved_by_m64": float(1.0 - unresolved64 / total),
-                "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
-                "frac_tied_cells_resolved_by_p64": float(1.0 - unresolved_p64 / total),
-                "frac_rows_fully_resolved_by_m64": float(full64 / multi.sum()),
-            }
+                u32 = len(np.unique(m32[i, cols]))
+                unresolved32 += len(cols) - u32
+                full32 += u32 == len(cols)
+                if has64:
+                    u64 = len(np.unique(m64[i, cols]))
+                    unresolved64 += len(cols) - u64
+                    unresolved_p64 += len(cols) - len(np.unique(p64[i, cols]))
+                    full64 += u64 == len(cols)
+            if has64:
+                arm["ties"] = {
+                    "n_rows_with_ge2_saturated_cells": int(multi.sum()),
+                    "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
+                    "saturated_cells_in_those_rows": int(total),
+                    "frac_tied_cells_resolved_by_m64": float(1.0 - unresolved64 / total),
+                    "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
+                    "frac_tied_cells_resolved_by_p64": float(1.0 - unresolved_p64 / total),
+                    "frac_rows_fully_resolved_by_m64": float(full64 / multi.sum()),
+                }
+            else:
+                arm["ties"] = {
+                    "n_rows_with_ge2_saturated_cells": int(multi.sum()),
+                    "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
+                    "saturated_cells_in_those_rows": int(total),
+                    "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
+                    "frac_rows_fully_resolved_by_m32": float(full32 / multi.sum()),
+                }
         else:
             arm["ties"] = {"note": "no row with two or more cells at exactly 1.0"}
         res["arms"][spec.role] = arm | {"model": spec.name, "config": spec.config}
         del p32, p64, m64, m32, reps, sat32
     loss = raw_te["N"]["p32"] - raw_te["S"]["p32"]
+    alt = ("p64", "m32", "m64") if has64 else ("m32",)
     res["recovery"] = {
         "loss_te_p32": loss,
-        "S_delta_map7_te": {name: raw_te["S"][name] - raw_te["S"]["p32"] for name in ("p64", "m32", "m64")},
-        "S_share_of_pair_loss": {name: (raw_te["S"][name] - raw_te["S"]["p32"]) / loss if loss > 0 else None for name in ("p64", "m32", "m64")},
+        "S_delta_map7_te": {name: raw_te["S"][name] - raw_te["S"]["p32"] for name in alt},
+        "S_share_of_pair_loss": {name: (raw_te["S"][name] - raw_te["S"]["p32"]) / loss if loss > 0 else None for name in alt},
         "note": "the loss is this retrained pair's own (N p32 raw - S p32 raw on the te split); every comparison is within the pair",
     }
-    # this pair does not reproduce the canonical arrays bit for bit: record the distance
-    lad_path = OUT_DIR / "santander_ladder.json"
+    # is the retrained pair the canonical one? record the distance (Santander: it is not; Instacart on the
+    # machine that trained the released pair: checked here)
+    identical = False
+    lad_path = OUT_DIR / f"{base_key}_ladder.json"
     if lad_path.exists():
         lad = json.loads(lad_path.read_text(encoding="utf-8"))
         chk = {}
         for spec, key in ((ds.S, "S_lgbm_spw"), (ds.N, "N_lgbm_unweighted")):
-            canon_h = lad["_meta"]["inputs"].get(f"santander/{spec.config}/predictions.npz")
+            canon_h = lad["_meta"]["inputs"].get(f"{base_key}/{spec.config}/predictions.npz")
             h = sha256(ds.npz(spec.config))
             chk[spec.config] = {"sha256": h, "canonical_sha256": canon_h, "identical_file": h == canon_h, "map7_te_p32": raw_te[spec.role]["p32"], "canonical_map7_te": lad[key]["raw"]["map7_te"]}
-        res["retrain_check"] = {"note": "retrained on a second machine with the same data, script and configuration; LightGBM does not reproduce the canonical arrays bit for bit", "models": chk}
-    res["_meta"] = _meta(ds, t0, second_machine_pair=True, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "n_val": int(len(va))}, representations="p32 = predictions.npz p_te (float32, the stored array every other part reads); p64 = the same probabilities before the float32 cast; m32/m64 = raw margins (log-odds) in float32/float64")
+        identical = all(c["identical_file"] for c in chk.values())
+        note = (
+            "retrained with the same data, script, configuration and environment as the released pair; both predictions.npz files are byte-identical to the released arrays, so the stored margins are those of the released pair"
+            if identical
+            else "retrained on a second machine with the same data, script and configuration; LightGBM does not reproduce the canonical arrays bit for bit"
+        )
+        res["retrain_check"] = {"note": note, "models": chk}
+    representations = (
+        "p32 = predictions.npz p_te (float32, the stored array every other part reads); p64 = the same probabilities before the float32 cast; m32/m64 = raw margins (log-odds) in float32/float64"
+        if has64
+        else "p32 = predictions.npz p_te (float32, the stored array every other part reads); m32 = raw margins (log-odds) stored in float32 by the trainer"
+    )
+    res["_meta"] = _meta(ds, t0, second_machine_pair=not identical, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "n_val": int(len(va))}, representations=representations)
+    return res
+
+
+def part_custsplit(ds: Dataset, ids_path: Path, B: int = 1000, seed: int = 42) -> dict:
+    """Customer-grouped calibration split (ECIR revision, T3; docs/ecir_plan.md, pre-registered 2026-09-15).
+
+    The released test-split protocol fits calibrators on a random 30% of the test rows, so one customer can have
+    rows on both sides. Here the calibration rows are all test-period rows of a random 30% of the customers
+    (default_rng(42) permutation of the sorted unique ncodpers from code/santander_train/customer_ids.py) and the
+    evaluation rows are the other customers' rows. For S and N: raw and per-label isotonic (prior fallback) MAP@7
+    under both splits, with customer-cluster bootstrap intervals (B draws of customers with replacement)."""
+    t0 = time.time()
+    y = ds.y("te")
+    with np.load(ids_path) as z:
+        cust = z["te_ncodpers"]
+    if len(cust) != len(y):
+        raise SystemExit(f"{ids_path}: {len(cust)} customer ids for {len(y)} test rows")
+    uniq, inv = np.unique(cust, return_inverse=True)
+    n_cust = len(uniq)
+    in_cal = np.zeros(n_cust, dtype=bool)
+    in_cal[np.random.default_rng(CAL_SEED).permutation(n_cust)[: int(n_cust * CAL_FRAC)]] = True
+    splits = {"customer_grouped": (np.flatnonzero(in_cal[inv]), np.flatnonzero(~in_cal[inv])), "released_row_split": cal_split(len(y))}
+    va_r, te_r = splits["released_row_split"]
+    has_cal_row = np.zeros(n_cust, dtype=bool)
+    has_cal_row[inv[va_r]] = True
+    res: dict = {
+        "customers": {
+            "n_test_rows": int(len(y)),
+            "n_customers": int(n_cust),
+            "n_calibration_customers": int(in_cal.sum()),
+            "released_split_evaluation_rows_whose_customer_has_a_calibration_row": float(has_cal_row[inv[te_r]].mean()),
+        },
+        "arms": {},
+    }
+    pi_train = ds.pi_train
+    rng = np.random.default_rng(seed)
+
+    def ci(v: list[float]) -> list[float]:
+        return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+
+    for spec in (ds.S, ds.N):
+        _log(f"[custsplit:{ds.key}] {spec.name}")
+        q = ds.scores(spec.config)
+        arm: dict = {"model": spec.name, "config": spec.config}
+        for split_name, (va, te) in splits.items():
+            cal, n_dead, _ = per_label_iso_multi(q, y, va, pi_train, ("prior",))
+            keep = y[te].sum(1) > 0
+            raw = _row_ap(y[te], q[te])
+            rep = _row_ap(y[te], cal["prior"][te])
+            del cal
+            present, c_local = np.unique(inv[te][keep], return_inverse=True)  # customer of every evaluated row
+            n_c = len(present)
+            s_raw = np.bincount(c_local, weights=raw, minlength=n_c)
+            s_rep = np.bincount(c_local, weights=rep, minlength=n_c)
+            cnt = np.bincount(c_local, minlength=n_c).astype(np.float64)
+            b_raw, b_rep, b_diff = [], [], []
+            for _ in range(B):
+                w = np.bincount(rng.integers(0, n_c, size=n_c), minlength=n_c).astype(np.float64)
+                n_rows = float((w * cnt).sum())
+                r_raw, r_rep = float((w * s_raw).sum()) / n_rows, float((w * s_rep).sum()) / n_rows
+                b_raw.append(r_raw)
+                b_rep.append(r_rep)
+                b_diff.append(r_rep - r_raw)
+            arm[split_name] = {
+                "n_calibration_rows": int(len(va)),
+                "n_evaluation_rows": int(len(te)),
+                "n_evaluation_rows_with_positives": int(keep.sum()),
+                "n_evaluation_customers_with_positives": int(n_c),
+                "n_dead_in_cal": int(n_dead),
+                "raw_map7": float(raw.mean()),
+                "per_label_iso_prior_map7": float(rep.mean()),
+                "cluster_bootstrap": {"raw_ci95": ci(b_raw), "per_label_iso_prior_ci95": ci(b_rep), "repair_minus_raw": {"point": float(rep.mean() - raw.mean()), "ci95": ci(b_diff)}},
+            }
+        arm["grouped_minus_released_repair"] = arm["customer_grouped"]["per_label_iso_prior_map7"] - arm["released_row_split"]["per_label_iso_prior_map7"]
+        res["arms"][spec.role] = arm
+        del q
+    gap = abs(res["arms"]["S"]["grouped_minus_released_repair"])
+    res["decision"] = {
+        "rule": "S arm: |customer-grouped repair - released repair| <= 0.010 -> one sentence with the number in Limitations; otherwise both values in Sec. 3",
+        "abs_difference": gap,
+        "outcome": "limitations_sentence" if gap <= 0.010 else "both_values_in_section_3",
+    }
+    res["_meta"] = _meta(ds, t0, inputs={f"customer_ids/{ids_path.name}": sha256(ids_path)}, B=B, seed=seed, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "unit": "customer (default_rng permutation of the sorted unique ncodpers)"})
     return res
 
 
@@ -1106,7 +1230,7 @@ def part_margin(ds: Dataset) -> dict:
 # CLI
 # --------------------------------------------------------------------------------------
 
-DATASET_PARTS = ("ladder", "santander", "whatif", "bootstrap", "deploy", "calsize", "dead_freq", "tie", "capsweep", "seeds", "metrics", "ptopfreq", "margin")
+DATASET_PARTS = ("ladder", "santander", "whatif", "bootstrap", "deploy", "calsize", "dead_freq", "tie", "capsweep", "seeds", "metrics", "ptopfreq", "margin", "custsplit")
 GLOBAL_PARTS = ("mulan", "mulan_stats", "mulan_tau", "mulan_tau_wide", "mulan_metrics", "leaf", "synthetic")
 
 
@@ -1123,6 +1247,7 @@ def main() -> None:
     ap.add_argument("--log", type=Path, default=None)
     ap.add_argument("--processed-dir", type=Path, default=None, help="ptopfreq: the Instacart processed bundle (features.npz, feature_names.json, split.npz)")
     ap.add_argument("--core-only", action="store_true", help="metrics: the S and N arms only")
+    ap.add_argument("--customer-ids", type=Path, default=None, help="custsplit: te_ncodpers written by code/santander_train/customer_ids.py")
     args = ap.parse_args()
     N_JOBS = int(args.n_jobs)
     global OUT_DIR
@@ -1162,13 +1287,17 @@ def main() -> None:
         if args.labels_bundle is not None:
             ds.labels_bundle = args.labels_bundle
         _log(f"dataset {ds.key}: arrays {ds.arrays_dir}; available models {[s.name for s in ds.specs if ds.available(s.config)]}")
-        fn = {"ladder": part_ladder, "whatif": part_whatif, "bootstrap": part_bootstrap, "deploy": part_deploy, "calsize": part_calsize, "dead_freq": part_dead_freq, "tie": part_tie, "capsweep": part_capsweep, "seeds": part_seeds, "metrics": part_metrics, "ptopfreq": part_ptopfreq, "margin": part_margin}[part]
+        fn = {"ladder": part_ladder, "whatif": part_whatif, "bootstrap": part_bootstrap, "deploy": part_deploy, "calsize": part_calsize, "dead_freq": part_dead_freq, "tie": part_tie, "capsweep": part_capsweep, "seeds": part_seeds, "metrics": part_metrics, "ptopfreq": part_ptopfreq, "margin": part_margin, "custsplit": part_custsplit}[part]
         if part == "metrics":
             res = part_metrics(ds, core_only=args.core_only)
         elif part == "ptopfreq":
             if args.processed_dir is None:
                 raise SystemExit("--part ptopfreq needs --processed-dir")
             res = part_ptopfreq(ds, args.processed_dir)
+        elif part == "custsplit":
+            if args.customer_ids is None:
+                raise SystemExit("--part custsplit needs --customer-ids")
+            res = part_custsplit(ds, args.customer_ids)
         else:
             res = fn(ds)
         out = OUT_DIR / ("dead_label_frequency.json" if part == "dead_freq" else (f"{ds.key}.json" if ds.key.endswith(f"_{part}") else f"{ds.key}_{part}.json"))  # santander_margin + margin -> santander_margin.json

@@ -378,6 +378,18 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     decided on seed 42 alone; seeds 43-44 only give the seed range printed with the pair (supplement under outcome b).
   - T5b (EB): the Instacart common-weight arm (one scale_pos_weight, exp of the median ln(n_-/n_+) over labels with
     positives); same rule as T5.
+- 2026-09-15 RESULTS T4 AND T6 (computed twice on AW, both runs identical; artifacts/results/canonical/
+  twin_realized_shift.json and cap_select_validation.json; code/twin_shift.py, code/cap_select.py):
+  - T4: the pairs whose twin-referenced inversion share reaches 50% are Santander LightGBM c=5 (share 0.836, ratio
+    0.749, no saturated cell) and Santander XGBoost c=5 (0.827, 0.752, none). The rule holds: Figure 2B moves to the
+    twin-referenced ratio and the "pays only where" statement stays, worded as a necessary condition only, because
+    Santander c=2 has ratio 0.688 and no saturated cell yet the inversion loses (share -0.483). Every Instacart cap has
+    a negative share (ratios 0.016-0.353).
+  - T6: the validation rule selects c=2 for Santander LightGBM (validation raw MAP@7 0.7870), c=2 for Santander
+    XGBoost (0.7847) and c=5 for Instacart (0.2225). At the selected cap the same-cap unweighted twin beats the
+    calibrated weighted arm on Santander (+0.0146, paired interval [0.0132, 0.0158]) and Instacart (+0.0363,
+    [0.0353, 0.0374]); XGBoost has no twin at c=2. Recipe (2) therefore recommends the unweighted twin at the
+    validation-selected cap.
 - 2026-09-15 RESULT T1 (training, selection and ladder computed twice on AW, all identical;
   artifacts/results/canonical/instacart_mlp_prior_select.json and instacart_mlp_prior_ladder.json): outcome (b).
   - Selection: the unweighted prior-initialized arm reaches the same validation raw MAP@7 at lr 1e-3 and lr 3e-4
