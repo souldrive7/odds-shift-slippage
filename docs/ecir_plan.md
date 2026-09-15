@@ -378,3 +378,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     decided on seed 42 alone; seeds 43-44 only give the seed range printed with the pair (supplement under outcome b).
   - T5b (EB): the Instacart common-weight arm (one scale_pos_weight, exp of the median ln(n_-/n_+) over labels with
     positives); same rule as T5.
+- 2026-09-15 RESULT T1 (training, selection and ladder computed twice on AW, all identical;
+  artifacts/results/canonical/instacart_mlp_prior_select.json and instacart_mlp_prior_ladder.json): outcome (b).
+  - Selection: the unweighted prior-initialized arm reaches the same validation raw MAP@7 at lr 1e-3 and lr 3e-4
+    (0.05534593961487538 both); the tie rule selects 1e-3.
+  - Evaluation rows: its raw MAP@7 equals popularity exactly (0.05597) and its within-label AUC is 0.500, i.e. it
+    outputs a per-label constant. Prior initialization replaces the released failure (AUC 0.424, row effect
+    anti-correlated with basket size) by a constant-output failure; the training loss ends at 0.0132 (lr 1e-3) and
+    0.00186 (lr 3e-4), both above the prevalence-only loss 0.00150.
+  - The weighted prior-initialized arm: raw 0.0138, within-label AUC 0.851, per-label isotonic (prior) 0.0843
+    (released: 0.0075, 0.836, 0.0813).
+  - Per the rule the main text keeps the released pair and states that prior-initialized output biases and a lower
+    learning rate (3e-4) also fail to learn; T1b (EB seeds 43-44) is not run.
