@@ -281,6 +281,8 @@ REGISTRY: dict[str, dict] = {
     # ECIR revision, T2: the Instacart LightGBM pair retrained with float32 raw margins stored (--save-margins), on
     # the machine that trained the released pair
     "instacart_margin": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
+    # ECIR revision, T5b: the Instacart common-weight arm beside the released unweighted model
+    "instacart_common": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": COMMON_SPECS, "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
     # ECIR revision (E7): the Instacart pair trained to 600 rounds, read at three checkpoints of the same run
     **{f"instacart_t{k}": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _tuned_specs(k), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"} for k in (200, 400, 600)},
 }

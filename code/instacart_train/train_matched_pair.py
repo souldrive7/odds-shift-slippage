@@ -66,6 +66,9 @@ CONFIGS: dict[str, dict] = {
     "unweighted_sub0": _cfg(False, 0.0, 0.9, 0),
     "unweighted_sub1": _cfg(False, 0.0, 0.9, 1),
     "unweighted_sub2": _cfg(False, 0.0, 0.9, 2),
+    # ECIR revision, T5b (docs/ecir_plan.md, amendment 2026-09-15): one scale_pos_weight for every label,
+    # exp(median_j ln(n_-/n_+)) over the labels with positives on the fit rows (set in main)
+    "weighted_common": {**_cfg(True), "common_weight": True},
 }
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c)
@@ -152,7 +155,12 @@ def _fit_block(task: tuple) -> dict:
         t0 = time.time()
         y = np.asarray(_G["Y_tr"][:, int(col)].todense()).ravel().astype(np.float32)
         npos = int(y.sum())
-        w = (n - npos) / max(npos, 1) if cfg["weighted"] else 1.0
+        if not cfg["weighted"]:
+            w = 1.0
+        elif cfg.get("common_weight"):
+            w = float(cfg["common_value"])  # T5b: the same weight for every label, computed in main
+        else:
+            w = (n - npos) / max(npos, 1)
         ds.set_label(y)
         bst = lgb.train(label_params(base, cfg, w), ds, num_boost_round=_G["n_trees"])
         for k in ckpts:
@@ -285,6 +293,11 @@ def main() -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         mask = row_mask_for(cfg, n_train_full)
         n_train = n_train_full if mask is None else int(mask.sum())
+        if cfg.get("common_weight"):  # T5b: exp of the median ln(n_-/n_+) over the fitted labels with positives
+            pos = np.asarray((Y_tr if mask is None else Y_tr[mask])[:, label_cols].sum(0)).ravel().astype(np.float64)
+            alive = pos > 0
+            cfg = {**cfg, "common_value": float(np.exp(np.median(np.log((n_train - pos[alive]) / pos[alive]))))}
+            log(f"[{cname}] common scale_pos_weight {cfg['common_value']:.4f} for every label")
         log(f"[{cname}] weighted={cfg['weighted']} max_delta_step={cfg['max_delta_step']} train_subsample={cfg['train_subsample']} n_train={n_train:,}")
         res = fit_config_parallel(cname=cname, cfg=cfg, features_path=features_path, labels_path=labels_path, label_cols=label_cols, work_dir=out_dir, args=args, row_mask=mask)
         Y_te_d = np.asarray(Y_te[:, label_cols].todense()).astype(np.int8)
@@ -317,7 +330,8 @@ def main() -> None:
             "num_leaves": int(args.num_leaves),
             "random_state": int(args.seed),
             "weighted": bool(cfg["weighted"]),
-            "scale_pos_weight": "n_neg/n_pos per label" if cfg["weighted"] else None,
+            "scale_pos_weight": (None if not cfg["weighted"] else f"{cfg['common_value']} for every label (exp of the median over labels of ln(n_neg/n_pos))" if cfg.get("common_weight") else "n_neg/n_pos per label"),
+            "common_weight": cfg.get("common_value"),
             "max_delta_step": float(cfg["max_delta_step"]),
             "train_subsample": cfg["train_subsample"],
             "subsample_seed": cfg["subsample_seed"],
