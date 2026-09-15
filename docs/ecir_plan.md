@@ -362,3 +362,19 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     below its twin beyond the paired interval, Recipe (2) recommends the unweighted twin.
   - T7 (optional) One Santander label with the booster saved; leaf values per round (Newton step size against
     1/p0). Supplement only, no rule.
+- 2026-09-15 AMENDMENT TO THE PRE-REGISTRATION (author approval; no T1, T2 or T5 result exists yet):
+  - T1 configs w1p/wrp run with torch.set_flush_denormal(True); released w1/wr are unchanged. Reason: on the full
+    Instacart data the w1p epoch time rose from 61 s to 932 s by epoch 5 because of transient subnormal float32 values;
+    with the flag it stays at 63-64 s (benchmark 2026-09-15; stored parameters and Adam states held no subnormal
+    value). The flag sets values below 1.2e-38 to zero and changes no hyperparameter.
+  - Double computation on AW (hardware instability found 2026-09-15): every training configuration and every
+    analysis runs twice and must be identical; a mismatch is investigated before any number is used.
+  - T2 moves to EB, the machine that trained the released Instacart pair on 2026-09-07, with the environment used
+    then (C:\dev\msc-thesis\.venv, Python 3.12.10, pinned packages) and the released settings (n_jobs 8,
+    num_threads 1, block_size 50). If both retrained predictions.npz files hash-equal the released arrays, the stored
+    margins belong to the released pair and the margin control is reported for the headline pair; otherwise the pair
+    is a second run reported with its retrain_check, as for Santander. The T2 decision rule is unchanged.
+  - T1b (EB): seeds 43 and 44 of the prior-initialized pair at the learning rate selected in T1. The T1 outcome is
+    decided on seed 42 alone; seeds 43-44 only give the seed range printed with the pair (supplement under outcome b).
+  - T5b (EB): the Instacart common-weight arm (one scale_pos_weight, exp of the median ln(n_-/n_+) over labels with
+    positives); same rule as T5.

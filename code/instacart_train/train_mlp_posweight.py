@@ -42,13 +42,14 @@ from build_features import load_csr_bundle  # noqa: E402
 from instacart_io import atomic_savez, atomic_write_json, log, redirect_log, sha256  # noqa: E402
 
 CONFIGS = {
-    "w1": {"weighted": False, "bias_init": "default"},
-    "wr": {"weighted": True, "bias_init": "default"},
+    "w1": {"weighted": False, "bias_init": "default", "flush_denormal": False},
+    "wr": {"weighted": True, "bias_init": "default", "flush_denormal": False},
     # ECIR revision, T1 (docs/ecir_plan.md, pre-registered 2026-09-15): the same pair with the output bias of
     # label j initialized at logit(n_pos_j / n) on the fit rows; the released w1 ended above the
-    # prevalence-only loss on Instacart
-    "w1p": {"weighted": False, "bias_init": "prior"},
-    "wrp": {"weighted": True, "bias_init": "prior"},
+    # prevalence-only loss on Instacart. Subnormal floats are flushed to zero (amendment 2026-09-15): without it
+    # transient subnormal values slowed an epoch from 61 s to 932 s on the full data
+    "w1p": {"weighted": False, "bias_init": "prior", "flush_denormal": True},
+    "wrp": {"weighted": True, "bias_init": "prior", "flush_denormal": True},
 }
 
 
@@ -112,6 +113,7 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
 
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
+    torch.set_flush_denormal(bool(cfg["flush_denormal"]))
     dev = torch.device(args.device)
     if dev.type == "cuda":
         torch.cuda.manual_seed_all(args.seed)
@@ -257,6 +259,7 @@ def main() -> None:
             "weight_decay": float(args.weight_decay),
             "early_stopping": False,
             "bias_init": cfg["bias_init"] if cfg["bias_init"] == "default" else "prior: logit(n_pos/n) per label on the fit rows, clipped to [0.5/n, 1-0.5/n]",
+            "flush_denormal": bool(cfg["flush_denormal"]),
             "random_state": int(args.seed),
             "threads": int(args.threads),
             "device": str(args.device),
