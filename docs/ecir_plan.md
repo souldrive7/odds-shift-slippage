@@ -313,3 +313,11 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   mirror are rebuilt with unchanged page text. Public main (separate worktree, nothing from ecir27): stale
   manifest after fe70752 refreshed (CI had failed since 2026-09-13), arXiv id in CITATION.cff, README (links to
   the abs page and PDF only until the DOI resolves; BibTeX), RELEASE_CHECKLIST.md and .zenodo.json.
+- 2026-09-15 DOUBLE-ANONYMITY SWEEP (author approval of P0-2, P1-1, P1-2): public main no longer carries
+  `publications/ecir/` or any venue-specific wording (directory, LNCS, page limit, review mode, publisher,
+  deadlines), also in its two dated 2026-09-12 records; restore the conference sources there after the
+  notification as planned. Mirror export: gate_check.py's console-encoding comment rewritten, anonymous commit
+  dated in UTC. Residual, cannot change: tags v0.4.0/v0.4.1, their Zenodo zips and the git history still hold
+  the old `publications/ecir/`. Author action: Zenodo descriptions of records 22719149 and 22721960 said
+  "(arXiv, ECIR and archived long versions)" (edit on zenodo.org, no new version). Not changed (author choice):
+  embedded figure dates +09'00 in the ECIR PDFs; the library name oddslip in the mirror URL and package.
