@@ -78,7 +78,7 @@ if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -n 'XXXX' main.tex; then fail "t
 echo "  ok"
 
 echo "== anonymity (sources and PDF text)"
-PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|10\.48550|msc-thesis|reweighting-induced|slippage in one-vs-rest rankers'  # the last two: the arXiv title and its running head
+PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|2609\.13810|10\.48550|msc-thesis|reweighting-induced|slippage in one-vs-rest rankers'  # the last two: the arXiv title and its running head
 if grep -niE "$PAT" main.tex supplement.tex supplement_extra.tex; then fail "identifying token in the sources"; fi
 for doc in main supplement; do
   if pdftotext "$doc.pdf" - | grep -niE "$PAT"; then fail "identifying token in $doc.pdf"; fi
@@ -95,7 +95,7 @@ for doc in main supplement; do
   pdffonts "$doc.pdf" | awk 'NR > 2 && $0 ~ /Type 3/ && $0 !~ /DejaVu/ { print "  bitmap font: " $0; bad = 1 } END { exit bad }' || fail "bitmap (Type 3) text font in $doc.pdf: install cm-super"
 done
 # Reference DOIs and publisher pages are fine; a link to the author's code host, preprint or archive is not.
-LINKPAT='github\.com|gitlab\.com|arxiv\.org|zenodo|souldrive7|8069900|10\.48550'
+LINKPAT='github\.com|gitlab\.com|arxiv\.org|zenodo|souldrive7|8069900|2609\.13810|10\.48550'
 LINKS=$(pdftotext main.pdf - | grep -oE 'https?://[^ )]+' | sort -u || true)
 echo "  $(echo "$LINKS" | grep -c . ) distinct link strings in main.pdf text; mirror link present: $(echo "$LINKS" | grep -c 'anonymous.4open.science')"
 if echo "$LINKS" | grep -iE "$LINKPAT"; then fail "a de-anonymising link in main.pdf"; fi

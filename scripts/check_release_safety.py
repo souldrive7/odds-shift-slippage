@@ -96,12 +96,13 @@ TEXT_EXTS = {
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules", ".mypy_cache"}
 
 # --anonymous: tokens that identify the author, the public release or the tools, and wording that names
-# another public version of the paper. Third-party arXiv ids ("arXiv 2411.04276") are not matched.
+# another public version of the paper. Third-party arXiv ids ("arXiv 2411.04276") are not matched; arXiv DOIs
+# (10.48550/arXiv.*) are, because the arXiv version's own DOI has that form and the mirror cites none.
 ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "identity",
         re.compile(
-            r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900"
+            r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900|2609\.13810|10\.48550/arxiv"
             r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7"
             r"|reweighting-induced|slippage in one-vs-rest rankers",  # the arXiv title and its running head
             re.IGNORECASE,

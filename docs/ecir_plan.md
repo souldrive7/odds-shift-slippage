@@ -304,3 +304,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   removed (ignored build outputs). The author reports arXiv v1 public as 2609.13810; public origin/main is fe70752.
   Next session: arXiv metadata on public main and the anonymity-scanner guard for the new identifiers; see
   docs/handoff_2026-09-15_close.md.
+- 2026-09-15 ARXIV IDENTIFIER GUARD (author approval of the P0-P2 units): the abs page and the export API
+  confirm 2609.13810 (v1 2026-09-12 08:45:57 UTC, cs.IR, cross-list cs.LG); doi.org does not resolve
+  10.48550/arXiv.2609.13810 yet (DataCite 404), which affects no paper text: the arXiv PDF prints only the
+  repository URL and the ECIR sources and mirror carry no arXiv DOI. `check_release_safety.py --anonymous` now
+  matches `2609\.13810` and `10\.48550/arxiv`; `make_ecir.sh` adds `2609\.13810` to the anonymity and link
+  patterns (`10\.48550` was there). The commit moves the pinned PDF date, so the submission copies and the
+  mirror are rebuilt with unchanged page text. Public main (separate worktree, nothing from ecir27): stale
+  manifest after fe70752 refreshed (CI had failed since 2026-09-13), arXiv id in CITATION.cff, README (links to
+  the abs page and PDF only until the DOI resolves; BibTeX), RELEASE_CHECKLIST.md and .zenodo.json.
