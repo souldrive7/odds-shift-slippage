@@ -511,3 +511,23 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   within a label under any separable map). G1a paragraph with its registered sentence and CI. MULAN medians with the
   exploratory flag and the Santander c=2 / Instacart counter-examples. Recipe (1) must drop "we trained no such arm"
   (T5/T5b). The deployment value 0.780 enters Table 1's caption.
+- 2026-09-16 BODY REWRITE (unit B-body, the A+B reframing approved by the author on 09-16 via the Cowork integration).
+  publications/ecir/main.tex: Table 1 maps RQ1-RQ4 to answers and evidence; Theorem 1 (a) constant residual
+  sufficient, (b) step bound and the 4 T eta c spread condition, (c) with the prior start |b_j| <= T eta c and, for
+  w = n_-/n_+, frequency order for labels more than T eta c apart; Proposition 2 separable limits (stored ties);
+  Proposition 3 dead-label takeover; Lemma 1 demoted to a Newton-step heuristic; Section 4 "What post-hoc repair
+  recovers" (fallback, ties and row context with G1a, cap sweep and twins with T4/T6, common weight T5/T5b); T1, T2,
+  T3, G3a, XGB-default in the text; Related Work adds King and Zeng 2001, He et al. 2014, Yi et al. 2019 (Crossref
+  verified); Recipe (1) and (2) rewritten; independent Conclusion; references on a new page. Figure 2 is redrawn on
+  the twin-referenced axis (make_fig_regime_twin.py): the T4 capped pairs plus a descriptive extension to the uncapped
+  LightGBM and MLP pairs (code/twin_shift_uncapped.py, twin_realized_shift_uncapped.json, computed twice on AW,
+  identical; input hashes checked against the ladders): Santander uncapped ratio 0.71, 16.6% saturated, share 5%;
+  Instacart -1.12, 19.4%, 12%; Santander MLP -2.33, 23.3%, 21%; Instacart MLP 0.80, unsaturated, 129% (its twin
+  fails to learn). The budget panel (old Fig. 2A, true by construction) leaves the body. ECIR-only label
+  "in-sample isotonic reference" in Table 2 and Figure 1 (tables tracked at v0.4.1 keep "oracle per-label ceiling").
+  An independent read-only audit found 3 P0 (b_j bound needs the prior start; MLP odds shares are not a minority;
+  the stacker's 0.006 is over isotonic, not over the separable LR) and 9 P1; all were verified and applied, and the
+  abstract drops the mismatched "(0.006 on the unweighted model)". Supplement obligations (unit D-pkg): proofs of
+  Theorem 1 and Propositions 2-3 in S9; renumbered references (Table 1 -> Table 2, Remark 2, Corollary 2, Lemma 1 as
+  a cause at three places, the old Figure 2 note); Supp. Table S-P (plans, SHA-256, commit order); S8 material for
+  T1-T6, G1a, G3a, XGB-default and the uncapped extension; the Santander margin value; sqrt(r) and 10r numbers in S7.

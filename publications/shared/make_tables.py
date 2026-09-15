@@ -2274,6 +2274,8 @@ try:
     assert len(_ib) == 1, _ib
     _v3.insert(_ib[0] + 1, _ceil[0])
     _row = "repeat-purchase baseline (Instacart) & -- & -- & -- & -- & " + " & ".join(f3(_best) for _ in range(4)) + " \\\\"
+    # ECIR only (audit round 13, #4): the in-sample fit is a reference, not a ceiling; tables tracked at v0.4.1 keep their label
+    _v3 = [l.replace("oracle per-label ceiling", "in-sample isotonic reference") for l in _v3]
     write(FIG / "tab_ladder_ecir_body.tex", "\n".join(_v3 + [_row]) + "\n")
     _tw = load("instacart_capsweep_twins.json")
     put("IptfTwinGap", f3(_best - _tw["models"]["S_weighted_mds5"]["unweighted_twin"]["map_raw"]["map7_te"]))  # how far the best-fitted twin sits below the baseline
@@ -2512,6 +2514,101 @@ try:
     _put_new("StackerGainSep", f3(_gc["C4_S_stacker_minus_S_sepLR"]["point"]))
     _put_new("StackerGainUnw", f3(_gc["C3_N_stacker_minus_N_iso"]["point"]))
     _put_new("StackerNahead", f3(_gc["C2_N_stacker_minus_S_stacker"]["point"]))
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+
+
+# ---- ECIR body (2026-09-16): the pre-registered T and PREREG_v1 results the rewritten body states; new macros only
+def _ci4(c, signed=True):
+    s = "+" if signed else ""
+    return f"{c['point']:{s}.4f}~[{c['ci95'][0]:{s}.4f},\\,{c['ci95'][1]:{s}.4f}]"
+
+
+def _ci3(c, signed=True):
+    s = "+" if signed else ""
+    return f"{c['point']:{s}.3f}~[{c['ci95'][0]:{s}.3f},\\,{c['ci95'][1]:{s}.3f}]"
+
+
+try:
+    # T1: the Instacart unweighted MLP with the output bias initialized at the prior (outcome b)
+    _t1 = load("instacart_mlp_prior_select.json")["decision"]
+    _put_new("IMpriorNraw", f3(_t1["unweighted_raw_map7_te"]))
+    _put_new("IMpriorNauc", f3(_t1["unweighted_within_label_auc"]))
+
+    # T2: the Instacart LightGBM pair retrained with float32 margins stored (byte-identical probabilities)
+    _t2 = load("instacart_margin.json")
+    _put_new("ISmarginRawProb", f"{_t2['arms']['S']['representations']['p32']['raw']['te']['map7']:.4f}")
+    _put_new("ISmarginRawMargin", f"{_t2['arms']['S']['representations']['m32']['raw']['te']['map7']:.4f}")
+    _put_new("IStiedResolvedMarginPct", f"{100 * _t2['arms']['S']['ties']['frac_tied_cells_resolved_by_m32']:.3f}")
+    _put_new("nISmarginIdentical", sum(int(m["identical_file"]) for m in _t2["retrain_check"]["models"].values()))
+
+    # T3: calibration and evaluation split by customer (santander_custsplit.json)
+    _t3 = load("santander_custsplit.json")
+    _put_new("ScustOverlapPct", f"{100 * _t3['customers']['released_split_evaluation_rows_whose_customer_has_a_calibration_row']:.0f}")
+    _put_new("ScustPlIsoPrior", f3(_t3["arms"]["S"]["customer_grouped"]["per_label_iso_prior_map7"]))
+    _put_new("ScustDiff", f"{_t3['arms']['S']['grouped_minus_released_repair']:+.4f}")
+
+    # T4: twin-referenced realized shift and inversion share per capped pair (twin_realized_shift.json)
+    _t4 = {(p["dataset"], float(p["cap"])): p for p in load("twin_realized_shift.json")["points"]}
+    for (_ds, _cap), _tag in (
+        (("santander", 5.0), "SmdsFive"),
+        (("santander", 2.0), "SmdsTwo"),
+        (("santander_xgb", 5.0), "XSmdsFive"),
+        (("instacart", 5.0), "ISmdsFive"),
+    ):
+        _put_new(f"{_tag}TwinRatio", f"{_t4[(_ds, _cap)]['ratio_median']:.2f}")
+        _put_new(f"{_tag}TwinInvShare", f"{100 * _t4[(_ds, _cap)]['twin_referenced_inversion_share']:.0f}")
+    _ish = [p["twin_referenced_inversion_share"] for (d, _), p in _t4.items() if d == "instacart"]
+    _put_new("IcapTwinInvShareMin", f"{100 * min(_ish):.0f}")
+    _put_new("IcapTwinInvShareMax", f"{100 * max(_ish):.0f}")
+    _put_new("nTwinShareAtLeastHalf", sum(int(p["twin_referenced_inversion_share"] >= 0.5) for p in _t4.values()))
+    _put_new("nTwinPoints", len(_t4))
+
+    # T6: cap chosen on the validation period (cap_select_validation.json)
+    _t6 = load("cap_select_validation.json")["learners"]
+    for _tag, _lk in (("S", "santander"), ("IS", "instacart"), ("XS", "santander_xgb")):
+        _put_new(f"{_tag}capSelected", f"{_t6[_lk]['selected_cap']:g}")
+        if _t6[_lk]["twin"] is not None:
+            _put_new(f"{_tag}capSelTwinGap", _ci3(_t6[_lk]["twin"]["twin_per_label_iso_prior_minus_arm_per_label_iso_prior"]))
+
+    # G1a: confidence intervals and descriptive tie statistics (santander_nonseparable_repair.json)
+    _g1 = load("santander_nonseparable_repair.json")
+    _put_new("StackerGainSepCi", _ci3(_g1["contrasts"]["C4_S_stacker_minus_S_sepLR"]))
+    _put_new("StackerGainUnwCi", _ci3(_g1["contrasts"]["C3_N_stacker_minus_N_iso"]))
+    _put_new("StackerNaheadCi", _ci3(_g1["contrasts"]["C2_N_stacker_minus_S_stacker"]))
+    _put_new("SstackerMap", f3(_g1["map7_te"]["S_stacker"]))
+    _put_new("NstackerMap", f3(_g1["map7_te"]["N_stacker"]))
+    _put_new("StackerTiedAuc", f3(_g1["descriptive"]["tied_cell_auc"]["S_stacker"]["auc"]))
+    _put_new("StackerReorderPct", f"{100 * _g1['descriptive']['within_row_reordering']['share_reordered_by_stacker']:.0f}")
+    _put_new("StackerGainIso", f3(_g1["contrasts"]["C1_S_stacker_minus_S_iso"]["point"]))  # like-for-like with C3 (over isotonic)
+
+    # uncapped and MLP pairs on the twin-referenced axis (twin_realized_shift_uncapped.json, descriptive)
+    _unc = load("twin_realized_shift_uncapped.json")["points"]
+    _sat_sh = [p["twin_referenced_inversion_share"] for p in _unc if p["weighted_saturation_frac_exact_1"] >= 1e-4]
+    _put_new("nSatPairsTwin", len(_sat_sh))
+    _put_new("SatPairsInvShareMax", f"{100 * max(_sat_sh):.0f}")
+
+    # the largest stored margin in scientific notation for the prose (the released macro keeps its plain form)
+    _mm = float(str(NUM["SmarginMaxMargin"]).replace(",", ""))
+    _ex = int(math.floor(math.log10(_mm)))
+    _put_new("SmarginMaxMarginSci", f"{_mm / 10 ** _ex:.1f}\\times10^{{{_ex}}}")
+
+    # G3a: does the weight buy tail utility that reranking the unweighted model does not? (santander_tail_utility.json)
+    _g3 = load("santander_tail_utility.json")
+    _put_new("TailDprecCi", _ci4(_g3["primary"]["dP7"]))
+    _put_new("TailDpspCi", _ci4(_g3["primary"]["dPSP7"]))
+    _put_new("TailDpspMargin", f"{_g3['primary']['delta_psp']:g}")
+    _put_new("TailAlphaStar", f"{_g3['alpha_star']:g}")
+    _put_new("TailRecallW", f"{_g3['descriptive']['W']['tail_recall_at_7']:.2f}")
+    _put_new("TailRecallN", f"{_g3['descriptive']['N_iso']['tail_recall_at_7']:.2f}")
+
+    # XGB-default: library-default regularization (santander_xgb_default_summary.json)
+    _xd = load("santander_xgb_default_summary.json")
+    _put_new("XDSsatOne", f"{100 * _xd['sigma']['S']:.1f}")
+    _put_new("XDNraw", f3(_xd["map7_te"]["N_raw"]))
+    _put_new("XDSraw", f3(_xd["map7_te"]["S_raw"]))
+    _put_new("XDSplIsoPrior", f3(_xd["map7_te"]["S_per_label_iso_prior"]))
+    _put_new("XDinvShare", f"{100 * _xd['R_inv']['point']:.0f}")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 # ---------------------------------------------------------------- emit macros

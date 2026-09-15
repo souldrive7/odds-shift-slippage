@@ -1,0 +1,156 @@
+{
+  "points": [
+    {
+      "dataset": "santander",
+      "cap": null,
+      "weighted_config": "weighted",
+      "twin_config": "unweighted",
+      "ratio_median": 0.7121966387664213,
+      "ratio_quartiles": [
+        0.15343580223555614,
+        0.7973031417280003
+      ],
+      "n_labels_with_inner_cells": 18,
+      "n_labels": 24,
+      "ratio_per_label": [
+        -2.10922149064184,
+        -4.522019879005122,
+        0.011775121806560294,
+        null,
+        0.8045476688155362,
+        -2.2701315126747477,
+        0.13940256389144576,
+        null,
+        null,
+        0.9031695165097647,
+        0.37024889018518004,
+        0.6900258490704716,
+        0.7494233971910245,
+        0.23616421449302002,
+        null,
+        0.7706995689505052,
+        0.7755695604653926,
+        0.9962116040576627,
+        null,
+        0.19553551726788734,
+        0.8239584040411633,
+        0.7343674284623709,
+        1.0562797795419392,
+        null
+      ],
+      "inner_cells_min": 0,
+      "weighted_saturation_frac_exact_1": 0.16567225095726568,
+      "weighted_raw_map7_te": 0.11743218464489596,
+      "inversion_map7_te": 0.1512608144049402,
+      "twin_raw_map7_te": 0.8077137992069514,
+      "twin_referenced_inversion_share": 0.049006998080785624
+    },
+    {
+      "dataset": "instacart",
+      "cap": null,
+      "weighted_config": "weighted",
+      "twin_config": "unweighted",
+      "ratio_median": -1.1162613230848524,
+      "ratio_quartiles": [
+        -4.473870722696681,
+        0.19154493496067856
+      ],
+      "n_labels_with_inner_cells": 3493,
+      "n_labels": 4000,
+      "ratio_per_label": null,
+      "inner_cells_min": 0,
+      "weighted_saturation_frac_exact_1": 0.19356626069858013,
+      "weighted_raw_map7_te": 0.0012679661048073702,
+      "inversion_map7_te": 0.017404576370248368,
+      "twin_raw_map7_te": 0.13072858238333962,
+      "twin_referenced_inversion_share": 0.1246449362694471
+    },
+    {
+      "dataset": "santander_mlp",
+      "cap": null,
+      "weighted_config": "wr",
+      "twin_config": "w1",
+      "ratio_median": -2.325602133836771,
+      "ratio_quartiles": [
+        -3.1835207982660245,
+        -1.1693370315859541
+      ],
+      "n_labels_with_inner_cells": 23,
+      "n_labels": 24,
+      "ratio_per_label": [
+        null,
+        -1.6382877134409042,
+        0.6374064327827064,
+        -1.892284133295742,
+        0.48380055915703535,
+        -2.9381378993669056,
+        -5.524754297535558,
+        -5.203866809672436,
+        -3.1965492412121153,
+        -4.618027843004198,
+        -3.3431380792479843,
+        -2.325602133836771,
+        -0.6603419012492158,
+        -2.87139145250812,
+        -2.2601690482756887,
+        3.88927156330999,
+        -0.7003863497310042,
+        -3.1704923553199333,
+        -2.41916804988266,
+        -2.934851118426116,
+        -0.547520461233918,
+        -1.6675732659570202,
+        -5.747327926248848,
+        -2.0233626544490066
+      ],
+      "inner_cells_min": 0,
+      "weighted_saturation_frac_exact_1": 0.23286920919269236,
+      "weighted_raw_map7_te": 0.11159783691829488,
+      "inversion_map7_te": 0.24707448363985923,
+      "twin_raw_map7_te": 0.7658711507481034,
+      "twin_referenced_inversion_share": 0.207064301505051
+    },
+    {
+      "dataset": "instacart_mlp",
+      "cap": null,
+      "weighted_config": "wr",
+      "twin_config": "w1",
+      "ratio_median": 0.8025646698274229,
+      "ratio_quartiles": [
+        0.6264856954481318,
+        0.9209657972282712
+      ],
+      "n_labels_with_inner_cells": 4000,
+      "n_labels": 4000,
+      "ratio_per_label": null,
+      "inner_cells_min": 131201,
+      "weighted_saturation_frac_exact_1": 9.088553376673856e-07,
+      "weighted_raw_map7_te": 0.007546338796153293,
+      "inversion_map7_te": 0.07000248483271182,
+      "twin_raw_map7_te": 0.05592124623469418,
+      "twin_referenced_inversion_share": 1.2910855925855258
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-09-15T21:36:19.119678+00:00",
+    "k": 7,
+    "elapsed_sec": 135.7,
+    "inputs": {
+      "santander/weighted/predictions.npz": "2c627d3728d2634e9a0aac048d35e1eb3dcfa827075643f0f3dcea4b325c295c",
+      "santander/unweighted/predictions.npz": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f",
+      "instacart/weighted/predictions.npz": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+      "instacart/unweighted/predictions.npz": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+      "santander_mlp/wr/predictions.npz": "c59845248ea5a5185e8aeec58741b414e5f4d322fee3d87a4c5de9c0b7ca5718",
+      "santander_mlp/w1/predictions.npz": "0cbc3a1a9e7edab12d6aefc6cf0789ad786df54c0e0a67a35e1ceebcade664f3",
+      "instacart_mlp/wr/predictions.npz": "c32ac8f573c834fab5b733c672b53523a1a3fa73199e2c30c802c52a4baef58e",
+      "instacart_mlp/w1/predictions.npz": "c33e557abe04fd95ee97f80881440f7608e9ee8cc7d75611535b5cafc0072a02"
+    },
+    "source_files_sha256": {
+      "santander_ladder.json": "a1bde7110369cc65ca65fb994bd937b2101ad504d13d4bc946242ba083e9e91c",
+      "instacart_ladder.json": "3daa6206cd6469a0f9c585aa562f050be26fdf740cdec50ac9842892215cfe61",
+      "santander_mlp_ladder.json": "5be0af6cf165d0766dfb593ae2fbcd7e6e9b4a1b8bae145dec2f8be6df51ab74",
+      "instacart_mlp_ladder.json": "9e11b0e5a743d50e02bc6d2216f3525dd793c093881677f93ef2004ac32799e2"
+    },
+    "definition": "as twin_realized_shift.json (T4), for the uncapped weighted arm against the uncapped unweighted model; raw, inversion and twin raw MAP@7 on the 70% evaluation split from the committed ladder; descriptive, no rule"
+  }
+}

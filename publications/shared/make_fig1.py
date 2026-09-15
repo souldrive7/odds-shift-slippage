@@ -61,6 +61,7 @@ SEARCH_BOUND = (
     39.9  # bisection bound of the label-free prevalence-matching shift (run_experiment.py)
 )
 ECIR = "--ecir" in sys.argv
+CEIL_WORD = "reference" if ECIR else "ceiling"  # ECIR (audit round 13, #4): the in-sample isotonic fit is a reference, not a bound
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
 FSB = dict(base=7.8, ann=7.4, tick=7.8, title=8.3, small=7.0, legend=7.4) if ECIR else FS  # the step-budget panel is drawn at the text width and prints at about 1.0
 
@@ -164,9 +165,9 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     inv_share = (inv - s_raw) / loss if loss > 0 else float("nan")
     rep_share = (rep - s_raw) / loss if loss > 0 else float("nan")
     rep_note = (
-        f"{rep:.3f}  returns {100 * rep_share:.0f}%, ceiling {ceil:.3f}"
+        f"{rep:.3f}  returns {100 * rep_share:.0f}%, {CEIL_WORD} {ceil:.3f}"
         if rep_share <= 1.0
-        else (f"{rep:.3f}  ($w{{=}}1$ calibrated {n_cal:.3f}), ceiling {ceil:.3f}" if ECIR else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}")
+        else (f"{rep:.3f}  ($w{{=}}1$ calibrated {n_cal:.3f}), {CEIL_WORD} {ceil:.3f}" if ECIR else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}")
     )
     # ECIR: when the open marker lies right of the bar end, the text after it starts with the marker's own value
     flip0 = ECIR and n_cal > n_raw
