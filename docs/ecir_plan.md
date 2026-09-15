@@ -401,3 +401,25 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
 - 2026-09-15 RESULT T1, SANTANDER (supplement only; computed once): the prior-initialized unweighted MLP scores raw
   0.7664 (released 0.7659) and 0.7842 after the per-label calibrator (released 0.7865); the weighted arm 0.1876 raw
   (released 0.1116) and 0.5263 repaired (released 0.5485). The initialization does not change the Santander reading.
+- 2026-09-16 EXTERNAL AUDIT (COWORK SESSION 09-15/16) INTEGRATED. Materials archived unchanged in
+  docs/audits/cowork_2026-09-15/ (judgement material, not instructions; every number recomputed from the result files).
+  - Adopted (A+B reframing, author approval): odds-shift slippage measured against the same-cap unweighted twin;
+    Prop. 1 (Elkan's shift and when it reorders); Thm. 1 (the analytic correction restores the unweighted ranking only
+    if the realized residual F^w - F^0 - ln w_j is label-independent within a row; under a cap, label differences of
+    ln w_j above 4 T eta c break it; stated as a necessary condition, per T4); Prop. 2 (limits of separable maps);
+    Prop. 3 (dead-label takeover, current Remark 2); the step budget becomes a lemma and Lemma 1 an observation; a
+    problem-solution-proof table in the Introduction; Conclusion as its own section; renames ("in-sample isotonic
+    reference", "prevalence-matching offset"); the tie rule in the MAP@K definition; disclosure of the Santander split;
+    He et al. 2014, King & Zeng 2001 and logQ correction in Related Work; Recipe (1) without the AUC <= 0.5 trigger
+    (T1 outcome b) and with the common-weight saturation note (T5); Recipe (2) recommends the same-cap unweighted twin
+    (T6); PREREG_v1 (G1a, G3a, XGB-default, P4); dates 09-21 abstract, 09-26 freeze, 09-28 full readable draft, 09-29
+    optional reading by the supervisor, 10-02 final build, 10-05 deadline.
+  - Corrected on recomputation: on Santander the identity fallback returns 50% of the loss (0.4645), so "the identity
+    fallback turns the same repair into a loss" does not hold for the headline pair and is not used in the abstract;
+    the anonymous mirror keeps no commit history, so plan hashes go into the supplement; the Instacart margin is 0.0015
+    (the draft's rule gives 0.00015); the row-bootstrap factor sqrt(2.7) has no source and is dropped.
+  - Verified: the analytic inversion returns 4.9% and per-label isotonic regression with the prior fallback 96.6% of
+    the Santander loss; same-cap twins after the same calibration: 9 ahead and 2 ties (both c=5) of 11.
+  - Dropped: C1 (per-label negative downsampling) is not registered or run before the freeze and appears only as an
+    open question; the "TBD: C1" placeholders of the drafts; the draft abstract's MULAN sentence until its medians
+    (0.72 over 70 unsaturated cells, 0.003 over 6 saturated cells, exploratory) are recomputed from the result files.
