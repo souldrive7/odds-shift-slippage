@@ -33,3 +33,11 @@ exercised only on synthetic arrays.
 | C6 | G3a | Descriptive tail: the 8 labels with the fewest training positives (Santander) or a third of the labels (Instacart); PSP_w@7 uses w_j as inverse propensity on labels with at least 10 training positives |
 | C7 | G3a | Both calibrated arms (S+iso, N+iso) are fitted on the calibration rows and evaluated in-sample there for the alpha* choice, symmetrically |
 | C8 | XGB-default | Implemented as `--reg-lambda 1 --min-child-weight 1` on `code/santander_train/train_matched_pair_xgb.py`, output directory `outputs_matched_pair_xgb_default` |
+| C9 | G1a | Logits are clipped symmetrically to +-17.3287 nat (the float32 rounding threshold); "float32 floor" is read as the symmetric lower bound |
+| C10 | G1a | C is chosen separately for each model family (S+stacker, S+sepLR, N+stacker) by the 5-fold out-of-fold log-loss on the calibration rows, summed over labels with at least 20 calibration positives; ties to the smaller C |
+| C11 | G1a | Cross-fitting folds: calibration rows get fold ids from a seeded permutation (seed 42) modulo 5; the evaluation-row value of feature (a) is the logit of the mean of the five fold isotonic probabilities; a fold without positives for a label predicts the training prior |
+| C12 | G1a | Labels with 1-19 calibration positives, or whose final fit reaches 1000 lbfgs iterations, use the per-label isotonic score (prior fallback) fitted on all calibration rows; labels without calibration positives use the training prior |
+| C13 | G1a | The descriptive S-margin+stacker arm is not run: the canonical Santander pair stores no margins, and the margin pair is a different run |
+| C14 | G1a | The Holm step over F1 uses the one-sided p-values of the registered directions: C4 (share of bootstrap draws <= +0.005) and G3a (p_H0_le_delta of santander_tail_utility.json); the Instacart G1a (F2) is not run before the cutoff unless time permits |
+| C15 | G1a | The within-row reordering share counts pairs of evaluation-row cells both stored at exactly 1.0 whose stacker order differs from the column-index order |
+| C16 | G1a | "equivalent" for C4 uses the 90% cluster-bootstrap interval inside (-0.005, 0.005); "supported" requires the Holm-adjusted rejection |
