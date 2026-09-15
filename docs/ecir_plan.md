@@ -299,3 +299,8 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Code comments translated. CI: pre-commit manifest hook (.githooks, core.hooksPath), checkout v5 / setup-python v6.
   Body on page 12. EASYCHAIR PLAN (author decision): replace the abstract once by 09-21 from submission/abstract.txt;
   replace the PDF after the 10-02 final build, at the 10-03 upload.
+- 2026-09-15 SESSION CLOSE: mirror re-exported (a first export's .git had a corrupt loose object; re-exported, git fsck
+  clean, pushed df51787); author clicked Update; live main.pdf e546fbd0 verified. Superseded 09-14 submission copies
+  removed (ignored build outputs). The author reports arXiv v1 public as 2609.13810; public origin/main is fe70752.
+  Next session: arXiv metadata on public main and the anonymity-scanner guard for the new identifiers; see
+  docs/handoff_2026-09-15_close.md.
