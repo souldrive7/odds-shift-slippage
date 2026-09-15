@@ -390,3 +390,14 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     (released: 0.0075, 0.836, 0.0813).
   - Per the rule the main text keeps the released pair and states that prior-initialized output biases and a lower
     learning rate (3e-4) also fail to learn; T1b (EB seeds 43-44) is not run.
+- 2026-09-15 AUTHOR DECISION ON THE DOUBLE COMPUTATION (evening): it may be relaxed when other work has priority.
+  Applied from the resumed AW chain on: results that can enter the main text (T1 Instacart pair, T5) are computed
+  twice; supplement-only results (the Santander prior-initialized MLP) and the verification runs V0-V2 once.
+- 2026-09-15 RESULT T5 (training and ladder computed twice on AW, identical; santander_common_ladder.json): one
+  scale_pos_weight, 2598.8, for all 24 labels. Weighted raw MAP@7 0.1997 against 0.8077 for the unweighted model
+  (per-label weights: 0.1174); 10.67% of the cells sit at exactly 1.0 (per-label weights: 16.57%), above the 1%
+  threshold, so Recipe (1) notes that a common weight also saturates. Per-label isotonic regression with the prior
+  fallback returns it to 0.7709 (in-sample reference 0.7727); within-label AUC 0.773.
+- 2026-09-15 RESULT T1, SANTANDER (supplement only; computed once): the prior-initialized unweighted MLP scores raw
+  0.7664 (released 0.7659) and 0.7842 after the per-label calibrator (released 0.7865); the weighted arm 0.1876 raw
+  (released 0.1116) and 0.5263 repaired (released 0.5485). The initialization does not change the Santander reading.
