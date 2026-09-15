@@ -278,6 +278,9 @@ REGISTRY: dict[str, dict] = {
     "santander_xgb": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb", "specs": _gbdt_specs("xgb", draws=False), "learner": "xgboost", "labels": None},
     # ECIR revision: the Santander LightGBM pair retrained with raw margins stored (--save-margins); a second-machine pair
     "santander_margin": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": None},
+    # ECIR revision, T2: the Instacart LightGBM pair retrained with float32 raw margins stored (--save-margins), on
+    # the machine that trained the released pair
+    "instacart_margin": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
     # ECIR revision (E7): the Instacart pair trained to 600 rounds, read at three checkpoints of the same run
     **{f"instacart_t{k}": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _tuned_specs(k), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"} for k in (200, 400, 600)},
 }

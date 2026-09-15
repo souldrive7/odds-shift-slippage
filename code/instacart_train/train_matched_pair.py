@@ -11,6 +11,8 @@ Port of santander_train/train_matched_pair.py. Differences:
 Outputs (one directory per config):
   <output-dir>/<config>/predictions.npz   p_te, p_va (float32), Y_te, Y_va (int8)   [gitignored]
   <output-dir>/<config>/run_meta.json     configuration, per-label n_pos / scale_pos_weight / fit_sec  [tracked]
+  <output-dir>/<config>/margins.npz       m_te, m_va (float32 raw margins of the final model), with --save-margins only
+                                          (ECIR revision, T2)  [gitignored]
 
 The rederive code recomputes w_j from run_meta ``per_label[].n_pos`` and ``n_train``; keep them.
 Launch at full scale detached from a console (pythonw.exe or a scheduler); about 3 h per configuration at 8 workers.
@@ -116,7 +118,7 @@ def row_mask_for(cfg: dict, n_train: int) -> np.ndarray | None:
 _G: dict = {}
 
 
-def _worker_init(features_path: Path, labels_path: Path, row_mask: np.ndarray | None, base: dict, n_trees: int) -> None:
+def _worker_init(features_path: Path, labels_path: Path, row_mask: np.ndarray | None, base: dict, n_trees: int, save_margins: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = str(base.get("num_threads", 1))
     import lightgbm as lgb
 
@@ -127,7 +129,7 @@ def _worker_init(features_path: Path, labels_path: Path, row_mask: np.ndarray | 
         X_tr = X_tr[row_mask]
         Y_tr = Y_tr[row_mask]
     ds = lgb.Dataset(X_tr, label=np.zeros(X_tr.shape[0], dtype=np.float32), params=dict(base), free_raw_data=False).construct()
-    _G.update(lgb=lgb, X_va=X_va, X_te=X_te, Y_tr=Y_tr.tocsc(), ds=ds, base=dict(base), n_trees=int(n_trees), n_train=int(X_tr.shape[0]))
+    _G.update(lgb=lgb, X_va=X_va, X_te=X_te, Y_tr=Y_tr.tocsc(), ds=ds, base=dict(base), n_trees=int(n_trees), n_train=int(X_tr.shape[0]), save_margins=bool(save_margins))
 
 
 def _fit_block(task: tuple) -> dict:
@@ -138,6 +140,10 @@ def _fit_block(task: tuple) -> dict:
     ckpts = [k for _n, k in checkpoints_of(cname, cfg, _G["n_trees"])]
     p_va_k = {k: np.empty((_G["X_va"].shape[0], m), np.float32) for k in ckpts}
     p_te_k = {k: np.empty((_G["X_te"].shape[0], m), np.float32) for k in ckpts}
+    save_m = _G["save_margins"]
+    if save_m:  # ECIR revision, T2: raw margins of the final model, predicted separately so p_* are untouched
+        m_va = np.empty((_G["X_va"].shape[0], m), np.float32)
+        m_te = np.empty((_G["X_te"].shape[0], m), np.float32)
     n_pos = np.empty(m, np.int64)
     spw = np.empty(m, np.float64)
     fit_sec = np.empty(m, np.float64)
@@ -152,10 +158,15 @@ def _fit_block(task: tuple) -> dict:
         for k in ckpts:
             p_va_k[k][:, jj] = bst.predict(_G["X_va"], num_iteration=k, num_threads=base["num_threads"])
             p_te_k[k][:, jj] = bst.predict(_G["X_te"], num_iteration=k, num_threads=base["num_threads"])
+        if save_m:
+            m_va[:, jj] = bst.predict(_G["X_va"], num_iteration=ckpts[-1], raw_score=True, num_threads=base["num_threads"])
+            m_te[:, jj] = bst.predict(_G["X_te"], num_iteration=ckpts[-1], raw_score=True, num_threads=base["num_threads"])
         n_pos[jj], spw[jj], fit_sec[jj] = npos, w, time.time() - t0
     arrays = {"n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "label_cols": np.asarray(label_cols, np.int64)}
     for k in ckpts:
         arrays[f"p_va_{k}"], arrays[f"p_te_{k}"] = p_va_k[k], p_te_k[k]
+    if save_m:
+        arrays["m_va"], arrays["m_te"] = m_va, m_te
     atomic_savez(block_path, **arrays)
     return {"config": cname, "j0": int(j0), "j1": int(j1), "block_sec": round(time.time() - t_block, 1), "mean_fit_sec": round(float(fit_sec.mean()), 2)}
 
@@ -191,7 +202,7 @@ def fit_config_parallel(
     n_trees = int(cfg.get("n_trees", args.n_trees))
     t0 = time.time()
     if tasks:
-        with Pool(args.n_jobs, initializer=_worker_init, initargs=(features_path, labels_path, row_mask, base, n_trees)) as pool:
+        with Pool(args.n_jobs, initializer=_worker_init, initargs=(features_path, labels_path, row_mask, base, n_trees, args.save_margins)) as pool:
             for i, r in enumerate(pool.imap_unordered(_fit_block, tasks), 1):
                 log(f"  [{cname}] block {r['j0']}-{r['j1']} done ({i}/{len(tasks)}) block {r['block_sec']}s mean fit {r['mean_fit_sec']}s elapsed {time.time() - t0:.0f}s")
     wall = time.time() - t0
@@ -199,6 +210,7 @@ def fit_config_parallel(
     ckpts = [k for _n, k in checkpoints_of(cname, cfg, n_trees)]
     p_va = {k: None for k in ckpts}
     p_te = {k: None for k in ckpts}
+    m_va = m_te = None
     n_pos = np.empty(m, np.int64)
     spw = np.empty(m, np.float64)
     fit_sec = np.empty(m, np.float64)
@@ -211,8 +223,15 @@ def fit_config_parallel(
                     p_te[k] = np.empty((z[f"p_te_{k}"].shape[0], m), np.float32)
                 p_va[k][:, j0:j1] = z[f"p_va_{k}"]
                 p_te[k][:, j0:j1] = z[f"p_te_{k}"]
+            if args.save_margins:
+                assert "m_te" in z.files, f"block {bp} has no margins: it was fitted without --save-margins; delete the blocks directory and rerun"
+                if m_va is None:
+                    m_va = np.empty((z["m_va"].shape[0], m), np.float32)
+                    m_te = np.empty((z["m_te"].shape[0], m), np.float32)
+                m_va[:, j0:j1] = z["m_va"]
+                m_te[:, j0:j1] = z["m_te"]
             n_pos[j0:j1], spw[j0:j1], fit_sec[j0:j1] = z["n_pos"], z["spw"], z["fit_sec"]
-    return {"p_va": p_va, "p_te": p_te, "n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "wall_sec": wall, "n_blocks_fitted": len(tasks), "block_dir": block_dir, "n_trees": n_trees}
+    return {"p_va": p_va, "p_te": p_te, "m_va": m_va, "m_te": m_te, "n_pos": n_pos, "spw": spw, "fit_sec": fit_sec, "wall_sec": wall, "n_blocks_fitted": len(tasks), "block_dir": block_dir, "n_trees": n_trees}
 
 
 def main() -> None:
@@ -229,6 +248,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--n-labels", type=int, default=None, help="smoke: first k top-N columns only")
     p.add_argument("--keep-blocks", action="store_true")
+    p.add_argument("--save-margins", action="store_true", help="also write margins.npz (float32 raw margins of the final model, m_te / m_va) next to predictions.npz; p_te / p_va are computed exactly as without it")
     p.add_argument("--log", type=Path, default=None)
     args = p.parse_args()
     redirect_log(args.log)
@@ -237,6 +257,8 @@ def main() -> None:
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:
         sys.exit(f"unknown configs: {unknown}; choose from {list(CONFIGS)}")
+    if args.save_margins and any("checkpoints" in CONFIGS[c] for c in configs):
+        sys.exit("--save-margins stores the final model's margins only; it is not available for checkpoint configs")
     features_path = args.processed_dir / "features.npz"
     labels_path = args.processed_dir / "labels_topN.npz"
     label_meta = json.loads((args.processed_dir / "label_meta.json").read_text(encoding="utf-8"))
@@ -254,7 +276,10 @@ def main() -> None:
         cfg = CONFIGS[cname]
         outs = checkpoints_of(cname, cfg, args.n_trees)
         out_dir = args.output_dir / cname
-        if all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs):
+        done = all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs)
+        if done and args.save_margins:
+            done = all((args.output_dir / oname / "margins.npz").exists() for oname, _k in outs)
+        if done:
             log(f"[{cname}] already done, skipping")
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -310,6 +335,9 @@ def main() -> None:
             "wall_sec": round(res["wall_sec"], 1),
             "per_label": per_label,
           }
+          if args.save_margins:  # ECIR revision, T2
+            atomic_savez(o_dir / "margins.npz", compressed=True, m_te=res["m_te"], m_va=res["m_va"])
+            meta["margins"] = {"file": "margins.npz", "keys": ["m_te", "m_va"], "dtype": "float32", "note": "raw margins (log-odds) of the final model, predicted separately from p_te / p_va, which are unchanged"}
           atomic_write_json(o_dir / "run_meta.json", meta)
           log(f"[{oname}] wrote {out_npz}")
         if not args.keep_blocks:

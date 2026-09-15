@@ -1028,6 +1028,10 @@ def part_margin(ds: Dataset) -> dict:
     y = ds.y("te")
     va, te = cal_split(len(y))
     pi_train = ds.pi_train
+    base_key = ds.key.removesuffix("_margin")  # santander_margin -> santander, instacart_margin -> instacart
+    with np.load(ds.margins_npz(ds.N.config)) as z:
+        # Santander stores float64 margins and probabilities; Instacart (T2) stores float32 margins only
+        has64 = "p_te_f64" in z.files
     thr_f = math.log1p(-(2.0**-25)) - math.log(2.0**-25)  # a margin at or above this rounds to 1.0f
     thr_d = math.log1p(-(2.0**-54)) - math.log(2.0**-54)
     res: dict = {"thresholds_nat": {"float32_rounds_to_one": thr_f, "float64_rounds_to_one": thr_d}, "arms": {}}
@@ -1035,10 +1039,14 @@ def part_margin(ds: Dataset) -> dict:
     for spec in (ds.N, ds.S):
         _log(f"[margin:{ds.key}] {spec.name}")
         p32 = ds.scores(spec.config)
-        p64 = ds.margins(spec.config, "te", key="p_te_f64")
         m64 = ds.margins(spec.config, "te", key="m_te")
         m32 = m64.astype(np.float32).astype(np.float64)
-        reps = {"p32": p32, "p64": p64, "m32": m32, "m64": m64}
+        if has64:
+            p64 = ds.margins(spec.config, "te", key="p_te_f64")
+            reps = {"p32": p32, "p64": p64, "m32": m32, "m64": m64}
+        else:
+            p64 = None
+            reps = {"p32": p32, "m32": m32}
         arm: dict = {"representations": {}, "saturation": {}, "ties": {}}
         for name, s in reps.items():
             cal, n_dead, _ = per_label_iso_multi(s, y, va, pi_train, ("prior",))
@@ -1046,59 +1054,92 @@ def part_margin(ds: Dataset) -> dict:
             del cal
         raw_te[spec.role] = {name: arm["representations"][name]["raw"]["te"]["map7"] for name in reps}
         sat32 = p32 >= 1.0
-        arm["saturation"] = {
-            "frac_p32_exact_1": float(sat32.mean()),
-            "frac_p64_exact_1": float((p64 >= 1.0).mean()),
-            "frac_m64_ge_float32_threshold": float((m64 >= thr_f).mean()),
-            "frac_m64_ge_float64_threshold": float((m64 >= thr_d).mean()),
-            "max_margin": float(m64.max()),
-            "frac_p32_ne_p64_cast": float((p32 != p64.astype(np.float32).astype(np.float64)).mean()),
-        }
+        if has64:
+            arm["saturation"] = {
+                "frac_p32_exact_1": float(sat32.mean()),
+                "frac_p64_exact_1": float((p64 >= 1.0).mean()),
+                "frac_m64_ge_float32_threshold": float((m64 >= thr_f).mean()),
+                "frac_m64_ge_float64_threshold": float((m64 >= thr_d).mean()),
+                "max_margin": float(m64.max()),
+                "frac_p32_ne_p64_cast": float((p32 != p64.astype(np.float32).astype(np.float64)).mean()),
+            }
+        else:
+            arm["saturation"] = {
+                "frac_p32_exact_1": float(sat32.mean()),
+                "frac_m32_ge_float32_threshold": float((m32 >= thr_f).mean()),
+                "max_margin": float(m32.max()),
+            }
         per_row = sat32.sum(1)
         multi = per_row >= 2
         if multi.any():
             unresolved64 = unresolved32 = unresolved_p64 = 0
             total = 0
-            full64 = 0
+            full64 = full32 = 0
             for i in np.flatnonzero(multi):
                 cols = np.flatnonzero(sat32[i])
                 total += len(cols)
-                u64 = len(np.unique(m64[i, cols]))
-                unresolved64 += len(cols) - u64
-                unresolved32 += len(cols) - len(np.unique(m32[i, cols]))
-                unresolved_p64 += len(cols) - len(np.unique(p64[i, cols]))
-                full64 += u64 == len(cols)
-            arm["ties"] = {
-                "n_rows_with_ge2_saturated_cells": int(multi.sum()),
-                "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
-                "saturated_cells_in_those_rows": int(total),
-                "frac_tied_cells_resolved_by_m64": float(1.0 - unresolved64 / total),
-                "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
-                "frac_tied_cells_resolved_by_p64": float(1.0 - unresolved_p64 / total),
-                "frac_rows_fully_resolved_by_m64": float(full64 / multi.sum()),
-            }
+                u32 = len(np.unique(m32[i, cols]))
+                unresolved32 += len(cols) - u32
+                full32 += u32 == len(cols)
+                if has64:
+                    u64 = len(np.unique(m64[i, cols]))
+                    unresolved64 += len(cols) - u64
+                    unresolved_p64 += len(cols) - len(np.unique(p64[i, cols]))
+                    full64 += u64 == len(cols)
+            if has64:
+                arm["ties"] = {
+                    "n_rows_with_ge2_saturated_cells": int(multi.sum()),
+                    "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
+                    "saturated_cells_in_those_rows": int(total),
+                    "frac_tied_cells_resolved_by_m64": float(1.0 - unresolved64 / total),
+                    "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
+                    "frac_tied_cells_resolved_by_p64": float(1.0 - unresolved_p64 / total),
+                    "frac_rows_fully_resolved_by_m64": float(full64 / multi.sum()),
+                }
+            else:
+                arm["ties"] = {
+                    "n_rows_with_ge2_saturated_cells": int(multi.sum()),
+                    "frac_rows_with_ge2_saturated_cells": float(multi.mean()),
+                    "saturated_cells_in_those_rows": int(total),
+                    "frac_tied_cells_resolved_by_m32": float(1.0 - unresolved32 / total),
+                    "frac_rows_fully_resolved_by_m32": float(full32 / multi.sum()),
+                }
         else:
             arm["ties"] = {"note": "no row with two or more cells at exactly 1.0"}
         res["arms"][spec.role] = arm | {"model": spec.name, "config": spec.config}
         del p32, p64, m64, m32, reps, sat32
     loss = raw_te["N"]["p32"] - raw_te["S"]["p32"]
+    alt = ("p64", "m32", "m64") if has64 else ("m32",)
     res["recovery"] = {
         "loss_te_p32": loss,
-        "S_delta_map7_te": {name: raw_te["S"][name] - raw_te["S"]["p32"] for name in ("p64", "m32", "m64")},
-        "S_share_of_pair_loss": {name: (raw_te["S"][name] - raw_te["S"]["p32"]) / loss if loss > 0 else None for name in ("p64", "m32", "m64")},
+        "S_delta_map7_te": {name: raw_te["S"][name] - raw_te["S"]["p32"] for name in alt},
+        "S_share_of_pair_loss": {name: (raw_te["S"][name] - raw_te["S"]["p32"]) / loss if loss > 0 else None for name in alt},
         "note": "the loss is this retrained pair's own (N p32 raw - S p32 raw on the te split); every comparison is within the pair",
     }
-    # this pair does not reproduce the canonical arrays bit for bit: record the distance
-    lad_path = OUT_DIR / "santander_ladder.json"
+    # is the retrained pair the canonical one? record the distance (Santander: it is not; Instacart on the
+    # machine that trained the released pair: checked here)
+    identical = False
+    lad_path = OUT_DIR / f"{base_key}_ladder.json"
     if lad_path.exists():
         lad = json.loads(lad_path.read_text(encoding="utf-8"))
         chk = {}
         for spec, key in ((ds.S, "S_lgbm_spw"), (ds.N, "N_lgbm_unweighted")):
-            canon_h = lad["_meta"]["inputs"].get(f"santander/{spec.config}/predictions.npz")
+            canon_h = lad["_meta"]["inputs"].get(f"{base_key}/{spec.config}/predictions.npz")
             h = sha256(ds.npz(spec.config))
             chk[spec.config] = {"sha256": h, "canonical_sha256": canon_h, "identical_file": h == canon_h, "map7_te_p32": raw_te[spec.role]["p32"], "canonical_map7_te": lad[key]["raw"]["map7_te"]}
-        res["retrain_check"] = {"note": "retrained on a second machine with the same data, script and configuration; LightGBM does not reproduce the canonical arrays bit for bit", "models": chk}
-    res["_meta"] = _meta(ds, t0, second_machine_pair=True, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "n_val": int(len(va))}, representations="p32 = predictions.npz p_te (float32, the stored array every other part reads); p64 = the same probabilities before the float32 cast; m32/m64 = raw margins (log-odds) in float32/float64")
+        identical = all(c["identical_file"] for c in chk.values())
+        note = (
+            "retrained with the same data, script, configuration and environment as the released pair; both predictions.npz files are byte-identical to the released arrays, so the stored margins are those of the released pair"
+            if identical
+            else "retrained on a second machine with the same data, script and configuration; LightGBM does not reproduce the canonical arrays bit for bit"
+        )
+        res["retrain_check"] = {"note": note, "models": chk}
+    representations = (
+        "p32 = predictions.npz p_te (float32, the stored array every other part reads); p64 = the same probabilities before the float32 cast; m32/m64 = raw margins (log-odds) in float32/float64"
+        if has64
+        else "p32 = predictions.npz p_te (float32, the stored array every other part reads); m32 = raw margins (log-odds) stored in float32 by the trainer"
+    )
+    res["_meta"] = _meta(ds, t0, second_machine_pair=not identical, cal_split={"seed": CAL_SEED, "frac": CAL_FRAC, "n_val": int(len(va))}, representations=representations)
     return res
 
 
