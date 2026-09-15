@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-09-15T15:55:59.043569+00:00",
+  "inputs": {
+    "csv": "train_ver2.csv",
+    "csv_sha256": "51f919f6cc7145b214010895b303c0e76070cc947112cb3d31d060c23cc29c98",
+    "unweighted/predictions.npz": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f"
+  },
+  "split": {
+    "test_frac": 0.2,
+    "val_frac": 0.15,
+    "rule": "train_matched_pair._time_split_idx (argsort of fecha_dato)"
+  },
+  "guard1_labels_equal": true,
+  "guard2_label": {
+    "index": 20,
+    "name": "ind_recibo_ult1",
+    "distinct_test_probabilities": 151909,
+    "share_of_test_rows_with_a_shared_probability": 0.9801712440487729
+  },
+  "guard2_retrained_column_identical": true,
+  "guard2_cells_differing": 0,
+  "test_rows": {
+    "n": 2538132,
+    "n_customers": 928512,
+    "months": {
+      "201602": 688041,
+      "201603": 923428,
+      "201604": 926663
+    },
+    "rows_per_customer_max": 3
+  },
+  "output": {
+    "file": "customer_ids_te.npz",
+    "sha256": "e6ade7f4eadeaafda8a441723a1c03c9f1d7950eb3e7e677d2451fc75908c7e7",
+    "keys": [
+      "te_ncodpers",
+      "te_month"
+    ]
+  },
+  "result": "OK",
+  "elapsed_sec": 203.1
+}

@@ -435,3 +435,18 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   - Dropped: C1 (per-label negative downsampling) is not registered or run before the freeze and appears only as an
     open question; the "TBD: C1" placeholders of the drafts; the draft abstract's MULAN sentence until its medians
     (0.72 over 70 unsaturated cells, 0.003 over 6 saturated cells, exploratory) are recomputed from the result files.
+- 2026-09-16 RESULT T2 (EB, the machine that trained the released pair, environment C:\dev\msc-thesis\.venv; analysis
+  computed twice, identical; verified again on AW; artifacts/results/canonical/instacart_margin.json): both retrained
+  predictions.npz files are byte-identical to the released arrays (retrain_check identical_file true), so the stored
+  float32 margins belong to the released headline pair. Ranking the weighted model by its margin separates 99.9995%
+  of its tied saturated cells (19.36% of all cells sit at 1.0) yet leaves raw MAP@7 at 0.000441 (stored probability
+  0.001268), far below half of the unweighted raw (0.1307 / 2). Per the rule the Instacart collapse is not a tie
+  artefact, and the Instacart share stays in the abstract with its tie note. Per-label isotonic regression on the
+  margin reaches 0.2297 against 0.2254 on the stored probability.
+- 2026-09-16 RESULT T3 (EB; customer ids from code/santander_train/customer_ids.py with both guards passed: labels
+  equal, the retrained ind_recibo_ult1 test column byte-identical; 928,512 customers in the test period, at most three
+  rows each; analysis computed twice, identical; verified again on AW; artifacts/results/canonical/santander_custsplit.json):
+  calibrating on the rows of 30% of the customers gives 0.7843 for the weighted model against 0.7839 with the released
+  row split (difference 0.0004 <= 0.010), so one sentence with the number goes to Limitations. In the released split
+  46.9% of the evaluation rows belong to a customer who also has calibration rows; the unweighted model moves by
+  +0.0008.

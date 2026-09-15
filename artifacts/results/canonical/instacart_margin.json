@@ -1,0 +1,191 @@
+{
+  "thresholds_nat": {
+    "float32_rounds_to_one": 17.32867948419631,
+    "float64_rounds_to_one": 37.42994775023705
+  },
+  "arms": {
+    "N": {
+      "representations": {
+        "p32": {
+          "raw": {
+            "te": {
+              "map7": 0.13072858238333962,
+              "prec7": 0.18980811425379981,
+              "rec7": 0.21275620756132518,
+              "ndcg7": 0.22095272432043658
+            },
+            "all": {
+              "map7": 0.13085622154948817,
+              "prec7": 0.18967556993941723,
+              "rec7": 0.21278169364803703,
+              "ndcg7": 0.2209952044062558
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.2500066353600921,
+              "prec7": 0.26862408744564564,
+              "rec7": 0.2762763891816373,
+              "ndcg7": 0.3581721858321702
+            },
+            "n_dead_in_cal": 0
+          }
+        },
+        "m32": {
+          "raw": {
+            "te": {
+              "map7": 0.13053164351284588,
+              "prec7": 0.18978736984880518,
+              "rec7": 0.21275066110165716,
+              "ndcg7": 0.22071879858163404
+            },
+            "all": {
+              "map7": 0.13063796849002274,
+              "prec7": 0.18965322704071655,
+              "rec7": 0.21277143122026465,
+              "ndcg7": 0.22071605661846963
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.2502805233719663,
+              "prec7": 0.2691554633582,
+              "rec7": 0.27689614202074136,
+              "ndcg7": 0.35851739195797705
+            },
+            "n_dead_in_cal": 0
+          }
+        }
+      },
+      "saturation": {
+        "frac_p32_exact_1": 0.0003230380537920417,
+        "frac_m32_ge_float32_threshold": 0.0003230380537920417,
+        "max_margin": 2662.5986328125
+      },
+      "ties": {
+        "n_rows_with_ge2_saturated_cells": 46303,
+        "frac_rows_with_ge2_saturated_cells": 0.35289499958082143,
+        "saturated_cells_in_those_rows": 126601,
+        "frac_tied_cells_resolved_by_m32": 1.0,
+        "frac_rows_fully_resolved_by_m32": 1.0
+      },
+      "model": "N_lgbm_unweighted",
+      "config": "unweighted"
+    },
+    "S": {
+      "representations": {
+        "p32": {
+          "raw": {
+            "te": {
+              "map7": 0.0012679661048073702,
+              "prec7": 0.0021286950971396656,
+              "rec7": 0.0021990348388579556,
+              "ndcg7": 0.0027686378176690306
+            },
+            "all": {
+              "map7": 0.0013053964023003468,
+              "prec7": 0.0021270439563017586,
+              "rec7": 0.0022314003172660135,
+              "ndcg7": 0.002810900286983353
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.2253955173468438,
+              "prec7": 0.24416802968045637,
+              "rec7": 0.23735497654341017,
+              "ndcg7": 0.3277330541356577
+            },
+            "n_dead_in_cal": 0
+          }
+        },
+        "m32": {
+          "raw": {
+            "te": {
+              "map7": 0.00044141269651302756,
+              "prec7": 0.0010005186101248653,
+              "rec7": 0.0011104657647587125,
+              "ndcg7": 0.0011195629765647294
+            },
+            "all": {
+              "map7": 0.00043251325674223125,
+              "prec7": 0.000983087542828544,
+              "rec7": 0.0011030097150750463,
+              "ndcg7": 0.0010962159202372234
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.2297149293860707,
+              "prec7": 0.24870626720389355,
+              "rec7": 0.2462839517217844,
+              "ndcg7": 0.3338756245494372
+            },
+            "n_dead_in_cal": 0
+          }
+        }
+      },
+      "saturation": {
+        "frac_p32_exact_1": 0.19356626069858013,
+        "frac_m32_ge_float32_threshold": 0.19356626069858013,
+        "max_margin": 15016329.0
+      },
+      "ties": {
+        "n_rows_with_ge2_saturated_cells": 131209,
+        "frac_rows_with_ge2_saturated_cells": 1.0,
+        "saturated_cells_in_those_rows": 101590542,
+        "frac_tied_cells_resolved_by_m32": 0.9999945172061391,
+        "frac_rows_fully_resolved_by_m32": 0.9957624858050896
+      },
+      "model": "S_lgbm_spw",
+      "config": "weighted"
+    }
+  },
+  "recovery": {
+    "loss_te_p32": 0.12946061627853225,
+    "S_delta_map7_te": {
+      "m32": -0.0008265534082943426
+    },
+    "S_share_of_pair_loss": {
+      "m32": -0.006384593493020513
+    },
+    "note": "the loss is this retrained pair's own (N p32 raw - S p32 raw on the te split); every comparison is within the pair"
+  },
+  "retrain_check": {
+    "note": "retrained with the same data, script, configuration and environment as the released pair; both predictions.npz files are byte-identical to the released arrays, so the stored margins are those of the released pair",
+    "models": {
+      "weighted": {
+        "sha256": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+        "canonical_sha256": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+        "identical_file": true,
+        "map7_te_p32": 0.0012679661048073702,
+        "canonical_map7_te": 0.0012679661048073702
+      },
+      "unweighted": {
+        "sha256": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+        "canonical_sha256": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+        "identical_file": true,
+        "map7_te_p32": 0.13072858238333962,
+        "canonical_map7_te": 0.13072858238333962
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-15T15:51:01.069237+00:00",
+    "dataset": "instacart_margin",
+    "learner": "lightgbm",
+    "inputs": {
+      "instacart_margin/weighted/predictions.npz": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+      "instacart_margin/unweighted/predictions.npz": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7"
+    },
+    "k": 7,
+    "elapsed_sec": 297.7,
+    "second_machine_pair": false,
+    "cal_split": {
+      "seed": 42,
+      "frac": 0.3,
+      "n_val": 39362
+    },
+    "representations": "p32 = predictions.npz p_te (float32, the stored array every other part reads); m32 = raw margins (log-odds) stored in float32 by the trainer"
+  }
+}
