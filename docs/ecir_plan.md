@@ -474,9 +474,19 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   tied positive-negative pairs at p = 1.0 the separable arm's AUC is exactly 0.5 and the stacker's 0.751; the stacker
   reorders 33.4% of the 15.8M saturated within-row pairs. Fits: C* = 1 (S stacker), 10 (S sepLR, N stacker); in every
   family 3 labels without calibration positives use the prior and 6 labels with 1-19 positives use isotonic regression.
-- 2026-09-16 RESULT XGB-default (prereg/PREREG_v1.md section 2, descriptive; computed once;
+- 2026-09-16 RESULT XGB-default (prereg/PREREG_v1.md section 2, descriptive; summary computed twice on AW, identical;
   artifacts/results/canonical/santander_xgb_default_summary.json): library defaults reg_lambda = 1, min_child_weight
   = 1, xgboost 3.2.0. Weighted cells at 1.0: 18.54% (released settings 14.09%), unweighted 0; R_inv 0.069 [0.066,
   0.071]; reading D, robust to library defaults, not borderline. MAP@7 (released settings in brackets): N raw 0.8222
   (0.8079), S raw 0.0552 (0.1335), inversion 0.1078 (0.1728), per-label isotonic with prior fallback 0.7876 (0.7836);
   odds-shift share 0.275; rho median 0.53; within-label AUC S 0.815, N 0.932; 13 of 24 labels at the b search bound.
+- 2026-09-16 RESULT T5b, INSTACART (registered in the amendment cdb6844 with the T5 rule; trained on EB 00:59-02:59
+  JST, ladder computed twice on EB, identical, and compared again on AW; artifacts/results/canonical/
+  instacart_common_ladder.json; flag "prior information seen": a 20-label smoke test was seen before the run,
+  prereg/deviations.md row 11). One scale_pos_weight, 1101.6 (ln 7.005), for all 4,000 labels; the unweighted input
+  is the released array (sha256 0c576041...). Weighted raw MAP@7 0.00087 against 0.1307 for the unweighted model
+  (per-label weights: 0.00127); 21.11% of the cells sit at exactly 1.0 (per-label weights: 19.36%), above the 1%
+  threshold, so Recipe (1) notes that a common weight also saturates, on both datasets. Per-label isotonic regression
+  with the prior fallback returns it to 0.1999 (in-sample reference 0.2036; per-label weights 0.2254; unweighted
+  0.2500); within-label AUC 0.633 (per-label weights 0.636, unweighted 0.670). The common weight is no milder than the
+  per-label weights on Instacart: it saturates more cells and repairs to a lower value.
