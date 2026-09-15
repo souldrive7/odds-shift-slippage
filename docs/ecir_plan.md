@@ -321,3 +321,8 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   the old `publications/ecir/`. Author action: Zenodo descriptions of records 22719149 and 22721960 said
   "(arXiv, ECIR and archived long versions)" (edit on zenodo.org, no new version). Not changed (author choice):
   embedded figure dates +09'00 in the ECIR PDFs; the library name oddslip in the mirror URL and package.
+- 2026-09-15 REVIEW ROUND 13 (assessment only, author paused decisions): two independent-lens workflows with
+  adversarial verification, on the 09-15 build and on the package reviewers get today (EasyChair round-11 PDF +
+  mirror). Both weak-reject-leaning borderline; reports in docs/audits/round13/, summary and hand-checked numbers in
+  docs/handoff_2026-09-15_session2.md. Mirror e4bbcd1 live after Force update (expiry 2027-06-30). The Downloads
+  files named 2026-09-14 are the stale round-8 build; EasyChair holds round 11 (ae85d2cb).
