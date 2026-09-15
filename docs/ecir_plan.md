@@ -490,3 +490,24 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   with the prior fallback returns it to 0.1999 (in-sample reference 0.2036; per-label weights 0.2254; unweighted
   0.2500); within-label AUC 0.633 (per-label weights 0.636, unweighted 0.670). The common weight is no milder than the
   per-label weights on Instacart: it saturates more cells and repairs to a lower value.
+- 2026-09-16 ABSTRACT REPLACEMENT (unit A-abs; the author approved "after an audit, if it passes"). Draft v1 (from the
+  Cowork reframing) was recomputed and audited by an independent read-only reviewer pass; v2 applies every P0-P1
+  finding. Corrections: "it does not" -> "it often does not" (the inversion works at Santander c=5 and in most
+  unsaturated MULAN cells); the cap statement now says what prop:budget implies (scores within T eta c of the start;
+  a label-independent residual needs log-weights within 4 T eta c), not "beyond the step budget"; no same-cap claim
+  for the uncapped and MLP pairs; the title term "class-weight slippage" returns; the saturation statement is the
+  separable-map limit on cells stored at 1.0 (not a cause of the collapse, T2); the stacker sentence carries the
+  unweighted gain (C3 0.006) and N ahead (C2 0.021); the deployment share (96%) returns; the MULAN medians are 84%
+  (10 cells) and 25% (6 cells; v1 said 26%, a rounding slip) at Figure 2B's threshold (share of cells within 1e-9 of
+  one below 1e-4) -- an exploratory split chosen after the results, reported as descriptive (threshold 0: 94% of 9,
+  38% of 7; 5 of the 6 saturated cells are LightGBM); the twin count is the cap sweep (9 of 11 ahead, 2 level at
+  c=5); the common weight's collapse (Santander raw 0.200) is stated. Dropped from the abstract: Instacart 32%,
+  the CV selection rule, the calibration-hurts-unweighted result (all stay in the body). New macros only
+  (make_tables.py section "ECIR abstract"), 0 released macro lines removed.
+  Body obligations for B-body created by this abstract: Thm. 1 with (a) constant residual sufficient, (b) if
+  |ln w_j - ln w_k| > 4 T eta c no label-independent residual exists and the corrected gap is bounded, (c) with
+  w = r and both arms started at logit pi_j, pairs more than T eta c apart in ln r are ranked by frequency in every
+  row after the correction; scope: uncapped models not covered. Prop. 2(iii) numbered (cells stored at 1.0 stay tied
+  within a label under any separable map). G1a paragraph with its registered sentence and CI. MULAN medians with the
+  exploratory flag and the Santander c=2 / Instacart counter-examples. Recipe (1) must drop "we trained no such arm"
+  (T5/T5b). The deployment value 0.780 enters Table 1's caption.
