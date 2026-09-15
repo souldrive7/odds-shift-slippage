@@ -1,0 +1,213 @@
+{
+  "map7_te": {
+    "S_iso": 0.783906957286478,
+    "S_raw": 0.11743218464489596,
+    "S_sepLR": 0.7844624657507175,
+    "S_stacker": 0.8047022555042028,
+    "N_iso": 0.8194641054549037,
+    "N_stacker": 0.8252568692334368
+  },
+  "contrasts": {
+    "C4_S_stacker_minus_S_sepLR": {
+      "point": 0.020239789753485452,
+      "se": 0.0006837321036838758,
+      "ci95": [
+        0.018884851133586254,
+        0.021533303282309096
+      ],
+      "ci90": [
+        0.019097454859092335,
+        0.02135445655868767
+      ],
+      "p_H0_le_delta": 0.0,
+      "p_H0_ge_minus_delta": 1.0,
+      "power_2delta": 1.0
+    },
+    "C1_S_stacker_minus_S_iso": {
+      "point": 0.02079529821772492,
+      "se": 0.0007101783906221603,
+      "ci95": [
+        0.019378027815201378,
+        0.022174461124718915
+      ],
+      "ci90": [
+        0.019593490964575997,
+        0.021934438347044897
+      ],
+      "p_H0_le_delta": 0.0,
+      "p_H0_ge_minus_delta": 1.0,
+      "power_2delta": 1.0
+    },
+    "C2_N_stacker_minus_S_stacker": {
+      "point": 0.020554613729233888,
+      "se": 0.0007257610545741708,
+      "ci95": [
+        0.019119546445402986,
+        0.021920567215414886
+      ],
+      "ci90": [
+        0.01934861048239269,
+        0.021734207741274512
+      ],
+      "p_H0_le_delta": 0.0,
+      "p_H0_ge_minus_delta": 1.0,
+      "power_2delta": 1.0
+    },
+    "C3_N_stacker_minus_N_iso": {
+      "point": 0.0057927637785330915,
+      "se": 0.0005112416432913072,
+      "ci95": [
+        0.004797506791017791,
+        0.006795661593655267
+      ],
+      "ci90": [
+        0.004954326406703058,
+        0.006613547454577055
+      ],
+      "p_H0_le_delta": 0.062,
+      "p_H0_ge_minus_delta": 1.0,
+      "power_2delta": 1.0
+    }
+  },
+  "fits": {
+    "S_sepLR": {
+      "C_star": 10.0,
+      "oof_logloss_by_C": {
+        "0.01": 126197.14900315019,
+        "0.1": 125178.77292401379,
+        "1.0": 125141.0379064401,
+        "10.0": 125139.50782534329
+      },
+      "labels_in_C_selection": 15,
+      "fallbacks": {
+        "prior": [
+          1,
+          9,
+          11
+        ],
+        "isotonic_few_positives": [
+          0,
+          3,
+          14,
+          17,
+          18,
+          23
+        ],
+        "isotonic_not_converged": []
+      }
+    },
+    "S_stacker": {
+      "C_star": 1.0,
+      "oof_logloss_by_C": {
+        "0.01": 122884.83852218841,
+        "0.1": 122462.00261319657,
+        "1.0": 122438.39569666183,
+        "10.0": 122441.20483189434
+      },
+      "labels_in_C_selection": 15,
+      "fallbacks": {
+        "prior": [
+          1,
+          9,
+          11
+        ],
+        "isotonic_few_positives": [
+          0,
+          3,
+          14,
+          17,
+          18,
+          23
+        ],
+        "isotonic_not_converged": []
+      }
+    },
+    "N_stacker": {
+      "C_star": 10.0,
+      "oof_logloss_by_C": {
+        "0.01": 118348.47361635411,
+        "0.1": 118384.11301235613,
+        "1.0": 118330.50250947896,
+        "10.0": 118313.50978558268
+      },
+      "labels_in_C_selection": 15,
+      "fallbacks": {
+        "prior": [
+          1,
+          9,
+          11
+        ],
+        "isotonic_few_positives": [
+          0,
+          3,
+          14,
+          17,
+          18,
+          23
+        ],
+        "isotonic_not_converged": []
+      }
+    }
+  },
+  "descriptive": {
+    "tied_cell_auc": {
+      "S_iso": {
+        "auc": 0.5,
+        "tied_positive_negative_pairs": 1491321483
+      },
+      "S_stacker": {
+        "auc": 0.7511228955453866,
+        "tied_positive_negative_pairs": 1491321483
+      }
+    },
+    "within_row_reordering": {
+      "saturated_within_row_pairs": 15775813,
+      "share_reordered_by_stacker": 0.3344093898678946
+    }
+  },
+  "decision": {
+    "C4_outcome": "supported",
+    "holm_F1": {
+      "G1a_C4": {
+        "p": 0.0,
+        "threshold": 0.025,
+        "rejected": true
+      },
+      "G3a": {
+        "p": 0.6245,
+        "threshold": 0.05,
+        "rejected": false
+      }
+    },
+    "sentence": "a row-dependent stacker adds [delta] [CI] MAP@7 over a separable model fitted the same way: part of the slippage is order stored across labels that only a non-separable map reaches.",
+    "F2_interpreted": true,
+    "C2_supported_N_ahead": true,
+    "resampling": "customer-cluster bootstrap"
+  },
+  "_meta": {
+    "generated_at": "2026-09-15T17:13:06.422976+00:00",
+    "dataset": "santander",
+    "k": 7,
+    "elapsed_sec": 137.3,
+    "prereg_commit": "aca0c9663bebaeb5f0932c190c0c338b9d17f6e3",
+    "prereg_dir_commit": "7b911d51bc58e78a14a6c8d240814a13755f5317",
+    "uncommitted_changes_at_run": false,
+    "calibration_rows": 761439,
+    "evaluation_rows_with_positives": 51403,
+    "C_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "folds": 5,
+    "seed": 42,
+    "B": 2000,
+    "delta": 0.005,
+    "inputs": {
+      "santander/weighted/predictions.npz": "2c627d3728d2634e9a0aac048d35e1eb3dcfa827075643f0f3dcea4b325c295c",
+      "santander/unweighted/predictions.npz": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f",
+      "customer_ids/customer_ids_te.npz": "e6ade7f4eadeaafda8a441723a1c03c9f1d7950eb3e7e677d2451fc75908c7e7"
+    }
+  }
+}

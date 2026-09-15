@@ -460,3 +460,23 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Descriptive only: the weighted model puts the 8 rarest labels in the top 7 far more often (tail recall@7 0.687
   against 0.101) and covers fewer labels (coverage@7 0.667 against 0.875); the five tie-rule permutations leave both
   contrasts unchanged.
+- 2026-09-16 RESULT G1a, SANTANDER (prereg/PREREG_v1.md section 3, F1; computed twice on AW, identical;
+  artifacts/results/canonical/santander_nonseparable_repair.json; prereg_commit aca0c96, prereg_dir_commit 7b911d5, no
+  uncommitted changes at run time; customer-cluster bootstrap with the T3 ids). C4 = S+stacker - S+sepLR = +0.0202
+  [0.0189, 0.0215]. Holm over F1: C4 rejected (p < 0.001 against 0.025), G3a not rejected (p = 0.62 against 0.05), so
+  C4 is supported and G3a stays indeterminate. Registered sentence: "a row-dependent stacker adds 0.020 [0.019, 0.022]
+  MAP@7 over a separable model fitted the same way: part of the slippage is order stored across labels that only a
+  non-separable map reaches." F2 (interpreted because C4 is supported): C1 = S+stacker - S+iso +0.0208 [0.0194,
+  0.0222]; C2 = N+stacker - S+stacker +0.0206 [0.0191, 0.0219], supported, registered sentence "given the same
+  stacker, LGBM-0 stays ahead by 0.021 [0.019, 0.022]; this loss is not recoverable by a per-label logistic stacker
+  with row context"; C3 = N+stacker - N+iso +0.0058 [0.0048, 0.0068], not beyond 0.005 (p = 0.062). MAP@7: S raw
+  0.1174, S+iso 0.7839, S+sepLR 0.7845, S+stacker 0.8047, N+iso 0.8195, N+stacker 0.8253. Descriptive: over 1.49e9
+  tied positive-negative pairs at p = 1.0 the separable arm's AUC is exactly 0.5 and the stacker's 0.751; the stacker
+  reorders 33.4% of the 15.8M saturated within-row pairs. Fits: C* = 1 (S stacker), 10 (S sepLR, N stacker); in every
+  family 3 labels without calibration positives use the prior and 6 labels with 1-19 positives use isotonic regression.
+- 2026-09-16 RESULT XGB-default (prereg/PREREG_v1.md section 2, descriptive; computed once;
+  artifacts/results/canonical/santander_xgb_default_summary.json): library defaults reg_lambda = 1, min_child_weight
+  = 1, xgboost 3.2.0. Weighted cells at 1.0: 18.54% (released settings 14.09%), unweighted 0; R_inv 0.069 [0.066,
+  0.071]; reading D, robust to library defaults, not borderline. MAP@7 (released settings in brackets): N raw 0.8222
+  (0.8079), S raw 0.0552 (0.1335), inversion 0.1078 (0.1728), per-label isotonic with prior fallback 0.7876 (0.7836);
+  odds-shift share 0.275; rho median 0.53; within-label AUC S 0.815, N 0.932; 13 of 24 labels at the b search bound.
