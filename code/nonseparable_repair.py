@@ -170,7 +170,7 @@ def fit_family(name: str, q: np.ndarray, y: np.ndarray, cal: np.ndarray, ev: np.
             out[:, j] = iso_full[ev, j]
             fallback["isotonic_few_positives"].append(j)
             return
-        Xc, mu, sd = Xcal_by_label[j]
+        Xc, mu, sd = Xcal_by_label[j] if j in Xcal_by_label else standardized(j)  # C came from the sample; every eligible label is fitted
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", ConvergenceWarning)
             m = LogisticRegression(C=c_star, max_iter=MAX_ITER).fit(Xc, y[cal, j].astype(np.int8))
