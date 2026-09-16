@@ -565,7 +565,7 @@ rounds & raw & pl-iso & raw & inversion & pl-iso & at $1.0$ (\%) \\
 
 \paragraph{Pre-registered checks.} The following results of the main text were registered as written analysis plans before they were computed; Table~\ref{tab:prereg} lists the plans and the order of the commits. Each paragraph gives the question, the registered rule and the outcome.
 
-\paragraph{T1: a prior-initialized Instacart MLP.} The unweighted Instacart MLP of Table~2 of the main text has a within-label AUC of $\nIMNauc$, below that of a constant score. Both arms were retrained with the output bias initialized at the logit of the training prevalence, at two learning rates, the rate chosen on the validation period. Rule: if the unweighted arm then beats popularity by $0.01$ with an AUC above $0.5$, it replaces the released pair. Outcome: the unweighted arm stays a per-label constant (raw $\nIMpriorNraw$, the popularity level; AUC $\nIMpriorNauc$), so the released pair stays and the main text reports that this fix fails too.
+\paragraph{T1: an Instacart MLP initialized at the prior.} The unweighted Instacart MLP of Table~2 of the main text has a within-label AUC of $\nIMNauc$, below that of a constant score. Both arms were retrained with the output bias initialized at the logit of the training prevalence, at two learning rates, the rate chosen on the validation period. Rule: if the unweighted arm then beats popularity by $0.01$ with an AUC above $0.5$, it replaces the released pair. Outcome: the unweighted arm stays a per-label constant (raw $\nIMpriorNraw$, the popularity level; AUC $\nIMpriorNauc$), so the released pair stays and the main text reports that this fix fails too.
 
 \paragraph{T2: the Instacart pair with margins stored.} The Instacart LightGBM pair was retrained on the machine that trained the released pair, with float32 margins stored; \nnISmarginIdentical{} of the two probability files are byte-identical to the released ones. The margins separate \nIStiedResolvedMarginPct\% of the cells tied at $1.0$, and ranking the weighted arm by margin gives $\nISmarginRawMargin$ against $\nISmarginRawProb$ on its probabilities. Rule: if the collapse survives the margin ranking, the Instacart share stays in the main text with a note that the tie order sets its depth; it does.
 
@@ -643,7 +643,7 @@ arm & $\mapseven$ \\
 
 {\renewcommand{\thetable}{S-P}%
 \begin{table*}[t]
-\caption{Register of the analysis plans, in commit order (development repository; times in UTC). SHA-256: the first 16 hexadecimal digits of the plan file as committed. Each plan's commit precedes the result commits it governs. Exploratory: seen or chosen after the results. Deviations and clarifications are listed in \texttt{prereg/deviations.md}.}
+\caption{Register of the analysis plans, in commit order (development repository; times in UTC). SHA-256: the first 16 hexadecimal digits of the plan file as committed. Each plan's commit precedes the result commits it governs. Exploratory: seen or chosen after the results. Deviations and clarifications are listed in \texttt{prereg/deviations.md} in that repository, which is released with it on de-anonymization.}
 \label{tab:prereg}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -651,12 +651,12 @@ arm & $\mapseven$ \\
 \toprule
 commit & time (UTC) & plan file & SHA-256 & content \\
 \midrule
-189925a & 2026-09-15 09:03 & docs/ecir\_plan.md & 5ab95785745efa5c & plan: T1--T7, questions and decision rules \\
+189925a & 2026-09-15 09:03 & docs/ecir\_plan.md & 5ab95785745efa5c & plan: T1--T7, questions and decision rules (T7 registered as optional; not run) \\
 cdb6844 & 2026-09-15 10:16 & docs/ecir\_plan.md & 4c54dfa58096f657 & amendment before any T1, T2 or T5 result: subnormal flush for T1, double computation, T2 on the second machine, T5b \\
 94eac34 & 2026-09-15 11:07 & -- & -- & results T4, T6 \\
 8bcb266 & 2026-09-15 14:11 & -- & -- & result T1 \\
 8edf50f & 2026-09-15 14:47 & -- & -- & result T5 \\
-aca0c96 & 2026-09-15 15:11 & prereg/PREREG\_v1.md & f4cc12e1091e9a97 & plan: G1a, G3a, XGB-default, P4 (with deviations.md 958c606fc62b46fa) \\
+aca0c96 & 2026-09-15 15:11 & prereg/PREREG\_v1.md & f4cc12e1091e9a97 & plan: G1a, G3a, XGB-default, P4 (with deviations.md 958c606fc62b46fa); P4 registered as descriptive and conditional on idle compute, not run \\
 de0a1bb & 2026-09-15 16:50 & prereg/deviations.md & 71032d3ff7f0c10f & clarifications C1--C8 (G3a, XGB-default) before the first governed run \\
 b25b5a5 & 2026-09-15 16:54 & -- & -- & results T2, T3 \\
 fffb5b7 & 2026-09-15 16:57 & -- & -- & result G3a \\

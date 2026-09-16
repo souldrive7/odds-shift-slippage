@@ -2470,6 +2470,8 @@
  "TailAlphaStar": "0",
  "TailRecallW": "0.69",
  "TailRecallN": "0.10",
+ "TailCoverW": "0.67",
+ "TailCoverN": "0.88",
  "XDSsatOne": "18.5",
  "XDNraw": "0.822",
  "XDSraw": "0.055",

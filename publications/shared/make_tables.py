@@ -2601,6 +2601,8 @@ try:
     _put_new("TailAlphaStar", f"{_g3['alpha_star']:g}")
     _put_new("TailRecallW", f"{_g3['descriptive']['W']['tail_recall_at_7']:.2f}")
     _put_new("TailRecallN", f"{_g3['descriptive']['N_iso']['tail_recall_at_7']:.2f}")
+    _put_new("TailCoverW", f"{_g3['descriptive']['W']['coverage_at_7']:.2f}")
+    _put_new("TailCoverN", f"{_g3['descriptive']['N_iso']['coverage_at_7']:.2f}")
 
     # XGB-default: library-default regularization (santander_xgb_default_summary.json)
     _xd = load("santander_xgb_default_summary.json")

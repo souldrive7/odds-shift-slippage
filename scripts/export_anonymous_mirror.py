@@ -60,6 +60,7 @@ ALLOW_FILES = {
     "data/instacart/SHA256SUMS_raw.txt",
     "data/instacart/results/eda.json",
     "docs/dead_label_survey.md",  # the implementation survey behind Supplement Table S7
+    "data/santander/customer_ids/customer_ids_te.npz.report.json",  # the T3 guard report (hashes and counts only)
     "scripts/build_primary_arrays.py",
     "scripts/check_result_provenance.py",
 }

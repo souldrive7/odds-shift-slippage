@@ -41,3 +41,5 @@ exercised only on synthetic arrays.
 | C14 | G1a | The Holm step over F1 uses the one-sided p-values of the registered directions: C4 (share of bootstrap draws <= +0.005) and G3a (p_H0_le_delta of santander_tail_utility.json); the Instacart G1a (F2) is not run before the cutoff unless time permits |
 | C15 | G1a | The within-row reordering share counts pairs of evaluation-row cells both stored at exactly 1.0 whose stacker order differs from the column-index order |
 | C16 | G1a | "equivalent" for C4 uses the 90% cluster-bootstrap interval inside (-0.005, 0.005); "supported" requires the Holm-adjusted rejection |
+| C17 | T7 | Registered as optional (docs/ecir_plan.md, 189925a). Not run before the cutoff: no result exists and none is cited |
+| C18 | P4 | Registered as descriptive and conditional on idle compute (prereg/PREREG_v1.md section 5). Not run before the cutoff: no result exists and none is cited |

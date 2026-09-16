@@ -60,7 +60,7 @@ for p in _points():
 
 plt.rcParams.update({"font.size": FS["base"], "axes.spines.top": False, "axes.spines.right": False,
                      "axes.linewidth": 0.6, "pdf.fonttype": 42})
-fig, ax = plt.subplots(figsize=(4.8, 2.0))
+fig, ax = plt.subplots(figsize=(4.8, 1.7))
 xs = [p["x"] for p in points]
 XMIN, XMAX = min(-0.05, min(xs) - 0.05), max(1.05, max(xs) + 0.05)
 ax.axhspan(YMIN, 0, color=GRAY, alpha=0.08, lw=0)
