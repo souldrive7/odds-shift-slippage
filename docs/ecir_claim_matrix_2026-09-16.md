@@ -1,7 +1,8 @@
 # ECIR 2027 — claim matrix (2026-09-16)
 
-State this matrix describes: commit `92cbfe8` on `ecir27`, CI green, body 12 pages with references on 13,
-supplement 18 pages, abstract 2,121 characters. Every number below was resolved from
+State this matrix describes: commit `a0b02fd` on `ecir27`, body 12 pages with references on 13,
+supplement 18 pages, abstract 2,121 characters. (Written at `92cbfe8`; §4 and §6 updated at `a0b02fd`, which added
+the two defensive sentences §4 had marked as missing.) Every number below was resolved from
 `artifacts/results/canonical/*.json` or from `publications/shared/figures/numbers.json`; none is typed from memory.
 Where a value is a macro in the paper, the macro name is given so the claim can be traced to its source file.
 
@@ -101,8 +102,8 @@ per-label base margin explicitly. The numerical check ships with the repository 
 
 | Attack | Does it land? | The answer that exists today |
 |---|---|---|
-| "The headline is an unclipped-Newton artefact at `w` up to 8.2 M, and your own cap dissolves it" | **Partly.** The uncapped pair carries the headline; the recommended configuration is much smaller | The cap sweep, the twin comparison and Recipe (2) are exactly this concession, made before the reviewer makes it. Currently stated in a subordinate clause on page 9 — **the one place worth strengthening** |
-| "On Instacart every rung is below a trivial repeat-purchase baseline (0.303 against 0.250 and 0.225), so RQ4 is moot there" | **Partly.** The fact is disclosed five times and defended zero times | The arms of each pair differ only in `w_j`, so the contrast measures the weight, not the standing of the learner. **Not yet written as a defence** |
+| "The headline is an unclipped-Newton artefact at `w` up to 8.2 M, and your own cap dissolves it" | **Partly.** The uncapped pair carries the headline; the recommended configuration is much smaller | The cap sweep, the twin comparison and Recipe (2) are exactly this concession, made before the reviewer makes it. **Answered at `a0b02fd`**: the Limitations now names the regime ("read on uncapped pairs") and prints the magnitudes the recommended configuration buys — the twin leads by +0.015 [+0.013, +0.016] and +0.036 [+0.035, +0.037] at the validation-selected cap — so the concession sits where a reviewer weighs the effect size |
+| "On Instacart every rung is below a trivial repeat-purchase baseline (0.303 against 0.250 and 0.225), so RQ4 is moot there" | **Partly.** The fact is disclosed five times and defended zero times | The arms of each pair differ only in `w_j`, so the contrast measures the weight, not the standing of the learner. Section 3 said this already; **answered in the Discussion at `a0b02fd`**, where the Limitations carries the one-clause form |
 | "The stacker is your remedy and it does not work" | No | It was never proposed as a remedy; it is the pre-registered test of Proposition 2. Its Instacart null is now reported |
 | "Your twin verdict depends on the calibrator" | No | Raw-vs-raw favours the twin in all 11 cells, intervals strictly above zero |
 | "Your MULAN split is post hoc" | Partly | Stated in the abstract and in §5 as "a split chosen after the results" |
@@ -134,6 +135,6 @@ per-label base margin explicitly. The numerical check ships with the repository 
 |---|---|---|
 | 09-24 | Experiment cutoff | Everything registered is now run except the Instacart tie-rule sensitivity (optional; C19 covers the Santander one) |
 | 09-26 | Numbers freeze | Nothing pending that adds a macro |
-| 10-02 | Final build, mirror export | Mirror exports clean today; two optional defensive sentences (§4 rows 1 and 2) can still be added |
+| 10-02 | Final build, mirror export | Mirror exports clean; the two defensive sentences are in as of `a0b02fd`, paid for inside their own paragraphs |
 | 10-03 | PDF upload | Submission copies and their SHA-256 are written by `make_ecir.sh` |
 | 12-07 | Notification; `ecir27` may be pushed public afterwards | — |
