@@ -77,7 +77,7 @@ if ECIR:
     plt.rcParams["pdf.fonttype"] = 42  # Type 42 (TrueType) instead of Type 3 in the submitted figures
 n_rows = len(datasets)
 fig, axes = plt.subplots(
-    1, len(learners), figsize=(4.75, 0.9 + 0.16 * n_rows) if ECIR else (7.4, 0.6 + 0.235 * n_rows), sharey=True, sharex=True
+    1, len(learners), figsize=(4.75, 0.8 + 0.145 * n_rows) if ECIR else (7.4, 0.6 + 0.235 * n_rows), sharey=True, sharex=True
 )
 axes = list(axes) if len(learners) > 1 else [axes]
 

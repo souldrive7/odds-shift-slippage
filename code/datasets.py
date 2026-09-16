@@ -66,8 +66,8 @@ def _gbdt_specs(tag: str = "lgbm", caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0
             ModelSpec("S_weighted_10r", "weighted_10r", "dose", None, "S with scale_pos_weight = 10 n_-/n_+"),
         ]
     if draws:
-        specs += [ModelSpec(f"S_weighted_sub{s}", f"weighted_sub{s}", "sub_S", None, f"S on a 90% train-row draw, seed {s}") for s in range(3)]
-        specs += [ModelSpec(f"N_unweighted_sub{s}", f"unweighted_sub{s}", "sub_N", None, f"N on a 90% train-row draw, seed {s}") for s in range(3)]
+        specs += [ModelSpec(f"S_weighted_sub{s}", f"weighted_sub{s}", "sub_S", None, f"S on a 90% train-row draw, seed {s}") for s in range(6)]
+        specs += [ModelSpec(f"N_unweighted_sub{s}", f"unweighted_sub{s}", "sub_N", None, f"N on a 90% train-row draw, seed {s}") for s in range(6)]
     return specs
 
 

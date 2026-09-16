@@ -51,7 +51,7 @@ table body, both written by one script (`publications/shared/make_tables.py`) fr
 The exceptions are few and named. Typed by hand in the `.tex` sources, and listed in `REPRODUCE.md`:
 design constants (split fractions, the CI level, hyper-parameter values) and the body rows of Supplement
 Table S7. Set by `make_tables.py` from
-code rather than from a result file: six macros, named under Verify below. `make_bundle.sh` refuses
+code rather than from a result file: seven macros, named under Verify below. `make_bundle.sh` refuses
 to pack the arXiv upload if the number gate fails (a plain `pdflatex` run does not call the gate).
 The sections below say, in order, what can and cannot be re-run here, how to check the paper's
 numbers in about a minute, what the paper claims, and where everything lives.
@@ -123,9 +123,9 @@ integer or a one-decimal number passes it, so those are not protected. It also s
 pulls in a generated table body (`\input{figures/...}` or `\input figures/...`), and it whitelists an
 explicit allow-list of design constants — split fractions, the CI level, hyper-parameter values, the
 Instacart row and column counts, and a few theory constants — listed at the top of the script.
-Six macros are written by
+Seven macros are written by
 `make_tables.py` from code rather than derived from `artifacts/results/canonical/`: `\nnLabels` (24 Santander products),
-`\nnSurveyImpl` (17 implementation rows of the dead-label survey in `docs/`), and the four instrument
+`\nnSurveyImpl` (17 implementation rows of the dead-label survey in `docs/`), `\nMulanSatThresholdPct` (the saturated-share threshold of Figure 2), and the four instrument
 constants `\nshiftSearchBound` and `\nshiftClipLogit` (the bisection bound and the logit clip of the
 shift estimator) and `\nsatMarginF` and `\nsatMarginD` (the raw margin that "exactly 1.0" means in
 single and in double precision, computed from the floating-point format itself). Everything else in

@@ -562,3 +562,29 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
     files, leaf_check and synthetic_check; the AW comparison reproduces EB's outcome file by file.
   - Reading: the arXiv v1 numbers reproduce from the released arrays on a second machine, so the ECIR submission
     rests on numbers that survive an independent recomputation.
+- 2026-09-16 MULAN AUDIT (23 read-only agents, report docs/audits/round14_mulan_2026-09-16.md; run after V0 so the
+  MULAN numbers were verified first). 47 findings filed, 15 tested against a refuter, 11 survived; mean lens score
+  3.8/5; no confirmed P0. Verdict: the MULAN evidence supports "the collapse is not an artefact of the two Kaggle
+  benchmarks and the same repair undoes it", and does not support breadth (5 of the 8 collapse cells are delicious,
+  2 Corel5k, 1 genbase/XGBoost), the null half (the four max r < 100 datasets were unnamed) or transfer of scale
+  (largest MULAN weight 3,149 against Santander's 8,248,932). Recommendation: keep Section 5, restructure in place.
+  Applied after re-deriving every load-bearing number myself: (1) Recipe (5) now says "a shared map chosen outright
+  is not" and Section 5 records that two of the rule's six failures, including the worst (0.134, genbase/XGBoost),
+  are cells where the rule itself selected the shared map (verified: choices over the 110 cells are per-label 45 /
+  raw 36 / shared 29); (2) the collapse concentration is printed from macros that existed but were never used
+  (delicious 5, Corel5k 2, genbase 1); (3) the modest set is named (emotions, flags, scene, yeast; K=L on the first
+  three) -- the audit's claim that none of them saturates was NOT reproduced (scene saturates 2.2% at w=r) and was
+  therefore not written; (4) the abstract's MULAN clause gains its group sizes and an explicit "a split chosen after
+  the results"; (5) the saturation-threshold macro is declared code-set in REPRODUCE.md, README.md and DATA.md
+  (it is hard-coded in make_tables.py, not read from mulan_dose_response.json); (6) the Corel16k reassurance is
+  stated against its threshold (worst learner keeps 53%); (7a) supplement S6 now states the five learner
+  configurations, the 30% calibration split with its 50-row floor, and the tie-break (per-label, then shared, then
+  raw); (8a) the what-if count is scoped to the default LightGBM. Offsetting cuts: Figure 3 and Figure 1 shrunk,
+  Table 1 lost its evidence column, and eight sentences were tightened; body back to 12 pages.
+- 2026-09-16 CODE FOR THE REMAINING REGISTERED WORK. code/nonseparable_repair.py gains the Instacart variant (F2 of
+  PREREG_v1 section 3): row context = rank-32 randomized PCA of the clipped logits fitted on calibration rows, C
+  chosen over 400 eligible labels, margin 0.0015, user bootstrap; the Santander path is unchanged and was
+  smoke-verified to reproduce santander_nonseparable_repair.json (only the new metadata fields differ).
+  P4 (section 5): train_matched_pair.py gains weighted/unweighted_sub{3,4,5}, datasets.py enumerates six draws, and
+  code/odds_share_draws.py writes a NEW file santander_odds_share_draws.json with the per-draw odds-shift share and
+  its range -- santander_seeds.json is frozen at v0.4.1 and is not recomputed. Both are for EB to run.

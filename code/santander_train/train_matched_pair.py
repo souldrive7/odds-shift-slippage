@@ -68,6 +68,13 @@ CONFIGS: dict[str, dict] = {
     "unweighted_sub0": _cfg(False, sub=0.9, sub_seed=0),
     "unweighted_sub1": _cfg(False, sub=0.9, sub_seed=1),
     "unweighted_sub2": _cfg(False, sub=0.9, sub_seed=2),
+    # P4 (prereg/PREREG_v1.md section 5): three further draws, same configuration, seeds 3-5
+    "weighted_sub3": _cfg(True, sub=0.9, sub_seed=3),
+    "weighted_sub4": _cfg(True, sub=0.9, sub_seed=4),
+    "weighted_sub5": _cfg(True, sub=0.9, sub_seed=5),
+    "unweighted_sub3": _cfg(False, sub=0.9, sub_seed=3),
+    "unweighted_sub4": _cfg(False, sub=0.9, sub_seed=4),
+    "unweighted_sub5": _cfg(False, sub=0.9, sub_seed=5),
     # Unweighted twins of the cap sweep (the control the paper's c=5 observation lacked): same
     # max_delta_step, no scale_pos_weight. Added 2026-09-12 after the pre-submission audit.
     "unweighted_mds0.3": _cfg(False, 0.3),

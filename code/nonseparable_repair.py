@@ -1,5 +1,5 @@
 """G1a of prereg/PREREG_v1.md section 3: does a row-dependent calibrator fitted on calibration rows recover order that
-separable maps cannot? (Santander; the Instacart version with a rank-32 PCA row context is not implemented.)
+separable maps cannot? (Santander, and the Instacart variant whose row context is a rank-32 randomized PCA of the row's clipped logits.)
 
 Per label j, an L2 logistic regression (the stacker) on
   (a) the own-label isotonic score logit, cross-fitted on the calibration rows (5 folds; the other rows take the logit
@@ -23,7 +23,8 @@ column-index order.
 
 Usage:
   python code/nonseparable_repair.py --arrays-dir <outputs_matched_pair> --customer-ids <customer_ids_te.npz> [--out-dir <dir>] [--n-jobs 8]
-Writes <out-dir>/santander_nonseparable_repair.json
+  python code/nonseparable_repair.py --dataset instacart --arrays-dir <outputs_matched_pair> --labels-bundle <labels_topN.npz> [--n-jobs 8]
+Writes <out-dir>/<dataset>_nonseparable_repair.json
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.isotonic import IsotonicRegression
+from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 
 HERE = Path(__file__).resolve().parent
@@ -53,7 +55,10 @@ CANON = HERE.parent / "artifacts" / "results" / "canonical"
 CLIP = math.log1p(-(2.0**-25)) - math.log(2.0**-25)
 CS = (0.01, 0.1, 1.0, 10.0)
 FOLDS, SEED, MIN_POS, MAX_ITER, ROW_CAP = 5, 42, 20, 1000, 1_000_000
-B_BOOT, DELTA, ALPHA = 2000, 0.005, 0.05
+B_BOOT, ALPHA = 2000, 0.05
+DELTA_BY_DATASET = {"santander": 0.005, "instacart": 0.0015}  # PREREG_v1 section 3 and its margin table
+PCA_RANK = 32          # Instacart row context: rank-32 randomized PCA of the clipped logits
+C_SEL_LABELS = 400     # Instacart: C is chosen over 400 labels with at least MIN_POS calibration positives
 
 
 def clipped_logit(p: np.ndarray) -> np.ndarray:
@@ -90,25 +95,38 @@ def crossfit_iso_feature(q: np.ndarray, y: np.ndarray, cal: np.ndarray, folds: n
     return feat
 
 
-def design(iso: np.ndarray, q: np.ndarray, j: int, rows: np.ndarray, stacker: bool, Z: np.ndarray, rowmax: np.ndarray, satshare: np.ndarray) -> np.ndarray:
+def design(iso: np.ndarray, q: np.ndarray, j: int, rows: np.ndarray, stacker: bool, ctx: np.ndarray, rowmax: np.ndarray, satshare: np.ndarray) -> np.ndarray:
     cols = [iso[rows, j], (q[rows, j] >= 1.0).astype(np.float64)]
     if stacker:
         cols += [rowmax[rows], satshare[rows]]
-        return np.column_stack(cols + [Z[rows]])
+        return np.column_stack(cols + [ctx[rows]])
     return np.column_stack(cols)
 
 
-def fit_family(name: str, q: np.ndarray, y: np.ndarray, cal: np.ndarray, ev: np.ndarray, folds: np.ndarray, pi: np.ndarray, iso: np.ndarray, iso_full: np.ndarray, stacker: bool, n_jobs: int) -> tuple[np.ndarray, dict]:
-    """Scores on the evaluation rows (n_ev, L) and a fit report for one model family."""
+def fit_family(name: str, q: np.ndarray, y: np.ndarray, cal: np.ndarray, ev: np.ndarray, folds: np.ndarray, pi: np.ndarray, iso: np.ndarray, iso_full: np.ndarray, stacker: bool, n_jobs: int, pca_rank: int | None = None, c_sel_labels: int | None = None) -> tuple[np.ndarray, dict]:
+    """Scores on the evaluation rows (n_ev, L) and a fit report for one model family.
+
+    ``pca_rank`` replaces the raw row context by that many randomized-PCA components fitted on the
+    calibration rows (Instacart); ``c_sel_labels`` samples that many eligible labels for the C search."""
     L = q.shape[1]
     Z = clipped_logit(q)
     rowmax, satshare = Z.max(1), (q >= 1.0).mean(1)
+    ctx = Z
+    pca_report = None
+    if pca_rank is not None:
+        pca = PCA(n_components=pca_rank, svd_solver="randomized", random_state=SEED).fit(Z[cal])
+        ctx = pca.transform(Z).astype(np.float64)
+        pca_report = {"rank": int(pca_rank), "explained_variance_ratio_sum": float(pca.explained_variance_ratio_.sum())}
+        _log(f"[{name}] PCA rank {pca_rank}: {pca_report['explained_variance_ratio_sum']:.3f} of the variance")
     pos = y[cal].sum(0)
-    sel = [j for j in range(L) if pos[j] >= MIN_POS]
+    eligible = [j for j in range(L) if pos[j] >= MIN_POS]
+    sel = eligible
+    if c_sel_labels is not None and len(eligible) > c_sel_labels:
+        sel = sorted(np.random.default_rng(SEED).choice(eligible, c_sel_labels, replace=False).tolist())
     Xcal_by_label = {}
 
     def standardized(j: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        Xc = design(iso, q, j, cal, stacker, Z, rowmax, satshare)
+        Xc = design(iso, q, j, cal, stacker, ctx, rowmax, satshare)
         mu, sd = Xc.mean(0), Xc.std(0)
         sd[sd == 0] = 1.0
         return (Xc - mu) / sd, mu, sd
@@ -160,12 +178,16 @@ def fit_family(name: str, q: np.ndarray, y: np.ndarray, cal: np.ndarray, ev: np.
             out[:, j] = iso_full[ev, j]
             fallback["isotonic_not_converged"].append(j)
             return
-        Xe = (design(iso, q, j, ev, stacker, Z, rowmax, satshare) - mu) / sd
+        Xe = (design(iso, q, j, ev, stacker, ctx, rowmax, satshare) - mu) / sd
         out[:, j] = m.predict_proba(Xe)[:, 1]
 
     with ThreadPoolExecutor(n_jobs) as ex:
         list(ex.map(final, range(L)))
-    return out, {"C_star": c_star, "oof_logloss_by_C": {str(k): v for k, v in per_c.items()}, "labels_in_C_selection": len(sel), "fallbacks": {k: sorted(v) for k, v in fallback.items()}}
+    rep = {"C_star": c_star, "oof_logloss_by_C": {str(k): v for k, v in per_c.items()}, "labels_in_C_selection": len(sel),
+           "labels_eligible": len(eligible), "fallbacks": {k: sorted(v) for k, v in fallback.items()}}
+    if pca_report is not None:
+        rep["row_context_pca"] = pca_report
+    return out, rep
 
 
 def cluster_boot(diffs: dict[str, np.ndarray], clusters: np.ndarray, rng: np.random.Generator) -> dict[str, np.ndarray]:
@@ -204,7 +226,9 @@ def tied_auc(score: np.ndarray, q: np.ndarray, y: np.ndarray) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dataset", choices=tuple(DELTA_BY_DATASET), default="santander")
     ap.add_argument("--arrays-dir", type=Path, required=True)
+    ap.add_argument("--labels-bundle", type=Path, default=None, help="Instacart: labels_topN.npz")
     ap.add_argument("--customer-ids", type=Path, default=None)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--n-jobs", type=int, default=8)
@@ -218,7 +242,12 @@ def main() -> None:
     prereg = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%H", "--", "prereg/PREREG_v1.md"], capture_output=True, text=True).stdout.strip()
     prereg_dir = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%H", "--", "prereg/"], capture_output=True, text=True).stdout.strip()
 
-    ds = get_dataset("santander", args.arrays_dir)
+    delta = DELTA_BY_DATASET[args.dataset]
+    pca_rank = PCA_RANK if args.dataset == "instacart" else None
+    c_sel = C_SEL_LABELS if args.dataset == "instacart" else None
+    ds = get_dataset(args.dataset, args.arrays_dir)
+    if args.labels_bundle is not None:
+        ds.labels_bundle = args.labels_bundle
     y = ds.y("te")
     cal, ev = cal_split(len(y))
     if len(cal) > ROW_CAP:
@@ -240,8 +269,8 @@ def main() -> None:
         arms[f"{tag}_iso"] = iso_full[ev]
         if tag == "S":
             arms["S_raw"] = q[ev]
-            arms["S_sepLR"], reports["S_sepLR"] = fit_family("S_sepLR", q, y, cal, ev, folds, pi, iso_cf, iso_full, False, args.n_jobs)
-        arms[f"{tag}_stacker"], reports[f"{tag}_stacker"] = fit_family(f"{tag}_stacker", q, y, cal, ev, folds, pi, iso_cf, iso_full, True, args.n_jobs)
+            arms["S_sepLR"], reports["S_sepLR"] = fit_family("S_sepLR", q, y, cal, ev, folds, pi, iso_cf, iso_full, False, args.n_jobs, None, c_sel)
+        arms[f"{tag}_stacker"], reports[f"{tag}_stacker"] = fit_family(f"{tag}_stacker", q, y, cal, ev, folds, pi, iso_cf, iso_full, True, args.n_jobs, pca_rank, c_sel)
         if tag == "S":
             qe = q[ev]
             tied = {"S_iso": tied_auc(arms["S_iso"], qe, yev), "S_stacker": tied_auc(arms["S_stacker"], qe, yev)}
@@ -268,7 +297,9 @@ def main() -> None:
         "C3_N_stacker_minus_N_iso": rows_ap["N_stacker"] - rows_ap["N_iso"],
     }
     clusters, resampling = None, "row bootstrap (no customer ids: exploratory)"
-    if args.customer_ids is not None and args.customer_ids.exists():
+    if args.dataset == "instacart":
+        resampling = "user bootstrap (one test row per user)"
+    elif args.customer_ids is not None and args.customer_ids.exists():
         with np.load(args.customer_ids) as z:
             clusters = z["te_ncodpers"][ev][keep]
         resampling = "customer-cluster bootstrap"
@@ -284,14 +315,15 @@ def main() -> None:
             "point": float(v.mean()), "se": se,
             "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
             "ci90": [float(np.percentile(d, 5)), float(np.percentile(d, 95))],
-            "p_H0_le_delta": float((d <= DELTA).mean()), "p_H0_ge_minus_delta": float((d >= -DELTA).mean()),
-            "power_2delta": float(0.5 * (1 + math.erf(((2 * DELTA / se) - 1.6448536269514722) / math.sqrt(2)))) if se > 0 else 1.0,
+            "p_H0_le_delta": float((d <= delta).mean()), "p_H0_ge_minus_delta": float((d >= -delta).mean()),
+            "power_2delta": float(0.5 * (1 + math.erf(((2 * delta / se) - 1.6448536269514722) / math.sqrt(2)))) if se > 0 else 1.0,
         }
 
     stats = {k: summary(k) for k in contrasts}
     p_c4 = stats["C4_S_stacker_minus_S_sepLR"]["p_H0_le_delta"]
     p_g3a = None
     try:
+        assert args.dataset == "santander", "Holm over F1 applies to the Santander contrast only" 
         p_g3a = json.loads((CANON / "santander_tail_utility.json").read_text(encoding="utf-8"))["primary"]["dPSP7"]["p_H0_le_delta"]
     except (FileNotFoundError, KeyError):
         pass
@@ -307,13 +339,13 @@ def main() -> None:
         holm = rejected
     c4 = stats["C4_S_stacker_minus_S_sepLR"]
     c4_supported = bool(holm.get("G1a_C4", {}).get("rejected", p_c4 < ALPHA))
-    c4_equivalent = c4["ci90"][0] > -DELTA and c4["ci90"][1] < DELTA
+    c4_equivalent = c4["ci90"][0] > -delta and c4["ci90"][1] < delta
     outcome = "supported" if c4_supported else ("equivalent" if c4_equivalent else "inconclusive")
     f2_open = outcome in ("supported", "equivalent")
     c2 = stats["C2_N_stacker_minus_S_stacker"]
     sentences = {
         "supported": "a row-dependent stacker adds [delta] [CI] MAP@7 over a separable model fitted the same way: part of the slippage is order stored across labels that only a non-separable map reaches.",
-        "equivalent": "no pre-registered row-dependent stacker improves on a matched separable model by more than 0.005 MAP@7.",
+        "equivalent": f"no pre-registered row-dependent stacker improves on a matched separable model by more than {delta} MAP@7.",
         "inconclusive": "the pre-registered comparison of a row-dependent stacker with a matched separable model is inconclusive.",
     }
     res = {
@@ -329,11 +361,13 @@ def main() -> None:
         },
         "_meta": {"generated_at": datetime.now(UTC).isoformat(), "dataset": ds.key, "k": K, "elapsed_sec": round(time.time() - t0, 1),
                   "prereg_commit": prereg, "prereg_dir_commit": prereg_dir, "uncommitted_changes_at_run": bool(dirty),
-                  "calibration_rows": int(len(cal)), "evaluation_rows_with_positives": int(keep.sum()), "C_grid": list(CS), "folds": FOLDS, "seed": SEED, "B": B_BOOT, "delta": DELTA,
-                  "inputs": {**{f"santander/{c}/predictions.npz": sha256(ds.npz(c)) for c in (ds.S.config, ds.N.config)}, **({f"customer_ids/{args.customer_ids.name}": sha256(args.customer_ids)} if args.customer_ids is not None and args.customer_ids.exists() else {})}},
+                  "calibration_rows": int(len(cal)), "evaluation_rows_with_positives": int(keep.sum()), "C_grid": list(CS), "folds": FOLDS, "seed": SEED, "B": B_BOOT, "delta": delta,
+                  "row_context": ("rank-%d randomized PCA of the clipped logits" % PCA_RANK) if pca_rank else "the clipped logits of the row",
+                  "inputs": {**{f"{ds.key}/{c}/predictions.npz": sha256(ds.npz(c)) for c in (ds.S.config, ds.N.config)}, **({f"customer_ids/{args.customer_ids.name}": sha256(args.customer_ids)} if args.customer_ids is not None and args.customer_ids.exists() else {})}},
     }
-    atomic_write_json(args.out_dir / "santander_nonseparable_repair.json", res)
-    _log(f"wrote {args.out_dir / 'santander_nonseparable_repair.json'}: C4 {outcome} (point {c4['point']:+.4f}), elapsed {time.time() - t0:.0f}s")
+    name = f"{args.dataset}_nonseparable_repair.json"
+    atomic_write_json(args.out_dir / name, res)
+    _log(f"wrote {args.out_dir / name}: C4 {outcome} (point {c4['point']:+.4f}), elapsed {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":

@@ -12,9 +12,9 @@ is here, and which parts need files that are not.
 Shipped:
 
 - `artifacts/results/canonical/*.json` — every *result* number in the paper and the supplement. `REPRODUCE.md` maps each
-  table, figure and claim to its result file and to the command that regenerates it. Six macros are
+  table, figure and claim to its result file and to the command that regenerates it. Seven macros are
   computed by `make_tables.py` from code rather than read from a result file (`\nnLabels`,
-  `\nnSurveyImpl`, `\nshiftSearchBound`, `\nshiftClipLogit`, and the `\nsatMarginF` / `\nsatMarginD`
+  `\nnSurveyImpl`, `\nshiftSearchBound`, `\nshiftClipLogit`, `\nMulanSatThresholdPct`, and the `\nsatMarginF` / `\nsatMarginD`
   of §4), and a short list of design constants — split fractions, the CI level, hyper-parameter
   values and the body rows of Supp. Table S7 — is typed
   by hand in the `.tex` sources; `README.md` and `REPRODUCE.md` enumerate both.
