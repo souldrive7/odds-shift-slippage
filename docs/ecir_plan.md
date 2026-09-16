@@ -542,3 +542,23 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   (plan files with the first 16 hex digits of their SHA-256, commit order, times in UTC so that no time zone is
   given). The supplement has 17 pages; all build checks pass. Still open for D-pkg: REPRODUCE.md rows for the new
   results, the mirror README wording, and a round-14 blind audit on the final build.
+- 2026-09-16 RESULT V0 (recomputation of the arXiv v1 results against commit 5ca000f, EB, finished 11:14 JST; EB
+  report transfer/eb_reports/eb_phase2b_2026-09-15.md, comparison files compare_summary.json and
+  compare_summary_C.json). 28 result files recomputed in three stages (Santander 10 parts 73 min; Instacart and
+  MULAN 15 parts 7 h 39 min; plus T5b). Outcome: 20 files IDENTICAL, 5 with differences, none of which changes a
+  number the paper prints.
+  - santander_capsweep.json: the twin blocks and retrain_check exist only in the committed file, because EB has no
+    unweighted_mds* arrays (prereg/deviations.md row 12; the twin blocks were verified on AW in V1). All common
+    numbers identical, input hashes 15/15.
+  - mulan_dose_response.json, mulan_tau_select.json, leaf_check.json, synthetic_check.json: 29 differences, of which
+    26 are elapsed_sec (EB is faster throughout) and one is the key /narrow_taus, which only the current code writes
+    (code/mulan_dose.py) and which make_tables.py reads from the wide-grid file only.
+  - The two differences that are results: enron, the mean number of distinct scores per label, in
+    mulan_dose_response (lgbm_default, w=10r: 498.22642 against 498.24528) and in leaf_check (lgbm, min_child=20,
+    w=100r: 462.7358 against 462.7170). Both print unchanged (498.2 and 463); the inputs are identical
+    (the MULAN fetch_provenance of all 33 files matches 5ca000f), so the cause is LightGBM's run-to-run
+    non-determinism on another machine. Every MAP, share, interval and saturation number is identical.
+  - Verified independently on AW with scripts/compare_results.py --rev 5ca000f for the Instacart files, the MULAN
+    files, leaf_check and synthetic_check; the AW comparison reproduces EB's outcome file by file.
+  - Reading: the arXiv v1 numbers reproduce from the released arrays on a second machine, so the ECIR submission
+    rests on numbers that survive an independent recomputation.
