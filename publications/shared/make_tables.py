@@ -2284,9 +2284,9 @@ except (FileNotFoundError, KeyError) as e:
 
 # ---- paired row-bootstrap intervals for the capped unweighted twins (code/twins_bootstrap.py; new files)
 def _ci_str(x):
-    def _z(v):
-        return 0.0 if abs(v) < 5e-4 else v
-    return f"{_z(x['point']):+.3f}~[{_z(x['ci95'][0]):+.3f},\\,{_z(x['ci95'][1]):+.3f}]"
+    # the sign is kept even when the value rounds to zero: "-0.000" says the point estimate favours the weighted arm
+    # (re-audit 2026-09-17; the earlier version printed "+0.000" for the Santander c=5 point, -0.00025)
+    return f"{x['point']:+.3f}~[{x['ci95'][0]:+.3f},\\,{x['ci95'][1]:+.3f}]"
 
 try:
     _rows = []
@@ -2707,6 +2707,75 @@ try:
     _put_new("TieSpreadCfour", f"{max(r['C4'] for r in _rpc) - min(r['C4'] for r in _rpc):.4f}")
     _put_new("TieRawMin", f3(min(r["S_raw_map7"] for r in _rpc)))
     _put_new("TieRawMax", f3(max(r["S_raw_map7"] for r in _rpc)))
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
+# ---- ECIR reconstruction (2026-09-17 re-audit): counts and ranges the rewritten text states; re-aggregations of
+# existing result files only, each checked against the macros it must agree with. Descriptive, not registered.
+try:
+    # capped weighted settings, and the ones with a same-cap unweighted twin
+    _capped = 0
+    for _dsk in ("santander", "santander_xgb", "instacart"):
+        _capped += sum(1 for _k, _m in load(f"{_dsk}_capsweep.json")["models"].items() if float(_m.get("cap") or 0) > 0)
+    _put_new("nCapWeighted", _capped)
+
+    # promised-shift share against the same-cap twin: above 1 means the trained arm lost less than promised
+    _shares = {}
+    for _dsk, _file in (("santander", "santander_capsweep.json"), ("santander_xgb", "santander_xgb_capsweep.json"),
+                        ("instacart", "instacart_capsweep_twins.json")):
+        for _m in load(_file)["models"].values():
+            if "unweighted_twin" in _m:
+                _shares[(_dsk, float(_m["cap"]))] = _m["unweighted_twin"]["odds_shift_share_te"]
+    assert len(_shares) == int(NUM["nTwinCompare"]), "twin settings disagree with nTwinCompare"
+    _sant = [v for (d, _), v in _shares.items() if d in ("santander", "santander_xgb")]
+    _inst = [v for (d, _), v in _shares.items() if d == "instacart"]
+    _put_new("nSantTwinSettings", len(_sant))
+    _put_new("nSantOverPromised", sum(int(v > 1) for v in _sant))
+    _put_new("nIcapTwinSettings", len(_inst))
+    _put_new("nIcapUnderPromised", sum(int(v < 1) for v in _inst))
+
+    # raw twin against raw weighted arm, and the calibrated weighted arm against the RAW twin (mismatched calibrator)
+    _raw_trail = _mis_ahead = 0
+    for _dsk in ("santander", "instacart", "santander_xgb"):
+        for _m in load(f"{_dsk}_capsweep_twins_bootstrap.json")["models"].values():
+            _d = _m["differences"]
+            _raw_trail += int(_d["twin_raw_minus_S_raw"]["ci95"][0] > 0)
+            _mis_ahead += int(_d["twin_raw_minus_S_per_label_iso_prior"]["ci95"][1] < 0)
+    _put_new("nTwinRawTrail", _raw_trail)
+    _put_new("nTwinMismatchWeightedAhead", _mis_ahead)
+    for _tag, _dsk in (("S", "santander"), ("XS", "santander_xgb")):
+        _put_new(f"{_tag}mdsFiveciTwinRawVsIso", _ci_str(
+            load(f"{_dsk}_capsweep_twins_bootstrap.json")["models"]["S_weighted_mds5"]["differences"]["twin_raw_minus_S_per_label_iso_prior"]))
+
+    # capped settings where subtracting ln w_j raised MAP@7 (twin-referenced inversion share above zero)
+    _t4r = load("twin_realized_shift.json")["points"]
+    assert len(_t4r) == int(NUM["nTwinPoints"])
+    _put_new("nInvHelped", sum(int(p["twin_referenced_inversion_share"] > 0) for p in _t4r))
+
+    # same-calibrator twin lead of the uncapped pairs over the three train-row draws
+    for _tag, _dsk in (("", "santander"), ("I", "instacart")):
+        _gaps = [d["N_per_label_iso_prior"]["map7_te"] - d["S_per_label_iso_prior"]["map7_te"] for d in load(f"{_dsk}_seeds.json")["draws"]]
+        assert len(_gaps) == int(NUM[f"{_tag}seedN"])
+        _put_new(f"{_tag}seedTwinGapMin", f"{min(_gaps):+.3f}")
+        _put_new(f"{_tag}seedTwinGapMax", f"{max(_gaps):+.3f}")
+
+    # the twin's lead at the validation-selected cap as a point value (the interval macros carry the CI)
+    _cs = load("cap_select_validation.json")["learners"]
+    _put_new("ScapSelTwinGapPoint", f"{_cs['santander']['twin']['twin_per_label_iso_prior_minus_arm_per_label_iso_prior']['point']:+.3f}")
+    _put_new("IScapSelTwinGapPoint", f"{_cs['instacart']['twin']['twin_per_label_iso_prior_minus_arm_per_label_iso_prior']['point']:+.3f}")
+    assert NUM["ScapSelTwinGap"].startswith(NUM["ScapSelTwinGapPoint"]) and NUM["IScapSelTwinGap"].startswith(NUM["IScapSelTwinGapPoint"])
+
+    # the label-free prevalence offset on the uncapped Santander model: labels whose bisection hit the search bound
+    _put_new("SlabelFreeAtBound", load("santander_capsweep.json")["models"]["S_lgbm_spw"]["b_prior"]["n_at_search_bound"])
+
+    # T1, Santander MLP initialized at the prior (registered "supplement only"; santander_mlp_prior_ladder.json)
+    _mp = load("santander_mlp_prior_ladder.json")
+    _put_new("MpriorSraw", f3(_mp["S_mlp_posweight"]["raw"]["map7_te"]))
+    _put_new("MpriorSplIsoPrior", f3(_mp["S_mlp_posweight"]["per_label_iso_prior"]["map7_te"]))
+    _put_new("MpriorNraw", f3(_mp["N_mlp_unweighted"]["raw"]["map7_te"]))
+    _put_new("MpriorNplIsoPrior", f3(_mp["N_mlp_unweighted"]["per_label_iso_prior"]["map7_te"]))
+
+    # G1a on Instacart (F2): the registered equivalence margin, for the registered outcome sentence
+    _put_new("ISstackerDelta", f"{load('instacart_nonseparable_repair.json')['_meta']['delta']:g}")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 # ---------------------------------------------------------------- emit macros

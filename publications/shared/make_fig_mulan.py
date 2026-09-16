@@ -130,33 +130,35 @@ for ax in axes:
 if ECIR:  # "1" of one panel and "0" of the next would read as "1 0": the "0" label only on the first panel
     for ax in axes[1:]:
         ax.xaxis.get_major_ticks()[0].label1.set_visible(False)
-fig.supxlabel("MAP@K on the standard test split,  $K=\\min(7,L)$", fontsize=FS["xlabel"], y=0.245 if ECIR else 0.135)
+# ECIR: the axis label sits between the tick labels and a two-row legend of one-line entries (the earlier
+# three-row legend with two-line entries overlapped the label; re-audit 2026-09-17)
+fig.supxlabel("MAP@K on the standard test split,  $K=\\min(7,L)$", fontsize=FS["xlabel"], y=0.2 if ECIR else 0.135)
 
 handles = [
-    plt.Line2D([], [], ls="", marker="s" if ECIR else "o", mfc=BLUE, mec=BLUE, ms=4.5 if ECIR else 5, label="unweighted ($w{=}1$), raw"),
-    plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=5, label="weighted ($w_j{=}n_-/n_+$), raw"),
+    plt.Line2D([], [], ls="", marker="s" if ECIR else "o", mfc=BLUE, mec=BLUE, ms=4.5 if ECIR else 5, label="unweighted, raw" if ECIR else "unweighted ($w{=}1$), raw"),
+    plt.Line2D([], [], ls="", marker="o", mfc=ORANGE, mec=ORANGE, ms=5, label="weighted, raw" if ECIR else "weighted ($w_j{=}n_-/n_+$), raw"),
     plt.Line2D(
         [], [], ls="", marker="o", mfc="white", mec=ORANGE, ms=5.5,
-        label="weighted $+$ per-label isotonic,\nprior fallback" if ECIR else "weighted $+$ per-label isotonic (prior fallback)",
+        label="+ per-label isotonic (prior)" if ECIR else "weighted $+$ per-label isotonic (prior fallback)",
     ),
-    plt.Line2D([], [], ls="" if ECIR else "-", color=GRAY, lw=1.0, marker="|", ms=7, mew=1.0 if ECIR else None, label="popularity baseline"),
+    plt.Line2D([], [], ls="" if ECIR else "-", color=GRAY, lw=1.0, marker="|", ms=7, mew=1.0 if ECIR else None, label="popularity" if ECIR else "popularity baseline"),
     plt.matplotlib.patches.Patch(
         facecolor=ORANGE, alpha=(0.18 if ECIR else 0.10), lw=0,
-        label=(f"collapse: weighted raw below\nhalf of unweighted ({n_collapse} cells)" if ECIR else f"collapse: weighted raw below half of unweighted ({n_collapse} cells)"),
+        label=(f"below half of unweighted ({n_collapse} cells)" if ECIR else f"collapse: weighted raw below half of unweighted ({n_collapse} cells)"),
     ),
 ]
 fig.legend(
     handles=handles,
     loc="lower center",
     bbox_to_anchor=(0.5, 0.0),
-    ncol=2 if ECIR else 3,
+    ncol=3,
     fontsize=FS["legend"],
     frameon=False,
     handletextpad=0.4,
-    columnspacing=1.4 if not ECIR else 1.0,
+    columnspacing=1.4 if not ECIR else 0.9,
 )
 if ECIR:
-    fig.subplots_adjust(left=0.2, right=0.99, top=0.89, bottom=0.37, wspace=0.16)
+    fig.subplots_adjust(left=0.2, right=0.99, top=0.89, bottom=0.33, wspace=0.16)
 else:
     fig.subplots_adjust(left=0.13, right=0.99, top=0.92, bottom=0.24, wspace=0.14)
 out = HERE / "figures" / ("fig3_mulan_collapse_ecir.pdf" if ECIR else "fig3_mulan_collapse.pdf")
