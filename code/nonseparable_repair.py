@@ -322,11 +322,11 @@ def main() -> None:
     stats = {k: summary(k) for k in contrasts}
     p_c4 = stats["C4_S_stacker_minus_S_sepLR"]["p_H0_le_delta"]
     p_g3a = None
-    try:
-        assert args.dataset == "santander", "Holm over F1 applies to the Santander contrast only" 
-        p_g3a = json.loads((CANON / "santander_tail_utility.json").read_text(encoding="utf-8"))["primary"]["dPSP7"]["p_H0_le_delta"]
-    except (FileNotFoundError, KeyError):
-        pass
+    if args.dataset == "santander":  # F1 = {G1a C4, G3a} is the Santander pair; other datasets are the F2 secondary
+        try:
+            p_g3a = json.loads((CANON / "santander_tail_utility.json").read_text(encoding="utf-8"))["primary"]["dPSP7"]["p_H0_le_delta"]
+        except (FileNotFoundError, KeyError):
+            pass
     holm = {}
     if p_g3a is not None:
         ordered = sorted([("G1a_C4", p_c4), ("G3a", p_g3a)], key=lambda t: t[1])
