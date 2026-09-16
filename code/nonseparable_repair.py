@@ -16,6 +16,10 @@ iterations, use the per-label isotonic score (prior fallback).
 Arms on the evaluation rows (70% of the test-split protocol): S raw, S+iso, S+stacker, S+sepLR, N+iso, N+stacker.
 Primary (F1): C4 = MAP@7(S+stacker) - MAP@7(S+sepLR), direction > 0, customer-cluster bootstrap (B = 2000, seed 42),
 margin delta = 0.005; Holm over F1 = {C4, G3a} with the G3a p-value read from santander_tail_utility.json.
+Tie-rule sensitivity of the primary contrast (registered in section 1, added 2026-09-16 as deviation C19):
+C4 is re-scored under five permutations of the label order. _row_ap breaks ties by column index, so permuting
+the columns permutes the tie rule; the separable comparator keeps the cells stored at 1.0 tied, which is what
+makes the check non-vacuous here. Same mechanism and the same five seeds as tail_utility.py uses for G3a.
 Secondary (F2, interpreted only when C4 is supported or equivalent): C1 = S+stacker - S+iso, C2 = N+stacker - S+stacker,
 C3 = N+stacker - N+iso. Descriptive: the AUC over tied cells (p = 1.0) of S+iso and S+stacker, with the number of
 tied positive-negative pairs, and the share of saturated within-row cell pairs whose stacker order differs from the
@@ -296,6 +300,18 @@ def main() -> None:
         "C2_N_stacker_minus_S_stacker": rows_ap["N_stacker"] - rows_ap["S_stacker"],
         "C3_N_stacker_minus_N_iso": rows_ap["N_stacker"] - rows_ap["N_iso"],
     }
+    tie_perm = []
+    for _sd in range(5):
+        _order = np.random.default_rng(_sd).permutation(yev.shape[1])
+        _yp = yev[:, _order]
+        _a = _row_ap(_yp, arms["S_stacker"][:, _order])
+        _b = _row_ap(_yp, arms["S_sepLR"][:, _order])
+        # S_raw is carried as a control: it is the arm with the most cells stored at 1.0, so if the permutation
+        # moves any score at all it moves this one. A run where S_raw is flat too would mean the check is inert.
+        _c = _row_ap(_yp, arms["S_raw"][:, _order])
+        tie_perm.append({"seed": _sd, "C4": float((_a - _b).mean()),
+                         "S_sepLR_map7": float(_b.mean()), "S_raw_map7": float(_c.mean())})
+        del _yp, _a, _b, _c
     clusters, resampling = None, "row bootstrap (no customer ids: exploratory)"
     if args.dataset == "instacart":
         resampling = "user bootstrap (one test row per user)"
@@ -353,6 +369,7 @@ def main() -> None:
         "contrasts": stats,
         "fits": reports,
         "descriptive": {"tied_cell_auc": tied, "within_row_reordering": reorder},
+        "tie_rule_sensitivity": {"contrast": "C4_S_stacker_minus_S_sepLR", "permutations": tie_perm},
         "decision": {
             "C4_outcome": outcome, "holm_F1": holm, "sentence": sentences[outcome],
             "F2_interpreted": f2_open,
