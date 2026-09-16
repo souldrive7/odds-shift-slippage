@@ -24,7 +24,8 @@ generated numbers and figures in `shared/`), the public package under
 | 5 | Release safety scan | `python scripts/check_release_safety.py --root . --verbose` | `[check_release_safety] OK: 0 matches ...` |
 | 6 | No arrays committed | `git ls-files \| grep -E '\.(npy\|npz)$'` | no output |
 | 7 | Manifest matches the tree | `python scripts/export_public_release.py` (regenerate), then `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output. Regenerate and commit the manifest **in the same commit as any content change**, or CI's `export_public_release.py --check` fails. The manifest hashes working-tree bytes, so a file that carries CRLF locally while `.gitattributes` normalises to LF passes here and fails on a Linux checkout |
-| 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 46 lines` |
+| 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 54 lines` |
+| 7c | **Mirror rewrite anchors still match** | `python scripts/export_anonymous_mirror.py --out <tmp>` | `[export_anonymous_mirror] OK: <dir>`. The `EXACT` rewrites in that script are *counted* anchors quoted verbatim from `README.md`, `DATA.md`, `REPRODUCE.md` and two shared scripts, and the exporter fails closed when a count is wrong. Any edit to a shipped document must update its anchor in the same commit — a "seven macros" edit to `README.md` once left the mirror unexportable |
 | 7b | arXiv macros frozen at v0.4.1 (ECIR branch) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
 | 8 | Fresh clone is the current export | clone, `sha256sum -c SHA256SUMS.txt`, then `diff` its manifest against the exported tree's | every line `OK`; `diff` silent |
 
@@ -202,11 +203,11 @@ Expected: no output from either (`grep` exits 1).
 
 **The check must cover `.npy` as well as `.npz`.** Most prediction arrays are `.npz`, but the
 all-product Instacart MLP predictions are `.npy` memmaps — `p_te_all.npy` and `p_va_all.npy` for
-each of the two arms, four of the 46 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
+each of the two arms, four of the 54 lines in `data/PRIMARY_ARRAYS.sha256` (`DATA.md` §3 lists the
 same four). A check written for `.npz` alone would have passed them straight into the repository. `.gitignore` covers both extensions; this step confirms it held.
 
 The arrays are deliberately not shipped. What ships is their SHA-256 in `data/PRIMARY_ARRAYS.sha256`
-and in the `_meta.inputs` block of every result file that consumed them, the 54 `run_meta.json` files
+and in the `_meta.inputs` block of every result file that consumed them, the 70 `run_meta.json` files
 of the matched-pair and MLP training runs (the two earlier-run array sources ship no `run_meta.json`
 — see `DATA.md` §3), and the training scripts that regenerate them from the public Kaggle data. See
 `DATA.md`.

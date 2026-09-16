@@ -190,6 +190,10 @@ seed (run) & raw & pl-iso & raw & inversion & pl-iso & at $1.0$ (\%) \\
 \end{tabular}
 \end{table}
 
+\paragraph{The shared initial score.} Theorem~1(c) of the main text assumes that both arms start at $\operatorname{logit}\hat\pi_j$. That is a property of the implementations rather than an assumption we impose. LightGBM's \texttt{BoostFromScore} averages the labels with instance weights only, and the positive-class weight enters the gradients alone, so it does not move the score the first tree starts from; our XGBoost runs set the same per-label base margin explicitly (\texttt{run\_meta.json} records it for every arm). The released repository carries the numerical check as \texttt{init\_score\_check} in \texttt{data/instacart/results/eda.json}: for the weighted and the unweighted arm alike, the raw score of a one-round model with no admissible split is $\operatorname{logit}\hat\pi_j$.
+
+\paragraph{Figure 3's collapse threshold.} A cell is shaded in Figure~3 of the main text when the weighted model keeps less than half of its unweighted $\mapk$; the half is a threshold chosen for the figure, and the count is not sensitive to it in a way that changes the reading. At $0.3$, $0.7$ and $0.9$ the number of such cells is \nnCollapseCellsAtPointThree, \nnCollapseCellsAtPointSeven{} and \nnCollapseCellsAtPointNine{} of \nnDoseCells.
+
 \paragraph{Corel16k.} The MULAN study of Section~S6 leaves out Corel16k (\ncorelXVIL{} labels, ten samples) for file size. Table~\ref{tab:corel16k} reports its first sample (\texttt{Corel16k001}, standard split, the \nnLearners{} learners, the four weights and the calibration protocol of Section~S6; \ncorelXVIWallMin{} minutes and \ncorelXVIRssGB{} GB of memory in one process) as a check that the larger of the two datasets cut for size (tmc2007 is the other) hides no other regime. At the recommended weight $w{=}r$ every learner keeps at least \ncorelXVIWorstKeptShare\% of its unweighted $\mapk$, so no cell crosses the collapse line of Figure~3 of the main text, and per-label isotonic regression with the prior fallback returns \nnCorelXVIRepairWithin{} of the \nnLearners{} weighted models to within $0.01$ of, or above, the unweighted raw score, while the shared map does not ($\ncorelXVIPlIsoPriorWrStrong$ against $\ncorelXVIPooledWrStrong$ for the regularized LightGBM; popularity scores $\ncorelXVIPopMAP$). At $w{=}10r$, as on the other datasets at that dose (Section~S6), the weight bites harder: the worst learner keeps \ncorelXVIWorstKeptShareTen\% (\nnCorelXVICollapseWten{} cell below half, XGBoost) and the repair is within $0.01$ of the unweighted raw score for \nnCorelXVIRepairWithinTen{} of the \nnLearners{} learners.
 
 \begin{table}[H]
@@ -304,7 +308,7 @@ arm & $\mapseven$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{G3a: tail utility.} Question: does the per-label training weight buy tail utility that reranking the calibrated unweighted model at inference does not? The unweighted model after per-label isotonic regression is reranked by $\operatorname{logit}p+\alpha\ln w_j$, with $\alpha$ chosen on the calibration rows to maximize propensity-scored precision (PSP@7, Jain et al.\ propensities) subject to a precision@7 margin fixed in the plan, and compared with the calibrated weighted model on the evaluation rows. The selected $\alpha$ is \nTailAlphaStar, so the comparison is with the calibrated unweighted model itself: it leads on precision@7 by $\nTailDprecCi$ and on PSP@7 by $\nTailDpspCi$, not shown beyond the registered $\nTailDpspMargin$ margin, so the outcome is indeterminate. Descriptively, the calibrated weighted model recalls the eight rarest labels more often (\nTailRecallW{} against \nTailRecallN).
+\paragraph{G3a: tail utility.} Question: does the per-label training weight buy tail utility that reranking the calibrated unweighted model at inference does not? The unweighted model after per-label isotonic regression is reranked by $\operatorname{logit}p+\alpha\ln w_j$, with $\alpha$ chosen on the calibration rows to maximize propensity-scored precision (PSP@7, Jain et al.\ propensities) subject to a precision@7 margin fixed in the plan, and compared with the calibrated weighted model on the evaluation rows. The selected $\alpha$ is \nTailAlphaStar, so the comparison is with the calibrated unweighted model itself: it leads on precision@7 by $\nTailDprecCi$ and on PSP@7 by $\nTailDpspCi$, not shown beyond the registered $\nTailDpspMargin$ margin, so the outcome is indeterminate. Descriptively, the calibrated weighted model recalls the eight rarest labels more often (\nTailRecallW{} against \nTailRecallN) and covers less of the catalogue: coverage@7, the share of labels that appear in at least one row's top 7, is \nTailCoverW{} for it against \nTailCoverN{} for the calibrated unweighted model.
 
 \paragraph{XGB-default.} The Santander XGBoost pair was retrained with the library's default regularization (an $\ell_2$ leaf penalty of $1$ and a minimum child weight of $1$) instead of none; descriptive, no rule. It still saturates and collapses, and the per-label repair holds (Table~\ref{tab:xgb_default}).
 
@@ -321,6 +325,8 @@ arm & $\mapseven$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{P4: the odds-shift share across training draws.} Registered as descriptive (plan section 5) and computed after the results above. The matched pair was retrained on \nnOddsShareDraws{} independent subsamples of the training rows, and the share of the top-$K$ loss that the promised shift explains was recomputed on each: it lies between \nOddsShareDrawMin\% and \nOddsShareDrawMax\% (mean \nOddsShareDrawMean\%, standard deviation \nOddsShareDrawSd), so the share reported for the headline pair is not an artefact of one training draw. The first three draws are the ones the Limitations paragraph of the main text reports, and recomputing them from the stored predictions returns their published values unchanged.
 
 {\renewcommand{\thetable}{S-P}%
 \begin{table*}[t]
@@ -345,6 +351,8 @@ fffb5b7 & 2026-09-15 16:57 & -- & -- & result G3a \\
 cc599cb & 2026-09-15 17:17 & -- & -- & results G1a, XGB-default \\
 e30f5cf & 2026-09-15 18:42 & -- & -- & result T5b (a 20-label smoke test was seen before the full run) \\
 554e68c & 2026-09-15 22:03 & -- & -- & exploratory: the MULAN saturation split; the uncapped rows of Table~\ref{tab:twin_shift} \\
+9038719 & 2026-09-16 03:41 & prereg/deviations.md & a997c4e42ed38b3e & clarifications C17--C18: T7 and P4 recorded as registered but not yet run \\
+73532b2 & 2026-09-16 05:07 & docs/ecir\_plan.md & 7ee38509b56a0e53 & plan entry for the two registered runs still open (the Instacart stacker and P4) and the code that runs them \\
 \bottomrule
 \end{tabular}
 \end{table*}}

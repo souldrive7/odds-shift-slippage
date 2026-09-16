@@ -2476,5 +2476,10 @@
  "XDNraw": "0.822",
  "XDSraw": "0.055",
  "XDSplIsoPrior": "0.788",
- "XDinvShare": "7"
+ "XDinvShare": "7",
+ "nOddsShareDraws": 6,
+ "OddsShareDrawMin": "18",
+ "OddsShareDrawMax": "23",
+ "OddsShareDrawMean": "21",
+ "OddsShareDrawSd": "2.0"
 }

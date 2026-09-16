@@ -1,0 +1,80 @@
+{
+  "draws": [
+    {
+      "draw": 0,
+      "n_train": 7424755,
+      "N_raw": 0.8068168237338249,
+      "S_raw": 0.031385433303420925,
+      "whatif": 0.6705425301580823,
+      "odds_shift_share": 0.17573997552524076
+    },
+    {
+      "draw": 1,
+      "n_train": 7424681,
+      "N_raw": 0.8052453811240804,
+      "S_raw": 0.11965395173195024,
+      "whatif": 0.6564696610394617,
+      "odds_shift_share": 0.21700347131895825
+    },
+    {
+      "draw": 2,
+      "n_train": 7422492,
+      "N_raw": 0.8096166832426782,
+      "S_raw": 0.12447671205362201,
+      "whatif": 0.6620993021877095,
+      "odds_shift_share": 0.21530984508020046
+    },
+    {
+      "draw": 3,
+      "n_train": 7425107,
+      "N_raw": 0.8037362216628494,
+      "S_raw": 0.13160716688426055,
+      "whatif": 0.6611668335066525,
+      "odds_shift_share": 0.21211609160857028
+    },
+    {
+      "draw": 4,
+      "n_train": 7424229,
+      "N_raw": 0.8040151154867463,
+      "S_raw": 0.07499694126692562,
+      "whatif": 0.6654076451588867,
+      "odds_shift_share": 0.19012896417321043
+    },
+    {
+      "draw": 5,
+      "n_train": 7424984,
+      "N_raw": 0.7990168135830426,
+      "S_raw": 0.16615858653595914,
+      "whatif": 0.654053678200763,
+      "odds_shift_share": 0.22906099531750987
+    }
+  ],
+  "odds_shift_share": {
+    "n_draws": 6,
+    "min": 0.17573997552524076,
+    "max": 0.22906099531750987,
+    "mean": 0.20655989050394832,
+    "sd": 0.019711132251866725
+  },
+  "_meta": {
+    "generated_at": "2026-09-16T06:03:39.167770+00:00",
+    "dataset": "santander",
+    "k": 7,
+    "elapsed_sec": 17.9,
+    "inputs": {
+      "santander/weighted_sub0/predictions.npz": "514cef38472b9d454f0eeb2c8f7f7f21cbf3e8184605abea0a63914adb3fe7d7",
+      "santander/unweighted_sub0/predictions.npz": "16bd3e5fc9be3d3e60263ebcd98078244071732ba15e35d12bb2532b5416e376",
+      "santander/weighted_sub1/predictions.npz": "742168ac2d9c3f9051cbf9d821d1981964f197cfbf8551603640d74111d05409",
+      "santander/unweighted_sub1/predictions.npz": "2a21931266f8a9b5a9ede1315b9bafeea3d9dc8837f2699122c0f8ff81a9680d",
+      "santander/weighted_sub2/predictions.npz": "26370492c7a1438a6144d294b23d356d496493bc259bb78c72ff712d0d43f241",
+      "santander/unweighted_sub2/predictions.npz": "7c158bd4c34adf693e0b3e8643feda691f8fb6ede3d32180b04a7d1633b44e6b",
+      "santander/weighted_sub3/predictions.npz": "838fc2124a53ed23f002b222f43b7957551fa43bdd78eb360aee4d624310c4ba",
+      "santander/unweighted_sub3/predictions.npz": "b6a80dcd574a4fe7a9ae10a0c02050063f6f41b3e3fe190402d5c29d664c2568",
+      "santander/weighted_sub4/predictions.npz": "ea9cb4fcd63892ede491ba4fbf75bcd61e0662f2d8d863f68aeeff91ef9ce068",
+      "santander/unweighted_sub4/predictions.npz": "8f198ddd0fde5ae1f70894369e3604c2954e91c593950f763d0c0677c1b1ce19",
+      "santander/weighted_sub5/predictions.npz": "f1b53bbbaaef7c90a6c7a7da11c7ea5ca2e8e3a4d16a8eb0e67c8992d57c8c7c",
+      "santander/unweighted_sub5/predictions.npz": "a6a9b7876a18451d10bebc7178eb7e7659142ef63e6bccbde2e09d4307600ce8"
+    },
+    "definition": "share = (N_raw - whatif)/(N_raw - S_raw) per draw, MAP@7 on all test rows; registered in prereg/PREREG_v1.md section 5 (P4), descriptive"
+  }
+}

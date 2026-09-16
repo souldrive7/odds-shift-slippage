@@ -42,4 +42,4 @@ exercised only on synthetic arrays.
 | C15 | G1a | The within-row reordering share counts pairs of evaluation-row cells both stored at exactly 1.0 whose stacker order differs from the column-index order |
 | C16 | G1a | "equivalent" for C4 uses the 90% cluster-bootstrap interval inside (-0.005, 0.005); "supported" requires the Holm-adjusted rejection |
 | C17 | T7 | Registered as optional (docs/ecir_plan.md, 189925a). Not run before the cutoff: no result exists and none is cited |
-| C18 | P4 | Registered as descriptive and conditional on idle compute (prereg/PREREG_v1.md section 5). Not run before the cutoff: no result exists and none is cited |
+| C18 | P4 | Registered as descriptive and conditional on idle compute (prereg/PREREG_v1.md section 5). Run on the second machine on 2026-09-16, after the cap-sweep and MULAN results were known: six train-row draws, of which draws 0-2 are the three draws of santander_seeds.json and reproduce its shares exactly. The result is artifacts/results/canonical/santander_odds_share_draws.json (santander_seeds.json is frozen at v0.4.1 and was not recomputed); it is cited in Supp. S8 |

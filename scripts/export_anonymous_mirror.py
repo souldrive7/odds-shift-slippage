@@ -55,6 +55,7 @@ ALLOW_FILES = {
     "publications/shared/make_fig1.py",
     "publications/shared/make_fig_regime.py",
     "publications/shared/make_fig_mulan.py",
+    "publications/shared/make_fig_regime_twin.py",
     "publications/shared/make_fig2.py",
     "data/PRIMARY_ARRAYS.sha256",
     "data/instacart/SHA256SUMS_raw.txt",
@@ -126,9 +127,9 @@ EXACT: list[tuple[str, str, str, int]] = [
     ),
     (
         "README.md",
-        "code rather than from a result file: six macros, named under Verify below. `make_bundle.sh` refuses\n"
+        "code rather than from a result file: seven macros, named under Verify below. `make_bundle.sh` refuses\n"
         "to pack the arXiv upload if the number gate fails (a plain `pdflatex` run does not call the gate).\n",
-        "code rather than from a result file: six macros, named under Verify below. `publications/shared/verify_numbers.py`\n"
+        "code rather than from a result file: seven macros, named under Verify below. `publications/shared/verify_numbers.py`\n"
         "is the gate: it regenerates the macro file and every table body and fails if the macro file differs.\n",
         1,
     ),
@@ -234,12 +235,12 @@ EXACT: list[tuple[str, str, str, int]] = [
         "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
         "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
-        "version); sections S1–S9, Tables S1–S32, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "version); sections S1–S9, Tables S1–S36 and Table S-P, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
         "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
         "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
-        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S32, Fig. S1 (S8 holds\n"
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S36 and Table S-P, Fig. S1 (S8 holds\n"
         "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and\n"
         "Corel16k results; S9 the proofs).\n",
         1,
@@ -258,10 +259,11 @@ EXACT: list[tuple[str, str, str, int]] = [
     ),
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
     ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
-    ("DATA.md", "(34 lines at the arXiv release; the XGBoost ladder adds ten and the tuned Instacart pair two)", "(34 lines before the XGBoost ladder added ten and the tuned pair two)", 1),
+    ("DATA.md", "(34 lines at the arXiv release)", "(34 lines in the first release)", 1),
     ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1),
     ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
     ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),
+    ("publications/shared/make_fig_regime_twin.py", "The arXiv figure (make_fig_regime.py) is untouched.", "The wide figure (make_fig_regime.py) is untouched.", 1),
     ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1),
     ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1),
     ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1),

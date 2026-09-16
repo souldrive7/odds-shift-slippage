@@ -588,3 +588,46 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   P4 (section 5): train_matched_pair.py gains weighted/unweighted_sub{3,4,5}, datasets.py enumerates six draws, and
   code/odds_share_draws.py writes a NEW file santander_odds_share_draws.json with the per-draw odds-shift share and
   its range -- santander_seeds.json is frozen at v0.4.1 and is not recomputed. Both are for EB to run.
+- 2026-09-16 ROUND 15 (32 read-only agents, MULAN in scope, against the build at 73532b2/d2608b9) AND ITS APPLICATION.
+  Mean lens score 3.72 (round 14: 3.50); 38 findings filed, 18 tested against the sources, 5 survived. Three were
+  ranked P0 and I re-verified each myself before touching a file: (1) scripts/export_anonymous_mirror.py anchored on
+  the pre-fix README sentence "six macros", so the counted EXACT rewrite found 0 occurrences and the exporter failed
+  closed -- the anonymous review mirror could not be produced at all; both the `old` AND the `new` string said "six",
+  so both were corrected (the agent's proposed fix left `new` stale, which would have shipped the wrong count in the
+  mirror). (2) A 36.74pt overfull line on page 8 (main.log, lines 182--183), created by this morning's own MULAN trim:
+  73532b2 shortened "Re-training the weighted configuration with" to "Re-training with", which removed the only break
+  point before the unbreakable run \texttt{max\_delta\_step}$=c\in\{...\}$; a space between the name and the formula
+  restores it. (3) The Conclusion said the promised shift explained "all of it or more" for the MLP pairs, which is
+  false for the Santander MLP (ModdsShare = 98 with MsatShare = 2 unexplained); it now reads "nearly all of it or
+  more". The same finding also claimed "was never ahead" is falsified by the Instacart MLP pair -- REFUTED on
+  recomputation: the clause is scoped by its own subject ("Against same-cap unweighted twins"), the MLP pairs are not
+  twin comparisons, and nTwinWeightedLead = 0 over the 11 that are. The scope is now stated explicitly anyway.
+  Also applied: the initialization hypothesis of Theorem 1(c) is no longer a bare assertion (LightGBM averages the
+  labels without the weight; XGBoost sets the same per-label base margin; the numerical check is
+  data/instacart/results/eda.json /timing_benchmark/init_score_check, which ships in the mirror); the regularization
+  clause at main.tex:203 is re-scoped to "on most datasets" -- I recomputed all 11 lgbm_strong w=r cells and the
+  what-if over-predicts the loss on 8 but UNDER-predicts on delicious (0.2456 predicted against 0.3449), bibtex and
+  birds, and 73532b2 had deleted the "(enron, strongly regularized)" scope that made the old sentence true; the twin
+  verdict names MAP@7 at the two sites round 14 missed; the Introduction no longer promises evidence pointers that
+  the removed Table 1 column used to carry; Figure 3's caption says "Shaded cells" (make_fig_mulan.py shades one
+  (dataset, learner) cell per panel with axhspan, and 73532b2 had removed the words "are the ... cells"); the common-
+  weight saturation shares print at one precision; four stale counts in DATA.md and REPRODUCE.md are corrected from
+  measurement (70 run_meta files, 54 ledger lines, twelve ladder files, 21 of 70 carrying label_set); the mirror now
+  ships publications/shared/make_fig_regime_twin.py, which REPRODUCE.md tells reviewers to run; and
+  RELEASE_CHECKLIST.md gains step 7c, the counted-anchor check that would have caught the exporter break in the
+  commit that caused it.
+- 2026-09-16 RESULT P4 (prereg/PREREG_v1.md section 5, descriptive; run on the second machine, chain log
+  _p4_g_chain.log). Six train-row draws: training 1,578 s at --n-jobs 8, aggregation 20 s. The share of the top-K
+  loss that the promised shift explains is 18% to 23% over the six draws (mean 21%, sd 2.0), so the headline share is
+  not an artefact of one training draw. Draws 0-2 are the three draws of the frozen santander_seeds.json and
+  reproduce its shares to the last digit (0.17573997552524076 / 0.21700347131895825 / 0.21530984508020046), and the
+  six pinned input hashes of sub0-2 match the canonical pins exactly, so check_result_provenance.py stays consistent.
+  deviations.md C18 is rewritten from "not run" to the result; Supp. S8 gains a paragraph.
+- 2026-09-16 VERIFICATION (c): G1a and G3a recomputed on the second machine at d2608b9 (HEAD recorded before and
+  after the run). santander_tail_utility.json is byte-identical to the canonical file. santander_nonseparable_repair
+  .json differs in 16 leaves only: 12 out-of-fold log-losses at up to 4.16e-08 (summation order across machines) and
+  the four fields only the current code writes (row_context, three labels_eligible). decision.holm_F1, C4
+  (+0.020240, 95% [0.018885, 0.021533], p = 0.0, supported) and every selected C agree exactly.
+- 2026-09-16 PENDING: Table S-P still has no row for the commit that carries this entry (the register lists a plan
+  file by its hash AS COMMITTED, so the row can only be written afterwards). Add rows for this commit's
+  prereg/deviations.md and docs/ecir_plan.md in the next commit, together with the Instacart stacker result.
