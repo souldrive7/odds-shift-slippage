@@ -2481,5 +2481,9 @@
  "OddsShareDrawMin": "18",
  "OddsShareDrawMax": "23",
  "OddsShareDrawMean": "21",
- "OddsShareDrawSd": "2.0"
+ "OddsShareDrawSd": "2.0",
+ "nTiePerms": 5,
+ "PowerCfour": "1.00",
+ "PowerDpsp": "1.00",
+ "TieSpreadDpsp": "0.0000"
 }

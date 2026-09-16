@@ -259,7 +259,7 @@ EXACT: list[tuple[str, str, str, int]] = [
     ),
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
     ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
-    ("DATA.md", "(34 lines at the arXiv release)", "(34 lines in the first release)", 1),
+    ("DATA.md", "(34 lines at the arXiv release)", "(34 lines before the later ladders were added)", 1),
     ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1),
     ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
     ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),

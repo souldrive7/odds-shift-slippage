@@ -628,6 +628,16 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   .json differs in 16 leaves only: 12 out-of-fold log-losses at up to 4.16e-08 (summation order across machines) and
   the four fields only the current code writes (row_context, three labels_eligible). decision.holm_F1, C4
   (+0.020240, 95% [0.018885, 0.021533], p = 0.0, supported) and every selected C agree exactly.
-- 2026-09-16 PENDING: Table S-P still has no row for the commit that carries this entry (the register lists a plan
-  file by its hash AS COMMITTED, so the row can only be written afterwards). Add rows for this commit's
-  prereg/deviations.md and docs/ecir_plan.md in the next commit, together with the Instacart stacker result.
+- 2026-09-16 REGISTER LAG (standing note): Table S-P lists a plan file by its SHA-256 AS COMMITTED, so a commit's own
+  row can only be written in a later commit. Rows for a02a7a3 (prereg/deviations.md c2d2c1c4..., docs/ecir_plan.md
+  ba7344d9...) are added in the commit after it. Take the hash from `git show <commit>:<path> | sha256sum`, never
+  from a PowerShell redirection, which rewrites the bytes. PENDING: the commit that adds deviation C19 still needs
+  its own row; add it with the Instacart stacker result.
+- 2026-09-16 REGISTERED REPORTING (PREREG_v1 section 1). The plan fixes, per primary contrast, a five-permutation
+  tie-rule sensitivity and the achieved power at twice the margin; neither appeared in either PDF. Both now print in
+  Supp. S8 from the existing result files: power is 1.00 for C4 and for dPSP@7, and the five permutations of the G3a
+  contrast return the same dP@7 and dPSP@7 (spread exactly zero). The five-permutation sensitivity of the G1a C4
+  contrast was never computed and is recorded as deviation C19 rather than run now that the result is known -- it is
+  not vacuous there, because the separable comparator keeps the cells stored at 1.0 tied. Running it before the
+  09-24 cutoff remains possible: it is a re-score of stored predictions under five tie orders, minutes of CPU, but it
+  would rewrite santander_nonseparable_repair.json and so needs its own commit-then-run cycle.
