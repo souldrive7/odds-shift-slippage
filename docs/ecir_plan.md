@@ -662,3 +662,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   CRLF hashes and `--check` failed on the Linux runner with "SHA256SUMS.txt is stale" while passing on this machine.
   RELEASE_CHECKLIST step 7 names exactly this trap. Fix: rewrite the six files to LF, regenerate the manifest, and
   from now on run `git ls-files --eol | grep w/crlf` before regenerating it after importing any file from Drive.
+- 2026-09-16 TIE-RULE SENSITIVITY ON THE INSTACART F2 CONTRAST (optional; the plan fixes the check for primary
+  contrasts and this one is secondary). Second machine at f2954be, 5,376 s. Two results. First, the run reproduced
+  the earlier Instacart result with ZERO differing leaves outside the metadata and the new field, so the F2 outcome
+  (C4 = -0.000611, equivalent) is deterministic on that machine across two commits. Second, the contrast is identical
+  under all five permutations of the label order (spread 0.000000) and so is the separable comparator's MAP@7
+  (0.226420 every time), while the control -- the collapsed weighted raw arm -- ranges over 0.000732 to 0.001243,
+  a factor of 1.7 on its own scale. Both datasets therefore give the same reading: the tie rule moves the arm whose
+  cells are tied and leaves the registered contrast untouched, because the separable comparator scores each label
+  through its own cross-fitted isotonic map and cells stored at 1.0 in different labels are never tied with one
+  another. S8 states it, deviations C19 records it as the optional run it was.

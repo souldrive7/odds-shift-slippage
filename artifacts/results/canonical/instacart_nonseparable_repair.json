@@ -1850,6 +1850,41 @@
       "share_reordered_by_stacker": 0.5002459171481098
     }
   },
+  "tie_rule_sensitivity": {
+    "contrast": "C4_S_stacker_minus_S_sepLR",
+    "permutations": [
+      {
+        "seed": 0,
+        "C4": -0.0006109027805481309,
+        "S_sepLR_map7": 0.22642048744285947,
+        "S_raw_map7": 0.0012431489956123937
+      },
+      {
+        "seed": 1,
+        "C4": -0.0006109027805481309,
+        "S_sepLR_map7": 0.22642048744285947,
+        "S_raw_map7": 0.0007324732257233155
+      },
+      {
+        "seed": 2,
+        "C4": -0.0006109027805481309,
+        "S_sepLR_map7": 0.22642048744285947,
+        "S_raw_map7": 0.0008529769424292104
+      },
+      {
+        "seed": 3,
+        "C4": -0.0006109027805481309,
+        "S_sepLR_map7": 0.22642048744285947,
+        "S_raw_map7": 0.0007434712431002373
+      },
+      {
+        "seed": 4,
+        "C4": -0.0006109027805481309,
+        "S_sepLR_map7": 0.22642048744285947,
+        "S_raw_map7": 0.0011278010487449192
+      }
+    ]
+  },
   "decision": {
     "C4_outcome": "equivalent",
     "holm_F1": {},
@@ -1859,12 +1894,12 @@
     "resampling": "user bootstrap (one test row per user)"
   },
   "_meta": {
-    "generated_at": "2026-09-16T07:21:53.018397+00:00",
+    "generated_at": "2026-09-16T09:43:54.927740+00:00",
     "dataset": "instacart",
     "k": 7,
-    "elapsed_sec": 5784.8,
+    "elapsed_sec": 5376.1,
     "prereg_commit": "aca0c9663bebaeb5f0932c190c0c338b9d17f6e3",
-    "prereg_dir_commit": "903871995c02d9b4e374a17919918d8857d2bf28",
+    "prereg_dir_commit": "92cbfe8036ef1a217741f26b2b7a0f2181951400",
     "uncommitted_changes_at_run": false,
     "calibration_rows": 39362,
     "evaluation_rows_with_positives": 89525,

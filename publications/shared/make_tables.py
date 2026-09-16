@@ -2683,6 +2683,12 @@ try:
     _put_new("nISstackerPcaRank", _isg["fits"]["S_stacker"]["row_context_pca"]["rank"])
     _put_new("nISstackerCsel", _isg["fits"]["S_stacker"]["labels_in_C_selection"])
     _put_new("nISstackerEligible", f"{_isg['fits']['S_stacker']['labels_eligible']:,}")
+    # the optional tie-rule sensitivity of the F2 contrast (C19): the contrast does not move, the collapsed
+    # weighted raw arm does, which is what shows the permutation is live on this dataset too
+    _ist = _isg["tie_rule_sensitivity"]["permutations"]
+    _put_new("ISTieSpreadCfour", f"{max(r['C4'] for r in _ist) - min(r['C4'] for r in _ist):.4f}")
+    _put_new("ISTieRawMin", f"{min(r['S_raw_map7'] for r in _ist):.4f}")
+    _put_new("ISTieRawMax", f"{max(r['S_raw_map7'] for r in _ist):.4f}")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 # ---- Registered per-contrast reporting (prereg/PREREG_v1.md section 1): the achieved power at twice the margin,

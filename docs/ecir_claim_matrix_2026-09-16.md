@@ -2,7 +2,7 @@
 
 State this matrix describes: commit `a0b02fd` on `ecir27`, body 12 pages with references on 13,
 supplement 18 pages, abstract 2,121 characters. (Written at `92cbfe8`; §4 and §6 updated at `a0b02fd`, which added
-the two defensive sentences §4 had marked as missing.) Every number below was resolved from
+the two defensive sentences §4 had marked as missing; §3.2 extended when the optional Instacart tie-rule run landed.) Every number below was resolved from
 `artifacts/results/canonical/*.json` or from `publications/shared/figures/numbers.json`; none is typed from memory.
 Where a value is a macro in the paper, the macro name is given so the claim can be traced to its source file.
 
@@ -86,6 +86,18 @@ cells stored at 1.0 in *different* labels are never tied with one another, and t
 Why the check is not vacuous: the control carried in the same run — the weighted raw arm, whose cells **are** tied —
 ranges over **0.095 to 0.117** MAP@7 under those same five orders. That range is also a new, quotable fact about
 Santander: roughly 0.022 MAP@7 of the collapse depth is the tie rule's, not the weight's.
+
+The same check was then run on the Instacart F2 contrast, which the plan does not require (it fixes the check for
+*primary* contrasts). It reproduced the first Instacart run with **zero differing leaves**, and it gives the same
+reading: C4 is −0.000611 under all five permutations (spread 0.000000) and the separable comparator's MAP@7 is
+0.226420 every time, while the collapsed weighted raw arm ranges over **0.000732 to 0.001243** — a factor of 1.70 on
+its own scale, larger in relative terms than Santander's 1.23 and far smaller in absolute terms, because saturation
+has already taken that arm's score down to about a thousandth.
+
+One disclosure follows from both runs and is now in S8. On each dataset the **column-index tie order that the paper
+reports sits above every permutation tried** (Santander 0.117432 against a maximum of 0.117132; Instacart 0.0012680
+against 0.0012431). The collapse depth the paper prints is therefore the mildest of the orders examined — the
+weighted arm looks *better* under the reported convention than under the alternatives, not worse.
 
 ### 3.3 Theorem 1(c)'s hypothesis is no longer a bare assertion
 
