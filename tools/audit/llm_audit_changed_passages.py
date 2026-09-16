@@ -36,5 +36,5 @@ req = urllib.request.Request(
 )
 r = json.load(urllib.request.urlopen(req, timeout=7200))
 text = r["message"]["content"]
-out.write_text(f"# {model} round 6 (changed passages)\n\nprompt chars: {n_chars}; wall: {time.time() - t0:.0f} s\n\n{text}\n", encoding="utf-8")
+out.write_text(f"# {model} round 6 (changed passages)\n\nprompt chars: {n_chars}; wall: {time.time() - t0:.0f} s\n\n{text}\n", encoding="utf-8", newline="\n")
 print("wrote", out, f"({time.time() - t0:.0f} s, {len(text)} chars)")

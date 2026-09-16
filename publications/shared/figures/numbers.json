@@ -2482,8 +2482,18 @@
  "OddsShareDrawMax": "23",
  "OddsShareDrawMean": "21",
  "OddsShareDrawSd": "2.0",
+ "ISstackerGainSepCi": "-0.001~[-0.001,\\,-0.000]",
+ "ISstackerNaheadCi": "+0.017~[+0.016,\\,+0.018]",
+ "ISstackerMap": "0.226",
+ "ISstackerTiedAuc": "0.717",
+ "nISstackerPcaRank": 32,
+ "nISstackerCsel": 400,
+ "nISstackerEligible": "3,432",
  "nTiePerms": 5,
  "PowerCfour": "1.00",
  "PowerDpsp": "1.00",
- "TieSpreadDpsp": "0.0000"
+ "TieSpreadDpsp": "0.0000",
+ "TieSpreadCfour": "0.0000",
+ "TieRawMin": "0.095",
+ "TieRawMax": "0.117"
 }

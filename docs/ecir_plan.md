@@ -641,3 +641,24 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   not vacuous there, because the separable comparator keeps the cells stored at 1.0 tied. Running it before the
   09-24 cutoff remains possible: it is a re-score of stored predictions under five tie orders, minutes of CPU, but it
   would rewrite santander_nonseparable_repair.json and so needs its own commit-then-run cycle.
+- 2026-09-16 RESULT G1a ON INSTACART (PREREG_v1 section 3, the F2 secondary; second machine, commit d2608b9, 5,785 s).
+  C4 = -0.000611 (se 0.000287, 95% [-0.001146, -0.000049], 90% [-0.001069, -0.000132], delta 0.0015) -> **equivalent**:
+  the row-dependent stacker does NOT reproduce the Santander gain (+0.0202, supported) on the 4,000-label set. The
+  Holm block is empty by construction (F1 is the Santander pair alone), F2 is interpreted because C4 is equivalent,
+  and C2 = +0.017318 [0.016245, 0.018337] keeps the unweighted arm with the same stacker ahead. C1 = +0.000414
+  (interval crosses zero), C3 = -0.006879, i.e. on Instacart the stacker HURTS the unweighted arm relative to its own
+  isotonic map. MAP@7 on the evaluation rows: S_raw 0.001268, S_iso 0.225396, S_sepLR 0.226420, S_stacker 0.225810,
+  N_iso 0.250007, N_stacker 0.243128. C* = 0.1 for all three families; 3,432 eligible labels, 400 in the C selection,
+  568 labels on the isotonic few-positives fallback, none unconverged; PCA rank 32 explains 0.271 of the variance for
+  S_stacker and 0.116 for N_stacker. Descriptively the stacker DOES order the ties (AUC 0.7171 over 3.41e9 tied
+  positive-negative pairs, against 0.5 for every separable map; it reorders 0.5002 of 2.79e10 saturated within-row
+  pairs) -- the order inside the ties is real and buys no MAP@7. Input hashes match instacart_ladder.json exactly
+  (weighted 9802c185..., unweighted 0c576041...). Reading: the fitted advantage is real in log-loss (OOF 183,804 for
+  the stacker against 190,210 for the separable model) but does not reach the top-7 ranking. This is the honest
+  second dataset for RQ3 and is now stated in S8; deviations C14 records the run.
+- 2026-09-16 CI FAILURE AND ITS CAUSE (a02a7a3, 6503ae2, 04da52a all red before this was found). The six run_meta.json
+  files copied from the second machine carried CRLF. Git normalises them to LF in the index (.gitattributes
+  `* text=auto eol=lf`), but scripts/export_public_release.py hashes WORKING-TREE bytes, so the manifest recorded the
+  CRLF hashes and `--check` failed on the Linux runner with "SHA256SUMS.txt is stale" while passing on this machine.
+  RELEASE_CHECKLIST step 7 names exactly this trap. Fix: rewrite the six files to LF, regenerate the manifest, and
+  from now on run `git ls-files --eol | grep w/crlf` before regenerating it after importing any file from Drive.

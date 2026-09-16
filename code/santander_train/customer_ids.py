@@ -96,7 +96,7 @@ def main() -> int:
     _log(f"guard 1 (Y_te, Y_va equal to the canonical arrays): {guard1}")
     if not guard1:
         report["result"] = "STOPPED: guard 1 failed"
-        Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
         return 2
 
     j = args.check_label
@@ -133,7 +133,7 @@ def main() -> int:
     _log(f"guard 2 (retrained test column byte-identical): {guard2}")
     if not guard2:
         report["result"] = "STOPPED: guard 2 failed"
-        Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
         return 3
 
     te_ncod = ncod[te_idx]
@@ -152,7 +152,7 @@ def main() -> int:
     report["output"] = {"file": args.out.name, "sha256": _sha256(args.out), "keys": ["te_ncodpers", "te_month"]}
     report["result"] = "OK"
     report["elapsed_sec"] = round(time.time() - t0, 1)
-    Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    Path(str(args.out) + ".report.json").write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     _log(f"wrote {args.out} ({report['test_rows']['n_customers']:,} customers)")
     return 0
 

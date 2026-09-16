@@ -105,7 +105,7 @@ def main() -> int:
             "first_differences": diffs[:20],
         }
         print(f"{status} {name}: body differences {len(diffs)} (numeric {len(num)}, max |d| {max_num:.3g}), input hashes {len(common) - len(conflicts)}/{len(common)} agree")
-    (args.new_dir / "compare_summary.json").write_text(json.dumps({"reference": args.rev or str(args.ref_dir), "tol": args.tol, "files": summary}, indent=2), encoding="utf-8")
+    (args.new_dir / "compare_summary.json").write_text(json.dumps({"reference": args.rev or str(args.ref_dir), "tol": args.tol, "files": summary}, indent=2), encoding="utf-8", newline="\n")
     return 1 if bad else 0
 
 

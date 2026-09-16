@@ -79,6 +79,7 @@
         "10.0": 125139.50782534329
       },
       "labels_in_C_selection": 15,
+      "labels_eligible": 15,
       "fallbacks": {
         "prior": [
           1,
@@ -105,6 +106,7 @@
         "10.0": 122441.20483189434
       },
       "labels_in_C_selection": 15,
+      "labels_eligible": 15,
       "fallbacks": {
         "prior": [
           1,
@@ -131,6 +133,7 @@
         "10.0": 118313.50978558268
       },
       "labels_in_C_selection": 15,
+      "labels_eligible": 15,
       "fallbacks": {
         "prior": [
           1,
@@ -165,6 +168,41 @@
       "share_reordered_by_stacker": 0.3344093898678946
     }
   },
+  "tie_rule_sensitivity": {
+    "contrast": "C4_S_stacker_minus_S_sepLR",
+    "permutations": [
+      {
+        "seed": 0,
+        "C4": 0.020239789753485452,
+        "S_sepLR_map7": 0.7844624657507175,
+        "S_raw_map7": 0.10627668031851639
+      },
+      {
+        "seed": 1,
+        "C4": 0.020239789753485452,
+        "S_sepLR_map7": 0.7844624657507175,
+        "S_raw_map7": 0.10362698242860881
+      },
+      {
+        "seed": 2,
+        "C4": 0.020239789753485452,
+        "S_sepLR_map7": 0.7844624657507175,
+        "S_raw_map7": 0.11011634334232236
+      },
+      {
+        "seed": 3,
+        "C4": 0.020239789753485452,
+        "S_sepLR_map7": 0.7844624657507175,
+        "S_raw_map7": 0.11713203308805706
+      },
+      {
+        "seed": 4,
+        "C4": 0.020239789753485452,
+        "S_sepLR_map7": 0.7844624657507175,
+        "S_raw_map7": 0.09535681321793026
+      }
+    ]
+  },
   "decision": {
     "C4_outcome": "supported",
     "holm_F1": {
@@ -185,12 +223,12 @@
     "resampling": "customer-cluster bootstrap"
   },
   "_meta": {
-    "generated_at": "2026-09-15T17:13:06.422976+00:00",
+    "generated_at": "2026-09-16T07:23:21.633688+00:00",
     "dataset": "santander",
     "k": 7,
-    "elapsed_sec": 137.3,
+    "elapsed_sec": 147.3,
     "prereg_commit": "aca0c9663bebaeb5f0932c190c0c338b9d17f6e3",
-    "prereg_dir_commit": "7b911d51bc58e78a14a6c8d240814a13755f5317",
+    "prereg_dir_commit": "6503ae2613f07b1d05893163a65612101abaf1e8",
     "uncommitted_changes_at_run": false,
     "calibration_rows": 761439,
     "evaluation_rows_with_positives": 51403,
@@ -204,6 +242,7 @@
     "seed": 42,
     "B": 2000,
     "delta": 0.005,
+    "row_context": "the clipped logits of the row",
     "inputs": {
       "santander/weighted/predictions.npz": "2c627d3728d2634e9a0aac048d35e1eb3dcfa827075643f0f3dcea4b325c295c",
       "santander/unweighted/predictions.npz": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f",

@@ -218,6 +218,7 @@ def main() -> None:
             (cache / "meta.json").write_text(
                 json.dumps({"label_names": prod_cols, "n_train": int(len(tr_idx)), "n_val": int(len(va_idx)), "n_test": int(len(te_idx)), "n_features": int(X_tr_t.shape[1]), "csv": csv_path.name, "split_strategy": "time-based via fecha_dato", "generated_at": datetime.now(UTC).isoformat()}, indent=2),
                 encoding="utf-8",
+                newline="\n",
             )
             _log("  features cache written")
         else:
@@ -344,7 +345,7 @@ def main() -> None:
             "per_label": per_label,
         }
         (out_dir / "run_meta.json").write_text(
-            json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8"
+            json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"
         )
         _log(f"[{cname}] wrote {out_npz}")
     _log("done")

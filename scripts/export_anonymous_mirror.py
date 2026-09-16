@@ -373,7 +373,7 @@ def main() -> int:
 
         shutil.rmtree(out, onerror=_force)
     out.mkdir(parents=True)
-    (out / MARKER).write_text("written by scripts/export_anonymous_mirror.py\n", encoding="utf-8")
+    (out / MARKER).write_text("written by scripts/export_anonymous_mirror.py\n", encoding="utf-8", newline="\n")
 
     # 2. copy the allowlist
     files = tracked_files()
@@ -385,7 +385,7 @@ def main() -> int:
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, dst)
-    (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
+    (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     print(f"[export_anonymous_mirror] copied {len(shipped)} of {len(files)} tracked files")
 
     # 3. exact, counted rewrites

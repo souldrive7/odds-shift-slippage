@@ -60,5 +60,5 @@ with urllib.request.urlopen(req, timeout=5400) as r:
     resp = json.loads(r.read().decode("utf-8"))
 text = resp["message"]["content"]
 meta = {k: resp.get(k) for k in ("prompt_eval_count", "eval_count", "total_duration")}
-out.write_text(f"# {model} / {remit} ({time.time() - t0:.0f} s; {meta}; short={short})\n\n{text}\n", encoding="utf-8")
+out.write_text(f"# {model} / {remit} ({time.time() - t0:.0f} s; {meta}; short={short})\n\n{text}\n", encoding="utf-8", newline="\n")
 print("wrote", out, f"{time.time() - t0:.0f}s", meta)

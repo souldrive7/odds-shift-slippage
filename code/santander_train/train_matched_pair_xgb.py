@@ -229,7 +229,7 @@ def main() -> None:
             "per_label": per_label,
             "margins": {"file": "margins.npz", "keys": ["m_te", "m_va"], "dtype": "float32", "note": "raw margins (log-odds) of the same boosters"},
         }
-        (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
         _log(f"[{cname}] wrote {out_npz} (fit {fit_sec:.0f}s)")
     _log("done")
 

@@ -2672,6 +2672,19 @@ try:
     _put_new("OddsShareDrawSd", f"{100 * _p4['sd']:.1f}")
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
+# ---- G1a on Instacart (prereg/PREREG_v1.md section 3, the F2 secondary contrast; result file added 2026-09-16).
+# The registered test does not reproduce the Santander gain: C4 is equivalent inside the margin.
+try:
+    _isg = load("instacart_nonseparable_repair.json")
+    _put_new("ISstackerGainSepCi", _ci3(_isg["contrasts"]["C4_S_stacker_minus_S_sepLR"]))
+    _put_new("ISstackerNaheadCi", _ci3(_isg["contrasts"]["C2_N_stacker_minus_S_stacker"]))
+    _put_new("ISstackerMap", f3(_isg["map7_te"]["S_stacker"]))
+    _put_new("ISstackerTiedAuc", f3(_isg["descriptive"]["tied_cell_auc"]["S_stacker"]["auc"]))
+    _put_new("nISstackerPcaRank", _isg["fits"]["S_stacker"]["row_context_pca"]["rank"])
+    _put_new("nISstackerCsel", _isg["fits"]["S_stacker"]["labels_in_C_selection"])
+    _put_new("nISstackerEligible", f"{_isg['fits']['S_stacker']['labels_eligible']:,}")
+except (FileNotFoundError, KeyError) as e:
+    print("skipped section:", _why(e))
 # ---- Registered per-contrast reporting (prereg/PREREG_v1.md section 1): the achieved power at twice the margin,
 # and the five-permutation tie-rule sensitivity of the G3a primary contrast (the G1a one was not computed; C19).
 try:
@@ -2682,6 +2695,12 @@ try:
     _put_new("PowerCfour", f"{_rp1['contrasts']['C4_S_stacker_minus_S_sepLR']['power_2delta']:.2f}")
     _put_new("PowerDpsp", f"{_rp2['primary']['dPSP7']['power_2delta']:.2f}")
     _put_new("TieSpreadDpsp", f"{max(r['dPSP'] for r in _rpt) - min(r['dPSP'] for r in _rpt):.4f}")
+    # the same check on the G1a primary contrast, with the weighted raw arm carried as the control that shows
+    # the permutation does move cells that are tied (C19)
+    _rpc = _rp1["tie_rule_sensitivity"]["permutations"]
+    _put_new("TieSpreadCfour", f"{max(r['C4'] for r in _rpc) - min(r['C4'] for r in _rpc):.4f}")
+    _put_new("TieRawMin", f3(min(r["S_raw_map7"] for r in _rpc)))
+    _put_new("TieRawMax", f3(max(r["S_raw_map7"] for r in _rpc)))
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
 # ---------------------------------------------------------------- emit macros
