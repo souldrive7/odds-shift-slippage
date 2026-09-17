@@ -2888,7 +2888,7 @@ try:
     _put_new("SsqrtSlip", f"{_msh - _mw:+.3f}")
     _put_new("SsqrtPromShare", f"{100 * (_m0 - _msh) / (_m0 - _mw):.0f}")
     _put_new("SsqrtInvShare", f"{100 * (_lad['S_weighted_sqrt']['elkan_inversion_known_w']['map7_all'] - _mw) / (_m0 - _mw):.0f}")
-    _put_new("SsqrtAuc", f"{_lad['S_weighted_sqrt']['within_label_auc_mean_sub200k']:.2f}")
+    _put_new("SsqrtAuc", f"{_lad['S_weighted_sqrt']['within_label_auc_mean_sub200k']:.3f}")
     _put_new("SsqrtCalGap", f"{_lad['N_lgbm_unweighted']['per_label_iso_prior']['map7_te'] - _lad['S_weighted_sqrt']['per_label_iso_prior']['map7_te']:.3f}")
     _sq_cost = _sq_col = 0
     for _dsd in load("mulan_dose_response.json")["datasets"].values():
@@ -2901,6 +2901,16 @@ try:
             _sq_col += int(_c["map_raw"] < 0.5 * _b0)
     _put_new("nMulanSqrtCostCells", _sq_cost)
     _put_new("nMulanSqrtCollapseCells", _sq_col)
+    # MULAN uncapped boosters at w=r: cells whose weighted raw score falls below the unweighted what-if (positive slippage)
+    _bp = _bn = 0
+    for _dsd in load("mulan_dose_response.json")["datasets"].values():
+        for _lk in ("lgbm_default", "lgbm_strong", "xgb"):
+            _c = _dsd["cells"][f"{_lk}|w=r"]
+            _bn += 1
+            _bp += int(_c["map_whatif_unweighted_plus_lnw"] - _c["map_raw"] > 0)
+    assert _bn == 3 * int(NUM["nMulan"])
+    _put_new("nMulanBoostCells", _bn)
+    _put_new("nMulanBoostPosSlip", _bp)
     _five = [a for a in _auc if a[0] == "santander_ladder.json" and a[1] == 5.0][0]
     _put_new("SmdsFiveAuc", f"{_five[2]:.2f}")
     _put_new("SmdsFiveTwinAuc", f"{_five[3]:.2f}")
