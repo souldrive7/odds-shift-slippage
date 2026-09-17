@@ -91,3 +91,39 @@ Word and number counts (numbers = decimals, percentages and integers of three or
   the major part", later contradicted by negative slippage under caps; Recipe (1) recommending a common weight,
   later contradicted by the registered T5 result; "odds-shift" in the abstract; predates the registered T-series,
   G1a, G3a and P4 results.
+
+## 5. Round 2: the combined draft C4 against versions 1, 3 and 4 (2026-09-17)
+
+Draft C4 (branch `ecir27-c4-merge`, commit 26884da) combines f1e97e3 (version 1), b53eb3d (version 3) and the 09-15
+build (version 4). Four blinded PDFs; one full read per persona per version; two area-chair agents read all twelve
+body pages of the four versions in two orders (round 1's area chairs read pages 1-3 and 12 only, so the rounds are
+not directly comparable).
+
+| Version | Full read (IR / methods; criteria mean) | Comparative (AC-A / AC-B) | Final |
+|---|---|---|---|
+| C4 (26884da) | 2.5 / 2.5; 2.86 | 3.50 / 3.25 | 2.94 |
+| 1: f1e97e3 | 2.5 / 2.5; 2.79 | 3.25 / 3.00 | 2.81 |
+| 4: 09-15 build | 2.5 / 3.0; 2.93 | 3.00 / 2.75 | 2.81 |
+| 3: b53eb3d | 2.5 / 3.0; 3.00 | 2.75 / 2.50 | 2.69 |
+
+Valued in C4 (both area chairs ranked it first): the only central claim a reviewer can state in one sentence (the
+textbook inverse's premise breaks in both directions; under a tight cap the inverse provably imposes prevalence
+order); Table 3 turning measurement into a diagnosis; "saturation needs no unequal weights"; fewer numbers.
+
+Attacked in C4: the diagnosis is post hoc (readings and the 0.89 rank correlation chosen on the same 14 settings, no
+held-out test); common weaknesses unchanged (stress-case weights, density and coined terms, weak Instacart learners,
+single runs, expected lesson); the abstract sentence "Read against the twin ..." is hard to parse; two different
+"9 of 11" counts; the practitioner value of the diagnosis is not stated; the jump from the uncapped twin's
+within-label AUC (0.824) to the capped twins' (0.91-0.93) is unexplained (same AUC function; the cap improves the
+unweighted twin too).
+
+Borrow suggestions from the area chairs: realized shift against the step budget as a figure panel (version 4's
+Figure 2A; `fig1b_budget_ecir.pdf` exists but is not typeset); the MULAN saturation association (version 3,
+exploratory) as outside support for the saturation reading; the stand-alone "the comparison has to match the
+protocol" paragraph (version 1); result merging in the first paragraph (version 1); "an association rather than a
+proven condition" (version 4).
+
+Out-of-sample check of the within-label AUC reading (re-aggregation of `mulan_dose_response.json`, chosen after the
+results, not in the paper): over the 55 MULAN learner cells at w=r against w=1, the rank correlation between the AUC
+deficit and the gap after per-label isotonic calibration with the prior fallback is 0.26 (p = 0.05), against 0.89 on
+the 14 main settings; the association does not transfer strongly to the public benchmarks.
