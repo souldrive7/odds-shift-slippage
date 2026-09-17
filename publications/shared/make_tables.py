@@ -2817,6 +2817,10 @@ try:
     _t4r = load("twin_realized_shift.json")["points"]
     _put_new("nInvHurt", sum(int(p["twin_referenced_inversion_share"] < 0) for p in _t4r))
     assert int(NUM["nInvHurt"]) + int(NUM["nInvHelped"]) == int(NUM["nTwinPoints"])
+    # realized share of ln w_j at the Instacart caps where slippage stays positive despite under-realization
+    for _p in _t4r:
+        if _p["dataset"] == "instacart" and float(_p["cap"]) in (0.3, 1.0):
+            _put_new(f"ISmds{CAP_TAG[float(_p['cap'])]}TwinRatio", f"{_p['ratio_median']:.2f}")
 
     # Theorem 1(b): twin settings whose log-weights spread beyond 4 T eta c (no row-constant residual possible);
     # Santander labels whose ln w_j exceeds 2 T eta c (delta = 0 impossible); Theorem 1(c): label pairs more than
