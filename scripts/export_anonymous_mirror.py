@@ -92,6 +92,8 @@ NEVER = (
     "tex/*",
 )
 
+PKG, PKG_ANON = "oddslip", "wtslip"  # the released package name is searchable; the mirror ships it under a neutral name
+
 # ---------------------------------------------------------------- rewrites: (file, old, new, expected count)
 EXACT: list[tuple[str, str, str, int]] = [
     (
@@ -382,7 +384,7 @@ def main() -> int:
         if never(rel):
             sys.stderr.write(f"[export_anonymous_mirror] allowlist and NEVER overlap: {rel}\n")
             return 1
-        dst = out / rel
+        dst = out / rel.replace(f"src/{PKG}/", f"src/{PKG_ANON}/")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, dst)
     (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
@@ -407,6 +409,18 @@ def main() -> int:
                 hits += c
                 p.write_text(s2, encoding="utf-8", newline="\n")
         print(f"[export_anonymous_mirror] global rewrite {old!r}: {hits} occurrence(s)")
+    # 3b. the package name: it is searchable and leads to the named public repository
+    pkg_hits = 0
+    for p in sorted(out.rglob("*")):
+        if p.is_file() and p.suffix in (".md", ".py", ".toml", ".cfg", ".txt", ".ipynb", ".yml", ".yaml"):
+            s_pkg = p.read_text(encoding="utf-8")
+            s_new = s_pkg.replace(PKG, PKG_ANON).replace(PKG.upper(), PKG_ANON.upper())
+            for phrase, repl in (("Odds-Shift Slippage", "Class-Weight Slippage"), ("Odds-shift slippage", "Class-weight slippage"), ("odds-shift slippage", "class-weight slippage")):
+                s_new = s_new.replace(phrase, repl)
+            if s_new != s_pkg:
+                pkg_hits += 1
+                p.write_text(s_new, encoding="utf-8", newline="\n")
+    print(f"[export_anonymous_mirror] package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
     if args.anon_url:
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
             s = p.read_text(encoding="utf-8")

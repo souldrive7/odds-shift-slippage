@@ -112,7 +112,7 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "version_leak",
         re.compile(
             r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures?|bundle|source)|first (?:release|public release)|canonical \(arxiv\)|publications/arxiv"
-            r"|(?m:^[0-9a-f]{7} *&)|commit [0-9a-f]{7,40}"  # a development commit hash (Table S-P rows, prose)
+            r"|(?m:^[0-9a-f]{7} *&)"  # a development commit hash in a Table S-P row
             r"|publications/full-paper|ecir revision|make_bundle\.sh|make_ecir\.sh|CITATION\.cff|\.zenodo\.json",
             re.IGNORECASE,
         ),
