@@ -175,3 +175,53 @@ Area-chair edits: bring the moderate-weight regime (sqrt r, now only in Supp. S8
 Table 1; state "2 of 11" in the Table 3 row; rewrite the abstract as plain sentences with at most three numbers. One
 area chair's suggested abstract wording ("labels with no positives in the calibration data cannot be fixed by any
 per-label map (proved)") is wrong: Prop. 3 concerns the identity fallback only, and the prior fallback repairs them.
+
+## 8. Round 5: draft C7 (square-root weight in the body, plain abstract) against C6 and version 1 (2026-09-17)
+
+C7 (commit 2577f07) drops the questions table, brings the Santander w=sqrt(r) arm into Section 3 (0.3% of cells at
+1.0, slippage +0.091) and the MULAN sqrt(r) counts into Section 7, reports that the tier-2 AUC reading is contradicted
+at sqrt(r), states "2 of 11" in the diagnosis table and rewrites the abstract with three result numbers. Its fact-check
+round found no wrong number but scoped the wording: the sqrt(r) arm is above the paper's own 0.01% saturation line
+("few saturated cells", not "without saturating"), and the MULAN uncapped boosters lose more than promised in only 13
+of 33 w=r cells, now reported. Same method as rounds 2-4.
+
+| Version | Full read (IR / methods; criteria mean) | Comparative (AC-A / AC-B) | Final |
+|---|---|---|---|
+| 1: f1e97e3 | 2.5 / 3.0; 3.00 | 3.25 / 2.75 | 2.88 |
+| C7 (2577f07) | 2.5 / 2.5; 2.86 | 3.00 / 3.00 | 2.75 |
+| C6 (dd8081a) | 2.5 / 2.5; 2.86 | 2.75 / 3.25 | 2.75 |
+
+For the first time the area chairs disagree on the top version (AC-A: version 1; AC-B: C6), and both put C7 second.
+All differences are within noise. What each area chair valued:
+
+- Version 1 (AC-A): one story that ends in a decision (RQ4 "when should a weight be kept?" answered by the interval
+  count), candour that slippage is descriptive ("does not predict whether subtracting ln w_j helps"), and detail the
+  drafts cut (Instacart construction, per-setting inversion shares, "calibration can hurt", the PSP@7 tail test).
+- C6 (AC-B): the sharper opening premise, the separation of propositions from the registered check, "no reading
+  says that a correction will work", "the first two need no twin".
+- C7 (both): reads better than C6 and the sqrt(r) run is "the best answer to the stress-case objection", but it now
+  contradicts itself in plain view: Contribution 3 lists a tier "which the square-root weight contradicts", and the
+  Section 7 count (13 of 33) sits against the Section 3 heading "Without a cap the weight costs more than promised".
+
+Attacks raised in this round:
+(a) stress case and practical relevance (all reviewers; the C7 IR reviewer asks to lead with the validation-selected
+cap result, +0.015 and +0.036, instead of the 0.117 collapse);
+(b) single capped runs without training variability (both methods reviewers; answering it needs new training, which
+is out of scope; the uncapped three-draw replication is the only existing evidence);
+(c) the registered tier-1 check nearly holds by base rate because the inverse helped in only 2 of 11 settings, and
+"empirical necessary condition" in Contribution 2 overstates it (C6 methods reviewer, AC-B);
+(d) new: the promised shift is priced on the twin's raw logits, which are poorly calibrated on Instacart (raw 0.131,
+calibrated 0.250), so the Instacart split mixes the twin's own miscalibration into slippage (C7 methods reviewer);
+(e) the capped regime and its negative sign follow largely from T = 60 and the chosen caps (C6 and version-1 methods
+reviewers).
+
+Edits proposed by the area chairs (checked against the drafts; not applied):
+1. Drop the exploratory tier from the contributions (keep it in Section 5 and the diagnosis table) and scope
+   Contribution 1, the Section 3 heading and the conclusion to "our uncapped boosted pairs".
+2. Put the validation-selected cap result (+0.015, +0.036, single runs; the test-split gaps were known before the
+   rule was registered) into the abstract.
+3. Call the registered check a registered association over 11 single runs, not a limit that "rules corrections out",
+   and name the evaluation contract (calibrating only the weighted arm credits the weight with the calibrator's gain)
+   as a contribution. AC-A's wording "for arms started at the prior, forces label pairs more than T eta c apart into
+   prevalence order" matches Theorem 1(c); AC-A's suggestion to fix "those 11 capped settings" applies to version 1
+   only.
