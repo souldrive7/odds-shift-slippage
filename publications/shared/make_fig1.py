@@ -62,6 +62,7 @@ SEARCH_BOUND = (
 )
 ECIR = "--ecir" in sys.argv
 CEIL_WORD = "reference" if ECIR else "ceiling"
+CAL_WORD = "protocol" if ECIR else "calibrator"  # ECIR: each arm gets its own fit of the same calibration protocol
 SHIFT_ROW = "$-$ promised odds shift on the twin" if ECIR else "$-$ ideal odds shift (Prop. 1)"  # ECIR (audit round 13, #4): the in-sample isotonic fit is a reference, not a bound
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
 FSB = dict(base=7.8, ann=7.4, tick=7.8, title=8.3, small=7.0, legend=7.4) if ECIR else FS  # the step-budget panel is drawn at the text width and prints at about 1.0
@@ -109,9 +110,9 @@ else:
 
 # ---- A: decomposition as a waterfall, one row group per dataset
 ROWS = [
-    "unweighted, same config ($w{=}1$)",
+    "unweighted twin ($w{=}1$)" if ECIR else "unweighted, same config ($w{=}1$)",
     SHIFT_ROW,
-    "$-$ slippage (the rest of the loss)",
+    "$-$ class-weight slippage (signed)" if ECIR else "$-$ slippage (the rest of the loss)",  # ECIR: a signed residual
     "weighted, as trained ($w_j{=}n_-/n_+$)",
     "$+$ analytic inversion by $\\ln w_j$",
     "$+$ per-label isotonic, prior fallback",
@@ -173,7 +174,7 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     # ECIR: when the open marker lies right of the bar end, the text after it starts with the marker's own value
     flip0 = ECIR and n_cal > n_raw
     labels = [
-        (max(n_raw, n_cal), (f"{n_cal:.3f} same calibrator, raw {n_raw:.3f}" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same calibrator)")),
+        (max(n_raw, n_cal), (f"{n_cal:.3f} same protocol, raw {n_raw:.3f}" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same {CAL_WORD})")),
         (n_raw, f"$-${n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
         (whatif, f"$-${whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
         (s_raw, f"{s_raw:.3f}"),

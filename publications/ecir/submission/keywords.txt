@@ -1,7 +1,6 @@
 top-K recommendation
-class imbalance
+one-vs-rest ranking
 class weights
-multi-label classification
+score normalization
 probability calibration
-isotonic regression
 gradient boosting

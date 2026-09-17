@@ -1,1 +1,1 @@
-When Weighted Odds Fail: Diagnosing and Repairing Class-Weight Slippage in One-vs-Rest Top-K Ranking
+When Weighted Odds Fail: Measuring Class-Weight Slippage in One-vs-Rest Top-K Ranking
