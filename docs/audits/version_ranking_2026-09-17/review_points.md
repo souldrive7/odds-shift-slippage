@@ -256,3 +256,33 @@ beats the same-cap twin and recommends the twin at the selected caps (T6); the 2
 pairs (the Instacart MLP returns 129%); ties bound per-label maps, not every post-hoc map (the registered stacker
 orders tied pairs); the abstract states that the public benchmarks' slippage sign depends on learner and dataset.
 Not applied: moving tier 2 of Table 2 to the supplement (AC-A).
+
+## 10. Round 7: C8 added to the round-1 set of ten versions (2026-09-17)
+
+Same format as round 1: two blind full reads of C8 only (the other ten keep their round-1 full-read scores); two
+area chairs re-scored all eleven versions from pages 1-3 and 12 in opposite orders. Final = (mean full-read overall
++ mean comparative) / 2; ties broken by the full-read criteria mean, then by the round-1 order.
+
+| Rank | Version | Final | Full read (overall / criteria mean) | Comparative (AC1 / AC2) | Round 1 |
+|---|---|---|---|---|---|
+| 1 | 09-17 188f728 (C8, EasyChair text) | 3.06 | 2.75 / 2.86 | 3.50 / 3.25 | -- |
+| 2 | 09-17 f1e97e3 (draft C''') | 2.94 | 2.50 / 2.79 | 3.25 / 3.50 | 3.06 |
+| 3 | 09-17 4ee1b21 (draft C''') | 2.94 | 2.50 / 2.79 | 3.25 / 3.50 | 3.06 |
+| 4 | 09-16 b53eb3d (= a0b02fd) | 2.88 | 2.75 / 3.00 | 3.00 / 3.00 | 2.88 |
+| 5 | 09-15 submission build | 2.75 | 2.75 / 2.93 | 2.75 / 2.75 | 2.88 |
+| 6 | 09-16 92cbfe8 | 2.75 | 2.50 / 2.93 | 3.00 / 3.00 | 2.81 |
+| 7 | 09-17 327ae42 (U1) | 2.75 | 2.50 / 2.93 | 3.00 / 3.00 | 2.75 |
+| 8 | 09-16 df05681 | 2.63 | 2.50 / 2.86 | 2.75 / 2.75 | 2.69 |
+| 9 | 09-13 c193aaa (rebuilt) | 2.56 | 2.75 / 3.07 | 2.25 / 2.50 | 2.81 |
+| 10 | 09-14 EasyChair paper_75 | 2.56 | 2.50 / 2.86 | 2.50 / 2.75 | 2.69 |
+| 11 | 09-14 ecir27_full | 2.50 | 2.50 / 2.86 | 2.50 / 2.50 | 2.69 |
+
+C8 against the others in this run: +0.12 over f1e97e3 (equal comparative mean 3.38; the difference is the full read,
+2.75 against 2.50 from round 1), +0.31 over the 09-15 build, +0.50 over the 09-14 EasyChair version. AC1 ranked C8
+first (the two-sided failure, the proved popularity order under a cap, the evaluation contract); AC2 ranked it third
+behind f1e97e3 and 4ee1b21 (3.50), citing a wordier abstract and no table of answers to the research questions.
+C8 full reads: IR 2.5 (stress-case headline, thin capped evidence, density), methods 3.0 (disciplined scoping;
+capped results single runs and post hoc). All differences are within noise; comparative scores of the old versions
+moved by up to 0.5 between round 1 and this run.
+
+Ranked PDFs and a Japanese summary: Drive `ecir27_pdf/ranking_2026-09-17_with_c8/`.
