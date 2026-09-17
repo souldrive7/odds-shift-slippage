@@ -19,7 +19,7 @@
 \usetikzlibrary{arrows.meta,patterns}
 \usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={When Weighted Odds Fail: Diagnosing Class-Weight Slippage in One-vs-Rest Top-K Ranking}}
+\hypersetup{pdftitle={When Weighted Odds Fail: Class Weights and Their Textbook Inverse in Boosted One-vs-Rest Top-K Ranking}}
 \usepackage[capitalise,noabbrev]{cleveref}
 \definecolor{figblue}{HTML}{0072B2}
 \definecolor{figorange}{HTML}{D55E00}
@@ -54,7 +54,7 @@
 
 \begin{document}
 
-\title{When Weighted Odds Fail: Diagnosing Class-Weight Slippage in One-vs-Rest Top-$K$ Ranking}
+\title{When Weighted Odds Fail: Class Weights and Their Textbook Inverse in Boosted One-vs-Rest Top-$K$ Ranking}
 \titlerunning{When Weighted Odds Fail}
 \author{Anonymous Author(s)}
 \authorrunning{Anonymous}
@@ -62,7 +62,7 @@
 \maketitle
 
 \begin{abstract}
-Class weights are a common remedy for rare labels in one-vs-rest top-$K$ recommenders, and they come with a textbook inverse: a weight $w_j$ should move the log-odds of label $j$ by $\ln w_j$, which serving can subtract. We test that promise against unweighted twins trained with otherwise identical settings and call the signed gap between the top-$K$ cost it predicts and the cost actually paid \emph{class-weight slippage}. On Santander and Instacart recommendation data, gradient-boosted rankers miss the promise in both directions. Without a cap on leaf values our boosted rankers lose far more than promised: Santander's $\mapseven$ drops to $\nSraw$ against $\nNraw$ unweighted as scores pile up at $1.0$, and the promise predicts about a fifth of the drop (\nIoddsShare\% on Instacart, where the order of tied scores sets its depth); even a square-root weight on Santander, with few scores at $1.0$, loses more than promised. With a cap they lose less than promised on Santander, and subtracting $\ln w_j$ provably pushes labels far apart in frequency into popularity order; in most capped settings it lowered $\mapseven$. Per-label calibration with a prior fallback lifts uncapped boosted rankers close to or above their raw twins but cannot order tied scores row by row. Calibrating only the weighted ranker credits the weight with the calibrator's own gain; under the same cap and calibration no capped comparison favoured the weight, and at validation-selected caps the twin led by $\nScapSelTwinGapPoint$ (Santander LightGBM) and $\nIScapSelTwinGapPoint$ (Instacart) in single runs. On public multi-label benchmarks the collapse recurs, but whether boosters lose more than promised depends on learner and dataset.
+Per-label class weights are a common remedy for rare labels in one-vs-rest top-$K$ recommenders, and they come with a textbook inverse: a weight $w_j$ shifts label $j$'s log-odds by $\ln w_j$, which serving can subtract. We test that promise against unweighted twins trained with otherwise identical settings: shifting a twin's logits by $\ln w_j$ gives the ranking the inverse assumes, and the signed $\mapseven$ gap between that ranking and the trained weighted ranker is \emph{class-weight slippage}. On Santander and Instacart data, gradient-boosted rankers started from the unweighted prior miss the promise in both directions. Without a leaf-step cap they overshoot into saturated scores and lose far more than promised; under a cap the shift is bounded by the step budget, and we prove that subtracting $\ln w_j$ then puts labels whose log-weights differ by more than that budget into prevalence order. Calibrating only the weighted ranker credits the weight with the calibrator's own gain and can reverse the verdict. We therefore compare each weighted ranker with its same-cap twin under identical calibration, and report a pre-registered replication over training-row draws at validation-selected caps. Results are scoped to $\mapseven$; utilities that reward rare labels are not addressed.
 \keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
 \end{abstract}
 
