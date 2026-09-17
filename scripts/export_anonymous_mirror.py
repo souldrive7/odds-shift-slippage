@@ -384,7 +384,7 @@ def main() -> int:
         if never(rel):
             sys.stderr.write(f"[export_anonymous_mirror] allowlist and NEVER overlap: {rel}\n")
             return 1
-        dst = out / rel.replace(f"src/{PKG}/", f"src/{PKG_ANON}/")
+        dst = out / rel.replace(f"src/{PKG}/", f"src/{PKG_ANON}/").replace(f"test_{PKG}.py", f"test_{PKG_ANON}.py")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, dst)
     (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
