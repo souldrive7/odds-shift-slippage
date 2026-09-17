@@ -2860,6 +2860,21 @@ try:
     _put_new("STwinAucLowCapMax", f"{max(a[3] for a in _low):.2f}")
     _put_new("SgapLowCapMin", f"{min(a[4] for a in _low):.2f}")
     _put_new("SgapLowCapMax", f"{max(a[4] for a in _low):.2f}")
+    # the same association on the public benchmarks (out of the settings it was read from): every MULAN learner
+    # cell at w=r against the same learner at w=1, AUC deficit against the gap after per-label isotonic regression
+    _mu = []
+    for _dsd in load("mulan_dose_response.json")["datasets"].values():
+        _cells = _dsd["cells"]
+        for _lk in sorted({k.split("|")[0] for k in _cells}):
+            _a, _b = _cells.get(f"{_lk}|w=1"), _cells.get(f"{_lk}|w=r")
+            if _a and _b:
+                _mu.append((_a["within_label_auc"] - _b["within_label_auc"], _a["map_per_label_iso_prior"] - _b["map_per_label_iso_prior"]))
+    assert len(_mu) == int(NUM["nDoseCells"])
+    _mrx, _mry = _ranks([m[0] for m in _mu]), _ranks([m[1] for m in _mu])
+    _mmx, _mmy = sum(_mrx) / len(_mrx), sum(_mry) / len(_mry)
+    _mrho = sum((a - _mmx) * (b - _mmy) for a, b in zip(_mrx, _mry)) / (
+        sum((a - _mmx) ** 2 for a in _mrx) ** 0.5 * sum((b - _mmy) ** 2 for b in _mry) ** 0.5)
+    _put_new("mulanAucGapRho", f"{_mrho:.2f}")
     _five = [a for a in _auc if a[0] == "santander_ladder.json" and a[1] == 5.0][0]
     _put_new("SmdsFiveAuc", f"{_five[2]:.2f}")
     _put_new("SmdsFiveTwinAuc", f"{_five[3]:.2f}")

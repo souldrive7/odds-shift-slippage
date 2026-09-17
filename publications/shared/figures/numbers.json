@@ -2564,6 +2564,7 @@
  "STwinAucLowCapMax": "0.93",
  "SgapLowCapMin": "0.08",
  "SgapLowCapMax": "0.20",
+ "mulanAucGapRho": "0.26",
  "SmdsFiveAuc": "0.93",
  "SmdsFiveTwinAuc": "0.93",
  "SratioCapMin": "0.19",
