@@ -104,14 +104,15 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900|2609\.13810|10\.48550/arxiv"
             r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7"
-            r"|reweighting-induced|slippage in one-vs-rest rankers",  # the arXiv title and its running head
+            r"|reweighting-induced|slippage in one-vs-rest rankers|oddslip|odds-shift slippage",  # the arXiv title, its running head and the package name
             re.IGNORECASE,
         ),
     ),
     (
         "version_leak",
         re.compile(
-            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures?|bundle|source)|first release|canonical \(arxiv\)|publications/arxiv"
+            r"arxiv (?:release|version|upload|text|macros|preprint|ancillary|figures?|bundle|source)|first (?:release|public release)|canonical \(arxiv\)|publications/arxiv"
+            r"|(?m:^[0-9a-f]{7} *&)|commit [0-9a-f]{7,40}"  # a development commit hash (Table S-P rows, prose)
             r"|publications/full-paper|ecir revision|make_bundle\.sh|make_ecir\.sh|CITATION\.cff|\.zenodo\.json",
             re.IGNORECASE,
         ),

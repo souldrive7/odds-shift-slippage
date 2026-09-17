@@ -332,42 +332,42 @@ arm & $\mapseven$ \\
 
 {\renewcommand{\thetable}{S-P}%
 \begin{table*}[t]
-\caption{Register of the analysis plans and of the unregistered comparisons the text relies on, in commit order (development repository; times in UTC). SHA-256: the first 16 hexadecimal digits of the plan file as committed. Each plan's commit precedes the result commits it governs. Three categories: registered (a plan with a decision rule precedes the result); not registered (computed without such a plan, dated here); chosen after the results (selected, split or pooled after the numbers were seen). Deviations and clarifications are stated in Section~S8 and listed in \texttt{prereg/deviations.md} in that repository, which is released with it on de-anonymization.}
+\caption{Register of the analysis plans and of the unregistered comparisons the text relies on, in commit order (development repository; times in UTC; the commits themselves are listed in the repository released on de-anonymization). SHA-256: the first 16 hexadecimal digits of the plan file as committed. Each plan's commit precedes the result commits it governs. Three categories: registered (a plan with a decision rule precedes the result); not registered (computed without such a plan, dated here); chosen after the results (selected, split or pooled after the numbers were seen). Deviations and clarifications are stated in Section~S8 and listed in \texttt{prereg/deviations.md} in that repository, which is released with it on de-anonymization.}
 \label{tab:prereg}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llllp{7.2cm}@{}}
 \toprule
-commit & time (UTC) & plan file & SHA-256 & content \\
+\# & time (UTC) & plan file & SHA-256 & content \\
 \midrule
-2f24467 & 2026-09-11 23:30 & -- & -- & not registered: the Santander LightGBM same-cap twins, an audit control added before the first release (no decision rule) \\
-d4a45ab & 2026-09-12 10:26 & docs/ecir\_plan.md & 45c1125d5672f182 & dated plan without decision rules: the Instacart capped twins listed before training, the XGBoost pair while training \\
-73ef212 & 2026-09-13 04:04 & -- & -- & not registered, added after the point estimates: paired intervals for the capped twin comparisons, including the two that T6 later reports \\
-189925a & 2026-09-15 09:03 & docs/ecir\_plan.md & 5ab95785745efa5c & plan: T1--T7, questions and decision rules (T7 registered as optional; not run) \\
-cdb6844 & 2026-09-15 10:16 & docs/ecir\_plan.md & 4c54dfa58096f657 & amendment before any T1, T2 or T5 result: subnormal flush for T1, double computation, T2 on workstation A, T5b \\
-94eac34 & 2026-09-15 11:07 & -- & -- & results T4, T6 \\
-8bcb266 & 2026-09-15 14:11 & -- & -- & result T1 \\
-8edf50f & 2026-09-15 14:47 & -- & -- & result T5 \\
-aca0c96 & 2026-09-15 15:11 & prereg/PREREG\_v1.md & f4cc12e1091e9a97 & plan: G1a, G3a, XGB-default, P4 (with deviations.md 958c606fc62b46fa); P4 registered as descriptive and conditional on idle compute, not yet run \\
-de0a1bb & 2026-09-15 16:50 & prereg/deviations.md & 71032d3ff7f0c10f & clarifications C1--C8 (G3a, XGB-default) before the first governed run \\
-b25b5a5 & 2026-09-15 16:54 & -- & -- & results T2, T3 \\
-fffb5b7 & 2026-09-15 16:57 & -- & -- & result G3a \\
-7b911d5 & 2026-09-15 17:08 & prereg/deviations.md & ca9fac73675fb36d & clarifications C9--C16 (G1a) before its run \\
-cc599cb & 2026-09-15 17:17 & -- & -- & results G1a, XGB-default \\
-e30f5cf & 2026-09-15 18:42 & -- & -- & result T5b (a 20-label smoke test was seen before the full run) \\
-7b2aa13 & 2026-09-15 21:23 & -- & -- & chosen after the results: the pooled count over the capped twin comparisons and the MULAN saturation split; the Instacart share (T2) and the ``pays only where'' statement (T4) removed from the abstract (restored, or stated in the body, since) \\
-554e68c & 2026-09-15 22:03 & -- & -- & chosen after the results: the uncapped rows of Table~\ref{tab:twin_shift} \\
-9038719 & 2026-09-16 03:41 & prereg/deviations.md & a997c4e42ed38b3e & clarifications C17--C18: T7 and P4 recorded as registered but not yet run \\
-73532b2 & 2026-09-16 05:07 & docs/ecir\_plan.md & 7ee38509b56a0e53 & plan entry for the two registered runs still open (the Instacart stacker and P4) and the code that runs them \\
-a02a7a3 & 2026-09-16 06:59 & prereg/deviations.md & c2d2c1c4b77d93c3 & C18 rewritten from ``not run'' to the P4 result (six train-row draws) \\
-a02a7a3 & 2026-09-16 06:59 & docs/ecir\_plan.md & ba7344d9e3e3ba24 & result P4; the recomputation of G1a (an earlier version) and G3a on workstation A; the round-15 review and what was applied \\
-6503ae2 & 2026-09-16 07:07 & prereg/deviations.md & ade86639001e03aa & deviation C19: the G1a tie-rule sensitivity, computed after the primary result \\
-6503ae2 & 2026-09-16 07:07 & docs/ecir\_plan.md & 8416a2214e0fefab & the registered reporting duties (power, tie rule) and their outcomes \\
-92cbfe8 & 2026-09-16 07:41 & prereg/deviations.md & 07662c8004a3f330 & C14 and C19 extended to the Instacart stacker (F2) \\
-92cbfe8 & 2026-09-16 07:41 & docs/ecir\_plan.md & 5cf1c5a47fbcf8f2 & result G1a on Instacart (F2) \\
-b53eb3d & 2026-09-16 09:55 & prereg/deviations.md & a924d26f8b009a76 & C19 extended to the Instacart tie-rule check \\
-b53eb3d & 2026-09-16 09:55 & docs/ecir\_plan.md & 5851c6cf470a5bff & the Instacart tie-rule result and the tie-order disclosure \\
-327ae42 & 2026-09-16 21:59 & prereg/deviations.md & a6632b1840b32b49 & deviations C20--C30 (re-audit): registered consequences of T1, T2, T4, T6, G1a, G3a, XGB-default and P4 restored or disclosed; counts added for the text, chosen after the results \\
+P01 & 2026-09-11 23:30 & -- & -- & not registered: the Santander LightGBM same-cap twins, an audit control added before the first public code snapshot (no decision rule) \\
+P02 & 2026-09-12 10:26 & docs/ecir\_plan.md & 45c1125d5672f182 & dated plan without decision rules: the Instacart capped twins listed before training, the XGBoost pair while training \\
+P03 & 2026-09-13 04:04 & -- & -- & not registered, added after the point estimates: paired intervals for the capped twin comparisons, including the two that T6 later reports \\
+P04 & 2026-09-15 09:03 & docs/ecir\_plan.md & 5ab95785745efa5c & plan: T1--T7, questions and decision rules (T7 registered as optional; not run) \\
+P05 & 2026-09-15 10:16 & docs/ecir\_plan.md & 4c54dfa58096f657 & amendment before any T1, T2 or T5 result: subnormal flush for T1, double computation, T2 on workstation A, T5b \\
+P06 & 2026-09-15 11:07 & -- & -- & results T4, T6 \\
+P07 & 2026-09-15 14:11 & -- & -- & result T1 \\
+P08 & 2026-09-15 14:47 & -- & -- & result T5 \\
+P09 & 2026-09-15 15:11 & prereg/PREREG\_v1.md & f4cc12e1091e9a97 & plan: G1a, G3a, XGB-default, P4 (with deviations.md 958c606fc62b46fa); P4 registered as descriptive and conditional on idle compute, not yet run \\
+P10 & 2026-09-15 16:50 & prereg/deviations.md & 71032d3ff7f0c10f & clarifications C1--C8 (G3a, XGB-default) before the first governed run \\
+P11 & 2026-09-15 16:54 & -- & -- & results T2, T3 \\
+P12 & 2026-09-15 16:57 & -- & -- & result G3a \\
+P13 & 2026-09-15 17:08 & prereg/deviations.md & ca9fac73675fb36d & clarifications C9--C16 (G1a) before its run \\
+P14 & 2026-09-15 17:17 & -- & -- & results G1a, XGB-default \\
+P15 & 2026-09-15 18:42 & -- & -- & result T5b (a 20-label smoke test was seen before the full run) \\
+P16 & 2026-09-15 21:23 & -- & -- & chosen after the results: the pooled count over the capped twin comparisons and the MULAN saturation split; the Instacart share (T2) and the ``pays only where'' statement (T4) removed from the abstract (restored, or stated in the body, since) \\
+P17 & 2026-09-15 22:03 & -- & -- & chosen after the results: the uncapped rows of Table~\ref{tab:twin_shift} \\
+P18 & 2026-09-16 03:41 & prereg/deviations.md & a997c4e42ed38b3e & clarifications C17--C18: T7 and P4 recorded as registered but not yet run \\
+P19 & 2026-09-16 05:07 & docs/ecir\_plan.md & 7ee38509b56a0e53 & plan entry for the two registered runs still open (the Instacart stacker and P4) and the code that runs them \\
+P20 & 2026-09-16 06:59 & prereg/deviations.md & c2d2c1c4b77d93c3 & C18 rewritten from ``not run'' to the P4 result (six train-row draws) \\
+P21 & 2026-09-16 06:59 & docs/ecir\_plan.md & ba7344d9e3e3ba24 & result P4; the recomputation of G1a (an earlier version) and G3a on workstation A; the round-15 review and what was applied \\
+P22 & 2026-09-16 07:07 & prereg/deviations.md & ade86639001e03aa & deviation C19: the G1a tie-rule sensitivity, computed after the primary result \\
+P23 & 2026-09-16 07:07 & docs/ecir\_plan.md & 8416a2214e0fefab & the registered reporting duties (power, tie rule) and their outcomes \\
+P24 & 2026-09-16 07:41 & prereg/deviations.md & 07662c8004a3f330 & C14 and C19 extended to the Instacart stacker (F2) \\
+P25 & 2026-09-16 07:41 & docs/ecir\_plan.md & 5cf1c5a47fbcf8f2 & result G1a on Instacart (F2) \\
+P26 & 2026-09-16 09:55 & prereg/deviations.md & a924d26f8b009a76 & C19 extended to the Instacart tie-rule check \\
+P27 & 2026-09-16 09:55 & docs/ecir\_plan.md & 5851c6cf470a5bff & the Instacart tie-rule result and the tie-order disclosure \\
+P28 & 2026-09-16 21:59 & prereg/deviations.md & a6632b1840b32b49 & deviations C20--C30 (re-audit): registered consequences of T1, T2, T4, T6, G1a, G3a, XGB-default and P4 restored or disclosed; counts added for the text, chosen after the results \\
 this version & 2026-09-17 & prereg/deviations.md & -- & deviation C31: the signed decomposition in metric points for every pair, capped setting and the Santander $w{=}\sqrt{r}$ arm, and the reach of Theorem~1 over the twin settings, chosen after the results; the abstract restores the Instacart share (T2) \\
 \bottomrule
 \end{tabular}
