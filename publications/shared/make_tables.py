@@ -2817,6 +2817,53 @@ try:
     _t4r = load("twin_realized_shift.json")["points"]
     _put_new("nInvHurt", sum(int(p["twin_referenced_inversion_share"] < 0) for p in _t4r))
     assert int(NUM["nInvHurt"]) + int(NUM["nInvHelped"]) == int(NUM["nTwinPoints"])
+    # within-label AUC of each weighted arm against its twin, and the MAP@7 gap per-label calibration leaves
+    # (twin minus weighted, both calibrated with the prior fallback); 11 capped settings plus the 3 uncapped pairs
+    _auc = []
+    for _lad, _twf, _bf in (("santander_ladder.json", "santander_capsweep.json", "santander_capsweep_twins_bootstrap.json"),
+                            ("santander_xgb_ladder.json", "santander_xgb_capsweep.json", "santander_xgb_capsweep_twins_bootstrap.json"),
+                            ("instacart_ladder.json", "instacart_capsweep_twins.json", "instacart_capsweep_twins_bootstrap.json")):
+        _L, _T, _B = load(_lad), load(_twf)["models"], load(_bf)["models"]
+        for _k, _b in _B.items():
+            _tw, _pt = _T[_k]["unweighted_twin"], _b["point"]
+            _auc.append((_lad, float(_T[_k]["cap"]), _L[_k]["within_label_auc_mean_sub200k"], _tw["within_label_auc_mean_sub200k"],
+                         _pt["twin_per_label_iso_prior"] - _pt["S_per_label_iso_prior"]))
+    for _lad, _sk, _nk in (("santander_ladder.json", "S_lgbm_spw", "N_lgbm_unweighted"), ("santander_xgb_ladder.json", "S_xgb_spw", "N_xgb_unweighted"),
+                           ("instacart_ladder.json", "S_lgbm_spw", "N_lgbm_unweighted")):
+        _L = load(_lad)
+        _auc.append((_lad, 0.0, _L[_sk]["within_label_auc_mean_sub200k"], _L[_nk]["within_label_auc_mean_sub200k"],
+                     _L[_nk]["per_label_iso_prior"]["map7_te"] - _L[_sk]["per_label_iso_prior"]["map7_te"]))
+    assert len(_auc) == int(NUM["nTwinCompare"]) + 3
+
+    def _ranks(v):
+        _order = sorted(range(len(v)), key=lambda i: v[i])
+        _r = [0.0] * len(v)
+        i = 0
+        while i < len(v):
+            j = i
+            while j + 1 < len(v) and v[_order[j + 1]] == v[_order[i]]:
+                j += 1
+            for m in range(i, j + 1):
+                _r[_order[m]] = (i + j) / 2 + 1
+            i = j + 1
+        return _r
+    _rx, _ry = _ranks([a[3] - a[2] for a in _auc]), _ranks([a[4] for a in _auc])
+    _mx, _my = sum(_rx) / len(_rx), sum(_ry) / len(_ry)
+    _rho = sum((a - _mx) * (b - _my) for a, b in zip(_rx, _ry)) / (
+        sum((a - _mx) ** 2 for a in _rx) ** 0.5 * sum((b - _my) ** 2 for b in _ry) ** 0.5)
+    _put_new("nAucSettings", len(_auc))
+    _put_new("rhoAucGap", f"{_rho:.2f}")
+    _low = [a for a in _auc if a[0] in ("santander_ladder.json", "santander_xgb_ladder.json") and 0 < a[1] <= 1]
+    _put_new("SaucLowCapMin", f"{min(a[2] for a in _low):.2f}")
+    _put_new("SaucLowCapMax", f"{max(a[2] for a in _low):.2f}")
+    _put_new("STwinAucLowCapMin", f"{min(a[3] for a in _low):.2f}")
+    _put_new("STwinAucLowCapMax", f"{max(a[3] for a in _low):.2f}")
+    _put_new("SgapLowCapMin", f"{min(a[4] for a in _low):.2f}")
+    _put_new("SgapLowCapMax", f"{max(a[4] for a in _low):.2f}")
+    _five = [a for a in _auc if a[0] == "santander_ladder.json" and a[1] == 5.0][0]
+    _put_new("SmdsFiveAuc", f"{_five[2]:.2f}")
+    _put_new("SmdsFiveTwinAuc", f"{_five[3]:.2f}")
+
     # realized share of ln w_j over the Santander settings with a twin (LightGBM and XGBoost): all below one
     _sr = [p["ratio_median"] for p in _t4r if p["dataset"] in ("santander", "santander_xgb")]
     assert len(_sr) == int(NUM["nSantTwinSettings"]) and max(_sr) < 1
