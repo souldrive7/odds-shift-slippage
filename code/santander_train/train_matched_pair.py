@@ -39,8 +39,11 @@ import pandas as pd
 from io_data import build_xy_pairs_fast, featurize, load_panel_csv
 from train_models import PerLabelScalePosLGBM, build_preprocess, split_cat_num
 
-def _cfg(weighted: bool, mds: float = 0.0, power: float = 1.0, mult: float = 1.0, sub: float | None = None, sub_seed: int | None = None, common: bool = False) -> dict:
-    return {"weighted": weighted, "max_delta_step": float(mds), "weight_power": float(power), "weight_multiplier": float(mult), "train_subsample": sub, "subsample_seed": sub_seed, "common_weight": common}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from run_provenance import provenance  # noqa: E402
+
+def _cfg(weighted: bool, mds: float = 0.0, power: float = 1.0, mult: float = 1.0, sub: float | None = None, sub_seed: int | None = None, common: bool = False, bfa: bool = True) -> dict:
+    return {"weighted": weighted, "max_delta_step": float(mds), "weight_power": float(power), "weight_multiplier": float(mult), "train_subsample": sub, "subsample_seed": sub_seed, "common_weight": common, "boost_from_average": bfa}
 
 
 def common_weight(y_pos: np.ndarray, n: int) -> float:
@@ -86,8 +89,18 @@ CONFIGS: dict[str, dict] = {
     # exp(median_j ln(n_-/n_+)) on the fit rows -- rank-neutral in the ideal, the arm Recipe (1) had not trained
     "weighted_common": _cfg(True, common=True),
 }
+# PREREG_v2_capsel (2026-09-18): draws 0-4 at every cap for both arms (Experiment A uses c=2, B and own-cap the rest),
+# and the W0 arm started at the weighted prior (boost_from_average=False) uncapped, at c=2 and at c=2 in every draw.
+CAPSEL_CAPS = (0.3, 0.7, 1.0, 2.0, 5.0)
+CAPSEL_CONFIGS: dict[str, dict] = {
+    **{f"{arm}_mds{c:g}_sub{s}": _cfg(arm == "weighted", c, sub=0.9, sub_seed=s) for s in range(5) for c in CAPSEL_CAPS for arm in ("weighted", "unweighted")},
+    **{f"weighted_bfa0_mds2_sub{s}": _cfg(True, 2.0, sub=0.9, sub_seed=s, bfa=False) for s in range(5)},
+    "weighted_bfa0": _cfg(True, bfa=False),
+    "weighted_bfa0_mds2": _cfg(True, 2.0, bfa=False),
+}
+CONFIGS.update(CAPSEL_CONFIGS)
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
-V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS)
+V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS)
 
 
 def _log(msg: str) -> None:
@@ -131,6 +144,8 @@ def main() -> None:
     p.add_argument("--test-frac", type=float, default=0.2)
     p.add_argument("--val-frac", type=float, default=0.15)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--machine-code", type=str, default=None, help="A or B (PREREG_v2_capsel runs): records provenance and refuses a dirty tree")
+    p.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
     p.add_argument("--n-trees", type=int, default=60)
     p.add_argument("--learning-rate", type=float, default=0.05)
     p.add_argument("--num-leaves", type=int, default=31)
@@ -240,7 +255,9 @@ def main() -> None:
             mask = np.random.default_rng(int(cfg["subsample_seed"])).random(len(tr_idx)) < float(cfg["train_subsample"])
             X_fit, Y_fit = X_tr_t[mask], Y_tr[mask]
         else:
+            mask = None
             X_fit, Y_fit = X_tr_t, Y_tr
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
         y_tr_pos = Y_fit.sum(0).astype(int)
         w_fixed = common_weight(y_tr_pos, len(X_fit)) if cfg["common_weight"] else None
         _log(
@@ -260,6 +277,7 @@ def main() -> None:
             weight_power=cfg["weight_power"],
             weight_multiplier=cfg["weight_multiplier"],
             weight_fixed=w_fixed,
+            boost_from_average=cfg["boost_from_average"],
         )
         # Fit label by label (same loop as PerLabelScalePosLGBM.fit) so that progress is logged.
         t_total = time.time()
@@ -279,6 +297,7 @@ def main() -> None:
                 weight_power=cfg["weight_power"],
                 weight_multiplier=cfg["weight_multiplier"],
                 weight_fixed=w_fixed,
+                boost_from_average=cfg["boost_from_average"],
             )
             sub.fit(X_fit, Y_fit[:, j : j + 1])
             model.models_.append(sub.models_[0])
@@ -334,6 +353,8 @@ def main() -> None:
             "train_subsample": cfg["train_subsample"],
             "subsample_seed": cfg["subsample_seed"],
             "max_delta_step": float(cfg["max_delta_step"]),
+            "boost_from_average": bool(cfg["boost_from_average"]),
+            "provenance": prov,
             "subsampling": "none (feature_fraction=1.0, bagging off; LightGBM defaults)",
             "api": "lightgbm.LGBMClassifier via PerLabelScalePosLGBM, force_row_wise=True",
             "split_strategy": "time-based via fecha_dato (matches run_uq.py / train_lightgbm_baseline.py)",

@@ -123,6 +123,7 @@ class PerLabelScalePosLGBM:
         weight_power: float = 1.0,
         weight_multiplier: float = 1.0,
         weight_fixed: float | None = None,
+        boost_from_average: bool = True,
     ) -> None:
         """``weighted=False`` trains the identical configuration without ``scale_pos_weight``
         (the matched unweighted control); ``max_delta_step`` caps the leaf step per round
@@ -143,6 +144,9 @@ class PerLabelScalePosLGBM:
         self.weight_power = float(weight_power)
         self.weight_multiplier = float(weight_multiplier)
         self.weight_fixed = None if weight_fixed is None else float(weight_fixed)
+        # False starts every tree sequence at margin 0, i.e. at the weighted prior logit(pi_j) + ln w_j when
+        # w_j = n_neg/n_pos (the W0 arm of PREREG_v2_capsel); LightGBM's default ignores scale_pos_weight.
+        self.boost_from_average = bool(boost_from_average)
         self.models_: list[Any] = []
         self.n_labels_: int = 0
         self.scale_pos_: list[float] = []
@@ -169,6 +173,8 @@ class PerLabelScalePosLGBM:
                 extra["scale_pos_weight"] = spw
             if self.max_delta_step > 0.0:
                 extra["max_delta_step"] = self.max_delta_step
+            if not self.boost_from_average:
+                extra["boost_from_average"] = False
             clf = LGBMClassifier(
                 n_estimators=self.n_estimators,
                 learning_rate=self.learning_rate,

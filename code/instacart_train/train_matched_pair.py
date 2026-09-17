@@ -33,12 +33,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 from build_features import load_csr_bundle  # noqa: E402
 from instacart_io import atomic_savez, atomic_write_json, log, redirect_log, sha256  # noqa: E402
+from run_provenance import provenance  # noqa: E402
 
 
-def _cfg(weighted: bool, mds: float = 0.0, sub: float | None = None, sub_seed: int | None = None) -> dict:
-    return {"weighted": weighted, "max_delta_step": float(mds), "train_subsample": sub, "subsample_seed": sub_seed}
+def _cfg(weighted: bool, mds: float = 0.0, sub: float | None = None, sub_seed: int | None = None, bfa: bool = True) -> dict:
+    return {"weighted": weighted, "max_delta_step": float(mds), "train_subsample": sub, "subsample_seed": sub_seed, "boost_from_average": bfa}
 
 
 CONFIGS: dict[str, dict] = {
@@ -70,9 +72,17 @@ CONFIGS: dict[str, dict] = {
     # exp(median_j ln(n_-/n_+)) over the labels with positives on the fit rows (set in main)
     "weighted_common": {**_cfg(True), "common_weight": True},
 }
+# PREREG_v2_capsel (2026-09-18): draws 0-4 of the pair at the T6-selected cap c=5, and the W0 arm started at the
+# weighted prior (boost_from_average=False) at c=5 and uncapped (full data, Tier 2).
+CAPSEL_CONFIGS: dict[str, dict] = {
+    **{f"{arm}_mds5_sub{s}": _cfg(arm == "weighted", 5.0, 0.9, s) for s in range(5) for arm in ("weighted", "unweighted")},
+    "weighted_bfa0_mds5": _cfg(True, 5.0, bfa=False),
+    "weighted_bfa0": _cfg(True, bfa=False),
+}
+CONFIGS.update(CAPSEL_CONFIGS)
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
-SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c)
-TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds"))
+SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c and c not in CAPSEL_CONFIGS)
+TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds") and c not in CAPSEL_CONFIGS)
 TUNED_CONFIGS = tuple(c for c in CONFIGS if "checkpoints" in CONFIGS[c])
 
 
@@ -104,6 +114,8 @@ def label_params(base: dict, cfg: dict, spw: float) -> dict:
         params["scale_pos_weight"] = float(spw)
     if cfg["max_delta_step"] > 0.0:
         params["max_delta_step"] = float(cfg["max_delta_step"])
+    if not cfg.get("boost_from_average", True):
+        params["boost_from_average"] = False
     return params
 
 
@@ -258,6 +270,8 @@ def main() -> None:
     p.add_argument("--keep-blocks", action="store_true")
     p.add_argument("--save-margins", action="store_true", help="also write margins.npz (float32 raw margins of the final model, m_te / m_va) next to predictions.npz; p_te / p_va are computed exactly as without it")
     p.add_argument("--log", type=Path, default=None)
+    p.add_argument("--machine-code", type=str, default=None, help="A or B (PREREG_v2_capsel runs): records provenance and refuses a dirty tree")
+    p.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
     args = p.parse_args()
     redirect_log(args.log)
 
@@ -293,6 +307,7 @@ def main() -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         mask = row_mask_for(cfg, n_train_full)
         n_train = n_train_full if mask is None else int(mask.sum())
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
         if cfg.get("common_weight"):  # T5b: exp of the median ln(n_-/n_+) over the fitted labels with positives
             pos = np.asarray((Y_tr if mask is None else Y_tr[mask])[:, label_cols].sum(0)).ravel().astype(np.float64)
             alive = pos > 0
@@ -335,6 +350,8 @@ def main() -> None:
             "max_delta_step": float(cfg["max_delta_step"]),
             "train_subsample": cfg["train_subsample"],
             "subsample_seed": cfg["subsample_seed"],
+            "boost_from_average": bool(cfg.get("boost_from_average", True)),
+            "provenance": prov,
             "subsampling": "none (feature_fraction=1.0, bagging off; LightGBM defaults)",
             "api": "lightgbm.train on one shared Dataset per worker, set_label per label; parameters 1:1 with LGBMClassifier via PerLabelScalePosLGBM (parity recorded in results/eda.json)",
             "split_strategy": split["basis_rule"],

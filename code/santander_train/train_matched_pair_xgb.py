@@ -43,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 from datasets import sha256  # noqa: E402
+from run_provenance import provenance  # noqa: E402
 from train_matched_pair import _atomic_savez, _cfg  # noqa: E402
 
 CONFIGS: dict[str, dict] = {
@@ -57,7 +58,17 @@ CONFIGS: dict[str, dict] = {
     "unweighted_mds1": _cfg(False, 1.0),
     "unweighted_mds5": _cfg(False, 5.0),
 }
-DEFAULT_CONFIGS = tuple(CONFIGS)
+DEFAULT_CONFIGS = tuple(CONFIGS)  # frozen before the PREREG_v2_capsel additions below
+# PREREG_v2_capsel (2026-09-18): the missing full-data twin at the T6-selected cap c=2, draws 0-4 at every cap for
+# both arms, and W0 (boost_from_average=False in the shared _cfg): the weighted arm started at XGBoost's automatic
+# intercept, which includes scale_pos_weight (the weighted prevalence), with no base margin.
+CAPSEL_CONFIGS: dict[str, dict] = {
+    "unweighted_mds2": _cfg(False, 2.0),
+    **{f"{arm}_mds{c:g}_sub{s}": _cfg(arm == "weighted", c, sub=0.9, sub_seed=s) for s in range(5) for c in (0.3, 0.7, 1.0, 2.0, 5.0) for arm in ("weighted", "unweighted")},
+    "weighted_bfa0": _cfg(True, bfa=False),
+    "weighted_bfa0_mds2": _cfg(True, 2.0, bfa=False),
+}
+CONFIGS.update(CAPSEL_CONFIGS)
 
 
 def _log(msg: str) -> None:
@@ -65,14 +76,14 @@ def _log(msg: str) -> None:
     sys.stderr.flush()
 
 
-def _predict(bst, X: np.ndarray, f0: float, chunk: int = 500_000) -> tuple[np.ndarray, np.ndarray]:
+def _predict(bst, X: np.ndarray, f0: float | None, chunk: int = 500_000) -> tuple[np.ndarray, np.ndarray]:
     """(probabilities, raw margins) as float32, row-chunked to bound memory. ``f0`` is the label's
     intercept logit(pi_j), passed as the base margin of every row (the trees were fitted on it)."""
     p = np.empty(X.shape[0], np.float32)
     m = np.empty(X.shape[0], np.float32)
     for i in range(0, X.shape[0], chunk):
         xb = X[i : i + chunk]
-        bm = np.full(xb.shape[0], f0, dtype=np.float32)
+        bm = None if f0 is None else np.full(xb.shape[0], f0, dtype=np.float32)
         m[i : i + chunk] = bst.inplace_predict(xb, predict_type="margin", base_margin=bm)
         p[i : i + chunk] = bst.inplace_predict(xb, predict_type="value", base_margin=bm)
     return p, m
@@ -94,6 +105,8 @@ def main() -> None:
     p.add_argument("--n-labels", type=int, default=None, help="smoke: first k labels only")
     p.add_argument("--max-rows", type=int, default=None, help="smoke: first k training rows only")
     p.add_argument("--log", type=Path, default=None)
+    p.add_argument("--machine-code", type=str, default=None, help="A or B (PREREG_v2_capsel runs): records provenance and refuses a dirty tree")
+    p.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
     args = p.parse_args()
     if args.log is not None:
         args.log.parent.mkdir(parents=True, exist_ok=True)
@@ -121,13 +134,13 @@ def main() -> None:
     X_te = np.ascontiguousarray(np.load(cache / "X_te.npy", mmap_mode="r"), dtype=np.float32)
     Y_va = np.ascontiguousarray(np.load(cache / "Y_va.npy", mmap_mode="r")[:, :L], dtype=np.int8)
     Y_te = np.ascontiguousarray(np.load(cache / "Y_te.npy", mmap_mode="r")[:, :L], dtype=np.int8)
-    n = int(X_tr.shape[0])
+    n_full = int(X_tr.shape[0])
     _log(f"  X_tr {X_tr.shape} X_va {X_va.shape} X_te {X_te.shape} labels {L} in {time.time() - t0:.0f}s")
     inputs = {f"features_cache/{name}.npy": sha256(cache / f"{name}.npy") for name in ("X_tr", "X_va", "X_te", "Y_tr", "Y_va", "Y_te")}
-    t0 = time.time()
-    dtr = xgb.QuantileDMatrix(X_tr, max_bin=args.max_bin, nthread=args.nthread)
-    _log(f"  QuantileDMatrix built in {time.time() - t0:.0f}s")
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    # One QuantileDMatrix per training-row draw; configs are run grouped by draw (full data first).
+    configs.sort(key=lambda c: -1 if CONFIGS[c]["subsample_seed"] is None else int(CONFIGS[c]["subsample_seed"]))
+    dtr_key, dtr, Y_fit, mask, n = "unset", None, None, None, n_full
 
     for cname in configs:
         cfg = CONFIGS[cname]
@@ -136,6 +149,22 @@ def main() -> None:
         if out_npz.exists():
             _log(f"[{cname}] already done ({out_npz}), skipping")
             continue
+        key = cfg["subsample_seed"]
+        if key != dtr_key:
+            dtr = None
+            t0 = time.time()
+            if cfg["train_subsample"] is None:
+                mask, X_fit, Y_fit = None, X_tr, Y_tr
+            else:
+                mask = np.random.default_rng(int(key)).random(n_full) < float(cfg["train_subsample"])
+                X_fit, Y_fit = X_tr[mask], Y_tr[mask]
+            n = int(X_fit.shape[0])
+            dtr = xgb.QuantileDMatrix(X_fit, max_bin=args.max_bin, nthread=args.nthread)
+            del X_fit
+            dtr_key = key
+            _log(f"  QuantileDMatrix built for draw {key} ({n:,} rows) in {time.time() - t0:.0f}s")
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
+        auto_intercept = not cfg["boost_from_average"]
         out_dir.mkdir(parents=True, exist_ok=True)
         _log(f"[{cname}] training {L} XGBoost models on {n:,} rows (rounds={args.n_trees}, eta={args.learning_rate}, max_leaves={args.max_leaves}, weighted={cfg['weighted']}, max_delta_step={cfg['max_delta_step']}, nthread={args.nthread})")
         p_va = np.empty((X_va.shape[0], L), np.float32)
@@ -146,7 +175,7 @@ def main() -> None:
         t_total = time.time()
         for j in range(L):
             t0 = time.time()
-            y = Y_tr[:, j].astype(np.float32)
+            y = Y_fit[:, j].astype(np.float32)
             n_pos = int(y.sum())
             spw = float(cfg["weight_multiplier"] * ((n - n_pos) / max(n_pos, 1)) ** cfg["weight_power"]) if cfg["weighted"] else 1.0
             pi = min(max(n_pos / n, 1.0 / n), 1.0 - 1.0 / n)  # the intercept must lie strictly inside (0, 1)
@@ -171,17 +200,25 @@ def main() -> None:
                 "seed": int(args.seed),
                 "base_score": 0.5,  # margin 0: the intercept comes from the base margin below
             }
+            if auto_intercept:
+                del params["base_score"]  # XGBoost estimates the intercept from the weighted labels
             if cfg["weighted"]:
                 params["scale_pos_weight"] = spw
             if cfg["max_delta_step"] > 0.0:
                 params["max_delta_step"] = float(cfg["max_delta_step"])
             dtr.set_label(y)
-            dtr.set_base_margin(np.full(n, f0, dtype=np.float32))
+            dtr.set_base_margin(np.empty(0, dtype=np.float32) if auto_intercept else np.full(n, f0, dtype=np.float32))
             bst = xgb.train(params, dtr, num_boost_round=int(args.n_trees))
-            p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0)
-            p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0)
+            if auto_intercept:
+                b0 = float(json.loads(bst.save_config())["learner"]["learner_model_param"]["base_score"].strip("[]"))
+                f0 = float(np.log(b0) - np.log1p(-b0))  # the automatic intercept as a logit
+                f0_used = None
+            else:
+                f0_used = f0
+            p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0_used)
+            p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0_used)
             dt = time.time() - t0
-            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "fit_sec": round(dt, 2)})
+            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "intercept_rule": "automatic (base_score as estimated)" if auto_intercept else "base margin logit(pi_j)", "fit_sec": round(dt, 2)})
             _log(f"  [{cname}] label {j + 1:2d}/{L} ({label_names[j]:24s}) n_pos={n_pos:>8d} spw={spw:>12.1f} fit {dt:5.1f}s")
             del bst
         fit_sec = time.time() - t_total
@@ -215,10 +252,12 @@ def main() -> None:
             "scale_pos_weight": (f"{cfg['weight_multiplier']} * (n_neg/n_pos) ** {cfg['weight_power']} per label" if cfg["weighted"] else None),
             "weight_power": float(cfg["weight_power"]),
             "weight_multiplier": float(cfg["weight_multiplier"]),
-            "train_subsample": None,
-            "subsample_seed": None,
+            "train_subsample": cfg["train_subsample"],
+            "subsample_seed": cfg["subsample_seed"],
+            "boost_from_average": bool(cfg["boost_from_average"]),
+            "provenance": prov,
             "max_delta_step": float(cfg["max_delta_step"]),
-            "base_score": "n_pos/n_train per label, applied as a per-row base margin logit(pi_j) (XGBoost clamps base_score itself at 1e-6; the base margin is exact): the common start F_0 of both arms, as LightGBM's boost_from_average",
+            "base_score": "automatic intercept estimated by XGBoost from the weighted labels (no base margin); per_label intercept_logit records it" if auto_intercept else "n_pos/n_train per label, applied as a per-row base margin logit(pi_j) (XGBoost clamps base_score itself at 1e-6; the base margin is exact): the common start F_0 of both arms, as LightGBM's boost_from_average",
             "subsampling": "none (subsample=1.0, colsample_bytree=1.0)",
             "api": "xgboost.train on one QuantileDMatrix, set_label per label; inplace_predict for probabilities and margins",
             "split_strategy": meta_in.get("split_strategy"),
