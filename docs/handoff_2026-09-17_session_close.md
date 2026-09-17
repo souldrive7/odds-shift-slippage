@@ -1,7 +1,7 @@
 # Handoff — 2026-09-17 session close (ECIR 2027 drafts C4-C8)
 
-**Start here next session.** Branch `ecir27` was fast-forwarded to the C8 line (03197e5 before this handoff); it is
-ahead of `dev/ecir27` and **nothing was pushed**. EasyChair has **not** been updated by the assistant: the author
+**Start here next session.** Branch `ecir27` was fast-forwarded to the C8 line and, with the author's approval, pushed
+to `dev` together with this handoff (never to `origin` before 2026-12-07); check the CI run on `dev` first. EasyChair has **not** been updated by the assistant: the author
 pastes the C8 title, abstract and keywords (`publications/ecir/submission/{title,abstract,keywords}.txt`, generated
 at 188f728) before 2026-09-21 23:59 GMT.
 
@@ -50,13 +50,27 @@ left 2.5-3.0. Round 7 (C8 added to the round-1 set): C8 3.06 first, f1e97e3 and 
   run is recorded. Re-training is new training (not allowed without the author's approval; cutoff 2026-09-24).
 - The last scope edits (188f728) were checked against macros and the T6 registration by the assistant, not by a
   separate fact-check agent.
-- `SHA256SUMS.txt` under `publications/ecir/submission/` is rebuilt by `make_ecir.sh`; it was reverted after each
-  build and must be regenerated alone before upload.
+- `publications/ecir/submission/SHA256SUMS.txt` now matches the C8 build (commit 8de813c; two builds gave identical
+  bytes because the PDF date is pinned to the last source commit, 188f728). Any later source commit changes the
+  PDF bytes; rebuild and commit the sums alone before the 10-03 upload.
 
 ## 5. Open items for the author
 
 - Q1 Paste the C8 title/abstract/keywords into EasyChair (deadline 2026-09-21 23:59 GMT).
-- Q2 Push `ecir27` to `dev` for CI (`git push dev ecir27`); origin stays untouched until 2026-12-07.
+- Q2 Done: `ecir27` pushed to `dev` on 2026-09-17; confirm CI with `gh run list -R souldrive7/odds-shift-slippage-dev --branch ecir27 --limit 1`.
 - Q3 Optional before 2026-09-26 freeze: move tier 2 of Table 2 to the supplement (area-chair suggestion, not applied);
   shorten the abstract (263 words).
-- Q4 Branches `ecir27-c3-draft` and `ecir27-c4-merge` are now redundant with `ecir27`; delete locally or keep.
+- Q4 Done: the local draft branches `ecir27-c3-draft` and `ecir27-c4-merge` were merged into `ecir27` and deleted (never pushed);
+  the scratch worktree of the 09-13 rebuild was removed. Tags `ecir27-c3-draft-base-2026-09-17` and
+  `ecir27-pre-reconstruction-2026-09-17` stay local.
+
+## 6. Consistency sweep at close (2026-09-17)
+
+Fixed: REPRODUCE.md table numbers (the ladder is Table 1 again), publications/README.md figure list (ECIR Fig. 2 is
+`make_fig_regime_twin.py`), deviation C31 named drafts instead of deleted branches, docs/ecir_plan.md entry for the
+drafts and the EasyChair text, stale submission checksums. Checked and consistent: title across main.tex,
+derive_supplement.py, submission/title.txt and the mirror exporter anchor; abstract.txt generated from main.tex;
+no stale main-text table references in the supplement; v0.4.1 macros unchanged; manifest, provenance, primary
+arrays, release safety, anonymous mirror export and CRLF gates pass. Left as is (historical or deliberate): arXiv
+and Zenodo record titles containing "Diagnosing and Repairing"; section numbers in REPRODUCE.md that follow the
+arXiv version; earlier handoff files, which describe their own dates.

@@ -672,3 +672,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   cells are tied and leaves the registered contrast untouched, because the separable comparator scores each label
   through its own cross-fitted isotonic map and cells stored at 1.0 in different labels are never tied with one
   another. S8 states it, deviations C19 records it as the optional run it was.
+- 2026-09-17 DRAFTS C''' TO C8 AND THE EASYCHAIR TEXT. After the re-audit (unit U1, 327ae42) the paper was rewritten
+  in drafts C''' (4ee1b21, f1e97e3), C4-C7 and C8 (188f728), each followed by a claim-by-claim fact check against the
+  canonical JSON and a blind simulated review (docs/audits/version_ranking_2026-09-17/review_points.md, rounds 1-7).
+  No model was trained; every new number is a re-aggregation of existing canonical JSON recorded in deviation C31.
+  C8: title "When Weighted Odds Fail: Diagnosing Class-Weight Slippage in One-vs-Rest Top-K Ranking"; thesis that
+  trained boosters break the textbook inverse in both directions (uncapped: more than promised, also at w=sqrt(r);
+  capped Santander: less, and Theorem 1(c) orders labels by prevalence); questions table dropped (ladder is Table 1);
+  T4 stated as registered; Recipe (2) recommends the twin (T6); abstract ends on the evaluation contract and the
+  selected-cap twin lead in single runs; Instacart share with its tie note kept in the abstract (T2). The author
+  approved C8 for EasyChair (paste by 2026-09-21 23:59 GMT from publications/ecir/submission/). Round 7 ranked C8
+  first (3.06) among the eleven ECIR versions since 09-13. Draft branches ecir27-c3-draft and ecir27-c4-merge were
+  fast-forwarded into ecir27 and deleted; handoff docs/handoff_2026-09-17_session_close.md.
