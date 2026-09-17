@@ -2875,6 +2875,32 @@ try:
     _mrho = sum((a - _mmx) * (b - _mmy) for a, b in zip(_mrx, _mry)) / (
         sum((a - _mmx) ** 2 for a in _mrx) ** 0.5 * sum((b - _mmy) ** 2 for b in _mry) ** 0.5)
     _put_new("mulanAucGapRho", f"{_mrho:.2f}")
+
+    # a moderate weight: Santander LightGBM at w = sqrt(n-/n+) (uncapped, all test rows) against the same twin, with
+    # the what-if at a = 0.5 (the twin's logits plus 0.5 ln w_j); and the 55 MULAN learner cells at w = sqrt(r)
+    _lad = load("santander_ladder.json")
+    _wi = load("santander_whatif.json")
+    _m0, _mw = _wi["N_raw"], _lad["S_weighted_sqrt"]["raw"]["map7_all"]
+    assert abs(_m0 - _lad["N_lgbm_unweighted"]["raw"]["map7_all"]) < 1e-9
+    _msh = _wi["whatif_N_plus_a_lnw"]["0.5"]
+    _put_new("SsqrtTotal", f"{_m0 - _mw:.3f}")
+    _put_new("SsqrtProm", f"{_m0 - _msh:.3f}")
+    _put_new("SsqrtSlip", f"{_msh - _mw:+.3f}")
+    _put_new("SsqrtPromShare", f"{100 * (_m0 - _msh) / (_m0 - _mw):.0f}")
+    _put_new("SsqrtInvShare", f"{100 * (_lad['S_weighted_sqrt']['elkan_inversion_known_w']['map7_all'] - _mw) / (_m0 - _mw):.0f}")
+    _put_new("SsqrtAuc", f"{_lad['S_weighted_sqrt']['within_label_auc_mean_sub200k']:.2f}")
+    _put_new("SsqrtCalGap", f"{_lad['N_lgbm_unweighted']['per_label_iso_prior']['map7_te'] - _lad['S_weighted_sqrt']['per_label_iso_prior']['map7_te']:.3f}")
+    _sq_cost = _sq_col = 0
+    for _dsd in load("mulan_dose_response.json")["datasets"].values():
+        for _key, _c in _dsd["cells"].items():
+            _lk, _wk = _key.split("|")
+            if _wk != "w=sqrt(r)":
+                continue
+            _b0 = _dsd["cells"][f"{_lk}|w=1"]["map_raw"]
+            _sq_cost += int(_b0 - _c["map_raw"] > 0.05)
+            _sq_col += int(_c["map_raw"] < 0.5 * _b0)
+    _put_new("nMulanSqrtCostCells", _sq_cost)
+    _put_new("nMulanSqrtCollapseCells", _sq_col)
     _five = [a for a in _auc if a[0] == "santander_ladder.json" and a[1] == 5.0][0]
     _put_new("SmdsFiveAuc", f"{_five[2]:.2f}")
     _put_new("SmdsFiveTwinAuc", f"{_five[3]:.2f}")
