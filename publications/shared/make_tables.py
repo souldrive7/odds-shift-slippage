@@ -2817,6 +2817,11 @@ try:
     _t4r = load("twin_realized_shift.json")["points"]
     _put_new("nInvHurt", sum(int(p["twin_referenced_inversion_share"] < 0) for p in _t4r))
     assert int(NUM["nInvHurt"]) + int(NUM["nInvHelped"]) == int(NUM["nTwinPoints"])
+    # realized share of ln w_j over the Santander settings with a twin (LightGBM and XGBoost): all below one
+    _sr = [p["ratio_median"] for p in _t4r if p["dataset"] in ("santander", "santander_xgb")]
+    assert len(_sr) == int(NUM["nSantTwinSettings"]) and max(_sr) < 1
+    _put_new("SratioCapMin", f"{min(_sr):.2f}")
+    _put_new("SratioCapMax", f"{max(_sr):.2f}")
     # realized share of ln w_j at the Instacart caps where slippage stays positive despite under-realization
     for _p in _t4r:
         if _p["dataset"] == "instacart" and float(_p["cap"]) in (0.3, 1.0):

@@ -2556,6 +2556,8 @@
  "SslipCapMin": "-0.217",
  "SslipCapMax": "-0.026",
  "nInvHurt": 9,
+ "SratioCapMin": "0.19",
+ "SratioCapMax": "0.75",
  "ISmdsPointThreeTwinRatio": "0.02",
  "ISmdsOneTwinRatio": "0.20",
  "SmdsPointThreenLnwAboveTwoBudget": 24,
