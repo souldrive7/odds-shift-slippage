@@ -155,3 +155,23 @@ registered, Theorem 1(c)) and an exploratory second tier (the within-label AUC a
 only the first tier in the abstract and Contribution 3; cut the abstract to one or two numbers. Full-read scores stay
 at 2.5-3.0 for every version; the common attacks (stress-case weights, density, weak Instacart learners, single runs,
 modest practical lesson) are unchanged.
+
+## 7. Round 4: draft C6 (two-tier diagnosis) against C5 and version 1 (2026-09-17)
+
+| Version | Full read (IR / methods; criteria mean) | Comparative (AC-A / AC-B) | Final |
+|---|---|---|---|
+| C6 (dd8081a) | 2.5 / 2.5; 2.86 | 3.25 / 3.25 | 2.88 |
+| C5 (4190249) | 2.5 / 3.0; 3.00 | 2.75 / 3.00 | 2.81 |
+| 1: f1e97e3 | 2.5 / 2.5; 2.71 | 3.00 / 2.75 | 2.69 |
+
+Both area chairs ranked C6 first: the tiers keep proven limits (Prop. 2(ii), Prop. 3) and the registered check apart
+from the post-hoc within-label association, so the diagnosis "claims no more than the evidence supports". Full-read
+scores did not move (2.5-3.0 in every round); single-reviewer differences between C5 and C6 are within noise.
+
+Remaining attacks on C6: (a) significance rests on stress cases (uncapped w up to 8.2M, 60 trees, single capped runs);
+(b) the abstract is jargon-heavy ("readings", "calibration positives", "identity fallback", "registered check",
+"twin's lead"); (c) the registered tier-1 check is informative only where the inverse helped (2 of 11 settings).
+Area-chair edits: bring the moderate-weight regime (sqrt r, now only in Supp. S8) into the body, using the space of
+Table 1; state "2 of 11" in the Table 3 row; rewrite the abstract as plain sentences with at most three numbers. One
+area chair's suggested abstract wording ("labels with no positives in the calibration data cannot be fixed by any
+per-label map (proved)") is wrong: Prop. 3 concerns the identity fallback only, and the prior fallback repairs them.
