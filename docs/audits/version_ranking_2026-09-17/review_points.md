@@ -225,3 +225,34 @@ Edits proposed by the area chairs (checked against the drafts; not applied):
    as a contribution. AC-A's wording "for arms started at the prior, forces label pairs more than T eta c apart into
    prevalence order" matches Theorem 1(c); AC-A's suggestion to fix "those 11 capped settings" applies to version 1
    only.
+
+## 9. Round 6: draft C8 (evaluation contract, selected-cap result) against C7 and version 1 (2026-09-17)
+
+C8 (commit 108809c) applies the round-5 area-chair edits: tier 2 leaves the contributions; Contribution 2 states the
+T4 condition as registered and Theorem 1(c) with its conditions; Contribution 3 becomes "limits of post-hoc maps and
+an evaluation contract"; the abstract ends on the calibration contract and the twin's lead at the validation-selected
+caps in single runs (+0.015 Santander LightGBM, +0.036 Instacart); claims are scoped to boosted rankers. Its
+fact-check round found one wrong clause ("uncapped weighted rankers" included the Santander MLP, which calibration
+leaves far below its raw twin) and five overclaims, all fixed before this round. Comparative reads only (two area
+chairs, full twelve pages, two orders); full reads were skipped because they had not moved in five rounds.
+
+| Version | AC-A | AC-B |
+|---|---|---|
+| C8 (108809c) | 3.00 (1st) | 3.00 (1st) |
+| C7 (2577f07) | 2.75 (3rd) | 2.75 (2nd) |
+| 1: f1e97e3 | 2.75 (2nd) | 2.75 (3rd) |
+
+Both area chairs ranked C8 first and judged its abstract the best of the three: it states the promise, the
+twin-based measurement, the failure in each regime, a proved effect of the cap, the limit of calibration and the
+evaluation contract, scoped to single runs. Both read C7 as overclaiming the registered condition ("rule some
+corrections out", "an empirical necessary condition") and version 1's abstract as a list of counts with a dangling
+"those 11".
+
+Blocking issues named for C8: stress-case headline and single capped runs compared on the test split; limited
+novelty ("the identity is trivial", same-protocol comparison is ordinary practice, no joint rankers); density.
+Scope edits applied after this round (commit 188f728, all within the draft's own text): "the shift is only partly
+realized" under a cap; "some of what broke can be read from the scores"; Recipe (2) keeps the weight only if it
+beats the same-cap twin and recommends the twin at the selected caps (T6); the 21% bound is for the saturated w=r
+pairs (the Instacart MLP returns 129%); ties bound per-label maps, not every post-hoc map (the registered stacker
+orders tied pairs); the abstract states that the public benchmarks' slippage sign depends on learner and dataset.
+Not applied: moving tier 2 of Table 2 to the supplement (AC-A).
