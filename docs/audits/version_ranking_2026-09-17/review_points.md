@@ -127,3 +127,31 @@ Out-of-sample check of the within-label AUC reading (re-aggregation of `mulan_do
 results, not in the paper): over the 55 MULAN learner cells at w=r against w=1, the rank correlation between the AUC
 deficit and the gap after per-label isotonic calibration with the prior fallback is 0.26 (p = 0.05), against 0.89 on
 the 14 main settings; the association does not transfer strongly to the public benchmarks.
+
+## 6. Round 3: draft C5 against C4 and version 1 (2026-09-17)
+
+C5 (commit 4190249) adds the area chairs' borrowings (result merging in the first paragraph, a stand-alone calibration
+contract paragraph, the MULAN saturation association), the MULAN check of the within-label reading (0.26) and the
+fact-check round's scoping ("argues against", "failed on our settings"). Same method as round 2 (full reads of the
+twelve body pages by both area chairs).
+
+| Version | Full read (IR / methods; criteria mean) | Comparative (AC-A / AC-B) | Final |
+|---|---|---|---|
+| C5 (4190249) | 2.5 / 3.0; 2.86 | 3.25 / 3.25 | 3.00 |
+| 1: f1e97e3 | 2.5 / 3.0; 2.93 | 2.75 / 3.00 | 2.81 |
+| C4 (26884da) | 2.5 / 2.5; 2.86 | 3.00 / 2.75 | 2.69 |
+
+Both area chairs ranked C5 first: C4's story with claims scoped to the evidence, and the MULAN check that goes against
+its own within-label reading, which "reviewers reward as soundness". C4 fell below version 1 once C5 existed because
+its "rules out", "never reaches" and "the gap vanishes" outran post-hoc evidence and contradicted its own interval
+rule.
+
+Remaining attack on C5 (both area chairs, independently): the title and Contribution 3 promise a diagnosis whose
+readings are post hoc and partly weak off the main settings, so a reviewer can ask what it adds beyond training the
+twin. Both proposed the same edit within the page budget: split the diagnosis into a first tier that is proven,
+registered or confirmed outside the main settings (dead labels and the identity fallback, Prop. 3; tied cells and
+separable maps, Prop. 2(ii) with the MULAN saturation association; a realized share below one half and the inverse,
+registered, Theorem 1(c)) and an exploratory second tier (the within-label AUC association, 0.89 against 0.26); name
+only the first tier in the abstract and Contribution 3; cut the abstract to one or two numbers. Full-read scores stay
+at 2.5-3.0 for every version; the common attacks (stress-case weights, density, weak Instacart learners, single runs,
+modest practical lesson) are unchanged.
