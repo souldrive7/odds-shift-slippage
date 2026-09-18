@@ -47,7 +47,7 @@ echo "== build"
 # pdfTeX writes a UTC creation date: pin it to the last commit so two builds of the same tree agree byte for byte
 SRC_EPOCH=$(git -C "$ROOT" log -1 --format=%ct -- publications/ecir publications/shared tex artifacts/results/canonical \
   ':(exclude)publications/ecir/submission' 2>/dev/null || true)
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-${SRC_EPOCH:-$(date +%s)}}" FORCE_SOURCE_DATE=1
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-${SRC_EPOCH:-$(date +%s)}}" FORCE_SOURCE_DATE=1 TZ=UTC  # TZ: MiKTeX writes the PDF date with the local offset, which is a locale hint
 for doc in main supplement; do
   rm -f "$doc.aux" "$doc.bbl" "$doc.blg" "$doc.out"
   pdflatex -interaction=nonstopmode -halt-on-error "$doc.tex" > /dev/null
@@ -59,6 +59,9 @@ for doc in main supplement; do
   done
   grep "Output written" "$doc.log"
 done
+
+echo "== PDF dates as UTC (MiKTeX writes the local offset)"
+"$PY" pin_pdf_dates.py main.pdf supplement.pdf
 
 echo "== body ends on page $BODY_LAST_PAGE"
 END=$(sed -n 's/^\\newlabel{end:body}{{[^}]*}{\([0-9][0-9]*\)}.*/\1/p' main.aux | head -1)

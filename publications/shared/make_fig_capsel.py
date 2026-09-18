@@ -95,7 +95,9 @@ def main() -> None:
     fig.tight_layout(pad=0.4)
     OUT.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(OUT / f"fig3_capsel_ecir.{ext}", dpi=300, bbox_inches="tight")
+        # no creation date in the figure: the embedded timestamp of the other figures carries a local offset
+        meta = {"CreationDate": None} if ext == "pdf" else {}
+        fig.savefig(OUT / f"fig3_capsel_ecir.{ext}", dpi=300, bbox_inches="tight", metadata=meta)
     print(f"wrote {OUT / 'fig3_capsel_ecir.pdf'} ({len(groups)} settings)")
 
 
