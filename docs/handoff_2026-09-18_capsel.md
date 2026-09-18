@@ -1,23 +1,34 @@
-# Handoff — 2026-09-18 capsel replication in progress
+# Handoff — 2026-09-18, the capsel replication and the paper around it
 
-**Start here.** Plan approved 2026-09-18: the session plan file `ecir-ir-scientific-editor-principal-inv-polished-stearns.md` (user plans directory) (Parts 1-10). Decisions: W0 initial-score control runs; deployment protocol primary; new title and anonymized slug/package.
+**Start here.** Approved plan: the session plan file `ecir-ir-scientific-editor-principal-inv-polished-stearns.md`
+(user plans directory), Parts 1-10. Decisions: the W0 initial-score control runs; the deployment protocol is
+primary; the title, the mirror slug and the package name are anonymised.
 
 | Step | State |
 |---|---|
-| Registration | `prereg/PREREG_v2_capsel.md` at 3a60297 (pushed to dev 2026-09-18 00:12 JST), deviation C32 |
-| Code | d070f8b: trainer configs (`*_mds{c}_sub{s}`, `weighted_bfa0*`), `code/run_provenance.py`, `code/capsel_draws.py` (dry run reproduces the full-data test-split gap +0.014558478768301153) |
-| Tier 0 | passed on both machines, deviation C33 (XGBoost auto intercept stops at logit −2 for labels with about one positive; LightGBM arrays compare within a machine only) |
-| AW queue (machine B) | running from the clean worktree `C:\dev\capsel-aw` (d070f8b); script `aw_queue.sh` (session scratchpad), log `C:\dev\msc-thesis\experiments\santander_product_proxy\capsel_queue.out` and `capsel_logs\`; outputs `outputs_capsel_draws{,_run2}` and `outputs_capsel_draws_xgb{,_run2}`. Order: LightGBM A + W0 controls, XGBoost A (with the c=2 twin, W0), both twice; then B and twins at all caps, √r twice |
-| EB queue (machine A) | Instacart `{unweighted,weighted}_mds5_sub0..4`, then `weighted_bfa0_mds5`, `weighted_bfa0`; worktree `C:\dev\capsel-wt`; status in Drive `transfer/eb_reports/capsel_2026-09-18/status.md`; then the Santander draw-0 pair into `outputs_capsel_draws_A` if done before 09-22 12:00 JST |
-| Title/abstract | f33874a: title "When Weighted Odds Fail: Class Weights and Their Textbook Inverse in Boosted One-vs-Rest Top-K Ranking", 196-word outcome-invariant abstract; `submission/*.txt` regenerated; **the author pastes them into EasyChair by 2026-09-21 23:59 GMT** |
+| Registration | `prereg/PREREG_v2_capsel.md` at 3a60297, pushed 2026-09-18 00:12 JST, before the first draw array (00:39). Deviations C32-C35 |
+| Code | `code/capsel_draws.py` (analysis; refuses to run before T_a and logs every call), `code/run_provenance.py`, trainer configs `*_mds{c}_sub{s}` and `weighted_bfa0*`, `publications/shared/make_fig_capsel.py`, `tests/test_capsel_rules.py` (the registered rule, 8 tests) |
+| AW (machine B) | **finished**: Experiment A and B, own-cap twins, W0 controls, the retrained $w=\sqrt{r}$ arm. All 35 double-computed arms are byte-identical. Arrays in `…santander_product_proxy/outputs_capsel_draws{,_run2}` and `…_xgb{,_run2}` |
+| EB (machine A) | Instacart `{unweighted,weighted}_mds5_sub0..4`, then `weighted_bfa0_mds5`, `weighted_bfa0`; about 5.5 h per draw; status in Drive `transfer/eb_reports/capsel_2026-09-18/status.md`. Then the Santander draw-0 pair into `outputs_capsel_draws_A` (machine sensitivity) |
+| Paper | Title and outcome-invariant abstract in EasyChair (the author pasted them; one further abstract edit is pending, see below). Body 12 pages, supplement 20, CI green |
+| Anonymity | Table S-P has no commit hashes; the mirror ships `prereg/`, renames the package, neutralises machine names and first-version references, and refuses PDFs that differ from the submission copies. PDF timestamps are UTC and the supplement no longer names another publisher. The scan passes with 0 matches |
 
-## Rules while waiting
-- No metric on any capped draw before 2026-09-24T03:00Z; `capsel_draws.py` refuses and logs.
-- Do not edit tracked files in `C:\dev\capsel-aw` (the trainers refuse a dirty tree per config). The main checkout may be edited.
-- After a crash: check NUL bytes, delete the partial config, rerun once.
+## Open items
 
-## Remaining (plan Part 10, in order)
-1. Outcome-invariant paper work (Part 8): claim-based sections, generalized Theorem 1 (start offset, twin 2Tηc note, exact Newton step), overclaim table 8.8, Table 2 removed, supplement moves, S8 initial-score paragraph corrected.
-2. Anonymity blockers (10.4): remove commit hashes from Supp. Table S-P (2f24467 is public) and "first release"; add `oddslip`, hashes and "first release" to the scans; new 4open slug and neutral package name in the mirror; re-export the mirror with PDFs; move old submission PDFs.
-3. 2026-09-24 12:00 JST: analysis (`capsel_draws.py` per setting; Santander twice on AW with `--run2-arrays`, Instacart on EB), commit with the manifest last, apply the Part 7 case sentences.
-4. Figure 3 (replication dot plot), final abstract with [REPL-RESULT], freeze 09-26, audits, mirror 10-01, upload 10-03.
+1. **The author has to paste the corrected abstract into EasyChair** (deadline 2026-09-22 08:59 JST): the current
+   version adds the weight condition $n_-/n_+$ to the proof sentence. Text: `publications/ecir/submission/abstract.txt`.
+2. **A new anonymous-repository slug** is needed; `main.tex:47` carries `wtslip-anon-src-XXXX` and the build fails
+   without `ALLOW_PLACEHOLDER=1` until it is replaced.
+3. **2026-09-24 12:00 JST**: run `docs/ecir_capsel_analysis_runbook.md` (three commands), then fill the nine
+   placeholders from `docs/ecir_capsel_case_sentences.md`, regenerate the figure and Table S-D rows.
+4. Freeze 09-26, mirror refresh and upload 10-03 (paper deadline 2026-10-06 08:59 JST).
+
+## Rules that still apply
+
+- No metric on any capped draw before 2026-09-24T03:00Z; the analysis refuses and logs.
+- Do not edit tracked files in the worktree `C:\dev\capsel-aw` (the trainers refuse a dirty tree).
+- Every number in the paper is a macro from a result file; v0.4.1 macros stay unchanged; regenerate the manifest
+  last, as its own step, before committing.
+- Audit findings are verified before they are applied: three audits on 09-18 produced one real defect in the
+  paper (a LaTeX macro destroyed by an earlier edit), one false claim in the supplement, a missing register row,
+  and several stale pointers; a verification pass then found ten more, all fixed in 614618a..c7b6061.
