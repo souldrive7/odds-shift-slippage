@@ -24,7 +24,9 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+
+UTC = timezone.utc  # datetime.UTC is 3.11+; the released environment pins 3.12 but CI also runs 3.10
 from pathlib import Path
 
 import numpy as np
