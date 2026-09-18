@@ -73,7 +73,7 @@ for _old, _new in (
     ("\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw.pdf}",
      "\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw_ecir.pdf}"),
     ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
-    ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "When Weighted Odds Fail: Class Weights and Their Textbook Inverse in Boosted One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (draft C''', 2026-09-17)
+    ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "When Weighted Odds Fail: Class Weights, Their Start and Textbook Inverse in Boosted One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (draft C''', 2026-09-17)
     # machines named consistently (re-audit 2026-09-17, deviation C30): the Santander twins were trained on the workstation
     # that also trained the weighted arms at c = 0.3, 1 and 5; the uncapped pair and the arms at c = 0.7 and 2 came from the other
     ("The twins were trained after the other arms, on a second machine with the same data, script, configuration and LightGBM version;",
@@ -107,8 +107,38 @@ for _old, _new in (
 ):
     assert s.count(_old) == 1, _old
     s = s.replace(_old, _new)
+# the rehearsal review of 2026-09-18: three readings the results do not carry
+# the rows themselves live in generated body files; rename them in ECIR copies and input those
+FIGS = HERE.parent / "shared" / "figures"
+for _body in ("tab_ladder_body", "tab_ladder_earlier_body", "tab_deploy_body", "tab_ladder_xgb_body"):
+    _src = FIGS / f"{_body}.tex"
+    if not _src.exists():
+        continue
+    _txt = _src.read_text(encoding="utf-8").replace("oracle per-label ceiling",
+                                                    "in-sample per-label isotonic reference")
+    (FIGS / f"{_body}_ecir.tex").write_text(_txt, encoding="utf-8", newline="\n")
+    s = s.replace(f"\\inputbody{{figures/{_body}.tex}}", f"\\inputbody{{figures/{_body}_ecir.tex}}")
+
+for _a, _b in (
+    ("Elkan's shift holds exactly where the learner does not saturate and breaks where it does.",
+     "Where the learner does not saturate the estimated shift matches the prediction; where it does, this "
+     "estimator cannot identify the shift."),
+    ("The decomposition and the ladder are therefore properties of the configuration, not of one draw;",
+     "Over these three draws the decomposition and the ladder were stable;"),
+    ("oracle per-label ceiling", "in-sample per-label isotonic reference"),
+    ("oracle ceiling", "in-sample isotonic reference"),  # the same row named in prose
+):
+    s = s.replace(_a, _b)
+
 EXTRA = (HERE / "supplement_extra.tex").read_text(encoding="utf-8")
 s = s.replace(marker, "\n" + EXTRA + PROOFS + marker)
+
+# the appended sections input the same generated bodies; rename there too
+for _body in ("tab_ladder_body", "tab_ladder_earlier_body", "tab_deploy_body", "tab_ladder_xgb_body"):
+    s = s.replace("\\inputbody{figures/" + _body + ".tex}",
+                  "\\inputbody{figures/" + _body + "_ecir.tex}")
+s = s.replace("the oracle per-label fit of the unweighted model",
+              "the in-sample per-label fit of the unweighted model")
 # ECIR body rewrite: the ladder is Table 1 of the main text (the questions table was dropped in draft C7);
 # the dose-response section is Section 7
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):
