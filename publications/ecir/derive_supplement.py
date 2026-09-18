@@ -21,6 +21,13 @@ s, n = re.subn(r"\\author\{Akifumi Goto\}.*?\\country\{Japan\}\n\}\n", lambda m:
 assert n == 1, "author block not found"
 s = s.replace("\\pdfinfo{ /Author (Akifumi Goto)", "\\pdfinfo{ /Author (Anonymous)")
 s = re.sub(r"\\url\{https://github\.com/[^}]*\}", "the anonymous repository", s)
+# the class writes its own name into the document metadata; another venue's name does not belong in a
+# double-anonymous submission, and acmart sets it after the preamble, so override it at \begin{document}
+s = s.replace(
+    "\\begin{document}",
+    "\\AtBeginDocument{\\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}}\n\\begin{document}",
+    1,
+)
 s = s.replace("% arXiv preprint (non-anonymous). Primary category: cs.IR (cross-list cs.LG)",
               "% ECIR 2027 supplementary material (anonymous), derived from ../arxiv/supplement.tex by derive_supplement.py")
 
@@ -101,9 +108,6 @@ EXTRA = (HERE / "supplement_extra.tex").read_text(encoding="utf-8")
 s = s.replace(marker, "\n" + EXTRA + PROOFS + marker)
 # ECIR body rewrite: the ladder is Table 1 of the main text (the questions table was dropped in draft C7);
 # the dose-response section is Section 7
-for _old, _new in (("Section~4 of the main text", "Section~8 of the main text"),):
-    assert _old in s, _old
-    s = s.replace(_old, _new)
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):
     assert tok not in s, f"identifying token left: {tok}"
 DST.write_text(s, encoding="utf-8", newline="\n")

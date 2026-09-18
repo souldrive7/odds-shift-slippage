@@ -24,6 +24,24 @@ def _shift(stamp: datetime, sign: bytes, hh: bytes, mm: bytes) -> datetime:
     return stamp - off if sign == b"+" else stamp + off
 
 
+
+def _pdfdoc_utf16(text: str) -> bytes:
+    """pdfTeX writes an Info string as UTF-16BE with octal escapes for the non-printable bytes, e.g.
+    ``\\000A\\000s`` for "As" and ``\\000\\040`` for a space. This is how acmart's class name reaches the file."""
+    out = b""
+    for ch in text:
+        out += b"\\000" + (b"\\040" if ch == " " else ch.encode("ascii"))
+    return out
+
+
+def _mask(text: str) -> str:
+    """"Anonymous", padded with dots and keeping every space of the original in place, so that the replacement
+    is the same number of characters in both encodings and the file length never changes."""
+    fill = "Anonymous".ljust(sum(1 for c in text if c != " "), ".")
+    it = iter(fill)
+    return "".join(" " if c == " " else next(it) for c in text)
+
+
 def pin(path: Path) -> int:
     data = path.read_bytes()
 
@@ -39,10 +57,15 @@ def pin(path: Path) -> int:
     new, n2 = XMP.subn(xmp, new)
     # acmart writes its publisher into the XMP packet whatever the options; an LNCS submission should not
     # carry another publisher's name. The replacement keeps the byte length.
-    acm = b"Association for Computing Machinery"
-    n3 = new.count(acm)
-    if n3:
-        new = new.replace(acm, b"Anonymous".ljust(len(acm)))
+    acm = "Association for Computing Machinery"
+    n3 = 0
+    for needle in (acm.encode(), _pdfdoc_utf16(acm)):
+        hits = new.count(needle)
+        if hits:
+            n3 += hits
+            repl = _pdfdoc_utf16(_mask(acm)) if needle.startswith(b"\\") else _mask(acm).encode()
+            assert len(repl) == len(needle), "the replacement must be the same length"
+            new = new.replace(needle, repl)
     if new != data:
         assert len(new) == len(data), "the rewrite must not change the file length"
         path.write_bytes(new)

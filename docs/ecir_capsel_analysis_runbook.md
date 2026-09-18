@@ -10,8 +10,8 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 ## 1. Before the analysis (both machines)
 
 - [ ] Both queues finished; `status.md` (EB) and `capsel_queue.out` (AW) show no failed config.
-- [ ] `python scripts/check_capsel_arrays.py` equivalent: for every draw arm, the arrays load, have the expected
-      shape, are finite and in [0,1], and carry no NUL bytes (the analysis asserts the label arrays itself).
+- [ ] For every draw arm the arrays load, have the expected shape, are finite and in [0,1] and carry no NUL bytes;
+      the analysis asserts the label arrays and the content hashes itself and refuses a draw that fails.
 - [ ] AW only: the two computations of every Experiment A arm have identical content hashes. The analysis does
       this itself through `--run2-arrays`; a differing arm excludes that draw (plan section 9).
 - [ ] The working tree is clean and pushed; the analysis records the commit.

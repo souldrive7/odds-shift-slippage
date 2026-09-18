@@ -158,7 +158,7 @@ Fix a row $x$; let $F^{w}_j$ and $F^{0}_j$ be the logits of the weighted model a
 \label{fig:regime}
 \end{figure}
 
-\paragraph{In practice (\cref{fig:regime}).} The inverse returned \nelkanShare\% of the uncapped Santander loss and, under caps, raised $\mapseven$ in only \nnInvHelped{} of the \nnTwinPoints{} settings with a twin, both at the largest Santander cap. There it returned \nSmdsFiveTwinInvShare\% (LightGBM) and \nXSmdsFiveTwinInvShare\% (XGBoost) of the twin's lead, and the arm had realized most of its shift with no saturated cell: the condition registered for the capped settings held, an association over eleven single runs rather than a proven condition (the uncapped points were added after the results). It is not sufficient: at $c=2$ the arm realizes \nSmdsTwoTwinRatio{} of the shift without saturation, and the inverse still lowers the score.
+\paragraph{In practice (\cref{fig:regime}).} The inverse returned \nelkanShare\% of the uncapped Santander loss and, under caps, raised $\mapseven$ in only \nnInvHelped{} of the \nnTwinPoints{} settings with a twin, both at the largest Santander cap. There it returned \nSmdsFiveTwinInvShare\% (LightGBM) and \nXSmdsFiveTwinInvShare\% (XGBoost) of the twin's lead, and the arm had realized most of its shift with no saturated cell: the condition registered for the capped settings held, an association over the \nnTwinPoints{} capped settings with a twin rather than a proven condition (the uncapped points were added after the results). It is not sufficient: at $c=2$ the arm realizes \nSmdsTwoTwinRatio{} of the shift without saturation, and the inverse still lowers the score.
 
 \section{RQ3: What Post-Hoc Maps Recover}
 \label{sec:repair}
@@ -244,7 +244,7 @@ The matched pairs are stress cases on two benchmarks with \nnLabels{} and \nInLa
 \section{Conclusion}
 \label{sec:conclusion}
 
-The textbook inverse of a class weight assumes a promise that finite boosters break in both directions: without a cap our matched boosters lost more than promised, with many or few saturated scores; under a cap on Santander, less, and the inverse turned toward popularity. Saturated ties and labels without calibration positives bound what per-label maps can do; whether to keep the weight takes a twin under the same cap and calibration protocol: in eleven single-run capped comparisons none favoured the weight, and the pre-registered replication at the selected caps is reported in \cref{sec:diagnosis}. [CONCLUSION-VERDICT] \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
+The textbook inverse of a class weight assumes a promise that finite boosters break in both directions: without a cap our matched boosters lost more than promised, with many or few saturated scores; under a cap on Santander, less, and the inverse turned toward popularity. Saturated ties and labels without calibration positives bound what per-label maps can do; whether to keep the weight takes a twin under the same cap and calibration protocol: in \nnTwinCompare{} single-run capped comparisons none favoured the weight, and the pre-registered replication at the selected caps is reported in \cref{sec:diagnosis}. [CONCLUSION-VERDICT] \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
 
 \clearpage
 \bibliographystyle{splncs04}
