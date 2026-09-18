@@ -2616,6 +2616,7 @@
  "StartXgbShared": "+0.0034",
  "nStartSettings": 5,
  "StartSharedMax": "0.0036",
+ "StartSharedTsMax": "-0.0072",
  "nMulanTwinCells": 55,
  "nMulanTwinAhead": 20,
  "nMulanWeightedAhead": 8,

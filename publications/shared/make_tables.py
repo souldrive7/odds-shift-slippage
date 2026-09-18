@@ -2981,6 +2981,9 @@ if _f.exists():
         _shared = [_pt(_v["N0_minus_W0"]) for _v in _var.values()] + [_pt(_two["N0_minus_W0"])]
         _put_new("nStartSettings", len(_shared))
         _put_new("StartSharedMax", f"{max(abs(x) for x in _shared):.4f}")
+        # the same three LightGBM comparisons under the secondary protocol, where the weighted arm leads instead
+        _lgbm_ts = [_pt(_two["N0_minus_W0"], "test_split")] + [_pt(_var[k]["N0_minus_W0"], "test_split") for k in ("lgbm_c1", "lgbm_c5") if k in _var]
+        _put_new("StartSharedTsMax", f"{min(_lgbm_ts):+.4f}")
 
 # ---- The decision rule read on the public benchmarks (mulan_twin_decision.json, 2026-09-18): a re-aggregation of
 # the dose-response file, descriptive and not registered (deviations C37); new macros only.

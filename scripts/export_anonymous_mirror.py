@@ -319,6 +319,9 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("The arXiv `make_fig_regime.py`", "The wide-format `make_fig_regime.py`"),
     ("Fig. 2 of the first version", "the wide-format Fig. 2"),
     ("odds-shift", "promised-shift"),  # the coined phrase of the first version's title
+    ("the arXiv v1 file", "the first version's file"),
+    ("2f24467", "an early public commit"),
+    ("the arXiv release", "the first release"),
     # prereg/deviations.md records the two workstations by their local names and one local path
     (r"environment `C:\dev\msc-thesis\.venv`", "its virtual environment"),
     ("the ECIR revision", "this submission"),
@@ -410,7 +413,8 @@ def main() -> int:
     for old, new in GLOBAL_MD:
         hits = 0
         pat = re.compile(r"\s+".join(map(re.escape, old.split())))  # whitespace-tolerant: line-wrapped phrases too
-        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")):  # .py: comments only
+        for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in
+                        (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")):
             s = p.read_text(encoding="utf-8")
             s2, c = pat.subn(new, s)
             if c:
@@ -435,7 +439,16 @@ def main() -> int:
         f = out / rel
         if f.exists():
             t = f.read_text(encoding="utf-8")
-            t2 = re.sub(r"\bEB\b", "workstation A", re.sub(r"\bAW\b", "workstation B", t))
+            t2 = t
+            for _pat, _rep in (
+                (r"workstation A \(EB\)", "workstation A"),
+                (r"workstation B \(AW\)", "workstation B"),
+                (r"\bEB\b \(workstation A\)", "workstation A"),
+                (r"\bAW\b \(workstation B\)", "workstation B"),
+                (r"\bEB\b", "workstation A"),
+                (r"\bAW\b", "workstation B"),
+            ):
+                t2 = re.sub(_pat, _rep, t2)
             if t2 != t:
                 machine_hits += 1
                 f.write_text(t2, encoding="utf-8", newline="\n")
