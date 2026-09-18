@@ -8,7 +8,7 @@ result number or undefined macro.
 | Directory | Role | Format | Length | Status |
 |---|---|---|---|---|
 | `arxiv/` | **Canonical.** The version to read, cite and submit to arXiv (cs.IR, cross-list cs.LG). | acmart `sigconf,nonacm`, two columns | 10 pages incl. references; supplement 9 pages (arXiv ancillary file) | current |
-| `ecir/` | ECIR 2027 full-paper submission: the arXiv text condensed to the LNCS limit and anonymised. | Springer `llncs` | 12 pages + references; supplement 19 pages (hosted in the anonymous mirror) | current |
+| `ecir/` | ECIR 2027 full-paper submission: the arXiv text condensed to the LNCS limit and anonymised. | Springer `llncs` | 12 pages + references; supplement 21 pages (hosted in the anonymous mirror) | current |
 | `full-paper/` | Archived long version (the pre-condensation text). Kept for diffing; not edited further. | acmart `sigconf,nonacm` | 14 pages; supplement 7 pages | frozen |
 
 ## What lives where

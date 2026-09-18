@@ -36,7 +36,7 @@ Santander LightGBM (workstation B, run twice and compare the two JSONs):
   --prior-meta $E/outputs_matched_pair/unweighted/run_meta.json \
   --customer-ids $E/customer_ids/customer_ids_te.npz \
   --ref-weighted $E/outputs_matched_pair/weighted_mds2 --ref-twin $E/outputs_matched_pair/unweighted_mds2 \
-  --machine-code B --out artifacts/results/canonical/santander_capsel_draws.json
+  --machine-code B --out artifacts/results/canonical/santander_lgbm_capsel_draws.json
 ```
 
 Santander XGBoost (the full-data twin at c=2 is the one this replication added):

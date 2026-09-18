@@ -40,7 +40,7 @@ anywhere; `REPRODUCE.md` covering `capsel_draws.py`, `fill_case_sentences.py`, `
 ## 4. Audit D — the registration story as a reviewer reads it
 
 Scope: Table S-P rows against the files they name (hash, date, content); every "registered" claim in the text
-against the plan that governs it; the disclosure of prior information (C22, C36); the deviations C32-C36 and
+against the plan that governs it; the disclosure of prior information (C22, C36); the deviations from C32 on and
 anything the analysis run adds. One question decides this audit: can a reviewer, from the supplement alone,
 tell what was fixed before the results and what was not?
 

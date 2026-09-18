@@ -28,7 +28,7 @@ ORANGE, BLUE, GRAY = "#D55E00", "#0072B2", "#7F7F7F"
 EPS = 0.005
 FS = dict(base=7.0, note=6.4)
 SETTINGS = [
-    ("santander_capsel_draws.json", "Santander, LightGBM, $c{=}2$", ORANGE),
+    ("santander_lgbm_capsel_draws.json", "Santander, LightGBM, $c{=}2$", ORANGE),
     ("santander_xgb_capsel_draws.json", "Santander, XGBoost, $c{=}2$", BLUE),
     ("instacart_capsel_draws.json", "Instacart, LightGBM, $c{=}5$", ORANGE),
 ]

@@ -112,7 +112,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "> 2026. arXiv preprint (identifier to be added).\n"
         "> Code and results archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions; v0.4.0: [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149)).\n",
         "This repository holds the code, the result files and the compiled PDFs of\n\n"
-        "> **When Weighted Odds Fail: Class Weights and Their Textbook Inverse in Boosted One-vs-Rest Top-K Ranking**\n"
+        "> **When Weighted Odds Fail: Class Weights, Their Start and Textbook Inverse in Boosted One-vs-Rest Top-K Ranking**\n"
         "> Anonymous submission to ECIR 2027.\n\n"
         "**Reviewer quick links:** [main paper](publications/ecir/main.pdf) · [online supplement](publications/ecir/supplement.pdf) · "
         "[reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · [integrity ledger](SHA256SUMS.txt) · "

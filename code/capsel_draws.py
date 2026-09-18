@@ -15,7 +15,7 @@ artifacts/results/capsel_invocations.log.
 
   python code/capsel_draws.py --setting santander_lgbm --draw-arrays <dir> --prior-meta <unweighted/run_meta.json>
       --customer-ids <customer_ids_te.npz> --ref-weighted <dir/weighted_mds2> --ref-twin <dir/unweighted_mds2>
-      [--run2-arrays <dir>] [--reference-only] --out artifacts/results/canonical/santander_capsel_draws.json
+      [--run2-arrays <dir>] [--reference-only] --out artifacts/results/canonical/santander_lgbm_capsel_draws.json
 """
 
 from __future__ import annotations
