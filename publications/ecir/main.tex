@@ -209,6 +209,20 @@ Of \nnSurveyImpl{} calibration implementations we examined (\Supp{Table~S7}) eve
 
 \paragraph{A pre-registered replication at the selected caps.} We repeated the selected-cap comparison in five draws of 90\% of the training rows, for Santander LightGBM and XGBoost at $c=\nScapSelected$ and Instacart at $c=\nIScapSelected$. Within a draw both arms share the training rows, the validation and evaluation rows, the cap, the learner configuration, the library version, the machine and thread count, the initial-score rule, the score representation, the tie rule, the calibrator family and the fallback; only the weight differs. Each arm is calibrated separately, per label with a prior fallback, on the validation period and evaluated on all test rows with at least one positive (the deployment protocol; the test-split protocol is reported alongside), and the estimand is $\Delta$, the calibrated $\mapseven$ of the twin minus that of the weighted arm. The plan, filed before the arms were trained, fixes the draws, the protocol, a practical margin of $0.005$ $\mapseven$ and five decision categories, and admits no test of significance across draws: we report every draw's $\Delta$ with a per-draw cluster bootstrap over customers or users, and the category the rule returns (\Supp{S8}); a draw whose arms fail the plan's array checks is dropped and the category then names the number analysed. [REPL-RESULT] The full-data runs are shown as a reference, not as draws. As a registered secondary control on the initial score, a weighted arm started at its own weighted prior was trained in the same five draws of the Santander LightGBM setting and on the full data of both Santander pairs. [START-CONTROL-DECISION]
 
+\IfFileExists{../shared/figures/fig3_capsel_ecir.pdf}{%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_capsel_ecir.pdf}
+\caption{\textbf{[FIG3-TITLE]} One row per 90\% training-row draw at the validation-selected cap, calibrated
+$\mapseven$ of the unweighted twin minus that of the weighted arm under the deployment protocol, with the paired
+cluster bootstrap of that draw (\nbootB{} draws; customers on Santander, users on Instacart). Grey diamond: the same
+comparison when only the weighted arm is calibrated. Cross: the twin against a weighted arm started at its own
+weighted prior, where that registered control was trained. Open marker: the full-data run, a reference and not a draw.
+Shaded band: the registered practical margin of $0.005$ $\mapseven$; the label names the category the registered rule
+returns (\Supp{Table~S-D}).}
+\label{fig:capsel}
+\end{figure}}{}
+
 \paragraph{Scope of the decision.} Uncapped, the twin calibrated the same way stays ahead over three draws of 90\% of the training rows ($\nseedTwinGapMin$ to $\nseedTwinGapMax$ on Santander, $\nIseedTwinGapMin$ to $\nIseedTwinGapMax$ on Instacart). Our utility is $\mapseven$: a registered test of whether the weight buys tail utility is indeterminate, though the weighted model recalls the rarest labels more often (\Supp{S8}), so we make no claim about utilities that reward rare labels.
 
 \paragraph{The comparison has to match the protocol.} Calibrating only the weighted arm credits the weight with the calibrator's own gain, which also lifts the twin. In our runs it turned the unresolved comparison at the largest Santander cap into an apparent win for the weight ($\nSmdsFiveciTwinRawVsIso$) and reversed the verdict on the uncapped Instacart pair ($\nIciNminusS$), where the calibrator alone lifts the twin by $\nIciNprior$. We read this as a requirement on the comparison, not as a finding about weights.
