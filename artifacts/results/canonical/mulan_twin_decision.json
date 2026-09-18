@@ -1,0 +1,405 @@
+{
+  "source": "mulan_dose_response.json",
+  "eps": 0.005,
+  "definition": "delta = MAP@K of the unweighted arm minus the weighted arm, both after per-label isotonic regression with the prior fallback on the same calibration rows (the paper's decision protocol)",
+  "n_cells": 55,
+  "n_twin_ahead": 20,
+  "n_weighted_ahead": 8,
+  "n_within_eps": 27,
+  "n_datasets_with_a_weighted_win": 5,
+  "max_twin_lead": 0.05907926461723917,
+  "max_weighted_lead": -0.02619539805586324,
+  "cells": [
+    {
+      "dataset": "medical",
+      "learner": "lgbm_default",
+      "twin_cal": 0.6511923218899962,
+      "weighted_cal": 0.6773877199458594,
+      "delta": -0.02619539805586324
+    },
+    {
+      "dataset": "flags",
+      "learner": "lgbm_default",
+      "twin_cal": 0.8049346764346764,
+      "weighted_cal": 0.8231532356532356,
+      "delta": -0.018218559218559194
+    },
+    {
+      "dataset": "enron",
+      "learner": "xgb",
+      "twin_cal": 0.4976991665981303,
+      "weighted_cal": 0.5147042265380534,
+      "delta": -0.017005059939923073
+    },
+    {
+      "dataset": "emotions",
+      "learner": "xgb",
+      "twin_cal": 0.7560368536853684,
+      "weighted_cal": 0.7698432343234323,
+      "delta": -0.013806380638063831
+    },
+    {
+      "dataset": "flags",
+      "learner": "logreg",
+      "twin_cal": 0.7960457875457876,
+      "weighted_cal": 0.8067802197802197,
+      "delta": -0.010734432234432156
+    },
+    {
+      "dataset": "enron",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.6072729880668445,
+      "weighted_cal": 0.6145659495807535,
+      "delta": -0.007292961513909013
+    },
+    {
+      "dataset": "medical",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.6735628153070014,
+      "weighted_cal": 0.6796960748123538,
+      "delta": -0.006133259505352484
+    },
+    {
+      "dataset": "bibtex",
+      "learner": "xgb",
+      "twin_cal": 0.18102969710084166,
+      "weighted_cal": 0.1866601772584448,
+      "delta": -0.005630480157603146
+    },
+    {
+      "dataset": "enron",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.6435168149009748,
+      "weighted_cal": 0.6475121309318199,
+      "delta": -0.003995316030845131
+    },
+    {
+      "dataset": "medical",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.49925864402608583,
+      "weighted_cal": 0.5031339977851607,
+      "delta": -0.003875353759074829
+    },
+    {
+      "dataset": "emotions",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.7574944994499448,
+      "weighted_cal": 0.7609048404840484,
+      "delta": -0.0034103410341035367
+    },
+    {
+      "dataset": "corel5k",
+      "learner": "lgbm_default",
+      "twin_cal": 0.2407611111111111,
+      "weighted_cal": 0.2437519841269841,
+      "delta": -0.0029908730158730024
+    },
+    {
+      "dataset": "yeast",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.6694650801069246,
+      "weighted_cal": 0.6722901134281413,
+      "delta": -0.002825033321216641
+    },
+    {
+      "dataset": "yeast",
+      "learner": "xgb",
+      "twin_cal": 0.6888276433801438,
+      "weighted_cal": 0.6916290551116848,
+      "delta": -0.002801411731541026
+    },
+    {
+      "dataset": "emotions",
+      "learner": "logreg",
+      "twin_cal": 0.7569444444444444,
+      "weighted_cal": 0.759529702970297,
+      "delta": -0.002585258525852563
+    },
+    {
+      "dataset": "yeast",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.6854091462102834,
+      "weighted_cal": 0.6874836361298428,
+      "delta": -0.0020744899195593858
+    },
+    {
+      "dataset": "medical",
+      "learner": "logreg",
+      "twin_cal": 0.7944179894179894,
+      "weighted_cal": 0.7956952134859111,
+      "delta": -0.001277224067921745
+    },
+    {
+      "dataset": "scene",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.8677118171683389,
+      "weighted_cal": 0.868938127090301,
+      "delta": -0.0012263099219621543
+    },
+    {
+      "dataset": "enron",
+      "learner": "lgbm_default",
+      "twin_cal": 0.6418425407007938,
+      "weighted_cal": 0.6429260708313261,
+      "delta": -0.0010835301305323064
+    },
+    {
+      "dataset": "yeast",
+      "learner": "logreg",
+      "twin_cal": 0.6749093836007685,
+      "weighted_cal": 0.6755462824897317,
+      "delta": -0.0006368988889632332
+    },
+    {
+      "dataset": "delicious",
+      "learner": "lgbm_default",
+      "twin_cal": 0.4343760518982821,
+      "weighted_cal": 0.4343960348469263,
+      "delta": -1.99829486441927e-05
+    },
+    {
+      "dataset": "flags",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.7940158730158731,
+      "weighted_cal": 0.7940158730158731,
+      "delta": 0.0
+    },
+    {
+      "dataset": "emotions",
+      "learner": "lgbm_default",
+      "twin_cal": 0.7756050605060506,
+      "weighted_cal": 0.7750687568756874,
+      "delta": 0.0005363036303631663
+    },
+    {
+      "dataset": "corel5k",
+      "learner": "logreg",
+      "twin_cal": 0.2230376984126984,
+      "weighted_cal": 0.22218134920634922,
+      "delta": 0.000856349206349194
+    },
+    {
+      "dataset": "scene",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.8546125975473801,
+      "weighted_cal": 0.8535953177257526,
+      "delta": 0.0010172798216274703
+    },
+    {
+      "dataset": "genbase",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.9896705750977108,
+      "weighted_cal": 0.9884422110552763,
+      "delta": 0.0012283640424345377
+    },
+    {
+      "dataset": "medical",
+      "learner": "xgb",
+      "twin_cal": 0.4685431278454534,
+      "weighted_cal": 0.46716315983757845,
+      "delta": 0.0013799680078749321
+    },
+    {
+      "dataset": "genbase",
+      "learner": "logreg",
+      "twin_cal": 0.9941373534338358,
+      "weighted_cal": 0.992462311557789,
+      "delta": 0.0016750418760468344
+    },
+    {
+      "dataset": "flags",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.803063492063492,
+      "weighted_cal": 0.8013235653235654,
+      "delta": 0.0017399267399266227
+    },
+    {
+      "dataset": "scene",
+      "learner": "lgbm_default",
+      "twin_cal": 0.8726170568561874,
+      "weighted_cal": 0.8702062430323302,
+      "delta": 0.0024108138238572163
+    },
+    {
+      "dataset": "birds",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.49810628892907377,
+      "weighted_cal": 0.4954729254571027,
+      "delta": 0.002633363471971073
+    },
+    {
+      "dataset": "enron",
+      "learner": "logreg",
+      "twin_cal": 0.6106219574761396,
+      "weighted_cal": 0.6078779779038846,
+      "delta": 0.0027439795722549176
+    },
+    {
+      "dataset": "delicious",
+      "learner": "xgb",
+      "twin_cal": 0.37441005124673776,
+      "weighted_cal": 0.37121174226790155,
+      "delta": 0.0031983089788362173
+    },
+    {
+      "dataset": "scene",
+      "learner": "logreg",
+      "twin_cal": 0.8119634894091416,
+      "weighted_cal": 0.8086608138238572,
+      "delta": 0.003302675585284409
+    },
+    {
+      "dataset": "corel5k",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.22377738095238095,
+      "weighted_cal": 0.21956944444444446,
+      "delta": 0.004207936507936494
+    },
+    {
+      "dataset": "yeast",
+      "learner": "lgbm_default",
+      "twin_cal": 0.69457982502343,
+      "weighted_cal": 0.6891486460087488,
+      "delta": 0.005431179014681153
+    },
+    {
+      "dataset": "delicious",
+      "learner": "logreg",
+      "twin_cal": 0.3886392116314198,
+      "weighted_cal": 0.38225370699469147,
+      "delta": 0.006385504636728323
+    },
+    {
+      "dataset": "delicious",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.4322972389207176,
+      "weighted_cal": 0.4248253198376699,
+      "delta": 0.007471919083047673
+    },
+    {
+      "dataset": "scene",
+      "learner": "xgb",
+      "twin_cal": 0.8702759197324414,
+      "weighted_cal": 0.8621934225195095,
+      "delta": 0.008082497212931972
+    },
+    {
+      "dataset": "emotions",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.7868536853685367,
+      "weighted_cal": 0.7779840484048405,
+      "delta": 0.008869636963696248
+    },
+    {
+      "dataset": "bibtex",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.45381431817259704,
+      "weighted_cal": 0.4448455773296728,
+      "delta": 0.008968740842924261
+    },
+    {
+      "dataset": "bibtex",
+      "learner": "lgbm_default",
+      "twin_cal": 0.5301107143984167,
+      "weighted_cal": 0.5209902039013088,
+      "delta": 0.009120510497107936
+    },
+    {
+      "dataset": "flags",
+      "learner": "xgb",
+      "twin_cal": 0.8112490842490842,
+      "weighted_cal": 0.8014426129426129,
+      "delta": 0.009806471306471276
+    },
+    {
+      "dataset": "corel5k",
+      "learner": "xgb",
+      "twin_cal": 0.19913333333333333,
+      "weighted_cal": 0.18689603174603173,
+      "delta": 0.012237301587301602
+    },
+    {
+      "dataset": "delicious",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.41488830720384146,
+      "weighted_cal": 0.4010093821663634,
+      "delta": 0.013878925037478063
+    },
+    {
+      "dataset": "birds",
+      "learner": "logreg",
+      "twin_cal": 0.49425607795860965,
+      "weighted_cal": 0.4794881454691581,
+      "delta": 0.014767932489451574
+    },
+    {
+      "dataset": "bibtex",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.5220662893387973,
+      "weighted_cal": 0.5045006604364741,
+      "delta": 0.01756562890232316
+    },
+    {
+      "dataset": "genbase",
+      "learner": "lgbm_default",
+      "twin_cal": 0.9464614740368509,
+      "weighted_cal": 0.92841888011486,
+      "delta": 0.018042593921990924
+    },
+    {
+      "dataset": "birds",
+      "learner": "xgb",
+      "twin_cal": 0.535586196503918,
+      "weighted_cal": 0.5146775165762507,
+      "delta": 0.020908679927667317
+    },
+    {
+      "dataset": "bibtex",
+      "learner": "logreg",
+      "twin_cal": 0.4849019105322712,
+      "weighted_cal": 0.45880805191526575,
+      "delta": 0.026093858617005472
+    },
+    {
+      "dataset": "genbase",
+      "learner": "xgb",
+      "twin_cal": 0.43920595038685495,
+      "weighted_cal": 0.41224974076732873,
+      "delta": 0.026956209619526217
+    },
+    {
+      "dataset": "corel5k",
+      "learner": "mlp_posweight",
+      "twin_cal": 0.2651035714285714,
+      "weighted_cal": 0.23727142857142855,
+      "delta": 0.027832142857142833
+    },
+    {
+      "dataset": "genbase",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.6120822365797239,
+      "weighted_cal": 0.5784398181383106,
+      "delta": 0.03364241844141336
+    },
+    {
+      "dataset": "birds",
+      "learner": "lgbm_default",
+      "twin_cal": 0.5486977596945952,
+      "weighted_cal": 0.5003302692384971,
+      "delta": 0.04836749045609812
+    },
+    {
+      "dataset": "birds",
+      "learner": "lgbm_strong",
+      "twin_cal": 0.5193942133815551,
+      "weighted_cal": 0.46031494876431595,
+      "delta": 0.05907926461723917
+    }
+  ],
+  "skipped": [],
+  "_meta": {
+    "generated_at": "2026-09-18T08:27:26.912557+00:00",
+    "note": "re-aggregation of an existing result file; no model was trained and no array was read",
+    "registration": "not registered, descriptive (deviations C37)"
+  }
+}

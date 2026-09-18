@@ -14,6 +14,11 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
       the analysis asserts the label arrays and the content hashes itself and refuses a draw that fails.
 - [ ] AW only: the two computations of every Experiment A arm have identical content hashes. The analysis does
       this itself through `--run2-arrays`; a differing arm excludes that draw (plan section 9).
+- [ ] When checking arrays with `scripts/check_capsel_arrays.py --run2`, pass `--configs` with the arms that
+      were computed twice (Experiment A, the controls and the full-data pair). Experiment B and the own-cap
+      twins are computed once by design, so a bare `--run2` reports them as missing second computations.
+- [ ] The descriptive arms of deviation C37 live outside the governed directories (`outputs_capsel_extra`,
+      `outputs_rounds_t300`, `outputs_rounds_t600`); never write an unregistered arm into a governed one.
 - [ ] The working tree is clean and pushed; the analysis records the commit.
 
 ## 2. The three commands

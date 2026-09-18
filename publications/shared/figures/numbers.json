@@ -2592,5 +2592,12 @@
  "SmdsTwoPairsBeyondBudgetPct": "20",
  "SmdsFivenLnwAboveTwoBudget": 0,
  "SmdsFivePairsBeyondBudgetPct": "0",
- "nSpreadExcl": 4
+ "nSpreadExcl": 4,
+ "nMulanTwinCells": 55,
+ "nMulanTwinAhead": 20,
+ "nMulanWeightedAhead": 8,
+ "nMulanTwinWithinEps": 27,
+ "nMulanWeightedWinDatasets": 5,
+ "MulanTwinLeadMax": "+0.059",
+ "MulanWeightedLeadMax": "-0.026"
 }

@@ -2946,6 +2946,19 @@ try:
     _put_new("nSpreadExcl", _excl)
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
+# ---- The decision rule read on the public benchmarks (mulan_twin_decision.json, 2026-09-18): a re-aggregation of
+# the dose-response file, descriptive and not registered (deviations C37); new macros only.
+_f = RES / "mulan_twin_decision.json"
+if _f.exists():
+    _md = json.loads(_f.read_text(encoding="utf-8"))
+    _put_new("nMulanTwinCells", _md["n_cells"])
+    _put_new("nMulanTwinAhead", _md["n_twin_ahead"])
+    _put_new("nMulanWeightedAhead", _md["n_weighted_ahead"])
+    _put_new("nMulanTwinWithinEps", _md["n_within_eps"])
+    _put_new("nMulanWeightedWinDatasets", _md["n_datasets_with_a_weighted_win"])
+    _put_new("MulanTwinLeadMax", f"{_md['max_twin_lead']:+.3f}")
+    _put_new("MulanWeightedLeadMax", f"{_md['max_weighted_lead']:+.3f}")
+
 # ---- PREREG_v2_capsel (2026-09-24): the replication at the validation-selected caps. Nothing is emitted until
 # the analysis has run, so the paper builds unchanged before the freeze; every macro is new.
 CAPSEL = {"santander_lgbm": "Slgbm", "santander_xgb": "Sxgb", "instacart": "Ic"}
