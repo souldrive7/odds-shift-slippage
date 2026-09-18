@@ -56,7 +56,7 @@ Each run also writes `publications/shared/figures/tab_capsel_<setting>_body.tex`
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
    `main.tex` picks it up automatically.
-2. Replace the row placeholders in Supp. Table S-D with `\inputbody{figures/tab_capsel_<setting>_body.tex}`.
+2. Nothing to edit for Supp. Table S-D: each analysis writes `figures/tab_capsel_<setting>_body.tex`, and the figure script merges them into `figures/tab_capsel_body.tex`, which the supplement already includes.
 3. Fill the placeholders with the sentences of `docs/ecir_capsel_case_sentences.md`, using the category each
    JSON reports: `[REPL-RESULT]`, `[START-CONTROL]`, `[START-CONTROL-DECISION]`, `[RECIPE-VERDICT]`,
    `[CONCLUSION-VERDICT]`, `[FIG3-TITLE]`, and the abstract's last result sentence.
