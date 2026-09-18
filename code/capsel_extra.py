@@ -42,7 +42,9 @@ def main() -> None:
     ap.add_argument("--rounds-dirs", type=Path, nargs="*", default=[], help="outputs_rounds_t300 outputs_rounds_t600")
     ap.add_argument("--prior-meta", type=Path, required=True)
     ap.add_argument("--customer-ids", type=Path, required=True)
-    ap.add_argument("--xgb-dir", type=Path, default=None, help="the XGBoost capsel directory (W, N, W0)")
+    ap.add_argument("--canonical-dir", type=Path, default=None, help="released LightGBM arms (W and N at every cap)")
+    ap.add_argument("--xgb-canonical-dir", type=Path, default=None, help="released XGBoost arms")
+    ap.add_argument("--xgb-dir", type=Path, default=None, help="the XGBoost capsel directory (N at c=2, W0)")
     ap.add_argument("--xgb-extra-dir", type=Path, default=None, help="the XGBoost N0 directory")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -82,8 +84,9 @@ def main() -> None:
     # the same 2x2 at the other caps, at the square-root weight, and on the second library: one setting is not a
     # mechanism, so the question is whether the reading survives a change of cap, of weight and of learner
     variants: dict = {}
+    canon = args.canonical_dir or args.capsel_dir
     for cap in ("1", "5"):
-        w, n = args.capsel_dir / f"weighted_mds{cap}", args.capsel_dir / f"unweighted_mds{cap}"
+        w, n = canon / f"weighted_mds{cap}", canon / f"unweighted_mds{cap}"
         w0, n0 = args.extra_dir / f"weighted_bfa0_mds{cap}", args.extra_dir / f"unweighted_bfa0_mds{cap}"
         if all((d / "predictions.npz").exists() for d in (w, n, w0, n0)):
             variants[f"lgbm_c{cap}"] = {"N_minus_W": pair(w, n, f"c{cap}"), "N0_minus_W0": pair(w0, n0, f"c{cap}0")}
@@ -92,7 +95,8 @@ def main() -> None:
     if all((d / "predictions.npz").exists() for d in (sq, sq0, n_c2, n0_c2)):
         variants["lgbm_sqrt_c2"] = {"N_minus_W": pair(sq, n_c2, "sqrt"), "N0_minus_W0": pair(sq0, n0_c2, "sqrt0")}
     if args.xgb_dir and args.xgb_extra_dir:
-        w, n = args.xgb_dir / "weighted_mds2", args.xgb_dir / "unweighted_mds2"
+        xcanon = args.xgb_canonical_dir or args.xgb_dir
+        w, n = xcanon / "weighted_mds2", args.xgb_dir / "unweighted_mds2"
         w0, n0 = args.xgb_dir / "weighted_bfa0_mds2", args.xgb_extra_dir / "unweighted_bfa0_mds2"
         if all((d / "predictions.npz").exists() for d in (w, n, w0, n0)):
             variants["xgb_c2"] = {"N_minus_W": pair(w, n, "xgb"), "N0_minus_W0": pair(w0, n0, "xgb0")}

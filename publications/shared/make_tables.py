@@ -2971,6 +2971,16 @@ if _f.exists():
         _put_new(f"RoundsT{_t}Point", f"{_pt(_v):+.4f}")
         _put_new(f"RoundsT{_t}Budget", f"{int(round(60 * 0.05 * 2 * int(_t) / 60))}")
     _put_new("nRoundsBudgetT", ", ".join(sorted(_xe.get("round_budget", {}), key=int)))
+    _var = _xe.get("initial_score_variants", {})
+    _NAME = {"lgbm_c1": "StartLgbmCOne", "lgbm_c5": "StartLgbmCFive", "lgbm_sqrt_c2": "StartLgbmSqrt", "xgb_c2": "StartXgb"}
+    for _k, _tag in _NAME.items():
+        if _k in _var:
+            _put_new(f"{_tag}Default", f"{_pt(_var[_k]['N_minus_W']):+.4f}")
+            _put_new(f"{_tag}Shared", f"{_pt(_var[_k]['N0_minus_W0']):+.4f}")
+    if _var:
+        _shared = [_pt(_v["N0_minus_W0"]) for _v in _var.values()] + [_pt(_two["N0_minus_W0"])]
+        _put_new("nStartSettings", len(_shared))
+        _put_new("StartSharedMax", f"{max(abs(x) for x in _shared):.4f}")
 
 # ---- The decision rule read on the public benchmarks (mulan_twin_decision.json, 2026-09-18): a re-aggregation of
 # the dose-response file, descriptive and not registered (deviations C37); new macros only.
