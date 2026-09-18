@@ -99,8 +99,18 @@ CAPSEL_CONFIGS: dict[str, dict] = {
     "weighted_bfa0_mds2": _cfg(True, 2.0, bfa=False),
 }
 CONFIGS.update(CAPSEL_CONFIGS)
+# Descriptive additions of 2026-09-18 (not registered; deviations C37). N0 completes the 2x2 of weight x initial
+# score: with w = n_-/n_+ the weighted prior is margin 0, so boost_from_average=False starts BOTH arms at the same
+# non-prior point and isolates the start from the weight. The round-budget arms answer "train longer and the
+# weight gets its shift": at c=2 the budget T*eta*c reaches 15 and 30 nat against a largest log-weight of 15.9.
+EXTRA_CONFIGS: dict[str, dict] = {
+    "unweighted_bfa0": _cfg(False, bfa=False),
+    "unweighted_bfa0_mds2": _cfg(False, 2.0, bfa=False),
+    **{f"unweighted_bfa0_mds2_sub{s}": _cfg(False, 2.0, sub=0.9, sub_seed=s, bfa=False) for s in range(5)},
+}
+CONFIGS.update(EXTRA_CONFIGS)
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
-V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS)
+V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS)
 
 
 def _log(msg: str) -> None:

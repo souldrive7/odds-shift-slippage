@@ -35,7 +35,7 @@ def lgbm_ovr(x_tr, y_tr, x_list, w, params=None, seed=42):
     return outs
 
 
-def xgb_ovr(x_tr, y_tr, x_list, w, seed=42):
+def xgb_ovr(x_tr, y_tr, x_list, w, seed=42, max_delta_step=0.0):
     from xgboost import XGBClassifier
 
     L = y_tr.shape[1]
@@ -49,6 +49,7 @@ def xgb_ovr(x_tr, y_tr, x_list, w, seed=42):
         clf = XGBClassifier(
             n_estimators=200, learning_rate=0.05, max_depth=5, min_child_weight=1,
             scale_pos_weight=float(w[j]), random_state=seed, verbosity=0, n_jobs=4, tree_method="hist",
+            **({"max_delta_step": float(max_delta_step)} if max_delta_step else {}),
         )
         clf.fit(x_tr, yj)
         for o, x in zip(outs, x_list, strict=True):
@@ -115,9 +116,17 @@ def mlp_posweight(x_tr, y_tr, x_list, w, hidden=64, epochs=200, lr=1e-3, seed=42
     return outs
 
 
+# Capped variants (2026-09-18, descriptive, not registered): the same boosters with a leaf-step cap of 2, so that
+# the paper's capped decision can be read on the public benchmarks as well as on the two main datasets.
+LGBM_DEFAULT_MDS2 = dict(LGBM_DEFAULT, max_delta_step=2.0)
+LGBM_STRONG_MDS2 = dict(LGBM_STRONG, max_delta_step=2.0)
+
 LEARNERS = {
     "lgbm_default": lambda a, b, c, w: lgbm_ovr(a, b, c, w, LGBM_DEFAULT),
     "lgbm_strong": lambda a, b, c, w: lgbm_ovr(a, b, c, w, LGBM_STRONG),
+    "lgbm_default_mds2": lambda a, b, c, w: lgbm_ovr(a, b, c, w, LGBM_DEFAULT_MDS2),
+    "lgbm_strong_mds2": lambda a, b, c, w: lgbm_ovr(a, b, c, w, LGBM_STRONG_MDS2),
+    "xgb_mds2": lambda a, b, c, w: xgb_ovr(a, b, c, w, max_delta_step=2.0),
     "xgb": xgb_ovr,
     "logreg": logreg_ovr,
     "mlp_posweight": mlp_posweight,
