@@ -78,7 +78,7 @@ echo "  ok"
 
 echo "== placeholder"
 if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -n 'XXXX' main.tex; then fail "the anonymous URL is still the XXXX placeholder"; fi
-if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -nE '\[[A-Z][A-Z0-9-]{3,}\]' main.tex supplement_extra.tex; then fail "an outcome placeholder is still in the sources"; fi
+if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -nE '\[[A-Z][A-Z0-9-]{3,}\]' main.tex supplement_extra.tex ../shared/figures/tab_capsel_body.tex; then fail "an outcome placeholder is still in the sources"; fi
 echo "  ok"
 
 echo "== no macro name printed as text (a broken backslash prints the macro instead of its value)"

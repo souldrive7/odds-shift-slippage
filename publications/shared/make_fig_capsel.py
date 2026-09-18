@@ -55,6 +55,30 @@ def _group(path: Path, label: str, colour: str) -> dict | None:
     return {"label": label, "colour": colour, "rows": rows, "ref": ref, "category": r["summary_A"]["deployment"]["decision"]["category"].split(" ", 1)[0]}
 
 
+GROUPS = [
+    ("santander_lgbm", r"\emph{Santander, LightGBM, $c=\nScapSelected$}"),
+    ("santander_xgb", r"\emph{Santander, XGBoost, $c=\nScapSelected$}"),
+    ("instacart", r"\emph{Instacart, LightGBM, $c=\nIScapSelected$}"),
+]
+
+
+def merge_table() -> None:
+    """One body for Supp. Table S-D: the per-setting rows written by capsel_draws.py, with their group headings
+    and rules. The supplement includes this file as soon as it exists."""
+    parts = []
+    for setting, heading in GROUPS:
+        body = OUT / f"tab_capsel_{setting}_body.tex"
+        if not body.exists():
+            continue
+        if parts:
+            parts.append(r"\midrule")
+        parts.append(r"\multicolumn{6}{@{}l}{" + heading + r"} \\")
+        parts.append(body.read_text(encoding="utf-8").rstrip("\n"))
+    if parts:
+        (OUT / "tab_capsel_body.tex").write_text("\n".join(parts) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {OUT / 'tab_capsel_body.tex'} ({len(parts)} blocks)")
+
+
 def main() -> None:
     groups = [g for g in (_group(RES / n, lab, col) for n, lab, col in SETTINGS) if g]
     if not groups:
@@ -98,6 +122,7 @@ def main() -> None:
         # no creation date in the figure: the embedded timestamp of the other figures carries a local offset
         fig.savefig(OUT / f"fig3_capsel_ecir.{ext}", dpi=300, bbox_inches="tight", metadata={"CreationDate": None} if ext == "pdf" else {})
     print(f"wrote {OUT / 'fig3_capsel_ecir.pdf'} ({len(groups)} settings)")
+    merge_table()
 
 
 if __name__ == "__main__":
