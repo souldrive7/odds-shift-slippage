@@ -42,6 +42,8 @@ def main() -> None:
     ap.add_argument("--rounds-dirs", type=Path, nargs="*", default=[], help="outputs_rounds_t300 outputs_rounds_t600")
     ap.add_argument("--prior-meta", type=Path, required=True)
     ap.add_argument("--customer-ids", type=Path, required=True)
+    ap.add_argument("--xgb-dir", type=Path, default=None, help="the XGBoost capsel directory (W, N, W0)")
+    ap.add_argument("--xgb-extra-dir", type=Path, default=None, help="the XGBoost N0 directory")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -77,6 +79,26 @@ def main() -> None:
         "W0_minus_W": pair(arms["W"], arms["W0"], "W0-W"),
         "N0_minus_N": pair(arms["N"], arms["N0"], "N0-N"),
     }
+    # the same 2x2 at the other caps, at the square-root weight, and on the second library: one setting is not a
+    # mechanism, so the question is whether the reading survives a change of cap, of weight and of learner
+    variants: dict = {}
+    for cap in ("1", "5"):
+        w, n = args.capsel_dir / f"weighted_mds{cap}", args.capsel_dir / f"unweighted_mds{cap}"
+        w0, n0 = args.extra_dir / f"weighted_bfa0_mds{cap}", args.extra_dir / f"unweighted_bfa0_mds{cap}"
+        if all((d / "predictions.npz").exists() for d in (w, n, w0, n0)):
+            variants[f"lgbm_c{cap}"] = {"N_minus_W": pair(w, n, f"c{cap}"), "N0_minus_W0": pair(w0, n0, f"c{cap}0")}
+    sq, sq0 = args.extra_dir / "weighted_sqrt_mds2", args.extra_dir / "weighted_sqrt_bfa0_mds2"
+    n_c2, n0_c2 = args.capsel_dir / "unweighted_mds2", args.extra_dir / "unweighted_bfa0_mds2"
+    if all((d / "predictions.npz").exists() for d in (sq, sq0, n_c2, n0_c2)):
+        variants["lgbm_sqrt_c2"] = {"N_minus_W": pair(sq, n_c2, "sqrt"), "N0_minus_W0": pair(sq0, n0_c2, "sqrt0")}
+    if args.xgb_dir and args.xgb_extra_dir:
+        w, n = args.xgb_dir / "weighted_mds2", args.xgb_dir / "unweighted_mds2"
+        w0, n0 = args.xgb_dir / "weighted_bfa0_mds2", args.xgb_extra_dir / "unweighted_bfa0_mds2"
+        if all((d / "predictions.npz").exists() for d in (w, n, w0, n0)):
+            variants["xgb_c2"] = {"N_minus_W": pair(w, n, "xgb"), "N0_minus_W0": pair(w0, n0, "xgb0")}
+    if variants:
+        res["initial_score_variants"] = variants
+
     res["saturation"] = {
         k: float((np.load(v / "predictions.npz")["p_te"] == 1.0).mean()) for k, v in arms.items()
     }
@@ -99,6 +121,9 @@ def main() -> None:
     two = res["initial_score_2x2"]
     for k, v in two.items():
         print(f"{k:14s} deployment {v['deployment']['delta']['point']:+.4f}  test-split {v['test_split']['delta']['point']:+.4f}")
+    for name, v in res.get("initial_score_variants", {}).items():
+        a, b = v["N_minus_W"]["deployment"]["delta"]["point"], v["N0_minus_W0"]["deployment"]["delta"]["point"]
+        print(f"{name:14s} shared unweighted start {a:+.4f}  shared weighted start {b:+.4f}")
     for t, v in rounds.items():
         print(f"T={t:>3s}         deployment {v['deployment']['delta']['point']:+.4f}  test-split {v['test_split']['delta']['point']:+.4f}")
     print(f"wrote {args.out}")
