@@ -37,3 +37,5 @@ Thumbs.db
 publications/*/submission/*.pdf
 publications/ecir/numbers_v041.tmp.json
 
+# a synthetic fill of the result placeholders, built to check the page budget
+publications/ecir/*_layout_mock.pdf
