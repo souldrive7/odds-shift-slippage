@@ -37,5 +37,3 @@ Thumbs.db
 publications/*/submission/*.pdf
 publications/ecir/numbers_v041.tmp.json
 
-# local PDF previews (PNG per page) for editors without a PDF viewer
-publications/ecir/preview/
