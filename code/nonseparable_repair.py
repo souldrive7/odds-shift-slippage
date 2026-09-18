@@ -41,7 +41,9 @@ import sys
 import time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+
+UTC = timezone.utc  # datetime.UTC needs 3.11; CI also runs 3.10
 from pathlib import Path
 
 import numpy as np

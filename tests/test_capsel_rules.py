@@ -6,10 +6,11 @@ behaviour that the plan describes, so that the category printed on 2026-09-24 ca
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
+
+import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from capsel_draws import EPS, categorize  # noqa: E402
