@@ -204,8 +204,12 @@ python make_fig_mulan.py     # -> figures/fig3_mulan_collapse.pdf            = M
 python make_fig2.py          # -> figures/fig2_shift_vs_lnw.pdf              = SUPPLEMENT Fig. S1
                              #    from santander_ladder.json
 python make_fig1.py --ecir       # -> figures/fig1a_decomposition_ecir.pdf (ECIR Fig. 1); fig1b_budget_ecir.pdf is no longer typeset
-python make_fig_regime_twin.py   # -> figures/fig2_inversion_twin_ecir.pdf                          = ECIR Fig. 2
+python make_fig_regime_twin.py   # -> figures/fig2_inversion_twin_ecir.pdf            = ECIR SUPPLEMENT Fig. S2
                              #    from twin_realized_shift.json and twin_realized_shift_uncapped.json
+python make_fig_capsweep.py      # -> figures/fig_capsweep_supp_ecir.pdf              = ECIR SUPPLEMENT Fig. S3
+                             #    the capped rows of twin_realized_shift.json against the cap
+python make_fig_capsel.py        # -> figures/fig3_capsel_ecir.pdf                    = ECIR Fig. 2 (body)
+                             #    from *_capsel_draws.json; only after the analysis freeze T_a
 python make_fig_mulan.py --ecir  # -> figures/fig3_mulan_collapse_ecir.pdf                        = ECIR Fig. 3
                              #    the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched
 cd ../arxiv                  # the canonical version; full-paper/ and ecir/ build the same way
