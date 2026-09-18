@@ -67,6 +67,10 @@ CAPSEL_CONFIGS: dict[str, dict] = {
     **{f"{arm}_mds{c:g}_sub{s}": _cfg(arm == "weighted", c, sub=0.9, sub_seed=s) for s in range(5) for c in (0.3, 0.7, 1.0, 2.0, 5.0) for arm in ("weighted", "unweighted")},
     "weighted_bfa0": _cfg(True, bfa=False),
     "weighted_bfa0_mds2": _cfg(True, 2.0, bfa=False),
+    # N0 of deviation C37: the unweighted arm under the same automatic intercept, so that the 2x2 of weight x
+    # initial score closes on this library too
+    "unweighted_bfa0": _cfg(False, bfa=False),
+    "unweighted_bfa0_mds2": _cfg(False, 2.0, bfa=False),
 }
 CONFIGS.update(CAPSEL_CONFIGS)
 

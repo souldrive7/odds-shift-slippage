@@ -106,6 +106,14 @@ CONFIGS.update(CAPSEL_CONFIGS)
 EXTRA_CONFIGS: dict[str, dict] = {
     "unweighted_bfa0": _cfg(False, bfa=False),
     "unweighted_bfa0_mds2": _cfg(False, 2.0, bfa=False),
+    # the same 2x2 at the other caps, and at w = sqrt(r), where the weighted prior is label-dependent and the
+    # control is not degenerate
+    "weighted_bfa0_mds1": _cfg(True, 1.0, bfa=False),
+    "unweighted_bfa0_mds1": _cfg(False, 1.0, bfa=False),
+    "weighted_bfa0_mds5": _cfg(True, 5.0, bfa=False),
+    "unweighted_bfa0_mds5": _cfg(False, 5.0, bfa=False),
+    "weighted_sqrt_mds2": _cfg(True, 2.0, power=0.5),
+    "weighted_sqrt_bfa0_mds2": _cfg(True, 2.0, power=0.5, bfa=False),
     **{f"unweighted_bfa0_mds2_sub{s}": _cfg(False, 2.0, sub=0.9, sub_seed=s, bfa=False) for s in range(5)},
 }
 CONFIGS.update(EXTRA_CONFIGS)
