@@ -458,7 +458,27 @@ def main() -> int:
             dst = out / "publications" / "ecir" / name
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
-        print("[export_anonymous_mirror] PDFs added")
+        # the PDFs are not tracked, so the dirty-tree guard cannot see them: compare them with the checksums of
+        # the copies in publications/ecir/submission, which make_ecir.sh writes at the end of a build
+        sums = ROOT / "publications" / "ecir" / "submission" / "SHA256SUMS.txt"
+        if sums.exists():
+            want = {}
+            for line in sums.read_text(encoding="utf-8").splitlines():
+                digest, _, fname = line.partition(" ")
+                key = "main.pdf" if "_full_" in fname else "supplement.pdf" if "_supplement_" in fname else None
+                if key:
+                    want[key] = digest.strip()
+            for name, digest in want.items():
+                have = hashlib.sha256((out / "publications" / "ecir" / name).read_bytes()).hexdigest()
+                if have != digest:
+                    sys.stderr.write(
+                        f"[export_anonymous_mirror] {name} does not match the submission copy in {sums.name}; "
+                        "rebuild with make_ecir.sh before exporting\n"
+                    )
+                    return 1
+            print(f"[export_anonymous_mirror] PDFs added and matched against {sums.name}")
+        else:
+            print("[export_anonymous_mirror] PDFs added (no submission checksums to compare with)")
 
     # 5. NEVER assertion over the output tree
     leaked = [str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file() and never(str(p.relative_to(out)).replace("\\", "/"))]
