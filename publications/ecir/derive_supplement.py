@@ -101,7 +101,7 @@ EXTRA = (HERE / "supplement_extra.tex").read_text(encoding="utf-8")
 s = s.replace(marker, "\n" + EXTRA + PROOFS + marker)
 # ECIR body rewrite: the ladder is Table 1 of the main text (the questions table was dropped in draft C7);
 # the dose-response section is Section 7
-for _old, _new in (("Section~4 of the main text", "Section~7 of the main text"),):
+for _old, _new in (("Section~4 of the main text", "Section~8 of the main text"),):
     assert _old in s, _old
     s = s.replace(_old, _new)
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):
