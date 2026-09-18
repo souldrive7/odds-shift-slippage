@@ -81,6 +81,14 @@ if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -n 'XXXX' main.tex; then fail "t
 if [ "${ALLOW_PLACEHOLDER:-0}" != "1" ] && grep -nE '\[[A-Z][A-Z0-9-]{3,}\]' main.tex supplement_extra.tex; then fail "an outcome placeholder is still in the sources"; fi
 echo "  ok"
 
+echo "== no macro name printed as text (a broken backslash prints the macro instead of its value)"
+for doc in main supplement; do
+  if pdftotext "$doc.pdf" - | grep -nE "(^|[^A-Za-z])n[A-Z][A-Za-z]{4,}([^A-Za-z]|$)"; then
+    fail "a macro name reached the text of $doc.pdf"
+  fi
+done
+echo "  ok"
+
 echo "== anonymity (sources and PDF text)"
 PAT='goto|shiga|souldrive7|akifumi|0009-0004|anthropic|claude|codex|openai|zenodo|arxiv\.org|8069900|2609\.13810|10\.48550|msc-thesis|reweighting-induced|slippage in one-vs-rest rankers|oddslip|odds-shift slippage|first release|^[0-9a-f]{7} *&'  # the arXiv title, its running head, the package name, release wording and development commit hashes
 if grep -niE "$PAT" main.tex supplement.tex supplement_extra.tex; then fail "identifying token in the sources"; fi
