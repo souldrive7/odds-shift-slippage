@@ -2946,6 +2946,32 @@ try:
     _put_new("nSpreadExcl", _excl)
 except (FileNotFoundError, KeyError) as e:
     print("skipped section:", _why(e))
+# ---- The descriptive arms of deviation C37 (capsel_extra.json, 2026-09-18): the initial-score 2x2 and the round
+# budget at the selected cap. Not registered; no registered decision uses them. New macros only.
+_f = RES / "capsel_extra.json"
+if _f.exists():
+    _xe = json.loads(_f.read_text(encoding="utf-8"))
+
+    def _pt(block, proto="deployment"):
+        return block[proto]["delta"]["point"]
+
+    def _ci(block, proto="deployment"):
+        c = block[proto]["delta"]["ci95"]
+        return f"{_pt(block, proto):+.4f}~[{c[0]:+.4f},\\,{c[1]:+.4f}]"
+
+    _two = _xe["initial_score_2x2"]
+    _put_new("StartTwinGap", _ci(_two["N_minus_W"]))
+    _put_new("StartTwinGapSameStart", _ci(_two["N0_minus_W0"]))
+    _put_new("StartWeightedGain", _ci(_two["W0_minus_W"]))
+    _put_new("StartTwinLoss", _ci(_two["N0_minus_N"]))
+    _put_new("StartTwinGapPoint", f"{_pt(_two['N_minus_W']):+.4f}")
+    _put_new("StartSameStartPoint", f"{_pt(_two['N0_minus_W0']):+.4f}")
+    for _t, _v in _xe.get("round_budget", {}).items():
+        _put_new(f"RoundsT{_t}Gap", _ci(_v))
+        _put_new(f"RoundsT{_t}Point", f"{_pt(_v):+.4f}")
+        _put_new(f"RoundsT{_t}Budget", f"{int(round(60 * 0.05 * 2 * int(_t) / 60))}")
+    _put_new("nRoundsBudgetT", ", ".join(sorted(_xe.get("round_budget", {}), key=int)))
+
 # ---- The decision rule read on the public benchmarks (mulan_twin_decision.json, 2026-09-18): a re-aggregation of
 # the dose-response file, descriptive and not registered (deviations C37); new macros only.
 _f = RES / "mulan_twin_decision.json"
