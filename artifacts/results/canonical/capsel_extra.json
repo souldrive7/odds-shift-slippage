@@ -2149,13 +2149,37 @@
     }
   },
   "_meta": {
-    "generated_at": "2026-09-18T09:51:54.975238+00:00",
+    "generated_at": "2026-09-18T11:30:09.465189+00:00",
     "registration": "not registered, descriptive (deviations C37)",
     "protocols": "deployment (calibrators on the validation period, all test rows) and test split (30/70)",
     "bootstrap": {
       "B": 2000,
       "seed": 42,
       "unit": "customer"
+    },
+    "inputs": {
+      "capsel_draws/unweighted_mds2/predictions.npz": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+      "capsel_draws/weighted_bfa0_mds2/predictions.npz": "fe42c584ddd8e7aaed847df6896a97cecf5bca11050cafe539def4b9fe5b4d42",
+      "capsel_draws/weighted_mds2/predictions.npz": "4ac3979e4d74b5a9017f88f441a32eca5a459d3466ca75d14469f35027fc8e64",
+      "capsel_draws_xgb/unweighted_mds2/predictions.npz": "38ab3cec0992b28a6c8e3c50f8e8d25d5f9b589ce82725f9071a35b4f1ce184d",
+      "capsel_draws_xgb/weighted_bfa0_mds2/predictions.npz": "8aad82077194da1c92177ebaccd06eced2bee9362b4bdb9d832bbed1d0579ef6",
+      "capsel_extra/unweighted_bfa0_mds1/predictions.npz": "50942853576cb3137a87965af2e1ca4b99208d406db103f090380313b0018790",
+      "capsel_extra/unweighted_bfa0_mds2/predictions.npz": "da454b3977f7556114a9fe37056b15dfa76a938a5956c037cf22770d5df3ac38",
+      "capsel_extra/unweighted_bfa0_mds5/predictions.npz": "58dfb256417ba63422944c97eaa7f2f408bbca912263e19c4d145ebc83f60cb2",
+      "capsel_extra/weighted_bfa0_mds1/predictions.npz": "f93b6b1efc0494c558db18111ebb0509e85a0da57695868f734f8b9d5492ce90",
+      "capsel_extra/weighted_bfa0_mds5/predictions.npz": "de5f68a09e4958f9ebc4fa964baf43b0841b47c787507c58fc027878fe160ac9",
+      "capsel_extra/weighted_sqrt_bfa0_mds2/predictions.npz": "bf1e800edbd91f7d9704949e71caf3ccaf923e3a95960e5a2ee0ca445677a399",
+      "capsel_extra/weighted_sqrt_mds2/predictions.npz": "6209794f10fd7796cd826cdcdb47a86ca4539ac45da0758bcfa103b7aeb616c8",
+      "capsel_extra_xgb/unweighted_bfa0_mds2/predictions.npz": "fcb2340bbbb71d2d854994e273541692f0e1d6c2cd46aae8e19fd278cdfee822",
+      "matched_pair/unweighted_mds1/predictions.npz": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+      "matched_pair/unweighted_mds5/predictions.npz": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+      "matched_pair/weighted_mds1/predictions.npz": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+      "matched_pair/weighted_mds5/predictions.npz": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+      "matched_pair_xgb/weighted_mds2/predictions.npz": "48b26d7c20bd3da0d4c8622cdf9c1075a0cc0b5dd92452b6d7efcaa1b6f3a64c",
+      "rounds_t300/unweighted_mds2/predictions.npz": "13792a912735eca2e30a690e04de1d2f1e26c2f542acbea2f1c3c2e0215f84e8",
+      "rounds_t300/weighted_mds2/predictions.npz": "c065ef4ffa69bfed2fe34754f6fe3ce95e91f1bd7111c8fbb97c33a515e4f92b",
+      "rounds_t600/unweighted_mds2/predictions.npz": "8ec94773dcb512d372071c2f2229ff6990634fc9c799eec9578b832caeeca57f",
+      "rounds_t600/weighted_mds2/predictions.npz": "833d4c2d7f175d6019b5f1da1adea88ec6627595073341c35c0dec6d5463b8e0"
     }
   }
 }

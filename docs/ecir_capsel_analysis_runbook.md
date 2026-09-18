@@ -20,6 +20,11 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 - [ ] The descriptive arms of deviation C37 live outside the governed directories (`outputs_capsel_extra`,
       `outputs_rounds_t300`, `outputs_rounds_t600`); never write an unregistered arm into a governed one.
 - [ ] The working tree is clean and pushed; the analysis records the commit.
+- [ ] Run the analysis from this repository, not from a training worktree. EB trains from `C:\dev\capsel-wt`
+      and AW's extra arms come from `C:\dev\capsel-aw` and `C:\dev\capsel-extra`, each at a detached commit;
+      checking one of them out to something else mid-queue changes the provenance a running arm records, and
+      running the analysis there would record that commit instead of the released one. Check with
+      `git worktree list` and `git rev-parse HEAD` before the three commands.
 
 ## 2. The three commands
 

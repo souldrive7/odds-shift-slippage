@@ -20,6 +20,7 @@ protocols, exactly as the registered analysis does.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -33,6 +34,21 @@ from capsel_draws import compare, load  # noqa: E402
 from run_experiment import atomic_write_json  # noqa: E402
 
 ROOT = HERE.parent
+
+
+INPUTS: dict[str, str] = {}
+
+
+def note_input(arm_dir: Path) -> None:
+    """Hash the arm's predictions once, under a key that names the run and the arm."""
+    key = f"{arm_dir.parent.name.removeprefix('outputs_')}/{arm_dir.name}/predictions.npz"
+    if key in INPUTS:
+        return
+    h = hashlib.sha256()
+    with open(arm_dir / "predictions.npz", "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    INPUTS[key] = h.hexdigest()
 
 
 def main() -> None:
@@ -56,6 +72,7 @@ def main() -> None:
     clusters = np.load(args.customer_ids)["te_ncodpers"]
 
     def pair(w_dir: Path, n_dir: Path, tag: str) -> dict:
+        note_input(w_dir), note_input(n_dir)
         w, n = load(w_dir), load(n_dir)
         assert np.array_equal(w["Y_te"], n["Y_te"]), f"{tag}: label arrays differ"
         out = {}
@@ -103,6 +120,8 @@ def main() -> None:
     if variants:
         res["initial_score_variants"] = variants
 
+    for v in arms.values():
+        note_input(v)
     res["saturation"] = {
         k: float((np.load(v / "predictions.npz")["p_te"] == 1.0).mean()) for k, v in arms.items()
     }
@@ -120,6 +139,7 @@ def main() -> None:
         "registration": "not registered, descriptive (deviations C37)",
         "protocols": "deployment (calibrators on the validation period, all test rows) and test split (30/70)",
         "bootstrap": {"B": 2000, "seed": 42, "unit": "customer"},
+        "inputs": dict(sorted(INPUTS.items())),
     }
     atomic_write_json(args.out, res)
     two = res["initial_score_2x2"]

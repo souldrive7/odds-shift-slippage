@@ -28,6 +28,9 @@ s = s.replace(
     "\\AtBeginDocument{\\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}}\n\\begin{document}",
     1,
 )
+# acmart writes the creator from \maketitle, after that hook; set it once more where it sticks
+assert s.count("\\maketitle\n") == 1, "maketitle not found"
+s = s.replace("\\maketitle\n", "\\maketitle\n\\hypersetup{pdfcreator={LaTeX}}\n", 1)
 s = s.replace("% arXiv preprint (non-anonymous). Primary category: cs.IR (cross-list cs.LG)",
               "% ECIR 2027 supplementary material (anonymous), derived from ../arxiv/supplement.tex by derive_supplement.py")
 

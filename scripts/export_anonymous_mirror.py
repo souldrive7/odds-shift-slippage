@@ -44,6 +44,8 @@ ALLOW_PREFIXES = (
     "artifacts/results/canonical/",
 )
 ALLOW_FILES = {
+    # deviation C36 points a reader at this log; without it the claim cannot be checked
+    "artifacts/results/capsel_invocations.log",
     "README.md",
     "DATA.md",
     "REPRODUCE.md",
