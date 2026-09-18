@@ -1,4 +1,4 @@
-"""Rewrite the creation and modification dates of a built PDF to UTC, in place and byte for byte.
+"""Rewrite a built PDF's timestamps to UTC and drop another publisher's name, in place and byte for byte.
 
 Why: MiKTeX honours SOURCE_DATE_EPOCH but writes the date with the machine's local offset (``+09'00'``),
 which is a locale hint in a double-anonymous submission. The replacement keeps the same number of bytes
@@ -37,10 +37,16 @@ def pin(path: Path) -> int:
 
     new, n1 = INFO.subn(info, data)
     new, n2 = XMP.subn(xmp, new)
+    # acmart writes its publisher into the XMP packet whatever the options; an LNCS submission should not
+    # carry another publisher's name. The replacement keeps the byte length.
+    acm = b"Association for Computing Machinery"
+    n3 = new.count(acm)
+    if n3:
+        new = new.replace(acm, b"Anonymous".ljust(len(acm)))
     if new != data:
         assert len(new) == len(data), "the rewrite must not change the file length"
         path.write_bytes(new)
-    return n1 + n2
+    return n1 + n2 + n3
 
 
 if __name__ == "__main__":
