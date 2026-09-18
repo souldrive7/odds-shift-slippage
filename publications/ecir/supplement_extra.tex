@@ -194,6 +194,34 @@ seed (run) & raw & pl-iso & raw & inversion & pl-iso & at $1.0$ (\%) \\
 
 \paragraph{The registered replication at the selected caps (PREREG\_v2\_capsel).} The plan filed before any of its arms were trained repeats the comparison of the registered cap-selection rule over five draws of 90\% of the training rows in three settings (Santander LightGBM and XGBoost at their selected cap, Instacart at its selected cap). Within a draw the two arms share everything but the weight, including the machine, the thread count and the initial-score rule; each is calibrated separately, per label with a prior fallback. The primary protocol fits the calibrators on the validation period and evaluates on all test rows with at least one positive, the secondary is the test-split protocol used elsewhere in this paper, and the estimand is the calibrated $\mapseven$ of the twin minus that of the weighted arm. The plan fixes a practical margin of $0.005$ $\mapseven$, five decision categories applied in a fixed order, a per-draw customer or user cluster bootstrap, and the rule that no test is performed across draws; it also fixes the sentence printed for each category, and the analysis may not be run before its freeze time. A secondary control trains, in the same Santander LightGBM draws and on the full data of both Santander pairs, a weighted arm started at its own weighted prior. Prior information is disclosed: the full-data test-split gaps at the selected caps were known when the plan was written (deviation C22), while no deployment-protocol twin value, no capped draw, no Santander XGBoost twin at $c=\nScapSelected$ and no initial-score control had been computed.
 
+{\renewcommand{\thetable}{S-D}%
+\begin{table*}[t]
+\caption{The registered replication at the validation-selected caps (PREREG\_v2\_capsel): one row per 90\% training-row
+draw. $\mapseven$ after per-label isotonic regression with the prior fallback, fitted separately for each arm on the
+validation period and evaluated on all test rows with at least one positive (deployment protocol); $\Delta$ is the twin
+minus the weighted arm, with a paired cluster bootstrap over customers (Santander) or users (Instacart), \nbootB{}
+draws. The test-split column repeats $\Delta$ under the protocol used elsewhere in this paper. ``selected $c$'' is the
+cap that draw's validation raw $\mapseven$ chose in Experiment B, where it was run. The full-data rows are a reference,
+not draws: their test-split gaps were known when the plan was written.}
+\label{tab:capsel}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & weighted & twin & $\Delta$ (deployment) & $\Delta$ (test split) & selected $c$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Santander, LightGBM, $c=\nScapSelected$}} \\
+\multicolumn{6}{@{}l}{[CAPSEL-TABLE-SANTANDER-LGBM]} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Santander, XGBoost, $c=\nScapSelected$}} \\
+\multicolumn{6}{@{}l}{[CAPSEL-TABLE-SANTANDER-XGB]} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Instacart, LightGBM, $c=\nIScapSelected$}} \\
+\multicolumn{6}{@{}l}{[CAPSEL-TABLE-INSTACART]} \\
+\bottomrule
+\end{tabular}
+\end{table*}}
+
 \paragraph{The collapse threshold.} A cell counts as a collapse when the weighted model keeps less than half of its unweighted $\mapk$; the half is a threshold chosen for the figure, and the count is not sensitive to it in a way that changes the reading. At $0.3$, $0.7$ and $0.9$ the number of such cells is \nnCollapseCellsAtPointThree, \nnCollapseCellsAtPointSeven{} and \nnCollapseCellsAtPointNine{} of \nnDoseCells.
 
 \paragraph{Corel16k.} The MULAN study of Section~S6 leaves out Corel16k (\ncorelXVIL{} labels, ten samples) for file size. Table~\ref{tab:corel16k} reports its first sample (\texttt{Corel16k001}, standard split, the \nnLearners{} learners, the four weights and the calibration protocol of Section~S6; \ncorelXVIWallMin{} minutes and \ncorelXVIRssGB{} GB of memory in one process) as a check that the larger of the two datasets cut for size (tmc2007 is the other) hides no other regime. At the recommended weight $w{=}r$ every learner keeps at least \ncorelXVIWorstKeptShare\% of its unweighted $\mapk$, so no cell crosses that collapse line, and per-label isotonic regression with the prior fallback returns \nnCorelXVIRepairWithin{} of the \nnLearners{} weighted models to within $0.01$ of, or above, the unweighted raw score, while the shared map does not ($\ncorelXVIPlIsoPriorWrStrong$ against $\ncorelXVIPooledWrStrong$ for the regularized LightGBM; popularity scores $\ncorelXVIPopMAP$). At $w{=}10r$, as on the other datasets at that dose (Section~S6), the weight bites harder: the worst learner keeps \ncorelXVIWorstKeptShareTen\% (\nnCorelXVICollapseWten{} cell below half, XGBoost) and the repair is within $0.01$ of the unweighted raw score for \nnCorelXVIRepairWithinTen{} of the \nnLearners{} learners.

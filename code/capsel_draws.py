@@ -173,6 +173,34 @@ def summary(per_draw: dict[int, dict], key: str, eps: float) -> dict:
     return base
 
 
+def table_body(result: dict, path: Path) -> None:
+    """One row per draw of this setting: the two calibrated scores, Delta with its cluster interval under both
+    protocols, and the selected cap of Experiment B where it was run. Written as a table body for the supplement."""
+    rows = []
+    dep, ts = result["draws"]["deployment"], result["draws"]["test_split"]
+    for s_key in sorted(dep, key=int):
+        d, t = dep[s_key], ts.get(s_key, {})
+        sel = result.get("experiment_B_and_own_cap", {}).get(s_key, {}).get("selected_cap_weighted")
+        rows.append(
+            f"draw {s_key} & {d['arms']['W_cal']['map7']:.4f} & {d['arms']['N_cal']['map7']:.4f} & "
+            f"{d['delta']['point']:+.4f}~[{d['delta']['ci95'][0]:+.4f},\\,{d['delta']['ci95'][1]:+.4f}] & "
+            + (f"{t['delta']['point']:+.4f}" if t else "--")
+            + " & " + (f"{sel:g}" if sel is not None else "--") + " \\\\"
+        )
+    ref = result.get("full_data_reference", {}).get("deployment")
+    if ref:
+        rows.append("\\midrule")
+        rows.append(
+            f"full data (reference) & {ref['arms']['W_cal']['map7']:.4f} & {ref['arms']['N_cal']['map7']:.4f} & "
+            f"{ref['delta']['point']:+.4f}~[{ref['delta']['ci95'][0]:+.4f},\\,{ref['delta']['ci95'][1]:+.4f}] & "
+            + (f"{result['full_data_reference']['test_split']['delta']['point']:+.4f}" if "test_split" in result.get("full_data_reference", {}) else "--")
+            + " & -- \\\\"
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+    _log(f"wrote {path}")
+
+
 def val_raw_map(arm: dict) -> float:
     return map_at_k(arm["Y_va"], arm["p_va"])
 
@@ -292,6 +320,7 @@ def main() -> None:
     result["decision"] = {"category_primary": prim, "category_secondary": sec, "direction_disagreement": (prim[:2] in ("R1", "R4") and sec[:2] == "R2") or (prim[:2] == "R2" and sec[:2] in ("R1", "R4"))}
     result["_meta"] = {"generated_at": now.isoformat(), "analysis_freeze_utc": T_A.isoformat(), "cutoff_utc": CUTOFF.isoformat(), "after_cutoff": now > CUTOFF, "provenance": prov, "double_computation": double or "single (workstation A)", "cal_split": {"seed": 42, "frac": 0.3}, "bootstrap": {"B": 2000, "seed": 42, "unit": "customer" if args.setting.startswith("santander") else "user (one row per user)"}, "inputs": inputs, "prior_source": args.prior_meta.name}
     atomic_write_json(args.out, result)
+    table_body(result, ROOT / "publications" / "shared" / "figures" / f"tab_capsel_{args.setting}_body.tex")
     _log(f"wrote {args.out}: primary {prim}; secondary {sec}")
 
 
