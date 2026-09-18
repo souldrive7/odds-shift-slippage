@@ -57,9 +57,10 @@ Each run also writes `publications/shared/figures/tab_capsel_<setting>_body.tex`
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
    `main.tex` picks it up automatically.
 2. Nothing to edit for Supp. Table S-D: each analysis writes `figures/tab_capsel_<setting>_body.tex`, and the figure script merges them into `figures/tab_capsel_body.tex`, which the supplement already includes.
-3. Fill the placeholders with the sentences of `docs/ecir_capsel_case_sentences.md`, using the category each
-   JSON reports: `[REPL-RESULT]`, `[START-CONTROL]`, `[START-CONTROL-DECISION]`, `[RECIPE-VERDICT]`,
-   `[CONCLUSION-VERDICT]`, `[FIG3-TITLE]`, and the abstract's last result sentence.
+3. `python code/fill_case_sentences.py --dry-run`, read the sentences it chose, then run it without the flag.
+   It selects among the sentences fixed on 2026-09-18 by the category each JSON reports and writes them into
+   `main.tex`; every number in them is a `\nCapsel...` macro. Only the abstract's last result sentence is
+   written by hand, from `docs/ecir_capsel_case_sentences.md`.
 4. New macros (from the new JSONs only) via `publications/shared/make_tables.py`; v0.4.1 macros stay unchanged.
 5. `ALLOW_PLACEHOLDER` must NOT be set: the build now fails while any placeholder or the XXXX mirror slug remains.
 

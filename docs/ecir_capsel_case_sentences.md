@@ -15,6 +15,11 @@ Placeholders in the draft:
 `x`, `y`, `z` are per-setting values of Δ (twin − weighted, calibrated MAP@7, deployment protocol);
 `a`–`b` a range over draws; `m` a median; `k` a count of draws.
 
+**How these are applied.** `code/fill_case_sentences.py` chooses among the sentences below by the category the
+analysis reports and writes them into `main.tex`, so no wording is picked after the numbers are seen. The numbers
+inside them are macros generated from the same result files. The abstract's last result sentence is the one piece
+still written by hand.
+
 ## Per-setting categories
 
 | Category | `[REPL-RESULT]` sentence |
