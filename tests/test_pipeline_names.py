@@ -8,7 +8,14 @@
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+# The paper sources, the runbook and the figure script are not shipped to the anonymous mirror.
+pytestmark = pytest.mark.skipif(
+    not all((ROOT / f).exists() for f in ("publications/ecir/main.tex", "docs/ecir_capsel_analysis_runbook.md", "publications/shared/make_fig_capsel.py")),
+    reason="development repository only",
+)
 
 
 def _read(rel: str) -> str:
@@ -32,7 +39,10 @@ def test_capsel_result_file_names_agree():
 def test_titles_agree():
     tex = _read("publications/ecir/main.tex")
     printed = re.search(r"\\title\{(.+)\}", tex).group(1).replace("$K$", "K")
-    pdftitle = re.search(r"pdftitle=\{(.+?)\}\}", tex).group(1)
-    easychair = _read("publications/ecir/submission/title.txt").strip()
-    mirror = re.search(r'"> \*\*(When Weighted Odds Fail.+?)\*\*\\n"', _read("scripts/export_anonymous_mirror.py")).group(1)
-    assert printed == pdftitle == easychair == mirror, (printed, pdftitle, easychair, mirror)
+    titles = [printed, re.search(r"pdftitle=\{(.+?)\}\}", tex).group(1)]
+    # the EasyChair field and the exporter exist only in the development repository, not in the anonymous mirror
+    if (ROOT / "publications/ecir/submission/title.txt").exists():
+        titles.append(_read("publications/ecir/submission/title.txt").strip())
+    if (ROOT / "scripts/export_anonymous_mirror.py").exists():
+        titles.append(re.search(r'"> \*\*(When Weighted Odds Fail.+?)\*\*\\n"', _read("scripts/export_anonymous_mirror.py")).group(1))
+    assert len(set(titles)) == 1, titles
