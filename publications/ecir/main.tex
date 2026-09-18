@@ -121,7 +121,7 @@ The three metric values use the same rows, score representation and tie rule, so
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1a_decomposition_ecir.pdf}
-\caption{\textbf{Without a leaf-step cap a weighted LightGBM ranker loses far more $\mapseven$ against its twin than the promised shift predicts; subtracting $\ln w_j$ returns little, a per-label monotone map most of the loss on Santander.} All test rows (calibrated rows: 70\% evaluation split). The second and third rows subtract the two components of \cref{eq:decomp} from the twin's score; tick: in-sample per-label isotonic reference; open marker: the twin calibrated the same way, the reference the decision uses, while the decomposition above it is referenced to the raw twin; grey ticks: popularity and, on Instacart, the repeat-purchase baseline. 95\% intervals are narrower than the markers.}
+\caption{\textbf{Without a leaf-step cap a weighted LightGBM ranker loses far more $\mapseven$ against its twin than the promised shift predicts; subtracting $\ln w_j$ returns little, a per-label monotone map most of the loss on Santander.} All test rows (calibrated rows: 70\% evaluation split). The second and third rows subtract the two components of \cref{eq:decomp} from the twin's score; tick: in-sample per-label isotonic reference; open marker: the twin calibrated the same way (the decision reference; the decomposition above uses the raw twin); grey ticks: popularity and, on Instacart, the repeat-purchase baseline. 95\% intervals are narrower than the markers.}
 \label{fig:one}
 \end{figure}
 
