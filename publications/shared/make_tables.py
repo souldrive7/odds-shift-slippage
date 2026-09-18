@@ -2277,6 +2277,32 @@ try:
     # ECIR only (audit round 13, #4): the in-sample fit is a reference, not a ceiling; tables tracked at v0.4.1 keep their label
     _v3 = [l.replace("oracle per-label ceiling", "in-sample isotonic reference") for l in _v3]
     write(FIG / "tab_ladder_ecir_body.tex", "\n".join(_v3 + [_row]) + "\n")
+
+    # The caption of ECIR Table 1 states how far the deployable rung sits below its in-sample
+    # reference. Read it off the printed rows, never from one arm's macro: the largest gap is the
+    # Instacart twin's, and a caption quoting the weighted arm's gap was wrong by four times
+    # (audit 2026-09-18, P0-1).
+    def _cells(prefix: str) -> list[float]:
+        row = [l for l in _v3 if l.startswith(prefix)]
+        assert len(row) == 1, (prefix, len(row))
+        out = []
+        for c in row[0].split("&")[1:]:
+            c = c.strip().rstrip("\\").strip().replace("\\textbf{", "").rstrip("}")
+            out.append(float(c) if c not in ("--", "") else float("nan"))
+        return out
+
+    _bold = _cells("per-label isotonic, prior fallback")
+    _ref = _cells("in-sample isotonic reference")
+    assert len(_bold) == len(_ref), (len(_bold), len(_ref))
+    _gaps = [r - b for b, r in zip(_bold, _ref)]
+    _worst = max(range(len(_gaps)), key=lambda i: _gaps[i])
+    # column order: Santander LightGBM w=r, w=1, MLP w=r, w=1, then the same for Instacart
+    _names = ["the Santander LightGBM weighted arm", "the Santander LightGBM twin",
+              "the Santander MLP weighted arm", "the Santander MLP twin",
+              "the Instacart LightGBM weighted arm", "the Instacart LightGBM twin",
+              "the Instacart MLP weighted arm", "the Instacart MLP twin"]
+    put("LadderMaxCeilGap", f3(_gaps[_worst]))
+    put("LadderMaxCeilGapWhere", _names[_worst] if _worst < len(_names) else "one column")
     _tw = load("instacart_capsweep_twins.json")
     put("IptfTwinGap", f3(_best - _tw["models"]["S_weighted_mds5"]["unweighted_twin"]["map_raw"]["map7_te"]))  # how far the best-fitted twin sits below the baseline
 except (FileNotFoundError, KeyError) as e:

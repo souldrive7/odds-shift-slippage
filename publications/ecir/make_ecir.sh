@@ -22,6 +22,10 @@ echo "== supplement regenerated from the shared source and supplement_extra.tex"
 echo "== numbers gate"
 "$PY" "$SHARED/verify_numbers.py"
 
+# a macro can be right and the sentence around it still wrong (deviation C39)
+echo "== claims gate"
+"$PY" "$ROOT/scripts/check_claims.py"
+
 echo "== arXiv macros frozen (no v0.4.1 macro line removed or changed; no tracked table body or figure modified)"
 git -C "$ROOT" diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex \
   | awk '$2 != 0 { print "  " $3 ": " $2 " line(s) removed or changed since v0.4.1"; bad = 1 } END { exit bad }' \

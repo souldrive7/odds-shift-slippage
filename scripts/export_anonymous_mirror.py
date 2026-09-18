@@ -46,6 +46,8 @@ ALLOW_PREFIXES = (
 ALLOW_FILES = {
     # deviation C36 points a reader at this log; without it the claim cannot be checked
     "artifacts/results/capsel_invocations.log",
+    # REPRODUCE.md tells a reviewer to run this one; it names no machine and no local path
+    "scripts/check_capsel_arrays.py",
     "README.md",
     "DATA.md",
     "REPRODUCE.md",

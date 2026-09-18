@@ -32,7 +32,12 @@ primary; the title, the mirror slug and the package name are anonymised; the ana
 1. **EasyChair abstract** (deadline 2026-09-22 08:59 JST): the outcome-invariant text of
    `publications/ecir/submission/abstract.txt`. The author plans a final pass on it on 09-19; the result
    sentence is added later, when the paper PDF is updated (EasyChair accepts updates until the paper deadline).
-2. **A new anonymous-repository slug**: `main.tex:47` carries `wtslip-anon-src-XXXX` and the build fails
+2. **Declare the preprint on the submission form** (decision of 2026-09-18, recorded in
+   `docs/audits/2026-09-18_final.md`). The anonymous mirror ships result files byte-identical to the
+   author's public repository, so a code search on one of their values reaches a page that names the
+   author. The mirror is left as it is -- rewriting the numbers would cost the verifiability the paper
+   rests on -- and the preprint is declared instead. This is an author action at submission time.
+3. **A new anonymous-repository slug**: `main.tex:47` carries `wtslip-anon-src-XXXX` and the build fails
    without `ALLOW_PLACEHOLDER=1` until it is replaced.
 
 ## Rules that still apply
