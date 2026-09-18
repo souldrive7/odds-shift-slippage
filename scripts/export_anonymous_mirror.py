@@ -48,6 +48,8 @@ ALLOW_FILES = {
     "artifacts/results/capsel_invocations.log",
     # REPRODUCE.md tells a reviewer to run this one; it names no machine and no local path
     "scripts/check_capsel_arrays.py",
+    # deviation C39 names this gate; it reads only result files and generated macros
+    "scripts/check_claims.py",
     "README.md",
     "DATA.md",
     "REPRODUCE.md",
@@ -517,12 +519,26 @@ def main() -> int:
         return 1
 
     # 8. references to files the mirror does not ship (a report, not a failure)
-    dangling = re.compile(r"(?:docs/audit|docs/ecir_plan|docs/handoff|scripts/(?!build_primary|check_result)[A-Za-z_]+\.py|RELEASE_CHECKLIST\.md|CITATION\.cff|\.zenodo\.json|publications/README\.md|publications/(?:arxiv|full-paper)/|make_bundle\.sh|make_ecir\.sh|REPORT\.md|\.github/)")
+    # what a reference may point at, and what the mirror actually holds; membership decides,
+    # so shipping one more file cannot turn this scan into a false report
+    shipped = {q.relative_to(out).as_posix() for q in out.rglob("*") if q.is_file()}
+    referable = re.compile(
+        r"(?:docs/[A-Za-z0-9_.-]+(?:\.md)?|scripts/[A-Za-z0-9_]+\.py|RELEASE_CHECKLIST\.md|CITATION\.cff"
+        r"|\.zenodo\.json|publications/README\.md|publications/(?:arxiv|full-paper)/[A-Za-z0-9_./-]*"
+        r"|make_bundle\.sh|make_ecir\.sh|REPORT\.md|\.github/[A-Za-z0-9_./-]*)"
+    )
+
+    def _is_shipped(ref: str) -> bool:
+        if ref in shipped:
+            return True
+        return any(t == ref or t.startswith(ref.rstrip("/") + "/") for t in shipped)
+
     for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")):
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-            m = dangling.search(line)
-            if m:
-                print(f"[export_anonymous_mirror] note: {p.relative_to(out).as_posix()}:{i} refers to an unshipped file: {m.group(0)}")
+            for m in referable.finditer(line):
+                if not _is_shipped(m.group(0)):
+                    print(f"[export_anonymous_mirror] note: {p.relative_to(out).as_posix()}:{i} "
+                          f"refers to an unshipped file: {m.group(0)}")
 
     # 9. one anonymous commit
     if not args.no_git:
