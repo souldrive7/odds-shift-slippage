@@ -37,6 +37,7 @@ GITHUB_URL = "https://github.com/souldrive7/odds-shift-slippage"
 # ---------------------------------------------------------------- the allowlist
 ALLOW_PREFIXES = (
     "code/",
+    "prereg/",  # the plans Table S-P of the supplement names; without them the register cannot be checked
     "src/",
     "tests/",
     "publications/shared/figures/",
@@ -313,6 +314,13 @@ EXACT: list[tuple[str, str, str, int]] = [
 ]
 # Global rewrites over every shipped Markdown file: version-neutral wording (the anonymity scan catches what they miss).
 GLOBAL_MD: list[tuple[str, str]] = [
+    ("the source of the arXiv Fig. 2 point", "the source of the wide-format Fig. 2 point"),
+    ("the source of the arXiv Fig. 2 points", "the source of the wide-format Fig. 2 points"),
+    ("The arXiv `make_fig_regime.py`", "The wide-format `make_fig_regime.py`"),
+    ("Fig. 2 of the first version", "the wide-format Fig. 2"),
+    ("odds-shift", "promised-shift"),  # the coined phrase of the first version's title
+    # prereg/deviations.md records the two workstations by their local names and one local path
+    (r"environment `C:\dev\msc-thesis\.venv`", "its virtual environment"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
     ("arXiv version", "first version"),
@@ -421,6 +429,18 @@ def main() -> int:
                 pkg_hits += 1
                 p.write_text(s_new, encoding="utf-8", newline="\n")
     print(f"[export_anonymous_mirror] package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
+    # 3c. the local machine names, only in the registration files and only as whole words
+    machine_hits = 0
+    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md"):
+        f = out / rel
+        if f.exists():
+            t = f.read_text(encoding="utf-8")
+            t2 = re.sub(r"\bEB\b", "workstation A", re.sub(r"\bAW\b", "workstation B", t))
+            if t2 != t:
+                machine_hits += 1
+                f.write_text(t2, encoding="utf-8", newline="\n")
+    print(f"[export_anonymous_mirror] machine names neutralised in {machine_hits} registration file(s)")
+
     if args.anon_url:
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
             s = p.read_text(encoding="utf-8")
