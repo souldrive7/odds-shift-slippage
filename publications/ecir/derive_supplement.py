@@ -140,7 +140,7 @@ for _body in ("tab_ladder_body", "tab_ladder_earlier_body", "tab_deploy_body", "
                   "\\inputbody{figures/" + _body + "_ecir.tex}")
 s = s.replace("the oracle per-label fit of the unweighted model",
               "the in-sample per-label fit of the unweighted model")
-# ECIR body rewrite: the ladder is Table 1 of the main text (the questions table was dropped in draft C7);
+# ECIR body rewrite: the ladder is Supp. Table S-L (tab:ladder_ecir); Table 1 of the main text is the start table (the questions table was dropped in draft C7);
 # the dose-response section is Section 7
 for tok in ("Goto", "Shiga", "souldrive7", "0009-0004", "Anthropic"):
     assert tok not in s, f"identifying token left: {tok}"

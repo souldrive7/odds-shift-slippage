@@ -31,7 +31,7 @@ def main() -> None:
     lad = json.loads((RES / "santander_ladder.json").read_text(encoding="utf-8"))
     lnw = np.sort(np.array(lad["S_lgbm_spw"]["prior_match_shift_label_free"]["ln_w"], dtype=float))
     plt.rcParams.update({"font.size": 7.5})
-    fig, a = plt.subplots(figsize=(4.8, 1.3))
+    fig, a = plt.subplots(figsize=(4.8, 1.15))
     bins = np.round(lnw / 0.5)
     level = np.zeros_like(lnw)
     for i in range(1, len(lnw)):
@@ -40,12 +40,12 @@ def main() -> None:
     for c in CAPS:
         xc = T * ETA * c
         a.axvline(xc, ymin=0.30, color=BLUE, lw=0.7, ls="--", zorder=1)
-        a.text(xc - 0.12, 1.06, f"$c={c:g}$", ha="right", va="top", rotation=90, fontsize=6.8, color=BLUE)
+        a.text(xc - 0.12, 1.06, f"$c={c:g}$", ha="right", va="top", rotation=90, fontsize=7.5, color=BLUE)
     a.axvline(0, color="black", lw=0.9)
     med = float(np.median(lnw))
     a.annotate("", xy=(med, -0.16), xytext=(0, -0.16), arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.0))
-    a.text(med / 2, -0.24, "median $\\ln w_j$, the shift the promise asks for", ha="center", va="top", fontsize=6.8, color=ORANGE)
-    a.text((T * ETA * 2.0 + T * ETA * 5.0) / 2, 1.02, "dashed: budget $T\\eta c$ of the cap", ha="center", va="top", fontsize=6.8, color=BLUE)
+    a.text(med / 2, -0.24, "median $\\ln w_j$, the shift the promise asks for", ha="center", va="top", fontsize=7.5, color=ORANGE)
+    a.text((T * ETA * 2.0 + T * ETA * 5.0) / 2, 1.02, "dashed: budget $T\\eta c$ of the cap", ha="center", va="top", fontsize=7.5, color=BLUE)
     a.set_xlim(-0.4, float(lnw.max()) + 1.0)
     a.set_ylim(-0.55, 1.1)
     a.set_yticks([])

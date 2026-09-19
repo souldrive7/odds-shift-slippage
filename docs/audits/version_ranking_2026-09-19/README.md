@@ -1,0 +1,50 @@
+# Version ranking, 2026-09-19 evening: Table 1 in the body (A) against a mechanism figure (B)
+
+Method: `docs/audits/review_points.md` (blind codes; two full reads with the IR and the methods persona on the seven ECIR criteria, 1-5; two area-chair comparative reads; final = (full-read mean + comparative mean) / 2). Both PDFs were filled layout mocks of source 3f83ad0 (placeholders filled with the R1/G2/section-11 sentences and a dummy Fig. 3), so the scores rank the layouts, not the final text. Drive: `ecir27_pdf/ranking_2026-09-19/paper_Q4.pdf` (= A) and `paper_H9.pdf` (= B).
+
+| Build | Full reads (mean) | AC 1 | AC 2 | Final |
+|---|---|---|---|---|
+| A: repair ladder as Table 1, no mechanism figure | 2.5 | 3 | 3 | 2.75 |
+| B: mechanism figure (dot strip + hand-drawn W/W0 mini-table), ladder in Supp. S-L | 2.0 | 3 | 3 | 2.50 |
+
+Both area chairs preferred B on condition that the hand-drawn mini-table becomes a real table with the same numbers as the text (the mock quoted +0.0158 in Section 6 and +0.0156 in the figure for the same contrast) and that the figure's fonts are legible. Every reader named the same strongest reject reason for both builds: the registered gap can be read as an artefact of the released budget (T = 60, eta = 0.05), since Section 6 shows longer training closing most of it.
+
+## Refutation of the review items (recomputed against the artifacts)
+
+| # | Item | Verdict | Applied as |
+|---|---|---|---|
+| 1 | The T = 60 budget makes the registered gap a configuration artefact | confirmed as a reading, not as an error: T and eta were fixed as released before any plan (deviation C33/C40) and no arm is early-stopped | Limitations: budget framing sentence; Conclusion: "like a longer budget on Santander" |
+| 2 | XGBoost's automatic intercept is W0, so a user of XGBoost as shipped already runs the recommended start | confirmed (capsel_extra.json, xgb blocks: N - W0 = +0.0034 at c = 2, -0.0033 uncapped) | Section 3 clause |
+| 3 | Abstract "started right, a weight buys at most about the margin at the selected cap" contradicts Instacart c = 5 (twin leads W0 by +0.0163, three margins) | confirmed | abstract: "still did not beat the twin at the selected cap" |
+| 4 | Section 6 quotes the retrained pair (+0.0158) while the figure quotes the released pair (+0.0156) for N - W | confirmed | Section 6 and Table 1 quote the released pair; N0 - W0 stays the retrained pair and says so |
+| 5 | The MLP pairs were never run from the weighted prior, so "the start" is a boosting claim | confirmed | Limitations: "nor were the MLP pairs, which saturate without a boosting start" |
+| 6 | The own-cap secondary should be named after 09-24 | deferred to the 09-24 fill | runbook item |
+| 7 | "Slippage is not used by the decision" | rejected: Definition 1 separates the start from the weight (Table 1 rows 3-4) and Table 1 is what the decision reads | none |
+| 8 | Fig. 3 is blank / a placeholder | rejected: mock artefact (dummy figure until 09-24) | none |
+
+## Decision (user, 2026-09-19 evening)
+
+B': the figure keeps its left panel (Fig. 2) and the W/W0 mini-table becomes Table 1 of the body (both datasets, six rows, macros only); the repair ladder is Supp. Table S-L; the common fixes 1-5 are applied. Source commit 0731735, checksums 06fc85a. A short recheck (one AC comparative read of 0731735 against 3f83ad0, one copy-edit) followed the commit; its outcome is recorded below when it arrives.
+
+## Recheck on 0731735 (one AC comparative read against 3f83ad0, one copy-edit), applied in the following commit
+
+AC scores (seven criteria, 1-5): 3f83ad0 mean 2.86, 0731735 mean 3.00; the AC preferred 0731735 conditional on three fixes. Copy-edit: one blocking item.
+
+| # | Item | Verdict | Applied as |
+|---|---|---|---|
+| 1 | Supp. Table S-L clipped at the right margin (single-column float in the two-column supplement; overfull 265 pt) | confirmed (supplement.log) | `table*` float; the page renders across both columns |
+| 2 | Contribution 3 "keeps the promise" unscoped while Table 1 shows the Instacart capped shortfall; "still trails at both selected caps" contradicts the margin rule (+0.0035 is inside the margin) | confirmed | "saturates no cell on either dataset and keeps the promise on Santander; calibrated, it did not beat the twin at either selected cap and led it uncapped" |
+| 3 | Body (+0.0156, +0.0121: released pair) against Supp. S8 (+0.0158, +0.0124: retrained pair) for the Santander c = 2 start control | confirmed; both blocks exist in capsel_extra.json (`lgbm_c2` = retrained on B; `lgbm_c2_released_pair` = released W and N against the same W0) | S8 sentence names which pair the main text quotes and why they differ |
+| 4 | Intro "+0.015" (released pair, test split) beside Table 1 "+0.0156" (deployment) | confirmed | intro quotes the deployment value of the released pair with a pointer to Table 1 |
+| 5 | Sec. 4 cites Table 1 for "no saturated cell" at c = 2, which the table does not hold | confirmed | pointer moved to the realized share |
+| 6 | Table 1 not self-contained (cap over uncapped rows, sign of slippage and of the gap) | confirmed | caption names the cap of the capped rows and both sign conventions; column heads are the datasets |
+| 7 | Fallback text "the crosses in Supp. Table S-D" when Fig. 3 is absent | confirmed | conditional wording |
+| 8 | Limitations lost the "bootstrap holds both models fixed" sentence | confirmed | restored in short form |
+| 9 | Fig. 2 caption omits the median arrow; fonts near the 6 pt floor | confirmed | arrow named; 7.5 pt lettering |
+| 10 | Abstract comma splice; "at the selected cap" vs Recipe "either selected cap" | confirmed | semicolon; "either selected cap" (237 words) |
+| 11 | Conclusion tense ("covered"); Limitations MLP clause reads as causal | confirmed | "covers"; "saturate without any boosting start (Supp. Table S-L)" |
+| 12 | Fig. 2 is a plot of constants; add the realized shifts per label | not applied (a data change to the figure; candidate for the camera-ready) | none |
+| 13 | Abstract reports only the selected-cap direction | not applied: the selected cap is the registered decision point; Contribution 3, the Recipe and Table 1 carry "led it uncapped" | none |
+| 14 | Sec. 3 sentence split across the float page | not applied (top floats) | none |
+
+Page budget after the round: the filled mock ends on page 12 with about 3 spare lines (cuts: the Kaggle-definition clause of Section 2, the popularity clause of the Theorem 1 sketch, three parentheticals).
