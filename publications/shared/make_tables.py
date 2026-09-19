@@ -3086,6 +3086,13 @@ for _setting, _tag in CAPSEL.items():
     _ref = _r.get("full_data_reference", {}).get("deployment", {}).get("delta")
     if _ref:
         _put_new(f"Capsel{_tag}Ref", f"{_ref['point']:+.4f}")
+    # the bootstrap size of the replication itself (Fig. 3's caption quotes it; before the freeze the caption used the
+    # row-bootstrap macro \nbootB, which happens to hold the same value)
+    _bb = _r.get("_meta", {}).get("bootstrap", {}).get("B")
+    if _bb:
+        _put_new(f"Capsel{_tag}BootB", int(_bb))
+        if _tag == "Slgbm":  # one shared macro for the caption, from the first setting
+            _put_new("CapselBootB", int(_bb))
     _w0 = _r.get("summary_W0", {}).get("deployment", {})
     if _w0:
         _put_new(f"Capsel{_tag}WzeroMedian", f"{_w0['N_minus_W0']['median']:+.4f}")

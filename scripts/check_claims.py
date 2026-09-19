@@ -218,6 +218,27 @@ def started_right_keeps_the_promise():
     return None
 
 
+@claim("instacart-started-right-does-not-saturate")
+def instacart_started_right_does_not_saturate():
+    """On Instacart the weighted arm started at its weighted prior saturates no cell and beats the twin's what-if.
+
+    Workstation A result (instacart_start_control.json, C41): the body may say that saturation is a start effect on
+    both datasets only while W0's share of cells at 1.0 is zero and its raw score is above the promised ranking.
+    """
+    f = RES / "instacart_start_control.json"
+    if not f.exists():
+        return None  # not yet reported
+    b = json.loads(f.read_text(encoding="utf-8"))["start_control_full"].get("lgbm_uncapped")
+    if not b:
+        return "instacart_start_control.json has no lgbm_uncapped block"
+    if b["saturation_frac_exact_1"]["W0"] > 0.0001:
+        return f"Instacart W0 saturates {100 * b['saturation_frac_exact_1']['W0']:.2f}% of its cells"
+    d = b["decomposition"]["all"]
+    if not d["W0_raw"] > d["whatif_N_plus_lnw"]:
+        return f"Instacart W0 raw {d['W0_raw']:.3f} is not above the what-if {d['whatif_N_plus_lnw']:.3f}"
+    return None
+
+
 @claim("registered-counts-sum")
 def registered_counts_sum():
     """The capped twin inventory adds up to the number of settings it is drawn from."""

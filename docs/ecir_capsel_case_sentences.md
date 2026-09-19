@@ -67,8 +67,20 @@ raw MAP@7 and the share of cells at exactly 1.0 of W0 beside W in Supp. S8, and 
 
 ## Conclusion, last clause
 
-Mirror the abstract sentence, scoped: "for MAP@7 at validation-selected caps, <outcome>; utilities that
-reward rare labels are untested."
+Mirror the abstract sentence, scoped: "for MAP@7 at validation-selected caps, <outcome>; a registered tail-utility
+test is indeterminate." (Changed 2026-09-19 from "utilities that reward rare labels are untested", which contradicted
+Section 6's report of the registered G3a test; deviation C41 (e). `code/fill_case_sentences.py` writes the
+`[CONCLUSION-VERDICT]` clause "and in the pre-registered replication ..." itself; the sentence before the placeholder
+ends with a comma so that the lowercase clause reads on.)
+
+## Section 11 qualification of the Recipe (2) verdict (added 2026-09-19, C41 (d))
+
+PREREG_v2_capsel section 11: if Delta0 (N − W0, Santander LightGBM draws) is R2 or R3 while Delta is R1 or R4, the
+recommendation is qualified. `code/fill_case_sentences.py` has no branch for it; `code/apply_section11_qualifier.py`
+appends the registered wording to the Recipe (2) verdict sentence after the fill (run it with `--dry-run` first):
+
+- Delta0 R3: "..., for the weight as LightGBM applies it by default; started at its weighted prior the weight was not worse."
+- Delta0 R2: "..., for the weight as LightGBM applies it by default; started at its weighted prior the weight helped."
 
 ## What does not change, whatever the outcome
 
