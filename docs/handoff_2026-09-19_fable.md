@@ -29,10 +29,10 @@ Drive is the source of truth.
 
 | Arm | Machine | Computations | State (09-19) |
 |---|---|---|---|
-| S1 Santander LightGBM W/N c=2, draws 0-4 | B | 2 | done; identical (to be re-recorded, see 4) |
-| S1 W0 c=2, draws 0-4 | B | 2 | done; identity checked 09-19 (see 4) |
+| S1 Santander LightGBM W/N c=2, draws 0-4 | B | 2 | done; identical (checked 09-19, see 4) |
+| S1 W0 c=2, draws 0-4 | B | 2 | done; identical (checked 09-19, see 4) |
 | S1 full data W, N, W0 (uncapped, c=2) | B | 2 | done |
-| S1 Experiment B / own-cap, 4 caps x 5 draws x 2 arms (40) | B | 1 -> 2 | second computation run 2026-09-19 (section 9 requires two); identity check recorded in `docs/audits/2026-09-19_capsel_double_computation.md` |
+| S1 Experiment B / own-cap, 4 caps x 5 draws x 2 arms (40) | B | 1 -> 2 | second computation 2026-09-19 08:08-09:55 JST (section 9 requires two): 40 of 40 identical |
 | S2 Santander XGBoost W/N c=2, draws 0-4; full-data N c=2, W0 | B | 2 | done |
 | Square-root weight arm (C34) | B | 2 | done; descriptive |
 | S3 Instacart W/N c=5, draws 0-4 | A | 1 (allowed) | done 09-19 05:07 JST; early array check OK (no metric) |
@@ -89,7 +89,11 @@ margins; the sign convention for "leads" stated nowhere once; Fig. 1 draws calib
 
 ## 4. Double computation record
 
-See `docs/audits/2026-09-19_capsel_double_computation.md` (written after the second computation finished).
+`docs/audits/2026-09-19_capsel_double_computation.md`: LightGBM Experiment A, controls, W0 draws and the square-root
+arm 22 of 22 identical; XGBoost Experiment A and controls 13 of 13; Experiment B and own-cap 40 of 40 (second
+computation 2026-09-19). Earlier records: the C37 N0 arms 7 of 7 (09-18). No double computation on AW has ever
+differed. The workstation still logs corrected hardware errors (WHEA: 4 on 09-18, 8 on 09-19) and restarted
+unexpectedly at 06:40 JST on 09-19, outside any training window.
 
 ## 5. Open decisions for the planning session (none changes a registered rule)
 
