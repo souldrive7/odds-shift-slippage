@@ -3007,27 +3007,35 @@ if _f.exists():
     # LightGBM: the blocks that set W0 against the released pair, so that the comparators \nSsatOne, \nSslip and
     # \nSmdsTwoslip beside these macros come from the same twin (the retrained-pair blocks stay in the file)
     _SCF = {"lgbm_uncapped_released_pair": "UncLgbm", "lgbm_c2_released_pair": "TwoLgbm", "xgb_uncapped": "UncXgb", "xgb_c2": "TwoXgb"}
-    for _k, _tag in _SCF.items():
-        _b = _xe.get("start_control_full", {}).get(_k)
-        if not _b:
-            continue
-        _rows = "all" if "uncapped" in _k else "te70"  # the row set of the body's decomposition for that regime
-        _d = _b["decomposition"][_rows]
-        _put_new(f"StartWzeroDeltaZero{_tag}", _ci(_b["N_minus_W0"]))
-        _put_new(f"StartWzeroDeltaZero{_tag}Point", f"{_pt(_b['N_minus_W0']):+.4f}")
-        _put_new(f"StartWzeroDeltaZeroTs{_tag}", f"{_pt(_b['N_minus_W0'], 'test_split'):+.4f}")
-        _put_new(f"StartWzeroGain{_tag}", _ci(_b["W0_minus_W"]))
-        _put_new(f"StartWzeroSatPct{_tag}", f"{100 * _b['saturation_frac_exact_1']['W0']:.1f}")
-        _put_new(f"StartWzeroRaw{_tag}", f"{_d['W0_raw']:.3f}")
-        _put_new(f"StartWzeroSlip{_tag}", f"{_d['slippage_W0']:+.3f}")
-        _put_new(f"StartWzeroInv{_tag}", f"{_d['inversion_W0']:.3f}")
-        _put_new(f"StartWzeroInvShare{_tag}", f"{100 * _d['twin_referenced_inversion_share_W0']:.0f}")
-        if _b["realized_share"]["W0"]["ratio_median"] is not None:
-            _put_new(f"StartWzeroRatio{_tag}", f"{_b['realized_share']['W0']['ratio_median']:.2f}")
-        _arms = _b["N_minus_W0"]["deployment"]["arms"]
-        if _arms["W_cal"]["rare_tercile_recall7"] is not None:
-            _put_new(f"StartWzeroRareRecall{_tag}", f"{_arms['W_cal']['rare_tercile_recall7']:.2f}")
-            _put_new(f"StartTwinRareRecall{_tag}", f"{_arms['N_cal']['rare_tercile_recall7']:.2f}")
+    # Instacart (workstation A, C40(c) arms; instacart_start_control.json, the uncapped block on 2026-09-19 and the
+    # c = 5 block when its file arrives): the same macros with the Ic tags
+    _scf_sources = [(_xe, _SCF)]
+    for _icf, _icmap in (("instacart_start_control.json", {"lgbm_uncapped": "UncIc", "lgbm_c5": "FiveIc"}),
+                         ("instacart_start_control_c5.json", {"lgbm_c5": "FiveIc"})):
+        if (RES / _icf).exists():
+            _scf_sources.append((json.loads((RES / _icf).read_text(encoding="utf-8")), _icmap))
+    for _xe_src, _map in _scf_sources:
+      for _k, _tag in _map.items():
+          _b = _xe_src.get("start_control_full", {}).get(_k)
+          if not _b:
+              continue
+          _rows = "all" if "uncapped" in _k else "te70"  # the row set of the body's decomposition for that regime
+          _d = _b["decomposition"][_rows]
+          _put_new(f"StartWzeroDeltaZero{_tag}", _ci(_b["N_minus_W0"]))
+          _put_new(f"StartWzeroDeltaZero{_tag}Point", f"{_pt(_b['N_minus_W0']):+.4f}")
+          _put_new(f"StartWzeroDeltaZeroTs{_tag}", f"{_pt(_b['N_minus_W0'], 'test_split'):+.4f}")
+          _put_new(f"StartWzeroGain{_tag}", _ci(_b["W0_minus_W"]))
+          _put_new(f"StartWzeroSatPct{_tag}", f"{100 * _b['saturation_frac_exact_1']['W0']:.1f}")
+          _put_new(f"StartWzeroRaw{_tag}", f"{_d['W0_raw']:.3f}")
+          _put_new(f"StartWzeroSlip{_tag}", f"{_d['slippage_W0']:+.3f}")
+          _put_new(f"StartWzeroInv{_tag}", f"{_d['inversion_W0']:.3f}")
+          _put_new(f"StartWzeroInvShare{_tag}", f"{100 * _d['twin_referenced_inversion_share_W0']:.0f}")
+          if _b["realized_share"]["W0"]["ratio_median"] is not None:
+              _put_new(f"StartWzeroRatio{_tag}", f"{_b['realized_share']['W0']['ratio_median']:.2f}")
+          _arms = _b["N_minus_W0"]["deployment"]["arms"]
+          if _arms["W_cal"]["rare_tercile_recall7"] is not None:
+              _put_new(f"StartWzeroRareRecall{_tag}", f"{_arms['W_cal']['rare_tercile_recall7']:.2f}")
+              _put_new(f"StartTwinRareRecall{_tag}", f"{_arms['N_cal']['rare_tercile_recall7']:.2f}")
     _var = _xe.get("initial_score_variants", {})
     _NAME = {"lgbm_c1": "StartLgbmCOne", "lgbm_c5": "StartLgbmCFive", "lgbm_sqrt_c2": "StartLgbmSqrt", "xgb_c2": "StartXgb"}
     for _k, _tag in _NAME.items():
