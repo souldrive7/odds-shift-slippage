@@ -2997,6 +2997,34 @@ if _f.exists():
         _put_new(f"RoundsT{_t}Point", f"{_pt(_v):+.4f}")
         _put_new(f"RoundsT{_t}Budget", f"{int(round(60 * 0.05 * 2 * int(_t) / 60))}")
     _put_new("nRoundsBudgetT", ", ".join(sorted(_xe.get("round_budget", {}), key=int)))
+    # the full-data point N - W0 (each arm at the best constant of its own loss): a difference of two arms already
+    # printed, no bootstrap (deviation C41); and the test-split point of the retrained pair, which labels the two
+    # full-data c = 2 references of C40(e) beside the released pair's \nScapSelTwinGapPoint
+    _put_new("StartDeltaZeroPoint", f"{_two['N_minus_W']['deployment']['arms']['N_cal']['map7'] - _two['N0_minus_W0']['deployment']['arms']['W_cal']['map7']:+.4f}")
+    _put_new("StartTwinGapTs", f"{_pt(_two['N_minus_W'], 'test_split'):+.3f}")
+    # C41: the full-data W0 contrasts that PREREG_v2_capsel section 5 registers (uncapped and c = 2), and the
+    # descriptive reading of W0 against the twin's what-if (slippage, realized share, inversion) beside W's
+    _SCF = {"lgbm_uncapped": "UncLgbm", "lgbm_c2": "TwoLgbm", "xgb_uncapped": "UncXgb", "xgb_c2": "TwoXgb"}
+    for _k, _tag in _SCF.items():
+        _b = _xe.get("start_control_full", {}).get(_k)
+        if not _b:
+            continue
+        _rows = "all" if "uncapped" in _k else "te70"  # the row set of the body's decomposition for that regime
+        _d = _b["decomposition"][_rows]
+        _put_new(f"StartWzeroDeltaZero{_tag}", _ci(_b["N_minus_W0"]))
+        _put_new(f"StartWzeroDeltaZero{_tag}Point", f"{_pt(_b['N_minus_W0']):+.4f}")
+        _put_new(f"StartWzeroGain{_tag}", _ci(_b["W0_minus_W"]))
+        _put_new(f"StartWzeroSatPct{_tag}", f"{100 * _b['saturation_frac_exact_1']['W0']:.1f}")
+        _put_new(f"StartWzeroRaw{_tag}", f"{_d['W0_raw']:.3f}")
+        _put_new(f"StartWzeroSlip{_tag}", f"{_d['slippage_W0']:+.3f}")
+        _put_new(f"StartWzeroInv{_tag}", f"{_d['inversion_W0']:.3f}")
+        _put_new(f"StartWzeroInvShare{_tag}", f"{100 * _d['twin_referenced_inversion_share_W0']:.0f}")
+        if _b["realized_share"]["W0"]["ratio_median"] is not None:
+            _put_new(f"StartWzeroRatio{_tag}", f"{_b['realized_share']['W0']['ratio_median']:.2f}")
+        _arms = _b["N_minus_W0"]["deployment"]["arms"]
+        if _arms["W_cal"]["rare_tercile_recall7"] is not None:
+            _put_new(f"StartWzeroRareRecall{_tag}", f"{_arms['W_cal']['rare_tercile_recall7']:.2f}")
+            _put_new(f"StartTwinRareRecall{_tag}", f"{_arms['N_cal']['rare_tercile_recall7']:.2f}")
     _var = _xe.get("initial_score_variants", {})
     _NAME = {"lgbm_c1": "StartLgbmCOne", "lgbm_c5": "StartLgbmCFive", "lgbm_sqrt_c2": "StartLgbmSqrt", "xgb_c2": "StartXgb"}
     for _k, _tag in _NAME.items():

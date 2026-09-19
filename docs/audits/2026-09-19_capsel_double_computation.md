@@ -32,3 +32,16 @@ rc=0
 [check_capsel_arrays] OK (no metric was computed)
 rc=0
 ```
+
+## Uncapped full-data arms W, N, W0 (LightGBM) and W0 (XGBoost), checked 2026-09-19 before the start-control computation of C41
+
+```
+## LightGBM uncapped W, N, W0
+[check_capsel_arrays] 3 configs checked in C:\dev\msc-thesis\experiments\santander_product_proxy\outputs_capsel_draws
+[check_capsel_arrays] second computation: 3 identical, 0 differing
+[check_capsel_arrays] OK (no metric was computed)
+## XGBoost uncapped W0
+[check_capsel_arrays] 1 configs checked in C:\dev\msc-thesis\experiments\santander_product_proxy\outputs_capsel_draws_xgb
+[check_capsel_arrays] second computation: 1 identical, 0 differing
+[check_capsel_arrays] OK (no metric was computed)
+```

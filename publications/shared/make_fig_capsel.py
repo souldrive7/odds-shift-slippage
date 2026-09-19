@@ -3,7 +3,8 @@
 One panel per setting (Santander LightGBM c=2, Santander XGBoost c=2, Instacart c=5), one row per 90%
 training-row draw. x: Delta = calibrated MAP@7 of the unweighted twin minus the identically calibrated weighted
 arm under the deployment protocol (the registered primary), with the per-draw cluster-bootstrap 95% interval.
-Grey diamond: the same comparison when only the weighted arm is calibrated. Cross: the twin against a weighted
+Grey diamond: the raw twin minus the calibrated weighted arm (only the weighted arm calibrated; the JSON stores
+W_cal - N_raw, negated here so that every marker reads twin minus weighted). Cross: the twin against a weighted
 arm started at its own weighted prior, where that control was trained. The full-data run is an open marker and a
 reference, not a draw. Shaded band: the registered practical margin of 0.005 MAP@7. The category the registered
 rule returns is printed in each panel.
@@ -46,7 +47,7 @@ def _group(path: Path, label: str, colour: str) -> dict | None:
             "label": f"draw {s}",
             "point": draws[s]["delta"]["point"],
             "ci": draws[s]["delta"]["ci95"],
-            "one_sided": draws[s]["one_sided_Wcal_minus_Nraw"]["point"],
+            "one_sided": -draws[s]["one_sided_Wcal_minus_Nraw"]["point"],  # N_raw - W_cal on the twin-minus-weighted axis
             "w0": w0.get(s, {}).get("N_minus_W0", {}).get("delta", {}).get("point"),
         }
         for s in sorted(draws, key=int)

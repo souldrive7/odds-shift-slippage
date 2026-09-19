@@ -189,6 +189,35 @@ def favours_needs_an_interval():
     return None
 
 
+@claim("started-right-keeps-the-promise")
+def started_right_keeps_the_promise():
+    """The weighted arm started at its weighted prior saturates less and slips less than the default-start arm.
+
+    Section 3 and Section 6 (construction A, deviation C41) say that started at its weighted prior the booster
+    keeps the promise: no saturated cell uncapped, and slippage against the twin's what-if far below the
+    default-start arm's, at c = 2 and uncapped, on both libraries.
+    """
+    x = _json("capsel_extra.json").get("start_control_full", {})
+    if not x:
+        return "capsel_extra.json has no start_control_full block"
+    for name in ("lgbm_uncapped", "lgbm_c2", "xgb_uncapped", "xgb_c2"):
+        b = x.get(name)
+        if not b:
+            return f"{name} missing"
+        sat = b["saturation_frac_exact_1"]
+        if sat["W0"] > 0.0001:
+            return f"{name}: W0 saturates {100 * sat['W0']:.2f}% of its cells; the body says it does not"
+        if "uncapped" in name and sat["W"] < 0.1:
+            return f"{name}: the default-start arm saturates only {100 * sat['W']:.1f}%"
+        rows = "all" if "uncapped" in name else "te70"
+        d = b["decomposition"][rows]
+        if not abs(d["slippage_W0"]) < 0.25 * abs(d["slippage_W"]):
+            return f"{name}: W0 slippage {d['slippage_W0']:+.3f} is not far below W's {d['slippage_W']:+.3f}"
+        if abs(d["slippage_W0"]) > 0.03:
+            return f"{name}: W0 slippage {d['slippage_W0']:+.3f} exceeds 0.03"
+    return None
+
+
 @claim("registered-counts-sum")
 def registered_counts_sum():
     """The capped twin inventory adds up to the number of settings it is drawn from."""
