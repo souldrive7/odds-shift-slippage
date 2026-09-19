@@ -46,6 +46,27 @@ the machine and Drive layout, the audit findings of the morning and the rules, w
    the twin's 0.15 uncapped). Table S-P: row P33 (C41); the "this version" row now sits last.
 8. **Records**: C41 in `prereg/deviations.md`; `REPRODUCE.md` row for the merge command; `scripts/check_claims.py`
    gained the claim `started-right-keeps-the-promise` (7 claims).
+9. **Evening audits (four read-only agents: claims, numbers, three-reviewer read, copy-editing), refuted or confirmed
+   against the artifacts, confirmed items applied (C41 (g)).** Numbers: all 46 new macros re-derived independently,
+   the nine regression macros reproduce, the diamond sign is right. Applied: the abstract and introduction scope the
+   start reading to Santander and say the inverse "returns close to the twin's score" (0.814 vs 0.808 / 0.823, no
+   ranking statistic); Contribution 3, Section 3 and Recipe (1) state both sides of the calibrated W0 contrast
+   (inside the margin at c = 2, slightly beyond it in the weight's favour uncapped: -0.0058 deployment, -0.0072 test
+   split); the LightGBM W0 macros now read the blocks that set W0 against the released pair (`\nSsatOne`, `\nSslip`,
+   `\nSmdsTwoslip` come from that twin), so no sentence mixes machines; the Recipe keeps the registered comparison in
+   step (2) and puts the weighted-prior start in step (3); "by more on the test split" names c = 2 and c = 5 (c = 1 is
+   inside the margin); the round budget is stated as covering the distance from the start; the Registration paragraph
+   discloses when the start reading was fixed; "default-start" qualifies the old sentences that W0 now contradicts;
+   the comma before [CONCLUSION-VERDICT] fits the lowercase "and in the pre-registered replication ..." the fill
+   script inserts; M_shift is named as the twin under post-hoc logit adjustment; the Byrd-Lipton sentence states the
+   boosted mechanism; the supplement's start paragraph is three paragraphs with the arms named (W0 - W, N0 - N) and
+   the released pair's number attributed to Table S-D's test-split column, and `derive_supplement.py` no longer writes
+   the stale "Figure 2 of the main text" into the Instacart cap-sweep caption. Refuted: "the open marker is a
+   test-split value" (it is the deployment reference, `make_fig_capsel.py:55`); "the numbers gate skips
+   supplement_extra.tex" (supplement.tex inlines it); "0.0% may be rounding" (exactly zero).
+   **Page budget after this round: with the six placeholders filled the body ends on page 12 with about one line to
+   spare** (mock rebuilt after every cut). The abstract is 232 words; with the R1 result sentence (17 words) it stays
+   under 250.
 
 ## 2. Open items, in order
 

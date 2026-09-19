@@ -3004,7 +3004,9 @@ if _f.exists():
     _put_new("StartTwinGapTs", f"{_pt(_two['N_minus_W'], 'test_split'):+.3f}")
     # C41: the full-data W0 contrasts that PREREG_v2_capsel section 5 registers (uncapped and c = 2), and the
     # descriptive reading of W0 against the twin's what-if (slippage, realized share, inversion) beside W's
-    _SCF = {"lgbm_uncapped": "UncLgbm", "lgbm_c2": "TwoLgbm", "xgb_uncapped": "UncXgb", "xgb_c2": "TwoXgb"}
+    # LightGBM: the blocks that set W0 against the released pair, so that the comparators \nSsatOne, \nSslip and
+    # \nSmdsTwoslip beside these macros come from the same twin (the retrained-pair blocks stay in the file)
+    _SCF = {"lgbm_uncapped_released_pair": "UncLgbm", "lgbm_c2_released_pair": "TwoLgbm", "xgb_uncapped": "UncXgb", "xgb_c2": "TwoXgb"}
     for _k, _tag in _SCF.items():
         _b = _xe.get("start_control_full", {}).get(_k)
         if not _b:
@@ -3013,6 +3015,7 @@ if _f.exists():
         _d = _b["decomposition"][_rows]
         _put_new(f"StartWzeroDeltaZero{_tag}", _ci(_b["N_minus_W0"]))
         _put_new(f"StartWzeroDeltaZero{_tag}Point", f"{_pt(_b['N_minus_W0']):+.4f}")
+        _put_new(f"StartWzeroDeltaZeroTs{_tag}", f"{_pt(_b['N_minus_W0'], 'test_split'):+.4f}")
         _put_new(f"StartWzeroGain{_tag}", _ci(_b["W0_minus_W"]))
         _put_new(f"StartWzeroSatPct{_tag}", f"{100 * _b['saturation_frac_exact_1']['W0']:.1f}")
         _put_new(f"StartWzeroRaw{_tag}", f"{_d['W0_raw']:.3f}")
