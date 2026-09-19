@@ -10,6 +10,11 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 ## 1. Before the analysis (both machines)
 
 - [ ] Both queues finished; `status.md` (EB) and `capsel_queue.out` (AW) show no failed config.
+- [ ] Workstation A holds the Instacart full-data reference pair: `outputs_matched_pair/weighted_mds5` (trained there) and
+      `outputs_matched_pair/unweighted_mds5` (trained on workstation B; found missing on A on 2026-09-19 and copied from
+      Drive `transfer/aw_to_eb/arrays/instacart_unweighted_mds5/`, SHA-256 07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b,
+      the hash `instacart_capsweep_twins.json` records). Without it the `--ref-*` arguments must be dropped and the reference row
+      computed on workstation B from a copy of `weighted_mds5`.
 - [ ] For every draw arm the arrays load, have the expected shape, are finite and in [0,1] and carry no NUL bytes;
       the analysis asserts the label arrays and the content hashes itself and refuses a draw that fails.
 - [ ] AW only: the two computations of every Experiment A arm have identical content hashes. The analysis does
