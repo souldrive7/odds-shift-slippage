@@ -48,3 +48,21 @@ AC scores (seven criteria, 1-5): 3f83ad0 mean 2.86, 0731735 mean 3.00; the AC pr
 | 14 | Sec. 3 sentence split across the float page | not applied (top floats) | none |
 
 Page budget after the round: the filled mock ends on page 12 with about 3 spare lines (cuts: the Kaggle-definition clause of Section 2, the popularity clause of the Theorem 1 sketch, three parentheticals).
+
+## Causal wording audit (night of 2026-09-19; external assessment of 1766882 and a nine-point follow-up)
+
+The external assessment held that the construction-A wording (introduced in 86f3020, present in 3f83ad0 and 1766882) turned an observed control result into an exclusive cause and a general recommendation. Verified against `capsel_extra.json`, `instacart_start_control*.json`, `PREREG_v2_capsel.md` and the body: correct in substance. The nine follow-up points, checked one by one:
+
+| # | Point | Verdict | Applied as |
+|---|---|---|---|
+| 1 | Population condition missing from the abstract's identity | accept in part (Prop. 1 states it; the abstract did not) | "at the population optimum" |
+| 2 | "trained identically otherwise" vague | accept in part ("same configuration" would overstate: released pairs mix machines, disclosed) | "(same data, start rule, cap, budget)" |
+| 3 | "widely spread labels" imprecise; Theorem 1(c) conditions absent | accept | "for w_j = n-/n+ subtracting ln w_j orders labels more than the budget apart in ln w_j by prevalence in every row"; the shared start is named in the same sentence's subject |
+| 4 | "saturates no cell" broader than the definition | rebut but clarify (0.0000% in all eight W0 blocks, float32 stored probabilities, full-data runs) | "stores no probability at exactly 1.0" |
+| 5 | "realizes the nominal shift" ambiguous | accept in part (median share 0.93, slippage -0.019/-0.009, inverse 0.814 vs twin raw 0.808) | "closely realizes the nominal shift" |
+| 6 | "pre-registered replication" overstated | reject (plan governs only runs generated after its commit; no W0 value existed at registration; the body discloses the known full-data gaps) | kept |
+| 7 | "the matched comparison decides" lacks its object | accept in part | "decides whether the weight is kept" |
+| 8 | Control summary: protocol, cap, registration status | accept: the draft sentence called the Instacart run a registered control (it is C41(a), dated and unregistered) and omitted "at the selected caps" | Contribution 3: "At the selected caps that start trails its calibrated twin by less than the registered margin on Santander and by more on Instacart (single full-data runs)" |
+| 9 | Do not weaken initialization to "part of the configuration" | accept (both datasets: saturation 16.6/19.4% to 0, calibrated lead +0.0156/+0.0389 to +0.0035/+0.0163) | "a major boundary condition" |
+
+Rejected proposals: title change (the current title is not causal and matches the reframing); "same configuration"; "determines which configuration to retain"; a figure with realized shifts per label (a data change; camera-ready candidate).

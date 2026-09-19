@@ -31,7 +31,7 @@ def main() -> None:
     lad = json.loads((RES / "santander_ladder.json").read_text(encoding="utf-8"))
     lnw = np.sort(np.array(lad["S_lgbm_spw"]["prior_match_shift_label_free"]["ln_w"], dtype=float))
     plt.rcParams.update({"font.size": 7.5})
-    fig, a = plt.subplots(figsize=(4.8, 1.15))
+    fig, a = plt.subplots(figsize=(4.8, 1.05))
     bins = np.round(lnw / 0.5)
     level = np.zeros_like(lnw)
     for i in range(1, len(lnw)):

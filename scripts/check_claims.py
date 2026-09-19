@@ -189,7 +189,7 @@ def favours_needs_an_interval():
     return None
 
 
-@claim("started-right-keeps-the-promise")
+@claim("weighted-prior-start-realizes-the-shift")
 def started_right_keeps_the_promise():
     """The weighted arm started at its weighted prior saturates less and slips less than the default-start arm.
 
@@ -218,7 +218,7 @@ def started_right_keeps_the_promise():
     return None
 
 
-@claim("instacart-started-right-does-not-saturate")
+@claim("instacart-weighted-prior-start-does-not-saturate")
 def instacart_started_right_does_not_saturate():
     """On Instacart the weighted arm started at its weighted prior saturates no cell and beats the twin's what-if.
 
