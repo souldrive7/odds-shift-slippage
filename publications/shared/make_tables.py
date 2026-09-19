@@ -3025,6 +3025,9 @@ if _f.exists():
           _put_new(f"StartWzeroDeltaZero{_tag}Point", f"{_pt(_b['N_minus_W0']):+.4f}")
           _put_new(f"StartWzeroDeltaZeroTs{_tag}", f"{_pt(_b['N_minus_W0'], 'test_split'):+.4f}")
           _put_new(f"StartTwinGap{_tag}Point", f"{_pt(_b['N_minus_W']):+.4f}")  # the default-start pair of the block
+          _cal = _b["N_minus_W0"]["deployment"]["arms"]
+          _put_new(f"StartWzeroCal{_tag}", f"{_cal['W_cal']['map7']:.3f}")
+          _put_new(f"StartTwinCal{_tag}", f"{_cal['N_cal']['map7']:.3f}")
           _put_new(f"StartWzeroGain{_tag}", _ci(_b["W0_minus_W"]))
           _put_new(f"StartWzeroSatPct{_tag}", f"{100 * _b['saturation_frac_exact_1']['W0']:.1f}")
           _put_new(f"StartWzeroRaw{_tag}", f"{_d['W0_raw']:.3f}")

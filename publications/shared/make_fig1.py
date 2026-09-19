@@ -175,8 +175,8 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     flip0 = ECIR and n_cal > n_raw
     labels = [
         (max(n_raw, n_cal), (f"{n_cal:.3f} same protocol, raw {n_raw:.3f}" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same {CAL_WORD})")),
-        (n_raw, f"$-${n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
-        (whatif, f"$-${whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
+        (n_raw, f"{n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
+        (whatif, f"{whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
         (s_raw, f"{s_raw:.3f}"),
         (max(inv, s_raw), f"{inv:.3f}  returns {100 * inv_share:.0f}%"),
         (max(rep, ceil), rep_note),

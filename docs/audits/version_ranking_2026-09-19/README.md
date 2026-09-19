@@ -92,3 +92,35 @@ Rejected proposals: title change (the current title is not causal and matches th
 | 6.5 / 7.1 | Table S-D placeholder, XXXX slug | intentional until 2026-09-24 (analysis freeze); no result written in the past tense | none |
 | 7.2 | metadata | Author empty, XMP dc:creator "Anonymous Author(s)", "goto" hits are /GoTo link actions | none |
 | 7.4 | numbering gaps S19/S34 | accept | \addtocounter after the lettered tables |
+
+## Ten-agent audit of 705af21 (night of 2026-09-19)
+
+Nine read-only agents (scientific validity, narrative, language, structure, layout, figures, placeholders, four simulated reviewers, cross-document consistency) reported independently; the change controller verified each item against the result files and the plan before adopting it. Verdict of the scientific-validity agent: no P0, no P1; every body number recomputes from the JSON; Theorem 1(b)'s bound is saturated at c = 0.3 and 0.7 and never violated.
+
+| # | Verified item | Source | Applied as |
+|---|---|---|---|
+| 1 | S8 Instacart paragraph compares a deployment value with the test-split default-start gap (0.036) | consistency | `\nStartTwinGapFiveIcPoint` (0.0389, deployment) |
+| 2 | S8 Instacart paragraph lacks its evidence label and sits away from the other start-control paragraphs | consistency | labelled, moved, retitled |
+| 3 | The cap was selected by the default-start weighted arm and held for W0; unstated (three of four simulated reviewers) | reviewers, result files | S8 sentence with the calibrated scores (new macros); Limitations clause |
+| 4 | Abstract "the capped shortfall remains" (W at c = 5 has slippage -0.002) | consistency | "the capped twin still leads" |
+| 5 | Conclusion lists the no-saturation contrast under "at a validation-selected cap" | validity | "uncapped" |
+| 6 | Contribution 1 "uncapped default-start pairs ... positive" fails for the Instacart MLP | consistency | "boosted pairs" |
+| 7 | Limitations "the MLP pairs, which saturate" fails for Instacart (0.0%) | validity | "the Santander one" |
+| 8 | Figure 1 prints slippage as -0.529 against Definition 1's +0.529 | figures | unsigned decrements; row labels keep the sign |
+| 9 | Figure 1 caption lacks the evidence level | figures | "Single full-data runs" |
+| 10 | Figure 3 script: full-data reference drawn like a draw; one-sided diamond at primary rank; panels not sharing x; no legend; W0 cross for any setting with a W0 block | figures | redesigned (grey reference row, no diamond, sharex, legend, W0 whitelist); dry-tested on synthetic scratch input only |
+| 11 | Three sentences promise per-draw Delta0 or the category in Table S-D, which the merge does not produce | placeholders | pointed at Figure 3 |
+| 12 | Abstract "which" can attach to the control | language | parenthetical moved after "kept" |
+| 13 | "leaves the twin's lead at" reads as no change; "returns" without object; "They" without antecedent; m undefined; "held" | language | "brings ... to"; "returns it"; "The pairs"; "m such labels"; "was met" |
+| 14 | Intro and Contribution 3 call only the twin calibrated | language | "calibrated, ... trails its twin" |
+| 15 | Why the shifted twin is needed is not said in the introduction | narrative | one clause in the introduction's fourth paragraph |
+| 16 | Conclusion does not name the instrument of Contribution 1 | narrative | "which the shifted twin measures as slippage" |
+| 17 | REPRODUCE.md maps ECIR Fig. 2 to the wrong script and Table 1 to the ladder | consistency | corrected |
+| 18 | Supplement: flush-bottom columns leave blank blocks; Table S-L enlarged by resizebox; Figures S2/S3 at 1.4-1.5x | layout | raggedbottom; natural width; .7/.75 textwidth |
+| 19 | Type 3 fonts in Figures 2 and S3 | figures | pdf.fonttype 42 |
+| 20 | Table 1 row pairs in different regime order | structure | uncapped before capped in both pairs |
+| 21 | Contribution 2 does not name Section 4 | structure | added |
+
+Rejected or deferred (with reasons): swapping the introduction's third and fourth paragraphs (no verified comprehension failure; reflow of pages 2-5); a Newton-overshoot theorem, W0 own-cap selection and W0 draws on Instacart, tail metrics as a decision utility (new experiments or new theory; not before the freeze; the tail-recall values at the selected caps do not support the objection that calibration builds in the twin's advantage: Instacart c = 5 twin 0.168 vs W0 0.143, Santander c = 2 0.647 vs 0.627); "the audit residual" as the standard residual (already "a metric-level audit residual"); realized shifts drawn into Figure 2 (data change; camera-ready candidate); paragraph titles on all 18 S8 pointers (page cost); a title change.
+
+Page budget after the round: the filled mock ends on page 12 with about one spare line; re-measure after the 09-24 fill (Figure 3 is a top float on page 9 or 10). Abstract: 236 words.

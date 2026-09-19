@@ -37,7 +37,7 @@ the machine and Drive layout, the audit findings of the morning and the rules, w
    sentence split, Fig. 1's caption says raw, Table 1's caption names the in-sample row's row set, the decomposition
    sentence uses the all-row macros `\nwhatifN`/`\nwhatifS`. References added (all already in the bib): Tsoumakas 2011
    (MULAN, was uncited), Lipton 2018 and Alexandari 2020 (label shift), Dembczynski 2012, Rahimi 2020, Matsubara 2024.
-6. **Abstract** rewritten around construction A: 228 words, no number, no direction of the replication; the last
+6. **Abstract** rewritten around construction A: 237 words after the night audits, no number, no direction of the replication; the last
    sentence now says "a registered tail-utility test is indeterminate" (the case-sentence template said "untested";
    C41 (e)). The title is unchanged. `publications/ecir/submission/abstract.txt` holds the text for EasyChair.
 7. **Supplement S8**: the start paragraph names W, N, W0, N0, the two full-data c = 2 references (released pair,
@@ -65,7 +65,7 @@ the machine and Drive layout, the audit findings of the morning and the rules, w
    test-split value" (it is the deployment reference, `make_fig_capsel.py:55`); "the numbers gate skips
    supplement_extra.tex" (supplement.tex inlines it); "0.0% may be rounding" (exactly zero).
    **Page budget after this round: with the six placeholders filled the body ends on page 12 with about one line to
-   spare** (mock rebuilt after every cut). The abstract is 232 words; with the R1 result sentence (17 words) it stays
+   spare** (mock rebuilt after every cut). The abstract is 237 words after the night audits; with the R1 result sentence (17 words) it stays
    under 250.
 10. **Clarity and significance set (author's choice from a ranked list)**: W, N, W0 defined once in Section 2 and used
     in Sections 3 and 6; the step budget and the start defined as terms; the price stated in the introduction
@@ -89,6 +89,10 @@ An external assessment (GPT) of 1766882 and a nine-point follow-up were verified
 ## 1d. Night, second audit: registration scope of the control (deviation C41 (j))
 
 A second nine-point audit of 869ad51 was verified against PREREG_v2_capsel.md (section 5: W0 contrasts are registered for the S1 draws at c = 2 and the full-data S1/S2 arms) and the result files. Accepted: the abstract and Contribution 3 had generalized "a registered control" over all three replication settings; they now say "registered for Santander LightGBM"; the abstract names the estimand, the shared start in the theorem clause, the weighted arm as the subject of the uncapped loss, "a metric-level audit residual" (also in the intro and Contribution 1), and "whether the weighted configuration is kept"; the Limitations name the five draws as 90% subsamples of one training set. Rejected with evidence (record: `docs/audits/version_ranking_2026-09-19/README.md`): weakening "major boundary condition", "closely realizes the nominal shift", "no probability at exactly 1.0 on either dataset", "pre-registered replication", "the capped shortfall remains"; "same configuration"; a title change. P2 applied: the supplement's lettered tables no longer consume a number (S19 and S34 exist again), "ceiling" prose reads "in-sample reference" (column names kept, with the note in the supplement abstract), "Registered checks and their status", two within-pair sentences. Abstract: 237 words. The EasyChair abstract is the text of this commit.
+
+## 1e. Night: ten-agent audit (deviation C41 (k))
+
+Nine read-only agents plus a change controller audited 705af21; the verified items and the rejected ones are in `docs/audits/version_ranking_2026-09-19/README.md` (section "Ten-agent audit"). Applied: the S8 Instacart start-control paragraph (protocol of the compared gap, evidence label, placement, the cap-selection disclosure with the calibrated scores), the abstract's Instacart clause ("the capped twin still leads"), Contribution 1 and the Limitations scoped to the boosted / Santander MLP pairs, the Conclusion's "uncapped", Figure 1's unsigned decrements and evidence level, the Figure 3 script redesign (W0 cross only for Santander LightGBM; grey reference row; no diamond; shared x; legend; dry-tested on synthetic scratch input, nothing written into the repository), the three sentences that pointed at Table S-D for per-draw Delta0 / categories, the supplement layout (raggedbottom, Table S-L natural width, S2/S3 sizes), TrueType fonts, REPRODUCE.md's ECIR map, and a dozen language items. For 09-24: the filled mock now has about one spare line on page 12; check the page after Fig. 3 lands; the five script-vs-plan discrepancies of `fill_case_sentences.py` (mixed categories fall through to the R5 wording; "at least one setting"; the caveat's "(median m')"; the shortened reference sentence; the G branch by Delta0 alone) are compared with the plan at the dry run and any hand correction is recorded here and in `prereg/deviations.md`; `\nbootB` in the Fig. 3 and Table S-D captions becomes `\nCapselBootB` once `make_tables.py` emits it.
 
 ## 2. Open items, in order
 

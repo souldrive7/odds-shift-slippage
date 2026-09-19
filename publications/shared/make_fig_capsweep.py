@@ -42,7 +42,7 @@ PANELS = [  # dataset key -> panel title, colour of the weighted arm
 points = [p for p in json.load(open(RES / "twin_realized_shift.json", encoding="utf-8"))["points"]
           if p["cap"] is not None]
 
-plt.rcParams.update({"font.size": FS["base"], "axes.titlesize": FS["base"],
+plt.rcParams.update({"pdf.fonttype": 42, "font.size": FS["base"], "axes.titlesize": FS["base"],
                      "axes.labelsize": FS["base"], "xtick.labelsize": FS["note"],
                      "ytick.labelsize": FS["note"]})
 fig, axes = plt.subplots(1, 3, figsize=(4.82, 1.95))
@@ -63,8 +63,8 @@ for ax, (key, title, colour) in zip(axes, PANELS):
     for x, p, w, v in zip(xs, rows, weighted, inverse):
         if v > w:  # the settings where subtracting ln w_j paid
             helped.append(f"{title} c={p['cap']:g}")
-            ax.annotate("$+$", (x, v), textcoords="offset points", xytext=(0, 4),
-                        fontsize=FS["note"], color=colour, ha="center", va="bottom")
+            ax.annotate("$+$", (x, v), textcoords="offset points", xytext=(5, -1),
+                        fontsize=FS["note"], color=colour, ha="left", va="center")
 
     ax.set_xticks(list(xs))
     ax.set_xticklabels([f"{p['cap']:g}" for p in rows])
