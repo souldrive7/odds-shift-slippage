@@ -67,6 +67,14 @@ the machine and Drive layout, the audit findings of the morning and the rules, w
    **Page budget after this round: with the six placeholders filled the body ends on page 12 with about one line to
    spare** (mock rebuilt after every cut). The abstract is 232 words; with the R1 result sentence (17 words) it stays
    under 250.
+10. **Clarity and significance set (author's choice from a ranked list)**: W, N, W0 defined once in Section 2 and used
+    in Sections 3 and 6; the step budget and the start defined as terms; the price stated in the introduction
+    (`\nScapSelTwinGapPoint` at the selected cap, `\nwhatifN` to `\nwhatifS` uncapped, W0 raw `\nStartWzeroRawUncLgbm`);
+    the label-shift clause names the order the comparison keeps; the conclusion closes with the practical sentence
+    ("set the start when a weight is used, compare with the twin under one contract, and name the start in the
+    verdict"). Not applied (offered, declined for now): a mechanism figure in place of Table 1, the rare-label recall
+    in the body, a Q&A table, a re-read of the fixed version by the three reviewer roles. Mock after this set: page
+    12, about one line to spare.
 
 ## 2. Open items, in order
 
