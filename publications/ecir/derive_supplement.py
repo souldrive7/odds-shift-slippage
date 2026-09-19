@@ -63,6 +63,11 @@ s = s.replace("and (Section~S7) the cap-sweep tables, tie attribution, all-produ
               "(Section~S7) the cap-sweep tables, tie attribution, all-product Instacart MLP, deployment protocol and train-row draws that the main text summarizes, (Section~S8) the repair ladder of the released pairs (Table~S-L), the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and Corel16k tables, the pre-registered checks and the register of analysis plans (Table~S-P), and (Section~S9) the proofs. The ``ceiling'' rows of these tables are the in-sample per-label isotonic reference of the main text, a reference rather than a bound.")
 s = s.replace("the test-split rungs of Table~1 of the main text", "the test-split rungs of Table~\\ref{tab:ladder_ecir}")
 s = s.replace("the cap alone also lifts the unweighted model above its uncapped raw score", "capping the unweighted model, with no weight involved, also lifts it above its uncapped raw score")
+s = s.replace("within $\\ndepISCeilGap$ and $\\ndepINCeilGap$ of their ceilings ($\\ndepISceil$ and $\\ndepINceil$)", "within $\\ndepISCeilGap$ and $\\ndepINCeilGap$ of their in-sample references ($\\ndepISceil$ and $\\ndepINceil$)")
+s = s.replace("The cap $0.7$ lowers the ceiling and the AUC below the uncapped model.", "The cap $0.7$ lowers the in-sample reference and the AUC below the uncapped model.")
+s = s.replace("against a ceiling of $\\nseedSceil$", "against an in-sample reference of $\\nseedSceil$")
+s = s.replace("within $\\nXSplIsoPriorCeilGapUp$ of the ceiling $\\nXSceil$", "within $\\nXSplIsoPriorCeilGapUp$ of the in-sample reference $\\nXSceil$")
+s = s.replace("at \\nIMAnLabels{} labels the weight is what makes the model learn", "at \\nIMAnLabels{} labels the weight is, in this pair, what makes the model learn")
 s = s.replace("are omitted from Figure~3 of the main text", "are not read against it; Figure~\\ref{fig:capsweep} reads each capped arm that has a twin ($c\\in\\{\\nIcapTwinCaps\\}$) against that twin")  # the ECIR main text has no schematic figure
 # R3 (audit round 2): the S7 cap-sweep caption still said "canonical" and "level with"; the title says "Supplementary Material"
 for _old, _new in (

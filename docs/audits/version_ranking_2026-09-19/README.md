@@ -66,3 +66,29 @@ The external assessment held that the construction-A wording (introduced in 86f3
 | 9 | Do not weaken initialization to "part of the configuration" | accept (both datasets: saturation 16.6/19.4% to 0, calibrated lead +0.0156/+0.0389 to +0.0035/+0.0163) | "a major boundary condition" |
 
 Rejected proposals: title change (the current title is not causal and matches the reframing); "same configuration"; "determines which configuration to retain"; a figure with realized shifts per label (a data change; camera-ready candidate).
+
+## Second audit of 869ad51 (registration scope, wording; night of 2026-09-19)
+
+| # | Point | Verdict | Applied as |
+|---|---|---|---|
+| 4.1 | "for serving to subtract" | accept in part (style) | "which serving subtracts" |
+| 4.2 | "We test it" ambiguous | accept | "We test whether trained rankers realize it" |
+| 4.3 | "same data, start rule, cap, budget" | rebut but clarify (draws share machine and thread count; released pairs mix machines, disclosed) | "(same data, start, cap, budget)" kept |
+| 4.4 | "the audit residual" | narrow | "a metric-level audit residual", one term in the body |
+| 4.5 | "stored probabilities saturate" | clarify | "stores probabilities at exactly 1.0" |
+| 4.6 | "they lose far more than predicted" | accept in part | "the weighted arm ... loses far more than the shifted twin predicts" |
+| 4.7 | theorem clause without the shared start | accept | "for w_j = n-/n+ from that start" |
+| 4.8 | "major boundary condition" | reject (both datasets: saturation to 0, calibrated lead reduced, inverse restored on Santander) | kept |
+| 4.9 | "no probability at exactly 1.0 on either dataset" | reject (0.0000% in all eight W0 blocks; "(full-data runs)" marks the evidence level) | kept |
+| 4.10 | "closely realizes the nominal shift" | reject (median share 0.93, slippage -0.019/-0.009, inverse 0.814 vs 0.808) | kept |
+| 4.11 | "the capped shortfall remains" | reject (+0.0163 deployment, +0.0122 test split, single run) | kept |
+| 4.12 | "pre-registered replication" | reject (plan governs runs generated after its commit; no W0 value at registration; the body discloses the known full-data gaps) | kept |
+| 4.13 | "the weighted-prior start as a registered control" | accept: registered for the Santander LightGBM draws only | "(a weighted-prior control is registered for Santander LightGBM)"; Contribution 3 likewise |
+| 4.14 | "decides whether the weight is kept" | accept in part | "whether the weighted configuration is kept" |
+| 5.1 | intro price sentence without the setting | accept | "on Santander LightGBM" |
+| 5.7 | draws not independent replications | accept | Limitations sentence |
+| 6.2 | "ceiling" | column names kept (note in the supplement abstract); four prose uses -> "in-sample reference" | derive rules |
+| 6.3 | causal expressions | "not specific to the weight"; "within the pair"; "in this pair"; "accounts for" | applied |
+| 6.5 / 7.1 | Table S-D placeholder, XXXX slug | intentional until 2026-09-24 (analysis freeze); no result written in the past tense | none |
+| 7.2 | metadata | Author empty, XMP dc:creator "Anonymous Author(s)", "goto" hits are /GoTo link actions | none |
+| 7.4 | numbering gaps S19/S34 | accept | \addtocounter after the lettered tables |
