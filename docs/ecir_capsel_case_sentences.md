@@ -7,7 +7,7 @@ with the numbers to be filled from the same JSON. Do not reword a sentence to fi
 sentence has to change, record the change in `prereg/deviations.md`.
 
 Placeholders in the draft:
-- `[REPL-RESULT]` — main.tex, the replication paragraph of Section 5.
+- `[REPL-RESULT]` — main.tex, the replication paragraph of Section 6.
 - `[START-CONTROL-DECISION]` — main.tex, the same paragraph, last sentence (the W0 arm).
 - `[RECIPE-VERDICT]` — main.tex, Recipe step (2).
 - The abstract's last result sentence, and the Conclusion's last clause.

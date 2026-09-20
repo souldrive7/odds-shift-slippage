@@ -174,7 +174,7 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     # ECIR: when the open marker lies right of the bar end, the text after it starts with the marker's own value
     flip0 = ECIR and n_cal > n_raw
     labels = [
-        (max(n_raw, n_cal), (f"{n_cal:.3f} same protocol, raw {n_raw:.3f}" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same {CAL_WORD})")),
+        (max(n_raw, n_cal), (f"raw {n_raw:.3f}   ($\\circ$ calibrated twin {n_cal:.3f})" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same {CAL_WORD})")),
         (n_raw, f"{n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
         (whatif, f"{whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
         (s_raw, f"{s_raw:.3f}"),

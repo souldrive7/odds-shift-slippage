@@ -128,3 +128,20 @@ Page budget after the round: the filled mock ends on page 12 with about one spar
 ## Freeze audit of the title and abstract (2026-09-20, four agents)
 
 Scientific consistency: no Must correct / Must narrow; every abstract sentence recomputed against Proposition 1, Definition 1, Theorem 1(c), Table 1 and the start-control blocks. Language: 20 phrases Keep, two word-neutral options (control sentence split; theorem-clause order). Skeptical reviewer: keep the current pair; the eight first-read misreadings are resolved by page 3 of the body. Freeze regression: 6d7d2c1 had silently dropped 'exactly' and shortened '(full-data runs)'; both restored. The author's own rewrite (title with 'Start Rule'; abstract of 265 words) was then checked and adopted with three terms aligned with the body ('at exactly 1.0', 'budget', 'kept'). Title candidates A-C were not re-opened.
+
+## 2026-09-20: blind full-paper reviews and the presentation revision (C41 (m))
+
+Four blind full-paper reviews on layout proofs with identical provisional fills (scale: 5 = borderline ECIR full
+paper, 7 = clear accept; overall is the reviewer's holistic judgement):
+
+| version | reviewer | R1 | R2 | R3 | R4 | R5 | R6 | R7 | overall | recommendation |
+|---|---|---|---|---|---|---|---|---|---|---|
+| frozen cd985c2 | 1 | 5.4 | 5.6 | 4.7 | 6.3 | 3.9 | 5.2 | 6.6 | 4.6 | weak reject |
+| frozen cd985c2 | 2 | 6.0 | 6.0 | 5.3 | 7.5 | 4.3 | 5.5 | 6.5 | 5.6 | weak accept |
+| restructured draft | 1 | 4.5 | 5.2 | 4.8 | 7.0 | 3.4 | 4.8 | 6.6 | 4.4 | weak reject |
+| restructured draft | 2 | 5.5 | 6.0 | 5.3 | 8.0 | 4.2 | 5.5 | 6.5 | 5.1 | borderline |
+
+An external review that scored the two versions 8.39 and 8.63 was not reproduced. The shared reject reasons and the
+response are in `docs/handoff_2026-09-20_presentation_revision.md`. A five-agent difference audit (scientific
+preservation and registration with vetoes, clarity, impact, cross-document consistency) returned no veto; its edits
+are in the applied text.
