@@ -14,7 +14,7 @@ No result of the registered replication is known or used anywhere in this file. 
 | V1 | cd985c2 | 0073d13 | the author's title and abstract for the freeze; registered on EasyChair 2026-09-20 |
 | V2 | d9e227f | 959453d | presentation revision of the body (deviation C41 (m)) |
 | V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); official working version (tag) |
-| V4 | see `docs/ecir_plan.md` | see there | intervals for the capped slippage and presentation fixes (deviation C41 (o)); title, abstract, keywords unchanged |
+| V4 | 9ba86a6 | 83d4912 | intervals for the capped slippage and presentation fixes (deviation C41 (o)); title, abstract, keywords unchanged |
 
 Title, abstract and keywords are identical in V1-V3 and on EasyChair (Submission 75). They change only together with
 the body after the analysis freeze, if the registered outcome requires it.

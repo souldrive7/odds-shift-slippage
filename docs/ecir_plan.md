@@ -711,3 +711,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   `docs/audits/2026-09-20_review_rounds.md`; start from `docs/handoff_2026-09-20_presentation_revision.md`. The title and
   the abstract are frozen by the author on 2026-09-21 (abstract deadline 23:59 GMT); until then they may still be
   revised, and any revision has to hold under every registered outcome, because the draws are analysed only on 09-24.
+- 2026-09-20 V4: source 9ba86a6 (deviation C41 (o)), submission checksums 83d4912. Intervals for the capped slippage
+  (code/slippage_bootstrap.py, three new result files, a new table in Supp. S8; all 11 intervals exclude zero,
+  Instacart at c = 5 only just), the sign conventions of Table 1 in its row labels, "step budget" in Figure 2, the two
+  draw sets named, two fallbacks named at first use. Body on page 12 in the filled layout proof, supplement 22 pages,
+  anonymous-mirror export passes. Title, abstract and keywords are unchanged and still identical to EasyChair
+  Submission 75. Open for the author before the abstract deadline (2026-09-21 23:59 GMT): the frozen abstract with four
+  small edits (it won a blind pair against the frozen text, slightly; text in the Drive folder `V4_9ba86a6_2026-09-20/`)
+  and the keyword question (an audit advises against dropping "probability calibration" and "score normalization",
+  the paper's calibration and IR bidding signals). V3 stays tagged as the fallback.
