@@ -702,3 +702,12 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   outcome-dependent sentences are listed in the 09-20 handoff, open item 5) and if EasyChair still accepts edits;
   any change is recorded in prereg/deviations.md. Working label of the current build: V2 = source d9e227f with
   submission checksums 959453d (V1 = cd985c2 with 0073d13).
+- 2026-09-20 V3 IS THE OFFICIAL WORKING VERSION. Source 1176443 (sentence-level round, deviation C41 (n)), submission
+  checksums d293433, body on page 12, supplement 22 pages, title / abstract / keywords identical to EasyChair
+  Submission 75 (262 words). Tags: `ecir27-v3-baseline-2026-09-20` (3fb5c91) and `ecir27-v3-official-2026-09-20` (this
+  entry), both on the private remote only. The author's copies are in the Drive folders `V3_1176443_2026-09-20/` and
+  `current/`; the two older PDFs that still lay in `publications/ecir/submission/` (the V1 build, archived) were removed
+  so that only the official build can be uploaded. The day's findings, the outcome table and the open items are in
+  `docs/audits/2026-09-20_review_rounds.md`; start from `docs/handoff_2026-09-20_presentation_revision.md`. The title and
+  the abstract are frozen by the author on 2026-09-21 (abstract deadline 23:59 GMT); until then they may still be
+  revised, and any revision has to hold under every registered outcome, because the draws are analysed only on 09-24.
