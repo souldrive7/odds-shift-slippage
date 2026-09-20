@@ -244,20 +244,20 @@ EXACT: list[tuple[str, str, str, int]] = [
         "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
         "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
-        "version); sections S1–S9, Tables S1–S36 and Table S-P, Fig. S1 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "version); sections S1–S9, Tables S1–S36 and the lettered Tables S-L (the repair ladder), S-D (the replication) and S-P (the plans), Figs. S1–S3 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
         "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
         "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
-        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S36 and Table S-P, Fig. S1 (S8 holds\n"
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S36 and the lettered Tables S-L, S-D and S-P, Figs. S1–S3 (S8 holds\n"
         "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and\n"
         "Corel16k results; S9 the proofs).\n",
         1,
     ),
     (
         "REPRODUCE.md",
-        "| The MULAN dose-response summary (Table 2 of the arXiv version, Fig. 3 of the ECIR version) and Supp. Tables S11–S16 (every cell) |",
-        "| Fig. 3 of the main text (MULAN dose-response) and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response summary (Table 2 of the arXiv version; the ECIR version quotes the counts in its Limitations) and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response counts in the Limitations of the main text and Supp. Tables S11–S16 (every cell) |",
         1,
     ),
     (
