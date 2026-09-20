@@ -720,3 +720,9 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   small edits (it won a blind pair against the frozen text, slightly; text in the Drive folder `V4_9ba86a6_2026-09-20/`)
   and the keyword question (an audit advises against dropping "probability calibration" and "score normalization",
   the paper's calibration and IR bidding signals). V3 stays tagged as the fallback.
+- 2026-09-21 V5 = THE TEXT FOR THE FREEZE: source 759bf66 (deviation C41 (p)), submission checksums in the commit that
+  follows it. The author chose the frozen abstract with four edits (269 words: "training budget" twice, "in single
+  full-data runs" at the head of the start clause, "whose outcome the paper reports") and kept the title and the
+  keywords. Body on page 12 in the filled layout proof, supplement 22 pages. The author pastes the abstract into
+  EasyChair Submission 75 before 2026-09-21 23:59 GMT; `publications/ecir/submission/abstract.txt` is the text to paste.
+  The scratch worktrees and test branches of 2026-09-20 were removed after their patches were archived on Drive.
