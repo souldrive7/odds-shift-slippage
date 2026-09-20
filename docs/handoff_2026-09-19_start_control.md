@@ -1,6 +1,6 @@
 # Handoff — 2026-09-19 (evening JST), after the start-control session
 
-**Start here.** This file supersedes `docs/handoff_2026-09-19_fable.md` for the paper's state; that file still holds
+**Start here.** Superseded for the body's presentation by `docs/handoff_2026-09-20_presentation_revision.md` (deviation C41 (m), commit d9e227f); read that file first and this one for the machine, Drive and start-control state. This file supersedes `docs/handoff_2026-09-19_fable.md` for the paper's state; that file still holds
 the machine and Drive layout, the audit findings of the morning and the rules, which are unchanged. The session plan
 (approved by the author, with every decision recorded) is the user plan file
 `please-start-in-plan-fizzy-unicorn.md`; deviation C41 in `prereg/deviations.md` records what was done and why.

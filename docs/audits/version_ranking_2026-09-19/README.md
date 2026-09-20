@@ -127,7 +127,7 @@ Page budget after the round: the filled mock ends on page 12 with about one spar
 
 ## Freeze audit of the title and abstract (2026-09-20, four agents)
 
-Scientific consistency: no Must correct / Must narrow; every abstract sentence recomputed against Proposition 1, Definition 1, Theorem 1(c), Table 1 and the start-control blocks. Language: 20 phrases Keep, two word-neutral options (control sentence split; theorem-clause order). Skeptical reviewer: keep the current pair; the eight first-read misreadings are resolved by page 3 of the body. Freeze regression: 6d7d2c1 had silently dropped 'exactly' and shortened '(full-data runs)'; both restored. The author's own rewrite (title with 'Start Rule'; abstract of 265 words) was then checked and adopted with three terms aligned with the body ('at exactly 1.0', 'budget', 'kept'). Title candidates A-C were not re-opened.
+Scientific consistency: no Must correct / Must narrow; every abstract sentence recomputed against Proposition 1, Definition 1, Theorem 1(c), Table 1 and the start-control blocks. Language: 20 phrases Keep, two word-neutral options (control sentence split; theorem-clause order). Skeptical reviewer: keep the current pair; the eight first-read misreadings are resolved by page 3 of the body. Freeze regression: 6d7d2c1 had silently dropped 'exactly' and shortened '(full-data runs)'; both restored. The author's own rewrite (title with 'Start Rule'; abstract of 265 words, 262 as shipped by `make_abstract.py`'s count after the alignment) was then checked and adopted with three terms aligned with the body ('at exactly 1.0', 'budget', 'kept'). Title candidates A-C were not re-opened.
 
 ## 2026-09-20: blind full-paper reviews and the presentation revision (C41 (m))
 

@@ -41,13 +41,29 @@ clause in Section 6; full rewrites of Contributions 2 and 3; a three-paragraph C
 sentence; a lead-in to Theorem 1; five run-in heads in the Limitations.
 
 ## Open items for the fill on 2026-09-24 (pre-existing, not caused by this revision)
-1. `code/fill_case_sentences.py`: the R2 branches of `recipe_verdict` and `fig3_title` say "in at least one setting",
-   which plan section 10 excludes, and the R1/R4 branch says "in every draw of every setting", a cross-setting
-   statement allowed only when all three settings share a category. Resolve by the plan's wording at the dry run
+1. `code/fill_case_sentences.py`: four branches say "at least one setting", which plan section 10 excludes:
+   `recipe_verdict`'s R2 branch and its fallback R5 branch, `fig3_title`'s R2 branch, and `repl_result`'s
+   protocol-disagreement caveat (which also adds the phrase to the sentence plan section 12 pre-writes); and the
+   R1/R4 branch says "in every draw of every setting", a cross-setting statement allowed only when all three
+   settings share a category. Resolve by the plan's wording at the dry run
    and record it (extends C41 (d)); the script itself is not to be edited before the freeze.
 2. The filled Conclusion clause carries no utility scope, while the case-sentence guide asks for one.
-3. `supplement_extra.tex`: `\ref{tab:capsweep_santander}` and `\ref{tab:capsweep_instacart}` have no `\label`.
-4. The filled page has no spare line; the length of the registered sentences decides whether further cuts are needed.
-5. Author decisions still open: whether the title and abstract change (a length-controlled abstract with the terms
+3. `supplement_extra.tex` uses `\ref{tab:capsweep_santander}` and `\ref{tab:capsweep_instacart}` without defining
+   them; the labels live in the generated `supplement.tex` ahead of the inlined S8, so the references resolve in the
+   built PDF (no "??" in it) and only a standalone compile of `supplement_extra.tex` would fail. No action needed.
+4. The filled page has no spare line. Outcome-specific layout proofs with hypothetical categories (no draw read)
+   fit twelve pages when all settings share a category; the mixed case (R1, R4, R5) runs one line over. Safe cuts
+   for that case: the Related Work clause "the order our comparison keeps: calibrate each arm, then compare", then
+   the Conclusion's restatement of the weighted-prior sentence.
+5. Outcome-dependent wording (reassessed per hypothetical outcome, reports in the Drive folder
+   `ecir27_pdf/outcome_scenarios_2026-09-20/`): the abstract's start sentence and its last-but-one sentence, the last
+   sentence of Contribution 3, the Section 6 sentence on the twin's full-data lead over W0, and the Conclusion's
+   "on Instacart the twin still leads (single full-data runs)" each need one of the pre-drafted replacements once the
+   category is known; none may be chosen before the analysis freeze. Every number keeps its regime (capped or
+   uncapped) and its evidence tier (one full-data run or registered draws) in the same clause.
+6. Independent of the outcome, to be decided by the author: in Section 3 the `[START-CONTROL]` sentence follows the
+   Instacart sentence, so "the same weight" can be read as covering Instacart, whose capped W0 gap (+0.0163) is
+   outside the margin; moving the Instacart sentence before the Santander LightGBM W0 sentence costs no line.
+7. Author decisions still open: whether the title and abstract change (a length-controlled abstract with the terms
    defined in apposition won a blind abstract-only comparison 4-0 but adds a line to page 1), and the anonymous
    mirror refresh (about 10-01, new repository and slug).
