@@ -116,3 +116,32 @@ outcome-specific rewrite is mandatory, not optional.
 `outcome_scenarios_2026-09-20/`, `V2_d9e227f_2026-09-20/` (with `external_mock/`, `copyedit_candidate/`,
 `sentence_round_R4/`), `V3_1176443_2026-09-20/` (with `test_S2_S4_filled/`), `session_archive_2026-09-20/` (patch
 scripts, the outcome-proof builder, logs). `current/` and `VERSIONS.md` name the current build.
+
+## Plan A ("finite-model audit" narrative), examined the same day: not applied
+
+An external proposal asked for a narrative candidate on the line measurement, diagnosis, decision. Most of it is
+already in V3 (three questions in the Introduction, Contribution 1 as an audit, the sketch of Theorem 1(c), the audit
+sub-steps in Recipe (1), a Conclusion ordered contribution, finding, procedure). Baseline protected by the tag
+`ecir27-v3-baseline-2026-09-20` (3fb5c91). The remaining elements were measured one at a time on the filled layout
+proof of V3, in an isolated worktree:
+
+| element | lines past page 12 when added alone |
+|---|---|
+| lead-in before Theorem 1 | 6.2 |
+| start sentence inside the reading of parts (a), (b) | 6.2 |
+| role sentence at the head of Section 5 | 3.0 |
+| summary sentence at the end of Section 3 | 6.2 |
+| rewritten Contribution 2 | 6.2 |
+| Conclusion in three paragraphs | 0.6 |
+| one paragraph heading of Section 6 as a question | 0.9 |
+
+Removing the MLP near-zero sentence, compressing the milder-weight paragraph and the cost-sensitive sentence of Related
+Work (about 3.5 lines) admits the Theorem 1 lead-in and nothing else. The rest needs about ten lines, which only
+evidence can pay (a negative result, a registered check's numbers, citations). Narrative-only revisions measured
++0.2 overall inside reviewer noise on this paper, and every adversarial audit vetoed cuts of that kind, so the
+elements are not applied. They belong to the revision after the analysis freeze, when the outcome-dependent sentences
+are rewritten and page space has to be reallocated anyway. Two items of the proposal are rejected on the record:
+the lead-in "restores the twin's ordering only if ..." (Theorem 1(a) is a sufficient condition) and the abstract it
+quotes as frozen ("training budget", "n_{-,j}/n_{+,j}", "remained inconclusive"), which is not the text in the source or
+on EasyChair; "inconclusive" is not the registered word (C25). An eight-step numbered Recipe stays rejected because
+the plan anchors the verdict to "Recipe step 2".
