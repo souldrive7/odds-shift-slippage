@@ -2839,6 +2839,28 @@ try:
     _put_new("SslipCapMin", f"{min(_sant):+.3f}")
     _put_new("SslipCapMax", f"{max(_sant):+.3f}")
 
+    # intervals for the capped slippage values above ({dataset}_slippage_bootstrap.json; descriptive, deviation C41 (o)):
+    # evaluation rows resampled by customer where customer ids exist (Santander), by row otherwise (Instacart: one row per user)
+    _sb_rows, _sb_excl = [], 0
+    for _tag, _dsk, _dn, _ln in (("S", "santander", "Santander", "LightGBM"), ("XS", "santander_xgb", "Santander", "XGBoost"),
+                                 ("IS", "instacart", "Instacart", "LightGBM")):
+        for _m in sorted(load(f"{_dsk}_slippage_bootstrap.json")["models"].values(), key=lambda m: m["cap"]):
+            _c = float(_m["cap"])
+            assert ("customer_bootstrap" in _m) == (_tag in ("S", "XS")), (_dsk, _c)  # Santander by customer, Instacart by row (one row per user)
+            _ci = _m.get("customer_bootstrap", _m["row_bootstrap"])["slippage_shifted_twin_minus_weighted_raw"]
+            _pc = _m.get("customer_bootstrap", _m["row_bootstrap"])["predicted_cost_twin_raw_minus_shifted_twin"]
+            assert abs(_ci["point"] - _slip[(_tag, _c)]) < 1e-9, (_dsk, _c)
+            _lo, _hi = _ci["ci95"]
+            _sb_excl += int(_lo > 0 or _hi < 0)
+            if _tag in ("S", "XS"):
+                assert _hi < 0, (_dsk, _c)  # the body says every Santander interval lies below zero
+            _put_new(f"{_tag}mds{CAP_TAG[_c]}slipCi", f"[{_lo:+.4f},\\,{_hi:+.4f}]")
+            _sb_rows.append(f"{_dn} & {_ln} & {_c:g} & ${_pc['point']:.3f}$ & $[{_pc['ci95'][0]:.3f},\\,{_pc['ci95'][1]:.3f}]$ & "
+                            f"${_ci['point']:+.4f}$ & $[{_lo:+.4f},\\,{_hi:+.4f}]$ \\\\")
+    assert len(_sb_rows) == int(NUM["nTwinCompare"])
+    _put_new("nSlipCiExcludeZero", _sb_excl)
+    write(FIG / "tab_slippage_ci_body.tex", "\n".join(_sb_rows) + "\n")
+
     # capped settings where subtracting ln w_j lowered MAP@7 below the weighted arm's raw score
     _t4r = load("twin_realized_shift.json")["points"]
     _put_new("nInvHurt", sum(int(p["twin_referenced_inversion_share"] < 0) for p in _t4r))

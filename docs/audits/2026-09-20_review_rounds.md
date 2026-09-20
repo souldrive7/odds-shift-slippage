@@ -13,7 +13,8 @@ No result of the registered replication is known or used anywhere in this file. 
 |---|---|---|---|
 | V1 | cd985c2 | 0073d13 | the author's title and abstract for the freeze; registered on EasyChair 2026-09-20 |
 | V2 | d9e227f | 959453d | presentation revision of the body (deviation C41 (m)) |
-| V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); current |
+| V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); official working version (tag) |
+| V4 | see `docs/ecir_plan.md` | see there | intervals for the capped slippage and presentation fixes (deviation C41 (o)); title, abstract, keywords unchanged |
 
 Title, abstract and keywords are identical in V1-V3 and on EasyChair (Submission 75). They change only together with
 the body after the analysis freeze, if the registered outcome requires it.
@@ -29,6 +30,9 @@ the body after the analysis freeze, if the registered outcome requires it.
 | paired comparison V2 / V3 | both, not told which is newer | 1 | slight preference for V3 | copy-edit level, not decision level |
 | outcome reassessment | V2 with five hypothetical outcomes filled in, reviewer told it is hypothetical and asked what must change | 5 | 5.9-6.6 | main line survives every outcome |
 | blind full read, V3 with outcomes S2 and S4 filled in | fills treated as the real result; outcome-dependent sentences NOT rewritten; Figure 3 drawn from synthetic values | 2 + 2 | S2: 4.3 / 5.6; S4: 4.8 / 5.6 | fill-only is not enough under a null or a reversal |
+| panel on the official V3 | whole paper (2), abstract only (2), consistency, outcome robustness | 6 | 5.4 / 5.6 | clarity 4.2 / 4.3; asked for intervals on the capped slippage, sign conventions in Table 1, the two draw sets named |
+| abstract, blind: frozen text vs a 256-word rewrite vs a hybrid | abstract only | 2 + 2 | frozen text first with both readers | the rewrite dropped the unfavourable Instacart run and was read as selective |
+| abstract, blind: frozen text vs frozen text with four small edits | abstract only | 2 | the edited text, slightly, with both | the gain is disclosure ("single full-data runs" scoped to both datasets), not clarity |
 
 An external review that scored V1 and the restructured draft 8.39 and 8.63 was not reproduced by any calibrated reader.
 

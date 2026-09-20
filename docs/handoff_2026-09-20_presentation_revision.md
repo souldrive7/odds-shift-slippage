@@ -57,6 +57,29 @@ S9 = proofs. The abstract still says "budget" where the body now says "training 
 Left out for the page or for want of a macro: the quartiles of W0's realized share, the tie-rule sensitivity, the
 twin's own gain from a cap, a definition of Delta next to its first use, a two-decimal float32 saturation share.
 
+## Slippage intervals and the panel on the official V3 (deviation C41 (o), same day)
+A six-reader panel on V3 gave 5.4 and 5.6 overall (borderline to weak accept), clarity the weakest axis (4.2, 4.3). What
+followed, with the title, abstract and keywords untouched:
+- `code/slippage_bootstrap.py` and three `*_slippage_bootstrap.json` files: intervals for class-weight slippage in the
+  11 capped settings with a twin (released full-data arrays, evaluation rows resampled by customer on Santander and by
+  row on Instacart, both models fixed, B = 2000; computed twice, identical). The author decided to report them before
+  they existed. All 11 exclude zero; Instacart at c = 5 only just ([-0.0030, -0.0002]). Section 3, the Limitations and
+  Supp. S8 (new table) say what the interval does and does not carry. The W0 arms have no interval: their arrays sit in
+  the replication's directories, which stay closed until the analysis freeze.
+- Table 1 carries its sign conventions in the row labels; Figure 2 says "step budget"; "six uncapped draws" against
+  "five capped draws" (the five reuse the row subsets of five of the six; never call them new); "prior fallback" named
+  at its definition; "identity (pass-through) fallback"; "the two summing to it"; "across caps".
+- Measured, not applied: the five category names in Section 6 (about one line over even with a paying cut); an index
+  sentence for the supplement in Section 2 (six lines over in every wording: page 3 has no slack at all).
+- Abstract: a 256-word rewrite that dropped the Instacart clause lost blind to the frozen text with both readers
+  (dropping the unfavourable run reads as selective; "rare-label test" is readable without the body, "tail-utility
+  test" is not). The frozen text plus four small edits ("training budget" twice, "in single full-data runs" moved to
+  the head of the start clause, "whose outcome the paper reports") won a blind pair against the frozen text by a slight
+  margin with both readers. It waits for the author's approval; nothing is applied. Keep the theorem sentence of the
+  frozen text: both rewrites of it read worse.
+- An adversarial audit of the change stopped "five new draws", an interval claimed for "every capped setting", an
+  overfull supplement table, and a silent fall-back from the customer to the row bootstrap in `make_tables.py`.
+
 ## Open items for the fill on 2026-09-24 (pre-existing, not caused by this revision)
 1. `code/fill_case_sentences.py`: four branches say "at least one setting", which plan section 10 excludes:
    `recipe_verdict`'s R2 branch and its fallback R5 branch, `fig3_title`'s R2 branch, and `repl_result`'s

@@ -45,7 +45,7 @@ def main() -> None:
     med = float(np.median(lnw))
     a.annotate("", xy=(med, -0.16), xytext=(0, -0.16), arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.0))
     a.text(0.15, -0.24, "median $\\ln w_j$, the shift the promise asks for", ha="left", va="top", fontsize=7.5, color=ORANGE)
-    a.text((T * ETA * 2.0 + T * ETA * 5.0) / 2, 1.02, "dashed: budget $T\\eta c$ of the cap", ha="center", va="top", fontsize=7.5, color=BLUE)
+    a.text((T * ETA * 2.0 + T * ETA * 5.0) / 2, 1.02, "dashed: step budget $T\\eta c$ under cap $c$", ha="center", va="top", fontsize=7.5, color=BLUE)
     a.set_xlim(-0.4, float(lnw.max()) + 1.0)
     a.set_ylim(-0.55, 1.1)
     a.set_yticks([])
