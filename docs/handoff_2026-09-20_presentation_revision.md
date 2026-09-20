@@ -80,6 +80,28 @@ followed, with the title, abstract and keywords untouched:
 - An adversarial audit of the change stopped "five new draws", an interval claimed for "every capped setting", an
   overfull supplement table, and a silent fall-back from the customer to the row bootstrap in `make_tables.py`.
 
+## Thirty blind reviews of V1 to V5 and the round that followed (deviation C41 (q), 2026-09-21)
+The author suspected that an older version was better ordered. Each of the five versions was read by six independent
+blind readers who saw that version only (two opus, two sonnet, two runs of another vendor's model; one rubric with an
+added axis for coherence and polish). Overall means 5.45, 5.65, 5.38, 5.58, 5.55 for V1 to V5, reader standard deviation
+0.5 to 0.7: no version is better than another within reader noise; only the experiments axis rises monotonically
+(5.32 to 5.88). Nearly every reader found the SAME defects in all five versions, so the defects, not the choice of
+version, are the target. Done in this round: the Section 6 sentence on the registered third reading now states the
+registered implication ("the inverse does not pay below a realized share of one half ... held under caps"; the
+after-the-fact count, 8 of 11, is in the T4 paragraph of the supplement); Figure 1's caption says its components are
+shown rounded; the supplement no longer calls overlapping 90% draws independent; the sketch of Theorem 1(b) says the cap
+acts before the learning rate; Section 3 gives the range of the uncapped slippage over the six registered draws (+0.49 to
++0.64, from the existing file); a customer bootstrap of the capped Santander twin comparisons (new script, two result
+files, 24 of 24 verdicts unchanged) is reported in the Limitations and Supp. S8; S8 opens with an index of its contents.
+Rules learned: never attach a count made after the results to the word "registered"; the registered T4 rule is an
+implication and held for the 2 qualifying pairs; two 90% draws share 81% of the TRAINING rows (90% of each other), not
+"81% of their rows"; the numbers gate rejects hand-typed figures in the supplement too, so every new figure needs a
+macro; Section 2 on page 3 and the paragraph ends of Sections 3, 6 and 8 have no spare line, so edits there must be
+word-neutral. Still open for the revision after the analysis freeze (they need page space): one name for the
+shifted-twin quantities across Figure 1 and the text, a small table for the four start contrasts of Section 6, fewer
+repetitions of the single-run caveat, more specific supplement pointers than "(Supp. S8)", and the F^0_j / F_{0j}
+notation of Theorem 1 (the theorem statement is frozen until then).
+
 ## Open items for the fill on 2026-09-24 (pre-existing, not caused by this revision)
 1. `code/fill_case_sentences.py`: four branches say "at least one setting", which plan section 10 excludes:
    `recipe_verdict`'s R2 branch and its fallback R5 branch, `fig3_title`'s R2 branch, and `repl_result`'s

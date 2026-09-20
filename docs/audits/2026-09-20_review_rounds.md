@@ -34,6 +34,7 @@ the body after the analysis freeze, if the registered outcome requires it.
 | panel on the official V3 | whole paper (2), abstract only (2), consistency, outcome robustness | 6 | 5.4 / 5.6 | clarity 4.2 / 4.3; asked for intervals on the capped slippage, sign conventions in Table 1, the two draw sets named |
 | abstract, blind: frozen text vs a 256-word rewrite vs a hybrid | abstract only | 2 + 2 | frozen text first with both readers | the rewrite dropped the unfavourable Instacart run and was read as selective |
 | abstract, blind: frozen text vs frozen text with four small edits | abstract only | 2 | the edited text, slightly, with both | the gain is disclosure ("single full-data runs" scoped to both datasets), not clarity |
+| thirty independent blind reviews, V1 to V5 | whole paper, one version per reader, common rubric with a coherence axis | 6 per version (2 + 2 + 2 runs of another vendor's model) | 5.45 / 5.65 / 5.38 / 5.58 / 5.55 | no version better within reader noise (sd 0.5-0.7); the same defects in all five; experiments axis 5.32 -> 5.88 |
 
 An external review that scored V1 and the restructured draft 8.39 and 8.63 was not reproduced by any calibrated reader.
 
@@ -100,9 +101,9 @@ outcome-specific rewrite is mandatory, not optional.
 
 1. `code/fill_case_sentences.py`: four branches say "at least one setting" (plan section 10 excludes it) and the R1/R4
    branch makes a cross-setting statement; resolve by the plan's wording at the dry run and record it.
-2. Section 6 says the registered third reading, "a realized share of ln w_j below one half", "was met in the capped
-   settings", while Table 1 prints 0.69 for Santander at the selected cap and Section 3 gives 0.19 to 0.75. Probably a
-   different estimator or a subset of settings; the definition was not located. Verify and qualify before the fill.
+2. RESOLVED 2026-09-21 (deviation C41 (q)): the registered T4 rule is an implication and held for the 2 qualifying
+   pairs; the median share is below one half in 8 of the 11 capped settings (a count made after the results). Section 6
+   now states the reading in the registered direction and the supplement carries the count.
 3. The abstract says "budget" where the body now separates "training budget" and "step budget"; the abstract's terms
    appear before their definitions (every blind reader). Both wait for the unfrozen abstract.
 4. Evidence the body does not use (needs macros or lines): quartiles of W0's realized share (0.91 to 0.97, 24 of 24

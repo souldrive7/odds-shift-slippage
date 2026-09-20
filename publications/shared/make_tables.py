@@ -2589,6 +2589,10 @@ try:
     _put_new("IcapTwinInvShareMax", f"{100 * max(_ish):.0f}")
     _put_new("nTwinShareAtLeastHalf", sum(int(p["twin_referenced_inversion_share"] >= 0.5) for p in _t4.values()))
     _put_new("nTwinPoints", len(_t4))
+    # capped settings whose median realized share is below one half (a count made after the results; the registered
+    # rule of T4 is the implication the other way round); in each of them the inverse lowered MAP@7
+    assert all(p["twin_referenced_inversion_share"] < 0 for p in _t4.values() if p["ratio_median"] < 0.5)
+    _put_new("nRatioBelowHalf", sum(int(p["ratio_median"] < 0.5) for p in _t4.values()))
 
     # T6: cap chosen on the validation period (cap_select_validation.json)
     _t6 = load("cap_select_validation.json")["learners"]
@@ -2694,6 +2698,16 @@ try:
     _put_new("nOddsShareDraws", _p4["n_draws"])
     _put_new("OddsShareDrawMin", f"{100 * _p4['min']:.0f}")
     _put_new("OddsShareDrawMax", f"{100 * _p4['max']:.0f}")
+    # the same six uncapped draws: class-weight slippage per draw (what-if minus the weighted arm's raw score)
+    _p4slip = [d["whatif"] - d["S_raw"] for d in load("santander_odds_share_draws.json")["draws"]]
+    assert len(_p4slip) == _p4["n_draws"] and min(_p4slip) > 0
+    # two separately seeded draws of a share 0.9 of the training rows (train_matched_pair.py, sub=0.9) have 0.9 squared of the rows in common in expectation
+    _put_new("DrawPairOverlapPct", f"{100 * 0.9 * 0.9:.0f}")
+    _put_new("OddsShareDrawSlipMin", f"{min(_p4slip):+.2f}")
+    _put_new("OddsShareDrawSlipMax", f"{max(_p4slip):+.2f}")
+    _p4raw = [d["S_raw"] for d in load("santander_odds_share_draws.json")["draws"]]
+    _put_new("OddsShareDrawSrawMin", f3(min(_p4raw)))
+    _put_new("OddsShareDrawSrawMax", f3(max(_p4raw)))
     _put_new("OddsShareDrawMean", f"{100 * _p4['mean']:.0f}")
     _put_new("OddsShareDrawSd", f"{100 * _p4['sd']:.1f}")
 except (FileNotFoundError, KeyError) as e:
@@ -2860,6 +2874,25 @@ try:
     assert len(_sb_rows) == int(NUM["nTwinCompare"])
     _put_new("nSlipCiExcludeZero", _sb_excl)
     write(FIG / "tab_slippage_ci_body.tex", "\n".join(_sb_rows) + "\n")
+
+    # the capped Santander twin comparisons with whole customers resampled ({dataset}_capsweep_twins_bootstrap_customer.json;
+    # descriptive, deviation C41 (q)): the verdict of every comparison must be reported beside the row bootstrap's
+    def _side(ci):
+        return "twin" if ci[0] > 0 else ("weighted" if ci[1] < 0 else "zero")
+    _cu_rows, _cu_n, _cu_same = [], 0, 0
+    for _dsk, _ln in (("santander", "LightGBM"), ("santander_xgb", "XGBoost")):
+        for _m in sorted(load(f"{_dsk}_capsweep_twins_bootstrap_customer.json")["models"].values(), key=lambda m: m["cap"]):
+            for _name in _m["differences"]:
+                _cu_n += 1
+                _cu_same += int(_side(_m["differences"][_name]["ci95"]) == _side(_m["row_bootstrap_reference"][_name]["ci95"]))
+            _g, _r = _m["differences"]["twin_per_label_iso_prior_minus_S_per_label_iso_prior"], _m["row_bootstrap_reference"]["twin_per_label_iso_prior_minus_S_per_label_iso_prior"]
+            assert abs(_g["point"] - _r["point"]) < 1e-9
+            _cu_rows.append(f"{_ln} & {_m['cap']:g} & ${_g['point']:+.4f}$ & $[{_r['ci95'][0]:+.4f},\\,{_r['ci95'][1]:+.4f}]$ & $[{_g['ci95'][0]:+.4f},\\,{_g['ci95'][1]:+.4f}]$ \\\\")
+    _put_new("nCustomerTwinComparisons", _cu_n)
+    _cm = load("santander_capsweep_twins_bootstrap_customer.json")["_meta"]
+    _put_new("CustRowsPerCustomer", f"{_cm['n_rows_with_positives_te'] / _cm['n_customers']:.2f}")
+    _put_new("nCustomerTwinSameVerdict", _cu_same)
+    write(FIG / "tab_twins_customer_body.tex", "\n".join(_cu_rows) + "\n")
 
     # capped settings where subtracting ln w_j lowered MAP@7 below the weighted arm's raw score
     _t4r = load("twin_realized_shift.json")["points"]
