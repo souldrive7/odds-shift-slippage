@@ -1,6 +1,6 @@
 # Handoff 2026-09-20: presentation revision of the ECIR body (deviation C41 (m))
 
-Read this after `docs/handoff_2026-09-19_start_control.md`. Title and abstract are the frozen text of cd985c2.
+Read this after `docs/handoff_2026-09-19_start_control.md`; the findings of all review rounds of the day, and what each registered outcome will require, are in `docs/audits/2026-09-20_review_rounds.md`. Title and abstract are the frozen text of cd985c2.
 
 ## What changed
 A presentation revision of `publications/ecir/main.tex`; no number, macro, theorem, definition, placeholder or
