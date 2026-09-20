@@ -726,3 +726,9 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   keywords. Body on page 12 in the filled layout proof, supplement 22 pages. The author pastes the abstract into
   EasyChair Submission 75 before 2026-09-21 23:59 GMT; `publications/ecir/submission/abstract.txt` is the text to paste.
   The scratch worktrees and test branches of 2026-09-20 were removed after their patches were archived on Drive.
+- 2026-09-21 V6: source 2a73e6a (deviation C41 (q)), submission checksums 9f8c86b. Thirty independent blind reviews of V1
+  to V5 (six readers per version, one version per reader) found no version better than another within reader noise
+  (overall 5.4 to 5.7) and the same defects in all five; V6 fixes the factual ones and adds two pieces of evidence from
+  existing files (the range of the uncapped slippage over the six registered draws; a customer bootstrap of the capped
+  Santander twin comparisons, 24 of 24 verdicts unchanged). Body on page 12 in the filled layout proof, supplement 23
+  pages. Title, abstract (269 words, the text for the freeze) and keywords unchanged. V5 stays tagged as the fallback.
