@@ -732,3 +732,10 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   existing files (the range of the uncapped slippage over the six registered draws; a customer bootstrap of the capped
   Santander twin comparisons, 24 of 24 verdicts unchanged). Body on page 12 in the filled layout proof, supplement 23
   pages. Title, abstract (269 words, the text for the freeze) and keywords unchanged. V5 stays tagged as the fallback.
+- 2026-09-21 V6.1 = CURRENT: source d9acf23, submission checksums 2f0f144. Six blind reviews of V6 with the rubric of the
+  version comparison: overall 5.82 (sd 0.34; V1 to V5 pooled 5.52, V5 5.55), clarity 4.97 (V5 4.40), five of six weak
+  accept, and none of the three defects every earlier version shared was reported again. Their new findings are in
+  this commit (the unit of the low-cap calibrated gap in Section 5; the vocabulary and the evidence tiers of the T4
+  paragraph). What every reader still names, and what needs page space after the analysis freeze: the start paragraph
+  of Section 6 (four start configurations, signed gaps under two conventions, no table), several names for the
+  shifted-twin quantities, 25 pointers to "(Supp. S8)", single runs.
