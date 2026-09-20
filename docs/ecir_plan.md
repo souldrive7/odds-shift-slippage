@@ -684,3 +684,21 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   approved C8 for EasyChair (paste by 2026-09-21 23:59 GMT from publications/ecir/submission/). Round 7 ranked C8
   first (3.06) among the eleven ECIR versions since 09-13. Draft branches ecir27-c3-draft and ecir27-c4-merge were
   fast-forwarded into ecir27 and deleted; handoff docs/handoff_2026-09-17_session_close.md.
+- 2026-09-19/20 START CONTROL, FREEZE TEXT AND PRESENTATION REVISION. Handoffs: docs/handoff_2026-09-19_start_control.md
+  and docs/handoff_2026-09-20_presentation_revision.md (read the latter first). Source cd985c2 carries the author's
+  title ("Class Weights, Start Rule, and Textbook Inverse") and abstract (262 words); source d9e227f is a presentation
+  revision of the body (deviation C41 (m)) with the same title, abstract and numbers.
+- 2026-09-20 EASYCHAIR SUBMISSION 75 UPDATED by the author for the abstract deadline (last update Sep 20, 03:31
+  EasyChair time; screenshot checked against publications/ecir/submission/ at cd985c2 = d9e227f for these files):
+  title, abstract (262 words) and the six keywords identical to title.txt, abstract.txt and keywords.txt; track
+  "ECIR'27 - Full papers"; topics unchanged (Machine Learning and Large Language Models for IR; Recommender systems);
+  student paper yes; participation yes; open-source libraries yes (LightGBM, XGBoost, scikit-learn, PyTorch, NumPy,
+  SciPy, pandas); public data yes (the two Kaggle datasets and the twelve MULAN sets as listed on 09-14); own dataset
+  no / does not apply; source code yes; developed models no; GPUs yes; plagiarism check yes; GenAI use; author
+  conflicts none. The title no longer repeats the first public version's title. The Paper field still holds the PDF
+  uploaded on Sep 14, 13:50, which is superseded: replace it at the 10-03 upload.
+  FREEZE RECORD: the EasyChair title, abstract and keywords are frozen as registered. They change only together with
+  the body after the analysis freeze (T_a = 2026-09-24T03:00Z), if the registered outcome requires it (the
+  outcome-dependent sentences are listed in the 09-20 handoff, open item 5) and if EasyChair still accepts edits;
+  any change is recorded in prereg/deviations.md. Working label of the current build: V2 = source d9e227f with
+  submission checksums 959453d (V1 = cd985c2 with 0073d13).
