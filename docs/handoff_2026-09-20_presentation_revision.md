@@ -40,6 +40,23 @@ An answer sentence to the third question in the Introduction; a role sentence fo
 clause in Section 6; full rewrites of Contributions 2 and 3; a three-paragraph Conclusion; a Section 3 summary
 sentence; a lead-in to Theorem 1; five run-in heads in the Limitations.
 
+## Sentence-level round (deviation C41 (n), same day)
+A second pass went through all 198 sentences (167 kept, 5 deferred to the registered outcome, 26 edited) and was
+checked by two blind full-paper reviews, a paired comparison, an adversarial audit, a reproducibility audit and a
+regression guard. It corrects three pointers (Supp. S8, not S7, for the single-precision and margin-pair statements;
+Supp. S7, not Table 1, for the inversion at the selected cap), reports the customer-grouped split in the Limitations as
+check T3 requires, defines training budget, start rule and N0 in Section 2, and removes ambiguous pronouns and bare
+numbers. Blind scores: 4.7 before, 4.9 after, both weak reject for content reasons (single runs, overlapping draws,
+the margin's justification, dependence on the released budget and the default start): wording will not move the
+decision; the registered fills may.
+Keep: the registered word of the tail-utility outcome is "indeterminate" (C25), never "inconclusive"; the Section 3
+start paragraph must end with the Instacart sentence before `[START-CONTROL]`; "deployable" in the repeat-purchase
+sentence is load-bearing; the achieved power 1.00 belongs to the PSP@7 contrast only; Supp. S9 calls the step cap,
+not the overshoot, a heuristic; S7 = cap sweeps and the other material the body refers to, S8 = additional results,
+S9 = proofs. The abstract still says "budget" where the body now says "training budget" or "step budget".
+Left out for the page or for want of a macro: the quartiles of W0's realized share, the tie-rule sensitivity, the
+twin's own gain from a cap, a definition of Delta next to its first use, a two-decimal float32 saturation share.
+
 ## Open items for the fill on 2026-09-24 (pre-existing, not caused by this revision)
 1. `code/fill_case_sentences.py`: four branches say "at least one setting", which plan section 10 excludes:
    `recipe_verdict`'s R2 branch and its fallback R5 branch, `fig3_title`'s R2 branch, and `repl_result`'s
