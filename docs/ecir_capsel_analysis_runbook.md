@@ -145,8 +145,12 @@ the draws the registered result kept; it writes a new file and touches no regist
 
 Before the first of these on each machine, run the self-test of that setting (`--self-test --ref-weighted <full-data weighted arm at the selected cap> --ref-twin <its twin>`, the two `--ref-...` directories of section 2): it reads no draw and must print "self-test passed". Before T_a it was run for Santander LightGBM only, because the other two full-data twins lie in directories that were not to be opened.
 
-Output: `artifacts/results/canonical/<setting>_draw_slippage.json` (per draw: promised shift, slippage, raw gap, and
-the slippage of W0 where that arm was trained; over the draws: minimum, median, maximum; no interval, no category).
+Output: `artifacts/results/canonical/<setting>_draw_slippage.json` (per draw and per cap of the registered grid at
+which both arms of the draw were trained, the selected cap flagged: promised shift, slippage, raw gap, and the
+slippage of W0 where that arm was trained; per cap over the draws: minimum, median, maximum and the number of draws
+with negative and with positive slippage; no interval, no category). The capped rows of Table 1 and the sentence
+"slippage is negative in all capped Santander settings" are single full-data runs; these ranges are the variation
+between training draws that the rehearsal reviews asked for, from arms that already exist.
 Use: Supp. S8 gets one sentence and, if it fits, the three ranges in the table of slippage intervals; the body may
 replace "single runs" by the range over draws where Section 3 quotes the capped Santander slippage, only if the
 page allows it. Whatever the values are, they are reported: the decision to report them was made before T_a.

@@ -1,12 +1,13 @@
-"""Per-draw class-weight slippage at the selected cap, from the arrays of the registered replication draws.
+"""Per-draw class-weight slippage at every trained cap, from the arrays of the registered replication draws.
 
 DESCRIPTIVE AND NOT REGISTERED. Written, committed and time-stamped before T_a = 2026-09-24T03:00Z with no draw
 read, so that what it reports is fixed before any capped-draw metric exists; it decides nothing and changes no
 registered category, sentence or rule (prereg/PREREG_v2_capsel.md; docs/ecir_capsel_analysis_runbook.md, section 2c).
 
 For every draw that the registered analysis kept (the list ``summary_A.deployment.draws`` of the registered result
-file, so a draw excluded under section 9 of the plan is excluded here too) and for the weighted arm W, its same-cap
-twin N and, where trained, the weighted arm started at its weighted prior W0:
+file, so a draw excluded under section 9 of the plan is excluded here too), for every cap of the registered grid at
+which both arms of the draw were trained (the selected cap is flagged), and for the weighted arm W, its same-cap
+twin N and, where trained (selected cap), the weighted arm started at its weighted prior W0:
 
     promised shift  = M(N raw) - M(N logits + ln w_j)
     slippage        = M(N logits + ln w_j) - M(W raw)          (and the same with W0 in place of W)
@@ -14,8 +15,9 @@ twin N and, where trained, the weighted arm started at its weighted prior W0:
 with M = MAP@7 on the 70% evaluation split of the test-split protocol, rows with at least one positive: the rows
 and the definition of the capped decomposition of the paper (``run_experiment.part_capsweep`` and
 ``slippage_bootstrap.py``). ``ln w_j`` is the weight the draw's weighted arm was trained with (its ``run_meta.json``).
-Reported: the per-draw values and their minimum, median and maximum over the draws. No interval, no test, no
-category. It reads only ``predictions.npz`` and ``run_meta.json`` of the three arms at the selected cap.
+Reported: the per-draw values and, per cap, their minimum, median and maximum over the draws and the number of draws
+with negative and with positive slippage. No interval, no test, no category. It reads only ``predictions.npz`` and
+``run_meta.json`` of these arms.
 
 The script refuses to read a draw before T_a. ``--self-test`` reads no draw: it recomputes the slippage of a
 full-data pair whose value is already published in ``{dataset}_capsweep_twins.json`` and must reproduce it.
@@ -44,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_experiment import _row_ap, atomic_write_json, cal_split, logit, sigmoid  # noqa: E402
 
 EXP = Path(__file__).resolve().parents[1]
+CAPS = ("0.3", "0.7", "1", "2", "5")  # the registered cap grid (capsel_draws.CAPS), as directory tags
 T_A = datetime(2026, 9, 24, 3, 0, 0, tzinfo=UTC)
 # the caps selected by the registered rule (PREREG_v2_capsel section 6) and the published reference of the self-test
 SETTINGS = {
@@ -136,24 +139,37 @@ def main() -> None:
     assert args.draw_arrays and args.registered_result, "--draw-arrays and --registered-result are required"
     reg = json.loads(args.registered_result.read_text(encoding="utf-8"))
     draws = [int(s) for s in reg["summary_A"]["deployment"]["draws"]]
-    tag = cfg["cap"]
     per: dict = {}
-    for s in draws:
-        w = args.draw_arrays / f"weighted_mds{tag}_sub{s}"
-        n = args.draw_arrays / f"unweighted_mds{tag}_sub{s}"
-        w0 = args.draw_arrays / f"weighted_bfa0_mds{tag}_sub{s}"
-        per[str(s)] = decompose(w, n, w0 if (w0 / "predictions.npz").exists() else None)
-        print(f"draw {s}: promised shift {per[str(s)]['promised_shift']:+.6f}, slippage {per[str(s)]['slippage']:+.6f}", flush=True)
-    keys = ["promised_shift", "slippage", "raw_gap_twin_minus_weighted"]
-    if all("slippage_weighted_prior_start" in v for v in per.values()):
-        keys.append("slippage_weighted_prior_start")
+    for s_ in draws:
+        per[str(s_)] = {}
+        for tag in CAPS:
+            w = args.draw_arrays / f"weighted_mds{tag}_sub{s_}"
+            n = args.draw_arrays / f"unweighted_mds{tag}_sub{s_}"
+            if not ((w / "predictions.npz").exists() and (n / "predictions.npz").exists()):
+                continue
+            w0 = args.draw_arrays / f"weighted_bfa0_mds{tag}_sub{s_}"
+            rec = decompose(w, n, w0 if (w0 / "predictions.npz").exists() else None)
+            rec["selected_cap"] = tag == cfg["cap"]
+            per[str(s_)][tag] = rec
+            print(f"draw {s_} cap {tag}: promised shift {rec['promised_shift']:+.6f}, slippage {rec['slippage']:+.6f}", flush=True)
+        assert cfg["cap"] in per[str(s_)], f"draw {s_}: the arms at the selected cap are missing"
+    over: dict = {}
+    for tag in CAPS:
+        recs = [v[tag] for v in per.values() if tag in v]
+        if not recs:
+            continue
+        keys = ["promised_shift", "slippage", "raw_gap_twin_minus_weighted"]
+        if all("slippage_weighted_prior_start" in r for r in recs):
+            keys.append("slippage_weighted_prior_start")
+        over[tag] = {k: spread([r[k] for r in recs]) for k in keys}
+        over[tag]["slippage"].update({"n_negative": int(sum(r["slippage"] < 0 for r in recs)), "n_positive": int(sum(r["slippage"] > 0 for r in recs))})
     out = {
         "draws": per,
-        "over_draws": {k: spread([v[k] for v in per.values()]) for k in keys},
+        "over_draws_by_cap": over,
         "_meta": {
             "generated_at": now.isoformat(),
             "setting": args.setting,
-            "cap": float(tag),
+            "selected_cap": float(cfg["cap"]),
             "draws_from": {"file": args.registered_result.name, "sha256": file_sha256(args.registered_result)},
             "status": "descriptive; not registered; the script was committed before T_a with no draw read",
             "rows": "70% evaluation split of the test-split protocol, rows with at least one positive",
