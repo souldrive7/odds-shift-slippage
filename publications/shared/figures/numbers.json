@@ -2577,6 +2577,7 @@
  "nSlipCiExcludeZero": 11,
  "nCustomerTwinComparisons": 24,
  "CustRowsPerCustomer": "1.08",
+ "CustRowsPerCustomerAll": "2.7",
  "nCustomerTwinSameVerdict": 24,
  "nInvHurt": 9,
  "nAucSettings": 14,

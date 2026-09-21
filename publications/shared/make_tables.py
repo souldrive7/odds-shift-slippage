@@ -2422,11 +2422,11 @@ import math
 for _tag, _dsk in (("IM", "instacart_mlp"), ("M", "santander_mlp")):
     try:
         _sd = load(f"{_dsk}_seeds.json")
-        _label = {"cpu_pod": "CPU, second machine", "gpu_pod": "GPU, second machine"}
+        _label = {"cpu_pod": "CPU, compute server", "gpu_pod": "GPU, compute server"}
         def _row_name(k):
             if k.isdigit():
                 dev = _sd["seeds"][k]["S_mlp_posweight"]["run_meta"].get("device") or "cpu"
-                where = "released" if k == "42" else ("GPU, second machine" if dev == "cuda" else "CPU, this machine")
+                where = "released" if k == "42" else ("GPU, compute server" if dev == "cuda" else "CPU, this machine")
                 return f"{k} ({where})"
             s, lab = k.split("_", 1)
             return f"{s} ({_label.get(lab, lab)})"
@@ -2891,6 +2891,8 @@ try:
     _put_new("nCustomerTwinComparisons", _cu_n)
     _cm = load("santander_capsweep_twins_bootstrap_customer.json")["_meta"]
     _put_new("CustRowsPerCustomer", f"{_cm['n_rows_with_positives_te'] / _cm['n_customers']:.2f}")
+    _cs = load("santander_custsplit.json")["customers"]
+    _put_new("CustRowsPerCustomerAll", f"{_cs['n_test_rows'] / _cs['n_customers']:.1f}")  # all test rows per customer
     _put_new("nCustomerTwinSameVerdict", _cu_same)
     write(FIG / "tab_twins_customer_body.tex", "\n".join(_cu_rows) + "\n")
 
