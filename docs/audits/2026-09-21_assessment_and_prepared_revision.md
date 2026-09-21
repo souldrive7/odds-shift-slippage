@@ -176,3 +176,32 @@ C42 (j)). Whether to register an extension after T_a is the author's decision, t
   the sign rule had lost "unless both arms are named"; "intervals clear of zero" had replaced a direction.
 - Layout: pages 2 to 4 sit on a cliff. One extra line there moves a float and costs about eleven lines at the end of
   the body; the narrative layer as saved costs about one line in total.
+
+## 9. Addendum of 2026-09-22 (later): confirmation of the narrative layer, the two review forms, and the significance layer
+
+- The corrected narrative layer was page-measured for all five hypothetical outcomes; with the skip lists recorded in
+  `APPLY.md` every one ends the body on page 12. Confirmation on 12-page builds against the prepared revision: 6 of 6
+  paired readers prefer it, clarity +1 on the 1-5 scale in every pair, +0.42 on the 0-10 scale.
+- Two forms, one paper (final narrative S1, three readers each): calibrated form overall -0.33, legacy 5.17,
+  acceptance probability 0.31; severe form overall -1, legacy 4.97, probability 0.23. Neither form is validated
+  against real decisions of the venue (base rate 23%). Rule: the calibrated form for comparisons between versions,
+  and both forms quoted side by side whenever prospects are discussed.
+- Asked what would raise significance and contribution without new experiments, six reviewers agreed: sell the
+  instrument and not the verdict; make the audit a named deliverable a practitioner can run; name the assumption of
+  practice that is overturned. (A fourth suggestion, to present the start as the finding, is excluded: no causal wording.)
+- `patch_significance.py` (outside the repository, applied after the narrative layer): contribution 1 names the
+  instrument and what it needs; contribution 3 becomes "the matched-twin audit, in three tiers by cost" and absorbs
+  the supporting findings; the Introduction names the two assumptions that are audited (free to apply, free to invert);
+  Section 6 and the Recipe carry the name; the eleven-benchmark paragraph keeps its closing argument. No result,
+  number, registered sentence or Recipe step changes.
+- Test against the narrative version under the calibrated form: 9 of 9 paired readers prefer it (contribution 7 of 9,
+  significance 7 of 9, clarity 8 of 9), +0.32 on the 0-10 scale; the form's significance / contribution item did not
+  move in any pair (3 against 3), and six independent readers per version show no movement either (2.50 against 2.17,
+  inside the noise). Framing makes the deliverable legible; it does not change how much the deliverable is judged to weigh.
+- Six of nine readers read the draft's sentence "logit adjustment and prior-shift corrections promise a shift in the
+  same way" as a claim of demonstrated scope. It was replaced by "nothing in its construction is specific to class
+  weights, which are what we test". The plain statement of scope that the draft had dropped was restored.
+- What is left for significance and contribution is evidence and artefact: the registered capped comparison on ten
+  public benchmarks (the only lever that moved a paired overall grade in rehearsal), the per-draw ranges and the
+  other top-K measures of the registered draws (fixed before T_a), and `oddslip.audit` in the repository behind the
+  paper's address.
