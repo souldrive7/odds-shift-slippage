@@ -1,0 +1,125 @@
+# 2026-09-21: assessment under the official ECIR form, refutation of the recurring objections, and the revision prepared for 2026-09-24
+
+Nothing described here is applied to `publications/ecir/main.tex`. By the author's decision the body changes only
+together with the fills of the replication, on or after 2026-09-24. No capped replication draw was read for any of
+this: the five "outcome packages" are layout proofs with hypothetical categories and dummy numbers.
+
+## 1. What was assessed
+
+Five finished variants of the paper, one per hypothetical outcome of the registered replication (S1 the twin leads
+everywhere and the start control is within the margin; S2 all within the margin; S3 mixed; S4 the weight leads on
+Instacart; S5 the control still trails). Review form: the four viewpoints of the ECIR 2027 call (originality,
+research quality, significance/contribution, relevance) plus the items of the ECIR 2020 form (clarity, interest,
+significance, strengths, weaknesses, overall -3..+3, confidence, best paper, Findings), a legacy 0-10 score and an
+acceptance probability. The scales are an assumption. Reviewers were told to be as severe as a real ECIR reviewer,
+so these scores are not comparable with the earlier internal panels (about one legacy point lower).
+
+## 2. Scores (25 independent reviews: opus x2, sonnet x2, Codex x1 per package)
+
+| item | mean (SD) |
+|---|---|
+| originality | 3.12 (0.32) |
+| research quality | 3.00 (0.28) |
+| significance / contribution | 2.44 (0.50) |
+| relevance to IR | 3.52 (0.57) |
+| clarity | 2.20 (0.40) |
+| interest to audience | 3.00 (0.57) |
+| paper significance | 2.56 (0.50) |
+| overall (-3..+3) | -1.00 (0.28): 23 of 25 at -1, one -2, one 0 |
+| legacy 0-10 | 4.62 (0.44) |
+| acceptance probability | 0.23 (0.07): opus 0.18, sonnet 0.21, Codex 0.33 |
+| Findings supported | 25 of 25 |
+
+Between packages the legacy mean runs from 4.30 (S2) to 4.80 (S3); the test-retest difference of one model on one
+package is 0.22 (opus) to 0.44 (sonnet). The outcome of the replication does not decide the verdict.
+The change that would most raise the score is "evidence" in 19 of 20 Claude reviews.
+
+Weakness themes (105 weaknesses, readers out of 21 Claude reviews): single runs / training variance 20; density 19;
+external validity and a title that generalises 17; registered result null or mixed 14; thin theory 13; budget
+confound 13; Instacart below the repeat-purchase baseline 10; customer non-independence 7; diagnosis only 6;
+library default 5; cap selection 2; registration compromised 2.
+
+## 3. The ten recurring objections, checked against the paper and the repository
+
+Each objection was checked twice, once by a side told to refute it and once by a side told to defend it. None stands
+whole and none falls whole (one side called "the only registered comparison is a null" refuted). Facts established:
+
+- Training variation: the replication retrains both arms in five draws in each of three settings on two datasets
+  (30 models), the start control is retrained in the same five Santander LightGBM draws, and there are six uncapped
+  Santander draws, three uncapped draws per dataset for the calibrated twin gap, and MLP seeds 42-44. The registered
+  intervals resample clusters (customers, users), not rows. The plan (section 8) registers the contrast between the
+  SD over draws and the within-draw bootstrap SE. No trainer subsamples rows or columns, so a seed moves only
+  histogram bins. What is true: every capped setting outside the replication is one run, every bootstrap holds both
+  trained models fixed, the draws overlap by about 81%, and no booster is seed-replicated.
+- Library default: XGBoost's default start IS the weighted prior and its capped arm still trails its twin (+0.0034);
+  a weight shared by every label saturates 11% of cells; the leaf optimum saturates a single tree.
+- Budget: T = 60 and eta = 0.05 were inherited from the released artefact; the longer-training leads are not
+  monotone (+0.0008 at T = 300, +0.0021 at T = 600) and both intervals exclude zero; on Instacart longer training
+  raises the saturated share from 19.4% to 25.1%. The magnitude of the registered capped gap is budget-dependent.
+- Eleven benchmarks: the twin leads 20 cells, the weighted arm 8, 27 are inside the margin; the largest leads are
+  +0.059 against -0.026. "Minority" is right for 8 of 55 collapse cells and 13 of 33 positive-slippage cells.
+- Table 1 against the draws: the full-data Instacart reference (+0.0389) is 1.1 to 1.9 times the draws of the S1
+  package and in the same registered category; on a mixed outcome it will sit outside the draw range and needs a clause.
+- Cap selection: the rule reads the weighted arm's validation rows only; the plan registers Experiment B, which
+  re-selects the cap within each draw, and an own-cap secondary. The body does not say so.
+- Two real defects found on the way: the main text never says how features are built, and `F^0_j` (the twin's
+  trained logit) against `F_{0j}` (an initial score) differ only by where the 0 sits and were misread twice.
+
+## 4. What was prepared, and what each piece was measured to do
+
+Prepared patches (kept outside the repository, with the project records; SHA-256 prefixes): `patch_body_b.py`
+c5f09f29, `patch_body_b2.py` a81ba683, `patch_body_b3.py` c9002248, `patch_body_b4.py` d9aef600,
+`patch_body_b5.py` d0684ca9, `apply_fig2_per_label.py` 80402a78, `make_outcome_packages.py` f65dce28. The order
+of application and the skip list per outcome are in `APPLY.md` beside the final packages.
+
+Applied in the prepared version:
+- Figure 1 prints the denominator of every percentage ("= 23% of the 0.690 gap", "0.117 (gap to the twin 0.690)",
+  "in-sample ref. 0.786"). A nine-reader skim test: with the denominator printed readers name it (3 of 3), without
+  it they cannot (0 of 3).
+- Table 1 is grouped by regime and carries the direction in each row label ("(+: worse than promised)",
+  "(+: twin ahead)"). The grouping halved the sign complaint (7 of 10 readers to 7 of 20); a one-sentence summary of
+  the convention in the caption was itself quoted as a misreading by six readers and was removed.
+- Eight answers from section 3 in the body (the families of retrained replicates; the registered secondary that
+  re-selects the cap; the longer-training intervals and the opposite direction on Instacart; the eleven benchmarks
+  with the regime before the counts; the repeat-purchase baseline built from a feature every learner gets;
+  "descriptive" beside the six-draw share; "(b) and (c) are vacuous, Proposition 2(ii) binds instead"; a pointer
+  to the features), the four start contrasts of Section 6 numbered, one name for the promised shift, one clause on
+  the classical score normalizations, the evidence tier beside the headline numbers, and the theorem saying in
+  words that the initial score is not the trained twin logit (no symbol renamed: the supplement's proofs are
+  derived from the arXiv version).
+- All five packages end the body on page 12; check_claims, verify_numbers and check_release_safety pass on the
+  patched tree.
+
+Measured and not applied:
+- Contributions reordered to lead with the matched contract: 7 of 10 paired readers prefer the original order,
+  which follows the three questions of the paragraph above it.
+- A forward pointer from the contributions to the recipe: about 8 lines (it reflows two pages).
+- "The departure is not one library's default" as a sentence or as a caption clause: about 5 lines.
+- The denominator sentence in Figure 1's caption instead of inside the figure: about 3 lines.
+- Cutting the MLP slippage sentence, the float64 check, the XGBoost default numbers and the MLP saturation note:
+  saved no line, and the paired readers noticed every loss.
+- Thirty restructuring proposals were judged by three readers. Unanimously rejected: moving the registered verdict
+  into a new Section 3, moving the eleven benchmarks out of the Limitations, splitting Section 6, moving Related
+  Work, ending on the decision.
+
+Layout facts worth keeping: line costs are page-break cascades, not word counts (a four-word pointer on page 4 cost
+five lines); only cuts on the last two pages buy a line at the end of the body; a macro followed directly by a
+word swallows the space (`\nRoundsTThreeZeroZeroGap at` printed "+0.0014]at"; write `{}` after it).
+
+## 5. Verification
+
+- Previous version against the first revision, paired and blind: 8 of 10 prefer the revision (clarity 8, contribution
+  6, significance 4 with 5 "neither").
+- Version at the start of the day against the final revision: 10 of 10 prefer the revision, 9 call the margin
+  moderate, decision impact moderate in 6 and marginal in 4.
+- Independent scores of the revision did not move: clarity 2.00 against 2.20, legacy 4.57 against 4.62, acceptance
+  probability 0.21 against 0.23, overall -1 from all ten. A paired comparison detects these gains; absolute scoring
+  does not, because the defects every version shares dominate it.
+
+## 6. What this says about the decision
+
+Presentation is no longer the binding constraint. Significance and contribution, the two lowest items after
+clarity, did not respond to any change of wording or structure; every panel and both meta-reviews name evidence.
+Without new training, the evidence that can still be added is the per-draw, per-cap range of the promised shift and
+of the slippage from the arms of the registered draws (`code/capsel_draw_slippage.py`, fixed before T_a, deviation
+C42 (j)). Whether to register an extension after T_a is the author's decision, to be taken on the results.

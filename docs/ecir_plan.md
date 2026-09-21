@@ -810,3 +810,13 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   short Conclusion clause of the hand-wording file; (3) one clause for the body on the classical score normalizations
   (Supp. S8) if a line is free. Third-party timestamps (OpenTimestamps) of the plan, the hand wording, the deviation
   log and the manifest were made at ad11237; files changed since then are stamped again after the next push.
+- 2026-09-21 (late night) Assessment under the official ECIR form and the revision prepared for the analysis day:
+  `docs/audits/2026-09-21_assessment_and_prepared_revision.md`. In short: 25 independent reviews of five
+  hypothetical outcome packages all land at weak reject with Findings supported (acceptance probability 0.23,
+  clarity 2.2 of 5); the outcome does not decide the verdict; ten recurring objections were checked against the
+  repository and each is only partly right; a revision of wording, Figure 1 and Table 1 was prepared, page-measured
+  for all five outcomes and preferred by 10 of 10 paired readers, while absolute scores did not move; reordering the
+  contributions was measured to be worse and is not applied. The descriptive per-draw slippage script
+  (`code/capsel_draw_slippage.py`, commits 2cad700 and c75f3e6, deviation C42 (j) at ec5afb9) is the evidence that
+  can still be added without new training. Nothing is applied to `main.tex` before 2026-09-24; the author decides
+  then what to apply and whether to register an extension.
