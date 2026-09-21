@@ -775,3 +775,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   screenshot, so it covers the wording, not every character. After the abstract deadline they change only if the
   registered outcome makes a sentence false, if EasyChair still accepts the edit, and with a record in
   prereg/deviations.md; the abstract audits of 09-21 found no sentence that depends on the outcome.
+- 2026-09-21 AFTER THE FREEZE, UNTIL THE ANALYSIS: no rewriting of the body; upkeep only (deviation C42). Done the same day
+  after a read-only audit of four areas: (1) tooling, 596054a: the provenance check and the build's placeholder
+  switch, both certain to fail on 2026-09-24, repaired and tested; a pre-push hook that refuses the review branch on
+  the public remote; (2) 4c33b5e: the analysis-day runbook completed and `docs/ecir_capsel_hand_wording.md` PROPOSED
+  (the fill script, which must not be modified, prints a wrong cross-setting sentence for combinations such as R1,
+  R1, R3; the author's ruling on it and on two causal start-control clauses is needed BEFORE T_a); (3) V6.3 =
+  source 8af3f16, checksums 259614b: supplement only, 24 pages, wording and ledger corrected, no number changed, main
+  PDF text identical to V6.2; (4) housekeeping: two local tags and main pushed to the private remote, a merged
+  branch deleted, the Drive folder indexed and its stale 262-word abstract moved to an archive folder.
+  STILL OPEN before T_a: the author's ruling on the hand wording; a `--reference-only` timing pass on workstation A;
+  both machines on one commit. After T_a: Delta0 and category columns for Table S-D, the plan's section 8 and 10
+  outputs that have no slot yet, evidence labels on a dozen older supplement paragraphs.

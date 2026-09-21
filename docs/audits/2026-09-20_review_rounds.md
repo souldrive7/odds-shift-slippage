@@ -14,6 +14,7 @@ No result of the registered replication is known or used anywhere in this file. 
 | V1 | cd985c2 | 0073d13 | the author's title and abstract for the freeze; registered on EasyChair 2026-09-20 |
 | V2 | d9e227f | 959453d | presentation revision of the body (deviation C41 (m)) |
 | V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); official working version (tag) |
+| V6.3 | 8af3f16 | 259614b | supplement only (C42 (f)): wording, ledger, names and labels; 24 pages; main PDF text as V6.2; current |
 | V6.2 | 7fcf042 | f85c99b | supplement only: ledger row P34 lists the added numbers, S8 index wording; current |
 | V6.1 | d9acf23 | 2f0f144 | unit of the low-cap gap; vocabulary and evidence tiers of the T4 paragraph; current |
 | V6 | 2a73e6a | 9f8c86b | defects shared by every version fixed; two additions from existing files (deviation C41 (q)); title, abstract, keywords unchanged |
