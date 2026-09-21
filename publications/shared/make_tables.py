@@ -2920,6 +2920,10 @@ try:
     _nconst = {m["standard"]["labels_with_constant_calibration_scores"] for k, m in _irI.items() if k != "S_lgbm_spw"}
     _nconst |= {m["standard"]["labels_with_constant_calibration_scores"] for m in load("santander_ir_normalization.json")["models"].values()}
     assert _nconst == {0}, _nconst
+    # the paragraph says: the best label-free normalization beats the analytic inverse on both uncapped weighted arms
+    for _dsk in ("santander", "instacart"):
+        _b = max(load(f"{_dsk}_ir_normalization.json")["models"]["S_lgbm_spw"][k]["map7_te"] for k in ("standard", "sum", "zmuv"))
+        assert _b > load(f"{_dsk}_ladder.json")["S_lgbm_spw"]["elkan_inversion_known_w"]["map7_te"], _dsk
     _put_new("nISirNormConstLabels", _irI["S_lgbm_spw"]["standard"]["labels_with_constant_calibration_scores"])
     _put_new("ISirNormBestWConstZero", f3(max(_irI["S_lgbm_spw"][k]["map7_te_constant_labels_set_to_zero"] for k in ("standard", "sum", "zmuv"))))
     assert max(_irI["S_lgbm_spw"][k]["map7_te_constant_labels_set_to_zero"] for k in ("standard", "sum", "zmuv")) < load("instacart_ladder.json")["S_lgbm_spw"]["per_label_iso_prior"]["map7_te"]
