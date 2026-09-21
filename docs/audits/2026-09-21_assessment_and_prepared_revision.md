@@ -123,3 +123,31 @@ clarity, did not respond to any change of wording or structure; every panel and 
 Without new training, the evidence that can still be added is the per-draw, per-cap range of the promised shift and
 of the slippage from the arms of the registered draws (`code/capsel_draw_slippage.py`, fixed before T_a, deviation
 C42 (j)). Whether to register an extension after T_a is the author's decision, to be taken on the results.
+
+## 7. Addendum (same night): what is fixed before T_a, what exists unused, and what new evidence would be worth
+
+- Fixed before T_a (deviation C42 (k), commit 9cb521a, pushed and time-stamped): the reading of precision@7, recall@7,
+  NDCG@7 and rare-tercile recall@7, which the registered analysis already writes per draw for both calibrated arms
+  (`code/capsel_secondary_metrics.py`, runbook section 2d). The decision stays on MAP@7.
+- The call for full papers of ECIR 2027 says "Appendices count toward the page limit" and names no channel for
+  supplementary material; the submission form has a single file field. The supplement, which holds the proofs,
+  therefore reaches a reviewer only through the anonymous repository. The main text says "a separate PDF" and never
+  says where; the closing line should. Topics on the submission: Recommender systems, Machine Learning and Large
+  Language Models for IR; "Evaluation research" is available and fits the matched protocol and the registered replication.
+- Evidence that exists in the repository and is absent from the 12 pages (read-only inventory): the selected-cap pair
+  retrained on a second workstation (+0.0158 [+0.0148, +0.0169] against +0.0156); the square-root arm retrained twice
+  with identical files, which the text calls "one run"; three-draw standard deviations on both datasets; three MLP
+  seeds with the same rung order; the other top-K measures agreeing in sign in 13 of 15 and 15 of 15 headline
+  differences; the bound of Theorem 1(b) holding for every label at every cap of all three boosted pairs; the
+  registered stacker's interval. Prepared as `patch_body_b6.py`; measured line costs are in `APPLY.md`.
+- `oddslip.audit()` and `python -m oddslip.audit <twin dir> <weighted dir>` were written in an isolated worktree
+  (`audit_function.patch`, 19 tests pass). On the released selected-cap pair the command returns the paper's numbers:
+  twin minus weighted +0.0156, 18 labels beyond the step budget, slippage -0.152 on all test rows.
+- Rehearsal with HYPOTHETICAL result sentences and dummy numbers (three paired readers per variant, against the same
+  base): a registered capped five-draw comparison on ten public benchmarks is preferred 3 of 3 with a moderate margin,
+  +0.6 on the 0-10 scale and the overall grade from 0 to +1 in the paired reading; a registered T = 300 repeat over the
+  five Santander draws is marginal (+0.17, one reader saw no difference); five non-overlapping folds marginal (+0.30);
+  all three together no better than the first alone. Independent absolute scores did not move (n = 4 per arm).
+- A "lean" variant that bought a worked example of Definition 1 by cutting the survey of calibration implementations,
+  the Wasserstein corroboration and the detail of the square-root paragraph lost 2 to 1: readers want the worked
+  example and punish the loss of evidence more. Not to be applied; the worked example needs another way to be paid for.
