@@ -194,8 +194,10 @@ git worktree add --detach C:/dev/ecir27-layers <commit>
 bash <prepared_for_09-24>/apply_layers.sh C:/dev/ecir27-layers "<b skips>" "<b3 skips>" "<b6 skips>" "<significance skips>"
 ```
 
-The driver applies the scope layer last, with its recommended skips `SC2 SC3 CAPIC`; pass a sixth argument to change
-them, or set `SCOPE=off` to leave the layer out.
+The driver applies the scope layer last, with its skips `SC2 SC3 CAPIC`; pass a sixth argument to change them, or
+set `SCOPE=off` to leave the layer out. The author's decision of 2026-09-22 is to apply the scope layer with exactly
+those skips: the synthetic-study sentences and Theorem 1(c) as a pre-training check stay out (about four lines each),
+and the Instacart panel is not restored to Figure 1 (about six lines, and a caption pointer to it costs 5.2).
 
 Layers: the presentation revision (b to b5: Figure 2 per label, Figure 1 with its denominators, Table 1 grouped with
 the direction in each row label, the answers to the recurring objections), the evidence that already existed (b6),
