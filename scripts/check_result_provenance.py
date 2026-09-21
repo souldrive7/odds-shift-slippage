@@ -39,7 +39,10 @@ def main() -> int:
         for key, h in inputs.items():
             if key.endswith(".json") or not isinstance(h, str):
                 continue
-            k = key if key.count("/") >= 2 or "/" not in key else f"{f.stem.split('_')[0]}:{key}"  # bare MLP keys: per dataset family
+            if f.stem.endswith("_capsel_draws"):
+                k = f"{f.stem}:{key}"  # the replication pins bare draw keys and ref/<arm>; two learners share a cap, so scope by file
+            else:
+                k = key if key.count("/") >= 2 or "/" not in key else f"{f.stem.split('_')[0]}:{key}"  # bare MLP keys: per dataset family
             by_key[k][h].append(f.stem)
             all_hashes.add(h)
     bad = 0

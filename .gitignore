@@ -42,3 +42,5 @@ publications/ecir/*_layout_mock.pdf
 
 # a rehearsal build with invented replication numbers, for a mock review only
 publications/ecir/MOCK_*.pdf
+# layout proofs with hypothetical outcomes (never part of the paper)
+publications/ecir/main_mock.*
