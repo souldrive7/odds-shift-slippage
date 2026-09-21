@@ -177,6 +177,52 @@ Whatever the counts are, they are reported: one sentence in Section 6 if a line 
 It reads the registered result file only, after the second computation of 2b agreed; it writes
 `<setting>_draw_secondary_metrics.json`; `--self-test` reads nothing. Record it under deviation C42 (k).
 
+### 2e. The body layers prepared before T_a (apply BEFORE step 1 of section 3; author's decision of 2026-09-22)
+
+Prepared and tested on layout mocks with hypothetical outcomes and dummy numbers; no draw was read. They change no
+result, number, registered sentence or Recipe step. What each piece was measured to do, and what was measured and
+left out, is in `docs/audits/2026-09-21_assessment_and_prepared_revision.md` (sections 4 to 9). The scripts are kept
+with the project records, outside the repository (folder `prepared_for_09-24`; SHA-256 prefixes: patch_body_b
+c5f09f29, b2 a81ba683, b3 c9002248, b4 d9aef600, b5 d0684ca9, b6 b3b2d43f, patch_narrative e0bdfc68,
+patch_significance 5ccfdcd4, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
+
+Order, in a fresh worktree of the commit of the day (the first script restores `main.tex`, so the layers come
+before the fills, never after; the driver refuses a tree whose three target files are modified):
+
+```
+git worktree add --detach C:/dev/ecir27-layers <commit>
+bash <prepared_for_09-24>/apply_layers.sh C:/dev/ecir27-layers "<b skips>" "<b3 skips>" "<b6 skips>" "<significance skips>"
+```
+
+Layers: the presentation revision (b to b5: Figure 2 per label, Figure 1 with its denominators, Table 1 grouped with
+the direction in each row label, the answers to the recurring objections), the evidence that already existed (b6),
+the narrative layer (directions in words, the example after Definition 1, one claim per sentence) and the
+significance layer (the instrument, the matched-twin audit in three tiers, the two assumptions of practice).
+Start from the row of the outcome; the last line of the body re-breaks with every fill, so the final choice among
+E5, E6, E7, E9 of b6 and G5 of the significance layer is made on the filled layout, and the body ends on page 12.
+
+| outcome | b skips | b3 skips | b6 skips | Conclusion |
+|---|---|---|---|---|
+| the start control still trails | B3cut | R3 R3fig CUT2 CUT3b | E5 E6 E7 E9 | as is |
+| the twin leads everywhere, control within | B3cut | the same + R5 | E5 E6 E7 E9 E3 E8 | as is |
+| all within the margin | B3cut | the same + R5 | E5 E6 E7 E9 E3 E8 | as is |
+| mixed | B3cut B3 | the same + R5 | E5 E6 E7 E9 E3 | short clause of the hand wording |
+| the weight leads on Instacart | B3cut | the same + R5 | E5 E6 E7 E9 E3 E8 E1 | short clause of the hand wording |
+
+Layout: pages 2 to 4 sit on a cliff (one extra line there moves a float and costs about eleven lines at the end of
+the body); only cuts on the last two pages buy a line at the end. After the layers: gates (`check_claims`,
+`verify_numbers`, `check_release_safety`), then section 3 on the same tree, then take the diff of that tree into
+the main tree with `git diff --binary | git apply` (commits are made in the main tree only).
+
+`audit_function.patch` (the library's `audit()` and `python -m oddslip.audit <twin dir> <weighted dir>`; 19 tests;
+on the released selected-cap pair it returns twin minus weighted +0.0156 and 18 labels beyond the step budget) goes
+in with the same source commit: `git apply audit_function.patch`, `pytest tests`, a row in `src/oddslip/README.md`.
+It travels with the anonymous mirror: the exporter ships the package under its neutral name, so the new module needs no
+extra rule; run the mirror's leak scan after adding it, as for every refresh.
+
+Record on the day: one new deviation row for the body layers and the library function (what changed, that nothing
+registered changed, where the measurements are); writing it needs the author's OK like every write to `prereg/`.
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
