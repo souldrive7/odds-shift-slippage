@@ -787,3 +787,14 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   STILL OPEN before T_a: the author's ruling on the hand wording; a `--reference-only` timing pass on workstation A;
   both machines on one commit. After T_a: Delta0 and category columns for Table S-D, the plan's section 8 and 10
   outputs that have no slot yet, evidence labels on a dozen older supplement paragraphs.
+- 2026-09-21 (evening) V6.4 = source 99779e5, checksums 3f898b0: supplement only (25 pages; main PDF text identical to
+  V6.3), deviation C42 (h). An external mock review and idea list were fact-checked against the repository: the
+  measurement / explanation / decision hierarchy it proposes has been in the paper since V2; its valid points were
+  the arm names across sections, the ledger placement and the ledger's process wording. Done: names paragraph, ledger
+  before the proofs, and a new descriptive result (classical score normalizations of metasearch: far below the
+  label-fitted map, and harmful on the twins and the capped arms). Prepared outside the repository, in the author's
+  Drive folder `narrative_plan_2026-09-21/`: five outcome-conditional packages (fills by the approved hand wording
+  plus one replacement of Contribution 3's last sentence), each measured on the filled layout (three fit as they are,
+  two need one named cut); a per-label mock of Figure 2 from released files; a neutral rewording of four ledger rows
+  (proposal). By the author's decision the body is changed only together with the fills on the analysis day, and
+  every push is confirmed with the author first.
