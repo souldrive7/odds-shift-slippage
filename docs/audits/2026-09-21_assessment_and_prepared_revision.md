@@ -230,8 +230,15 @@ C42 (j)). Whether to register an extension after T_a is the author's decision, t
   Supplement S8); the paragraph lost two counts (the slippage-sign count, 13 of 33 cells, is restored); "hence a
   twin and not a default" and the quoted maximum +0.416 read as more than exploratory single runs support (both
   reworded or dropped); a cross-reference said "below" for a figure seven pages above (fixed).
-- A second paired round on the fixed build confirmed both defects gone in 3 of 3 readers, all three preferring the
-  fixed build; all three then asked for larger type in the strip, which was restored at no page cost.
+- A second round on the fixed build: 3 of 3 paired readers confirm both defects gone and prefer the fixed build,
+  and all three ask for larger type in the strip, which was restored at no page cost. Three further readers, each
+  reading only the fixed build and asked for presentation defects alone, agree on four more, all now repaired: the
+  count column wrote "weight" where the paper's "weight" means the class weight (now "weighted"); nothing on the
+  figure said which side of zero favours which arm (the axis line now says "right = twin ahead"); the paragraph
+  reported two counts of the three-way split in one clause and three in the next (now three in both); and the
+  denominator dropped from 55 to 33 without saying that those are the boosted cells (now said). Their remaining
+  findings are about Figure 1's upper panel and predate this layer: two bar conventions on one axis, the
+  unexplained popularity tick, markers that land on bar ends, and a caption whose bold lead carries three claims.
 - Page cost with the narrative and significance layers and E1 dropped, measured on the outcome packages with dummy
   fills: 0.1 lines over page 12 for "control still trails", 0.6 for "all within margin", 1.2 for "twin everywhere,
   control within", 1.5 for "weight leads on Instacart", 2.6 for "mixed". The synthetic-study sentences and

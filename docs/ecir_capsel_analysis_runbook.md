@@ -184,7 +184,7 @@ result, number, registered sentence or Recipe step. What each piece was measured
 left out, is in `docs/audits/2026-09-21_assessment_and_prepared_revision.md` (sections 4 to 10). The scripts are kept
 with the project records, outside the repository (folder `prepared_for_09-24`; SHA-256 prefixes: patch_body_b
 c5f09f29, b2 a81ba683, b3 c9002248, b4 d9aef600, b5 d0684ca9, b6 b3b2d43f, patch_narrative e0bdfc68,
-patch_significance 5ccfdcd4, patch_scope 76d4ddd1, make_fig_scope dc2e3025, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
+patch_significance 5ccfdcd4, patch_scope 210b65fd, make_fig_scope e80e8110, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
 
 Order, in a fresh worktree of the commit of the day (the first script restores `main.tex`, so the layers come
 before the fills, never after; the driver refuses a tree whose three target files are modified):
