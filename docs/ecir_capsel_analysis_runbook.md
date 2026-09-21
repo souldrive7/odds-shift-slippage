@@ -158,6 +158,25 @@ It answers the most frequent objection of the rehearsal reviews (single runs car
 the selected caps and only across 90% draws of one training set; say exactly that. On workstation B run it twice
 and compare the two files with `generated_at` removed, as in 2b. Record it under deviation C42 (j).
 
+### 2d. The other top-K measures per draw (descriptive, not registered; the reading is fixed before T_a)
+
+The registered analysis decides on MAP@7 and nothing here changes that. Its result file also holds, per draw and
+for both calibrated arms, precision@7, recall@7, NDCG@7 and the recall@7 of the rare-label tercile, which no
+registered rule reads. What is reported from them was fixed before T_a with no draw read, so that it cannot be chosen
+after the values are seen: per setting and protocol, the per-draw difference twin minus weighted, its minimum, median
+and maximum, the number of draws in which it is positive and negative, and the number of draws in which its sign
+agrees with the sign of that draw's MAP@7 difference. Point differences only; no interval, test, category or margin.
+Whatever the counts are, they are reported: one sentence in Section 6 if a line is free, otherwise in Supp. S8.
+
+```
+"$PY" code/capsel_secondary_metrics.py --registered-result artifacts/results/canonical/santander_lgbm_capsel_draws.json
+"$PY" code/capsel_secondary_metrics.py --registered-result artifacts/results/canonical/santander_xgb_capsel_draws.json
+"$PY" code/capsel_secondary_metrics.py --registered-result artifacts/results/canonical/instacart_capsel_draws.json
+```
+
+It reads the registered result file only, after the second computation of 2b agreed; it writes
+`<setting>_draw_secondary_metrics.json`; `--self-test` reads nothing. Record it under deviation C42 (k).
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
