@@ -760,3 +760,18 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   Blind bidders still give the abstract a clarity of 3.8 to 3.9 for its density; every rewrite of the theorem sentence
   lost a blind pair on 09-20, so it stays. (3) Mechanical: abstract.txt equals a fresh derivation from main.tex, title
   tests pass, PDFs carry no author metadata or identifying string, all fonts embedded, checksums verify.
+- 2026-09-21 EASYCHAIR SUBMISSION 75 UPDATED BY THE AUTHOR AND FROZEN (last update Sep 21, 02:15 EasyChair time;
+  screenshot read against publications/ecir/submission/ at 7fcf042): the abstract is the 269-word text of
+  abstract.txt ("training budget" at both mentions, "in single full-data runs from its weighted prior", "on Instacart,
+  the capped twin still leads.", "That comparison, whose outcome the paper reports, governs", "a registered rare-label
+  test was indeterminate"; the minus sign of "n-/n+" displays correctly); title and the six keywords identical to
+  title.txt and keywords.txt; track "ECIR'27 - Full papers"; topics Machine Learning and Large Language Models for IR,
+  Recommender systems; student paper yes; participation yes; open-source libraries yes (LightGBM, XGBoost,
+  scikit-learn, PyTorch, NumPy, SciPy, pandas); public data yes (Santander, Instacart, the twelve MULAN sets); own
+  dataset no / does not apply; source code yes; developed models no; GPUs yes; plagiarism software yes; GenAI use;
+  author conflicts none. The Paper field still holds the PDF of Sep 14, 13:50, which is superseded: replace it at the
+  10-03 upload (EasyChair's automatic keyphrases are computed from that old PDF and will change with it).
+  FREEZE RECORD: title, abstract and keywords are frozen as registered on 2026-09-21. The check was made by reading a
+  screenshot, so it covers the wording, not every character. After the abstract deadline they change only if the
+  registered outcome makes a sentence false, if EasyChair still accepts the edit, and with a record in
+  prereg/deviations.md; the abstract audits of 09-21 found no sentence that depends on the outcome.

@@ -20,7 +20,7 @@ No result of the registered replication is known or used anywhere in this file. 
 | V5 | 759bf66 | the commit after it | the abstract for the freeze: four edits to the registered text (deviation C41 (p)); title and keywords unchanged |
 | V4 | 9ba86a6 | 83d4912 | intervals for the capped slippage and presentation fixes (deviation C41 (o)); title, abstract, keywords unchanged |
 
-Title, abstract and keywords are identical in V1-V4 and on EasyChair (Submission 75) as of 2026-09-20; V5 changes the abstract in four places and the author updates EasyChair to match. They change only together with
+Title, abstract and keywords are identical in V1-V4 and on EasyChair (Submission 75) as of 2026-09-20; V5 changes the abstract in four places, V5 to V6.2 share that text, and the author put it on EasyChair on 2026-09-21 (02:15 EasyChair time), where it is frozen. They change only together with
 the body after the analysis freeze, if the registered outcome requires it.
 
 ## Review rounds (scale: 5 = borderline ECIR full paper, 7 = clear accept; overall is holistic)
