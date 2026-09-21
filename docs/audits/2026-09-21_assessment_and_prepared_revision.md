@@ -151,3 +151,28 @@ C42 (j)). Whether to register an extension after T_a is the author's decision, t
 - A "lean" variant that bought a worked example of Definition 1 by cutting the survey of calibration implementations,
   the Wasserstein corroboration and the detail of the square-root paragraph lost 2 to 1: readers want the worked
   example and punish the loss of evidence more. Not to be applied; the worked example needs another way to be paid for.
+
+## 8. Addendum of 2026-09-22: the narrative layer, and the assessment form
+
+- From here on mock reviews use a calibrated form ("score as a typical careful programme-committee member would, use
+  the whole scale, about one full paper in four is accepted") and not the instruction to be severe, which had put every
+  score of 2026-09-21 about one legacy point below the earlier panels.
+- Of 150 "read twice" reports collected over all rounds, 87 concern a direction, a sign or a denominator (Figure 1
+  labels 43, Table 1 rows 30, the sign-rule sentence 9, Definition 1's sign 5) and 14 the clash of `F^0_j` with `F_{0j}`.
+  Readers do not lose the argument; they lose track of three signed quantities with three conventions.
+- A narrative layer was prepared on top of the prepared revision (`patch_narrative.py`, outside the repository). It
+  changes no claim, number or piece of evidence: directions are said in words in running text and the magnitude is
+  printed without its sign by a helper that strips the sign from the macro (tables and figures keep their signs; every
+  stated direction is asserted against the sign of its macro); the three questions of the Introduction point at their
+  sections; Definition 1 is followed by a three-number example, paid for by two clauses that Related Work repeats; the
+  most-quoted long sentences are split into one claim each; "We propose an audit, not a recommender or a repair."
+- Blind test against the prepared base under the calibrated form: 8 of 8 paired readers prefer the narrative version,
+  clarity +1 on the 1-5 scale in every pair, +0.46 on the 0-10 scale, no factual contradiction found. Independent
+  scores, six readers per version: overall -0.17 -> +0.50 (from [-1,-1,0,0,0,1] to [0,0,0,1,1,1]), legacy 5.32 -> 5.70,
+  acceptance probability 0.29 -> 0.37, research quality 3.50 -> 3.83, clarity 2.17 -> 2.33. It is the first change of
+  this project that moved independent absolute scores, at about 1.6 standard errors: suggestive, not conclusive.
+- Four blemishes the readers found in the first narrative draft were fixed afterwards and are not re-tested: the
+  novelty contrast of the Introduction had been cut too far; an unsigned magnitude stood beside a negative interval;
+  the sign rule had lost "unless both arms are named"; "intervals clear of zero" had replaced a direction.
+- Layout: pages 2 to 4 sit on a cliff. One extra line there moves a float and costs about eleven lines at the end of
+  the body; the narrative layer as saved costs about one line in total.
