@@ -25,6 +25,17 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 - [ ] The descriptive arms of deviation C37 live outside the governed directories (`outputs_capsel_extra`,
       `outputs_rounds_t300`, `outputs_rounds_t600`); never write an unregistered arm into a governed one.
 - [ ] The working tree is clean and pushed; the analysis records the commit.
+- [ ] BOTH machines run the analysis from the SAME commit of `ecir27` (the analysis writes `git_commit` into every
+      result, and `code/run_provenance.py` refuses tracked changes). Workstation A does not commit or push, and its
+      repository clone sat on an old `main` on 2026-09-20: before T_a it fetches the private remote and checks out the
+      commit that workstation B reports (section 2a). Compare `git rev-parse HEAD` on both machines before the first command.
+- [ ] Inputs that can be checked the day before WITHOUT opening a draw directory: the three prior files
+      (`$E/outputs_matched_pair/unweighted/run_meta.json`, `$E/outputs_matched_pair_xgb/unweighted/run_meta.json`,
+      `$I/outputs_matched_pair/unweighted/run_meta.json`; each has `n_train` and `per_label[].n_pos`),
+      `$E/customer_ids/customer_ids_te.npz`, the released reference pairs (`weighted_mds2`, `unweighted_mds2`, the XGBoost
+      `weighted_mds2`, the Instacart `weighted_mds5` / `unweighted_mds5`). The XGBoost `--ref-twin` lives inside a draw
+      directory: rely on `docs/audits/2026-09-19_capsel_double_computation.md`, do not list the directory.
+      Completeness of the draws themselves comes from the training queues' status files, not from a listing.
 - [ ] Run the analysis from this repository, not from a training worktree. EB trains from `C:\dev\capsel-wt`
       and AW's extra arms come from `C:\dev\capsel-aw` and `C:\dev\capsel-extra`, each at a detached commit;
       checking one of them out to something else mid-queue changes the provenance a running arm records, and
@@ -67,6 +78,47 @@ Instacart (workstation A; one computation, as the plan allows):
 
 Each run also writes `publications/shared/figures/tab_capsel_<setting>_body.tex`.
 
+### 2a. Workstation A (Instacart): the full block
+
+Workstation A has its own paths. `R` = its clone of the private repository (`C:\dev\odds-shift-slippage-dev`),
+`PYA` = the Python of its training environment (`C:\dev\msc-thesis\.venv\Scripts\python.exe`), `I` as above.
+
+```
+cd $R
+git fetch dev
+git checkout --detach <the commit workstation B reports>      # never commit or push from this machine
+git status --porcelain --untracked-files=no                   # must print nothing
+"$PYA" code/capsel_draws.py --setting instacart \
+  --draw-arrays $I/outputs_capsel_draws \
+  --prior-meta $I/outputs_matched_pair/unweighted/run_meta.json \
+  --ref-weighted $I/outputs_matched_pair/weighted_mds5 --ref-twin $I/outputs_matched_pair/unweighted_mds5 \
+  --machine-code A --out artifacts/results/canonical/instacart_capsel_draws.json
+```
+
+Hand back through the Drive transfer folder, as LF text without a BOM: `instacart_capsel_draws.json`,
+`publications/shared/figures/tab_capsel_instacart_body.tex` (without it the figure script builds Table S-D without
+Instacart and says nothing), the console log, and the lines this run appended to workstation A's
+`artifacts/results/capsel_invocations.log` (the log is per clone; workstation B appends them to its own log with a
+note of their origin, so that the committed log shows every invocation).
+Timing: the script has not yet run over Instacart's 4,000 labels. A `--reference-only` pass on workstation A before
+T_a is allowed by the plan (a reference is not a draw), is logged like every invocation, and gives the run time.
+
+### 2b. The second computation on workstation B (known hardware instability)
+
+Run each Santander command twice and compare. Both runs must happen BEFORE section 3, because the figure script
+rewrites the tracked `tab_capsel_body.tex` and the fill rewrites `main.tex`, after which the analysis refuses to run.
+The result file and the per-setting table body are untracked, so they do not block a second run.
+
+```
+cp artifacts/results/canonical/santander_lgbm_capsel_draws.json ../run1_santander_lgbm.json     # after the first run
+# ... the same command again, then:
+"$PY" -c "import json; a=json.load(open('../run1_santander_lgbm.json')); b=json.load(open('artifacts/results/canonical/santander_lgbm_capsel_draws.json')); [r['_meta'].pop('generated_at', None) for r in (a, b)]; print('identical apart from the time stamp:', a == b)"
+```
+
+(the same two lines with `santander_xgb` for the second setting). Read the console lines of each run before using
+its file: a wrong `--draw-arrays` path prints "arms missing" five times, writes a file whose category is
+"incomplete" and still exits with code 0. Both invocations stay in the log.
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
@@ -74,16 +126,40 @@ Each run also writes `publications/shared/figures/tab_capsel_<setting>_body.tex`
 2. Nothing to edit for Supp. Table S-D: each analysis writes `figures/tab_capsel_<setting>_body.tex`, and the figure script merges them into `figures/tab_capsel_body.tex`, which the supplement already includes.
 3. `python code/fill_case_sentences.py --dry-run`, read the sentences it chose, then run it without the flag.
    It selects among the sentences fixed on 2026-09-18 by the category each JSON reports and writes them into
-   `main.tex`; every number in them is a `\nCapsel...` macro. Only the abstract's last result sentence is
-   written by hand, from `docs/ecir_capsel_case_sentences.md`.
-4. New macros (from the new JSONs only) via `publications/shared/make_tables.py`; v0.4.1 macros stay unchanged.
-5. `ALLOW_PLACEHOLDER` must NOT be set: the build now fails while any placeholder or the XXXX mirror slug remains.
+   `main.tex`; every number in them is a `\nCapsel...` macro.
+   The abstract is frozen on EasyChair since 2026-09-21 and states no outcome ("whose outcome the paper reports");
+   no result sentence is added to it unless the author decides so and EasyChair still accepts the edit.
+3a. The cross-setting sentences (Recipe verdict, Conclusion verdict, the title of Figure 3): plan section 10 allows a
+   statement "across the three settings" only if all three share a category and forbids "at least one setting".
+   The fill script (not to be modified) does not follow that for every combination: compare what `--dry-run` prints
+   with `docs/ecir_capsel_hand_wording.md`, which is fixed before T_a, and where they differ write the sentence of
+   that document by hand and record it under deviation C41 (d).
+3b. `python code/apply_section11_qualifier.py --dry-run`, then without the flag: it appends the registered section-11
+   qualification to the Recipe (2) verdict when Delta0 is R2 or R3 while Delta is R1 or R4, and changes nothing otherwise.
+3c. The bootstrap count of the registered analysis: replace `\nbootB` by `\nCapselBootB` in the caption of Figure 3
+   (`main.tex`) and in the Table S-D paragraph (`supplement_extra.tex`), once `make_tables.py` defines it from the new files.
+3d. Sentences of the body that depend on the outcome and are NOT touched by the fill (decide each against the
+   categories, record the change): Contribution 3's last sentence; Section 6 "the twin's full-data lead is ..., inside
+   the margin (per draw: ...)"; the Conclusion's "covers most of the twin's calibrated lead" and "on Instacart the
+   twin still leads". The mixed case is one line over on page 12: the reserve cuts are in
+   `docs/handoff_2026-09-20_presentation_revision.md`.
+4. New macros (from the new JSONs only) via `publications/shared/make_tables.py`; v0.4.1 macros stay unchanged. The
+   script continues past a missing result file: require all three settings in its output and "3 blocks" from the
+   figure script.
+5. Build with `ALLOW_URL_PLACEHOLDER=1 bash publications/ecir/make_ecir.sh` until the mirror URL is issued (about
+   2026-10-01): that switch excuses only the XXXX slug, and the build still fails while any outcome placeholder or
+   `[CAPSEL-TABLE]` remains (deviation C42 (b)). `ALLOW_PLACEHOLDER` must NOT be set.
 
 ## 4. Commit order (the manifest last)
 
 result JSONs and table bodies → `make_tables` → `verify_numbers.py` → `check_release_safety.py` →
-`check_result_provenance.py` → `build_primary_arrays.py --check` → `export_public_release.py` → commit → push.
-JSON from EB must be LF with no BOM before it is committed.
+`check_result_provenance.py` (it scopes the keys of the three replication files by file name, deviation C42 (a)) →
+`build_primary_arrays.py --check` → `pytest tests` → `scripts/check_claims.py` → the build of section 3.5 →
+`export_public_release.py` alone, as its own step → source commit → rebuild → a separate commit for
+`publications/ecir/submission/SHA256SUMS.txt` → push to the PRIVATE remote only (the pre-push hook refuses the
+public one). JSON from EB must be LF with no BOM before it is committed.
+The cutoff (2026-09-24 14:59:59 UTC = 23:59:59 JST) is recorded in each result (`after_cutoff`) but nothing enforces
+it: finish the three analyses before it and say so in the commit message.
 
 ## 5. If something is off
 
