@@ -14,6 +14,7 @@ No result of the registered replication is known or used anywhere in this file. 
 | V1 | cd985c2 | 0073d13 | the author's title and abstract for the freeze; registered on EasyChair 2026-09-20 |
 | V2 | d9e227f | 959453d | presentation revision of the body (deviation C41 (m)) |
 | V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); official working version (tag) |
+| V6.2 | 7fcf042 | f85c99b | supplement only: ledger row P34 lists the added numbers, S8 index wording; current |
 | V6.1 | d9acf23 | 2f0f144 | unit of the low-cap gap; vocabulary and evidence tiers of the T4 paragraph; current |
 | V6 | 2a73e6a | 9f8c86b | defects shared by every version fixed; two additions from existing files (deviation C41 (q)); title, abstract, keywords unchanged |
 | V5 | 759bf66 | the commit after it | the abstract for the freeze: four edits to the registered text (deviation C41 (p)); title and keywords unchanged |
@@ -38,6 +39,7 @@ the body after the analysis freeze, if the registered outcome requires it.
 | abstract, blind: frozen text vs frozen text with four small edits | abstract only | 2 | the edited text, slightly, with both | the gain is disclosure ("single full-data runs" scoped to both datasets), not clarity |
 | thirty independent blind reviews, V1 to V5 | whole paper, one version per reader, common rubric with a coherence axis | 6 per version (2 + 2 + 2 runs of another vendor's model) | 5.45 / 5.65 / 5.38 / 5.58 / 5.55 | no version better within reader noise (sd 0.5-0.7); the same defects in all five; experiments axis 5.32 -> 5.88 |
 | six blind reviews of V6 | same rubric as the version comparison | 2 + 2 + 2 | 5.82 (sd 0.34) | clarity 4.97 against 4.40 for V5; five of six weak accept; the three shared defects not reported again; every reader names the start paragraph of Section 6 |
+| re-review of V6.1 | six independent blind reviews (common rubric) and four blind paired comparisons with V5 | 2 + 2 + 2, and 1 + 1 + 2 | 5.75 (sd 0.50); 4 of 4 prefer V6.1 | no verified error in V6.1; paired readers list five errors of V5 that V6.1 removed |
 
 An external review that scored V1 and the restructured draft 8.39 and 8.63 was not reproduced by any calibrated reader.
 

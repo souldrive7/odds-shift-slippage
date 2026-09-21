@@ -739,3 +739,9 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   paragraph). What every reader still names, and what needs page space after the analysis freeze: the start paragraph
   of Section 6 (four start configurations, signed gaps under two conventions, no table), several names for the
   shifted-twin quantities, 25 pointers to "(Supp. S8)", single runs.
+- 2026-09-21 V6.2 = CURRENT: source 7fcf042 (supplement only: ledger row P34 and the S8 index), checksums f85c99b; the main
+  PDF text is that of V6.1. Re-review of V6.1: six independent blind readers 5.75 (sd 0.50; V6 5.82, V1 to V5 pooled
+  5.52), no verified error; four blind paired comparisons against V5 with the newer version hidden, all four for V6.1
+  (one moderate, three slight). Readers' remaining regressions of V6.1 against V5 are matters of taste that cost
+  nothing to leave ("Rows 2 and 3", "the prediction") and the density of Section 3; the open structural items are
+  unchanged (start paragraph of Section 6, names of the shifted-twin quantities, pointers to S8, single runs).
