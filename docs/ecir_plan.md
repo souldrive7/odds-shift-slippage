@@ -798,3 +798,15 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   two need one named cut); a per-label mock of Figure 2 from released files; a neutral rewording of four ledger rows
   (proposal). By the author's decision the body is changed only together with the fills on the analysis day, and
   every push is confirmed with the author first.
+- 2026-09-21 (night) V6.5 = source 8690b28 (supplement ledger wording and row order; deviation C42 (i)), checksums
+  c8c276a; main PDF text unchanged. READY FOR THE ANALYSIS DAY, prepared in the author's Drive folder
+  `narrative_plan_2026-09-21/` and NOT applied to the repository (the body changes only together with the fills):
+  (1) `apply_fig2_per_label.py`: Figure 2 becomes a per-label plot at the same size (x = ln w_j, y = realized share at
+  the selected cap for W and W0, from the released-pair block of capsel_extra.json) with its caption; the author
+  chose this version; (2) `make_outcome_packages.py` and `outcome_packages_with_new_fig2/`: for five hypothetical
+  outcomes the six fills by the approved hand wording plus one replacement of Contribution 3's last sentence (at most
+  about 30 words: page 3 has no spare line), each measured on the filled layout with the new figure: all five end on
+  page 12, the reversal and the mixed outcome with the Conclusion cut "like longer training on Santander" and the
+  short Conclusion clause of the hand-wording file; (3) one clause for the body on the classical score normalizations
+  (Supp. S8) if a line is free. Third-party timestamps (OpenTimestamps) of the plan, the hand wording, the deviation
+  log and the manifest were made at ad11237; files changed since then are stamped again after the next push.

@@ -14,6 +14,7 @@ No result of the registered replication is known or used anywhere in this file. 
 | V1 | cd985c2 | 0073d13 | the author's title and abstract for the freeze; registered on EasyChair 2026-09-20 |
 | V2 | d9e227f | 959453d | presentation revision of the body (deviation C41 (m)) |
 | V3 | 1176443 | d293433 | sentence-level round (deviation C41 (n)); official working version (tag) |
+| V6.5 | 8690b28 | c8c276a | supplement ledger wording and row order, short Conclusion clause in the hand-wording file (C42 (i)); main PDF text unchanged; current |
 | V6.4 | 99779e5 | 3f898b0 | supplement only (C42 (h)): arm names, ledger placement, classical score normalizations; 25 pages; main PDF text as V6.3; current |
 | V6.3 | 8af3f16 | 259614b | supplement only (C42 (f)): wording, ledger, names and labels; 24 pages; main PDF text as V6.2; current |
 | V6.2 | 7fcf042 | f85c99b | supplement only: ledger row P34 lists the added numbers, S8 index wording; current |
