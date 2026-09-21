@@ -46,6 +46,11 @@ draw, so the weight was neither needed nor harmful here"; all R5: write "the dir
 every setting, so a single comparison is not enough to decide" (the script says "in at least one setting"); all R2: write
 "the weighted arm met that bar in every setting, so a weight can pay at a validation-selected cap" (the script says "in
 at least one setting"); the Figure 3 title for all R2: "the weighted arm led its twin in every setting".
+Short form of the Conclusion clause (added 2026-09-21, before T_a, after the layout of five hypothetical outcomes was
+measured with dummy numbers and no draw read): for a combination that is not uniform, `[CONCLUSION-VERDICT]` may read
+"and the pre-registered replication gave different verdicts across the settings (Section 6)." when the long sentence of
+the table above does not fit page 12; Section 6 and the Recipe then carry the settings by name. It states no category and
+no direction. Measured: with the long sentence the mixed combination R1, R4, R5 runs about half a line over.
 Layout: the hand sentences are longer than the script's. The mixed case was already one line over page 12 with the
 script's sentence; the reserve cuts of `docs/handoff_2026-09-20_presentation_revision.md` are applied first, and the
 filled layout is measured before anything else is touched.
