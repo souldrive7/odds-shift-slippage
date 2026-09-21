@@ -205,3 +205,43 @@ C42 (j)). Whether to register an extension after T_a is the author's decision, t
   public benchmarks (the only lever that moved a paired overall grade in rehearsal), the per-draw ranges and the
   other top-K measures of the registered draws (fixed before T_a), and `oddslip.audit` in the repository behind the
   paper's address.
+
+## 10. Addendum of 2026-09-22 (later still): the scope layer, and the list-level check
+
+- Prepared outside the repository as `patch_scope.py` and `make_fig_scope.py`, applied after the narrative and
+  significance layers. A strip of the 55 learner cells of the eleven public benchmarks (uncapped single runs) is
+  stacked inside Figure 1's float, showing the weighted arm shipped three ways against its twin: as trained, after
+  the analytic inverse, and with both arms calibrated per label. The ECIR build of Figure 1 then shows the Santander
+  panel only, which is what pays for the strip. The External-validity paragraph is rewritten around it, and one
+  clause says what the twin costs. Every number is a re-aggregation of `mulan_dose_response.json`: no model is
+  trained, no metric is computed on any draw of the frozen replication, and the third row is asserted against
+  `mulan_twin_decision.json`, the counts the body already prints.
+- The reading it adds: the textbook recipe, the documented weight and then its inverse, trails the twin by more than
+  the margin in 28 of 55 cells and leads in 11 (mean gap +0.025); with both arms calibrated, in 20 and 8, with 27
+  inside the margin. The direction varies by dataset and learner.
+- Paired test under the calibrated form: 9 of 9 readers prefer the scope version, margin moderate in every case;
+  significance and contribution better in 9 of 9; the form's significance / contribution item moves +1 in every
+  pair, the first change in this rehearsal that moves that item at all; overall recommendation +1 (one +2).
+  Independent absolute scores move inside noise as always (overall -0.50 to -0.17, legacy 5.22 to 5.27).
+- Costs the readers named, and what was done: the strip's legend overprinted its own annotation (fixed: the marker
+  key is a key row inside the strip); the square-root axis was unexplained (fixed on the figure's own axis line);
+  Figure 1 loses the Instacart decomposition (not restored: two panels plus the strip cost about six lines, and a
+  caption pointer costs 5.2 because one caption line moves the float; the numbers stay in Section 3, Table 1 and
+  Supplement S8); the paragraph lost two counts (the slippage-sign count, 13 of 33 cells, is restored); "hence a
+  twin and not a default" and the quoted maximum +0.416 read as more than exploratory single runs support (both
+  reworded or dropped); a cross-reference said "below" for a figure seven pages above (fixed).
+- A second paired round on the fixed build confirmed both defects gone in 3 of 3 readers, all three preferring the
+  fixed build; all three then asked for larger type in the strip, which was restored at no page cost.
+- Page cost with the narrative and significance layers and E1 dropped, measured on the outcome packages with dummy
+  fills: 0.1 lines over page 12 for "control still trails", 0.6 for "all within margin", 1.2 for "twin everywhere,
+  control within", 1.5 for "weight leads on Instacart", 2.6 for "mixed". The synthetic-study sentences and
+  Theorem 1(c) as a pre-training check cost about four lines each and are not recommended.
+- Applied end to end at this commit in a throwaway worktree: one call of the prepared `apply_layers.sh` gives a body
+  that ends on page 12 with placeholders unfilled, `make_ecir.sh` all checks passed, `check_claims` 8 claims,
+  `verify_numbers` OK, `check_release_safety` 0 matches.
+- List-level check (`list_level.py`, released Santander pairs, full-data arms only, deployment protocol): uncapped
+  and raw, the weighted arm gives 48.7% of its top-7 slots to the rarer half of the labels against the twin's 6.0%
+  and reaches recall@7 0.769 against 0.585, paying for it in MAP@7; at the selected cap it does not (0.185 against
+  0.725 raw, 0.077 after the inverse, 0.540 against 0.752 once each arm is calibrated). This is the territory the
+  body declines to enter, so nothing is added there now: the pre-specified per-draw rare-tercile recall of deviation
+  C42 (k) runs on the analysis day, and only a result that agrees in direction would justify one registered sentence.
