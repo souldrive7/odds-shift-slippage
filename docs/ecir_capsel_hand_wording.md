@@ -1,8 +1,10 @@
 # Hand wording for the analysis day (PREREG_v2_capsel), fixed before any capped-draw metric exists
 
-STATUS: PROPOSED on 2026-09-21 (before T_a = 2026-09-24T03:00Z). It becomes binding when the author approves it and the
-approval is committed and pushed before T_a. Until then the runbook's step 3a has nothing to compare against and the
-registered sentences of `docs/ecir_capsel_case_sentences.md` stand alone.
+STATUS: APPROVED by the author on 2026-09-21, committed and pushed before T_a = 2026-09-24T03:00Z, before any
+capped-draw metric existed. The author's rulings: (1) the hand sentences of sections 1 and 2 are used wherever the
+script's sentence does not follow plan section 10; (2) for the start control, option A of section 3; (3) section 4 as
+proposed. On the analysis day this file is applied as written; a sentence is changed only if it turns out to be false for
+the categories obtained, and then with a record in `prereg/deviations.md`.
 
 Why this file exists. `code/fill_case_sentences.py` writes the registered sentences into the paper and must not be
 modified. A desk run of its pure functions on hypothetical categories (no result file was read; the output is archived
@@ -48,7 +50,7 @@ Layout: the hand sentences are longer than the script's. The mixed case was alre
 script's sentence; the reserve cuts of `docs/handoff_2026-09-20_presentation_revision.md` are applied first, and the
 filled layout is measured before anything else is touched.
 
-## 3. The start control (`[START-CONTROL]`, `[START-CONTROL-DECISION]`): THE AUTHOR'S RULING IS NEEDED
+## 3. The start control (`[START-CONTROL]`, `[START-CONTROL-DECISION]`): option A, by the author's ruling
 
 The script chooses by the category of Delta0 alone. Two of its branches carry a causal clause, and the author withdrew
 causal wording about the start on 2026-09-19 (deviation C41 (i)), one day after these sentences were fixed.
@@ -60,13 +62,13 @@ causal wording about the start on 2026-09-19 (deviation C41 (i)), one day after 
 | R2 | "Started at its own weighted prior the same weight leads its twin" | "so the failure we report belongs to the initial score as much as to the weight" / "so the initial score, not the weight alone, drives the comparison" | causal wording that C41 (i) withdrew |
 | R5 / incomplete | "did not resolve the direction" | - | none |
 
-Option A (recommended): keep each first clause, which is the registered factual statement, and drop or replace the causal
+Option A (ADOPTED): keep each first clause, which is the registered factual statement, and drop or replace the causal
 second clause of two branches. R1/R4: "Started at its own weighted prior the weighted arm still trailed the twin in every
 draw ({range}; \Supp{S8})." (the script's own decision sentence; "as well" is added only if Delta is also R1 or R4).
 R2: "Started at its own weighted prior the same weight leads its twin ({range}; \Supp{S8}), so the weight and its initial
 score have to be reported together." (the second clause of the R3 branch). Record the replacement under C41 (d) with the
 date of this file.
-Option B: print the script's sentences as they are, because they were fixed on 2026-09-18, and rewrite the sentences of
+Option B (not adopted): print the script's sentences as they are, because they were fixed on 2026-09-18, and rewrite the sentences of
 the body that they contradict (Section 6 "inside the margin", the Conclusion's "covers most").
 Under either option the outcome-dependent sentences of the body listed in the runbook (step 3d) are decided on the
 day against the categories and recorded.
@@ -75,7 +77,7 @@ day against the categories and recorded.
 
 Plan section 10 says that the secondary protocol, Experiment B, the own-cap twins, the W0 contrasts and eps = 0.0015 on
 Instacart "are computed with the same rules and are descriptive". The analysis stores their per-draw differences; the
-script assigns a category to the secondary protocol and to the W0 contrasts only. Proposed: apply the registered
+script assigns a category to the secondary protocol and to the W0 contrasts only. Approved: apply the registered
 `categorize` function, unchanged, to the stored per-draw values of Experiment B and of the own-cap twins, print the
 category in Supp. S8 (Table S-D paragraph) with the label "descriptive", and print no sentence about them in the body.
 The outputs that plan sections 8 and 10 require and that have no place yet (the count of draws below -eps, the standard

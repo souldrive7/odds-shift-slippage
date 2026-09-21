@@ -86,14 +86,24 @@ Workstation A has its own paths. `R` = its clone of the private repository (`C:\
 ```
 cd $R
 git fetch dev
-git checkout --detach <the commit workstation B reports>      # never commit or push from this machine
-git status --porcelain --untracked-files=no                   # must print nothing
+git worktree add --detach C:/dev/capsel-analysis <the commit workstation B reports>   # a NEW worktree: the clone and the
+cd C:/dev/capsel-analysis                                                         # training worktrees are left as they are
+git status --porcelain --untracked-files=no                   # must print nothing; never commit or push from this machine
 "$PYA" code/capsel_draws.py --setting instacart \
   --draw-arrays $I/outputs_capsel_draws \
   --prior-meta $I/outputs_matched_pair/unweighted/run_meta.json \
   --ref-weighted $I/outputs_matched_pair/weighted_mds5 --ref-twin $I/outputs_matched_pair/unweighted_mds5 \
   --machine-code A --out artifacts/results/canonical/instacart_capsel_draws.json
 ```
+
+The author prefers not to touch workstation A before the analysis day (it holds the only copy of the Instacart draws), so
+nothing is done there before T_a; the block above is the first thing run at T_a, before workstation B's two Santander
+analyses, because the Instacart run time over 4,000 labels is the least known. No `--reference-only` rehearsal is made:
+on 2026-09-19 the start-control wrapper already ran this script's `load` and `compare` on the full-data Instacart arms under
+both protocols with the user bootstrap. Fallback if the fetch fails: the checker worktree of workstation A
+(`C:\dev\capsel-check`, commit 508003e) holds a `code/capsel_draws.py` that differs from the released one in one line of
+its usage text only (`git diff 508003e <commit> -- code/capsel_draws.py`); run the same command there and record the
+commit difference in `prereg/deviations.md`.
 
 Hand back through the Drive transfer folder, as LF text without a BOM: `instacart_capsel_draws.json`,
 `publications/shared/figures/tab_capsel_instacart_body.tex` (without it the figure script builds Table S-D without
