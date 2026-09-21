@@ -40,6 +40,7 @@ the body after the analysis freeze, if the registered outcome requires it.
 | thirty independent blind reviews, V1 to V5 | whole paper, one version per reader, common rubric with a coherence axis | 6 per version (2 + 2 + 2 runs of another vendor's model) | 5.45 / 5.65 / 5.38 / 5.58 / 5.55 | no version better within reader noise (sd 0.5-0.7); the same defects in all five; experiments axis 5.32 -> 5.88 |
 | six blind reviews of V6 | same rubric as the version comparison | 2 + 2 + 2 | 5.82 (sd 0.34) | clarity 4.97 against 4.40 for V5; five of six weak accept; the three shared defects not reported again; every reader names the start paragraph of Section 6 |
 | re-review of V6.1 | six independent blind reviews (common rubric) and four blind paired comparisons with V5 | 2 + 2 + 2, and 1 + 1 + 2 | 5.75 (sd 0.50); 4 of 4 prefer V6.1 | no verified error in V6.1; paired readers list five errors of V5 that V6.1 removed |
+| final check before the abstract freeze | V6.2: six more independent blind reviews (test-retest with V6 and V6.1), three abstract-versus-body audits, two blind abstract reads | 6 + 3 + 2 | 5.63; pooled 18 reads 5.73, clarity 4.87 | between-round sd 0.10 overall, 0.27 clarity; abstract: every sentence supported and outcome-robust, no edit applied |
 
 An external review that scored V1 and the restructured draft 8.39 and 8.63 was not reproduced by any calibrated reader.
 

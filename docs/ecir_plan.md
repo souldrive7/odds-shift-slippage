@@ -745,3 +745,18 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   (one moderate, three slight). Readers' remaining regressions of V6.1 against V5 are matters of taste that cost
   nothing to leave ("Rows 2 and 3", "the prediction") and the density of Section 3; the open structural items are
   unchanged (start paragraph of Section 6, names of the shifted-twin quantities, pointers to S8, single runs).
+- 2026-09-21 FINAL CHECK BEFORE THE ABSTRACT FREEZE (V6.2, no source change). (1) Reader variance: the main text of V6,
+  V6.1 and V6.2 differs by one word, so three rounds of six blind readers are a test-retest of one manuscript: overall
+  5.82 / 5.75 / 5.63, clarity 4.97 / 4.57 / 5.08; the standard deviation between round means is 0.10 (overall) and 0.27
+  (clarity), so the 4.97 of the first round was not an outlier and the 4.57 of the second was the low draw. Pooled 18
+  reads against the 30 reads of V1 to V5: clarity +0.53 (3.2 standard errors), soundness +0.36 (3.4), coherence +0.34
+  (2.8), overall +0.21 (1.4, not resolved); the gain sits with the opus and sonnet readers (clarity +0.8 each), the other
+  vendor's model does not move. 11 of 18 weak accept, 3 borderline, 4 weak reject. (2) Title, abstract, keywords: three
+  sentence-by-sentence audits against the body (two models and the other vendor's): every sentence supported, none
+  dependent on the outcome of the replication, the start never causal, 269 words. Their proposals, not applied: the
+  plain-text minus sign in "n-/n+" (EasyChair displayed the same character correctly on 09-20), "tail-utility test" for
+  "rare-label test" (one auditor for, one against, blind bidders read "rare-label" more easily), and the scope of "each
+  weighted configuration" (the replication covers the three settings at the selected caps; defensible as written).
+  Blind bidders still give the abstract a clarity of 3.8 to 3.9 for its density; every rewrite of the theorem sentence
+  lost a blind pair on 09-20, so it stays. (3) Mechanical: abstract.txt equals a fresh derivation from main.tex, title
+  tests pass, PDFs carry no author metadata or identifying string, all fonts embedded, checksums verify.
