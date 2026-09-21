@@ -276,7 +276,7 @@ Three files cover less than their names suggest. A reader who assumes otherwise 
   `santander_seeds`, `santander_mlp_ladder`, `santander_mlp_whatif`, and the same ten for Instacart,
   plus `instacart_mlp_all_ladder_w1` and `..._wr`; from the ECIR revision, every `*_metrics.json`,
   `instacart_ptopfreq` (it also pins the processed feature bundle), `santander_margin`, the seven
-  `santander_xgb_*` files, `instacart_capsweep_twins`, the three `*_capsweep_twins_bootstrap` files, the three `*_slippage_bootstrap` files, the two `*_capsweep_twins_bootstrap_customer` files and the two `*_mlp_seeds` files (one key
+  `santander_xgb_*` files, `instacart_capsweep_twins`, the three `*_capsweep_twins_bootstrap` files, the three `*_slippage_bootstrap` files, the two `*_capsweep_twins_bootstrap_customer` files, the two `*_ir_normalization` files and the two `*_mlp_seeds` files (one key
   per seed and arm, `<dataset>/seed<k>/<config>/predictions.npz`; the per-seed `run_meta` blocks are inside the file).
   From the tuned Instacart pair: `instacart_tuned_curve.json` (the eight checkpoint arrays and the released pair)
   and the five `instacart_t200_*` files. `mulan_dose_response_corel16k.json` carries `fetch_provenance` (the MULAN file URLs and hashes) and a `_meta_run`

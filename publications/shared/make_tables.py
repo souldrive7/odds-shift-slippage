@@ -2896,6 +2896,48 @@ try:
     _put_new("nCustomerTwinSameVerdict", _cu_same)
     write(FIG / "tab_twins_customer_body.tex", "\n".join(_cu_rows) + "\n")
 
+    # classical score normalizations of metasearch on the released pairs ({dataset}_ir_normalization.json; descriptive)
+    _ir_rows = []
+    for _dsk, _dn, _tagp in (("santander", "Santander", "S"), ("instacart", "Instacart", "IS")):
+        _ir = load(f"{_dsk}_ir_normalization.json")["models"]
+        _lad = load(f"{_dsk}_ladder.json")
+        for _mk, _arm, _tag in (("S_lgbm_spw", "weighted", "W"), ("N_lgbm_unweighted", "twin", "N")):
+            _m = _ir[_mk]
+            assert abs(_m["raw"]["map7_te"] - _lad[_mk]["raw"]["map7_te"]) < 1e-9, (_dsk, _mk)
+            _iso = _lad[_mk]["per_label_iso_prior"]["map7_te"]
+            _best = max(_m[k]["map7_te"] for k in ("standard", "sum", "zmuv"))
+            if _tag == "W":
+                _put_new(f"{_tagp}irNormBest{_tag}", f3(_best))
+            _ir_rows.append(f"{_dn} & {_arm} & {f3(_m['raw']['map7_te'])} & {f3(_m['standard']['map7_te'])} & {f3(_m['sum']['map7_te'])} & "
+                            f"{f3(_m['zmuv']['map7_te'])} & {f3(_iso)} \\\\")
+        _capk = "S_weighted_mds2" if _dsk == "santander" else "S_weighted_mds5"
+        _m = _ir[_capk]
+        _ir_rows.append(f"{_dn} & weighted, $c={_m['config'].split('mds')[1]}$ & {f3(_m['raw']['map7_te'])} & {f3(_m['standard']['map7_te'])} & "
+                        f"{f3(_m['sum']['map7_te'])} & {f3(_m['zmuv']['map7_te'])} & {f3(_lad[_capk]['per_label_iso_prior']['map7_te'])} \\\\")
+    write(FIG / "tab_ir_normalization_body.tex", "\n".join(_ir_rows) + "\n")
+    # labels without a scale (all calibration scores equal): only the uncapped weighted Instacart arm has any
+    _irI = load("instacart_ir_normalization.json")["models"]
+    _nconst = {m["standard"]["labels_with_constant_calibration_scores"] for k, m in _irI.items() if k != "S_lgbm_spw"}
+    _nconst |= {m["standard"]["labels_with_constant_calibration_scores"] for m in load("santander_ir_normalization.json")["models"].values()}
+    assert _nconst == {0}, _nconst
+    _put_new("nISirNormConstLabels", _irI["S_lgbm_spw"]["standard"]["labels_with_constant_calibration_scores"])
+    _put_new("ISirNormBestWConstZero", f3(max(_irI["S_lgbm_spw"][k]["map7_te_constant_labels_set_to_zero"] for k in ("standard", "sum", "zmuv"))))
+    assert max(_irI["S_lgbm_spw"][k]["map7_te_constant_labels_set_to_zero"] for k in ("standard", "sum", "zmuv")) < load("instacart_ladder.json")["S_lgbm_spw"]["per_label_iso_prior"]["map7_te"]
+    # the supplement says: on the twins and on every capped weighted arm all three normalizations lower the raw score,
+    # except the standard normalization of the Instacart twin; and the best one stays below the per-label isotonic map
+    for _dsk in ("santander", "instacart"):
+        _ir = load(f"{_dsk}_ir_normalization.json")["models"]
+        _lad = load(f"{_dsk}_ladder.json")
+        for _mk, _m in _ir.items():
+            _raw = _m["raw"]["map7_te"]
+            if _mk == "N_lgbm_unweighted" or "_mds" in _mk:
+                for _k in ("standard", "sum", "zmuv"):
+                    if (_dsk, _mk, _k) == ("instacart", "N_lgbm_unweighted", "standard"):
+                        assert _m[_k]["map7_te"] > _raw
+                    else:
+                        assert _m[_k]["map7_te"] < _raw, (_dsk, _mk, _k)
+        assert max(_ir["S_lgbm_spw"][k]["map7_te"] for k in ("standard", "sum", "zmuv")) < _lad["S_lgbm_spw"]["per_label_iso_prior"]["map7_te"]
+
     # capped settings where subtracting ln w_j lowered MAP@7 below the weighted arm's raw score
     _t4r = load("twin_realized_shift.json")["points"]
     _put_new("nInvHurt", sum(int(p["twin_referenced_inversion_share"] < 0) for p in _t4r))

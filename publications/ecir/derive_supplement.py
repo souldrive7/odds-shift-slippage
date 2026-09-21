@@ -35,6 +35,7 @@ s = s.replace("% arXiv preprint (non-anonymous). Primary category: cs.IR (cross-
               "% ECIR 2027 supplementary material (anonymous), derived from ../arxiv/supplement.tex by derive_supplement.py")
 
 PROOFS = r"""
+\clearpage
 \section{Proofs}
 \label{app:proofs}
 \paragraph{Proposition~1 (odds shift).} The weighted loss is the unweighted loss under the tilted distribution whose posterior odds are $w_j$ times the original; the flip condition is the difference of the shifted logits.
