@@ -129,6 +129,31 @@ cp artifacts/results/canonical/santander_lgbm_capsel_draws.json ../run1_santande
 its file: a wrong `--draw-arrays` path prints "arms missing" five times, writes a file whose category is
 "incomplete" and still exits with code 0. Both invocations stay in the log.
 
+### 2c. Per-draw slippage (descriptive, not registered; the script is fixed before T_a)
+
+After the registered analysis of a setting (and, on workstation B, after its second computation agreed), run the
+descriptive script. It was written, self-tested on the released full-data pair (it reproduces the published
+slippage of -0.153206 at c = 2) and committed before T_a with no draw read; it refuses to run before T_a; it uses
+the draws the registered result kept; it writes a new file and touches no registered file, and it is not logged in
+`capsel_invocations.log`, which belongs to the registered script.
+
+```
+"$PY" code/capsel_draw_slippage.py --setting santander_lgbm --draw-arrays $E/outputs_capsel_draws   --registered-result artifacts/results/canonical/santander_lgbm_capsel_draws.json
+"$PY" code/capsel_draw_slippage.py --setting santander_xgb --draw-arrays $E/outputs_capsel_draws_xgb   --registered-result artifacts/results/canonical/santander_xgb_capsel_draws.json
+"$PY" code/capsel_draw_slippage.py --setting instacart --draw-arrays $I/outputs_capsel_draws   --registered-result artifacts/results/canonical/instacart_capsel_draws.json          # workstation A
+```
+
+Before the first of these on each machine, run the self-test of that setting (`--self-test --ref-weighted <full-data weighted arm at the selected cap> --ref-twin <its twin>`, the two `--ref-...` directories of section 2): it reads no draw and must print "self-test passed". Before T_a it was run for Santander LightGBM only, because the other two full-data twins lie in directories that were not to be opened.
+
+Output: `artifacts/results/canonical/<setting>_draw_slippage.json` (per draw: promised shift, slippage, raw gap, and
+the slippage of W0 where that arm was trained; over the draws: minimum, median, maximum; no interval, no category).
+Use: Supp. S8 gets one sentence and, if it fits, the three ranges in the table of slippage intervals; the body may
+replace "single runs" by the range over draws where Section 3 quotes the capped Santander slippage, only if the
+page allows it. Whatever the values are, they are reported: the decision to report them was made before T_a.
+It answers the most frequent objection of the rehearsal reviews (single runs carry no training variation) only for
+the selected caps and only across 90% draws of one training set; say exactly that. On workstation B run it twice
+and compare the two files with `generated_at` removed, as in 2b. Record it under deviation C42 (j).
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
