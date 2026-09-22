@@ -195,7 +195,19 @@ bash <prepared_for_09-24>/apply_layers.sh C:/dev/ecir27-layers "<b skips>" "<b3 
 ```
 
 The driver applies the scope layer last, with its skips `SC2 SC3 CAPIC`; pass a sixth argument to change them, or
-set `SCOPE=off` to leave the layer out. The author's decision of 2026-09-22 is to apply the scope layer with exactly
+set `SCOPE=off` to leave the layer out.
+
+Two further decisions of 2026-09-22, to be applied on the day after the fills and measured on the filled layout:
+
+* `patch_bodyback.py` returns three sentences of registered material to the body, about six lines in total: the five
+  categories the registered rule chooses between (one line), what the registered tail-utility test compared and why
+  its outcome is indeterminate (about five lines), and one clause in the Conclusion saying that scores fitted per
+  label are compared across labels in a row, which is the failure a binary metric would not show (free there; on
+  page 2 the same clause costs about twelve lines). Four readers given the body alone named the first two as the
+  only registered material they could not reach without the supplement.
+* Section 6 is split into the registered decision and the diagnostics, and the mechanism figure moves next to
+  Theorem 1. Both are reorderings of existing text and cost no page, but both must be measured after the fills,
+  because the registered sentences land in that section. The author's decision of 2026-09-22 is to apply the scope layer with exactly
 those skips: the synthetic-study sentences and Theorem 1(c) as a pre-training check stay out (about four lines each),
 and the Instacart panel is not restored to Figure 1 (about six lines, and a caption pointer to it costs 5.2).
 
