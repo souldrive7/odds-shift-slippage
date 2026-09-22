@@ -183,7 +183,8 @@ Prepared and tested on layout mocks with hypothetical outcomes and dummy numbers
 result, number, registered sentence or Recipe step. What each piece was measured to do, and what was measured and
 left out, is in `docs/audits/2026-09-21_assessment_and_prepared_revision.md` (sections 4 to 10). The scripts are kept
 with the project records, outside the repository (folder `prepared_for_09-24`; SHA-256 prefixes: patch_body_b
-c5f09f29, b2 a81ba683, b3 c9002248, b4 d9aef600, b5 d0684ca9, b6 b3b2d43f, patch_narrative e0bdfc68,
+c5f09f29, b2 a81ba683, b3 c9002248, b4 d9aef600, b5 d0684ca9, b6 b3b2d43f, patch_narrative 02ef566d (the roadmap correction C4' of 2026-09-22; e0bdfc68 was the version whose pointer read
+"Sections 3 to 5"),
 patch_significance 26e658e2 (the overclaim fix saved at 01:15 on 2026-09-22, twenty minutes after the prefix
 5ccfdcd4 was written here; the replaced version no longer exists), patch_scope 210b65fd, make_fig_scope e80e8110, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
 
@@ -248,6 +249,23 @@ extra rule; run the mirror's leak scan after adding it, as for every refresh.
 
 Record on the day: one new deviation row for the body layers and the library function (what changed, that nothing
 registered changed, where the measurements are); writing it needs the author's OK like every write to `prereg/`.
+
+### 2e-bis. The roadmap correction of 2026-09-22 (approval C4')
+
+Group N2 of `patch_narrative.py` pointed the Introduction's second question - whether a trained weighted ranker
+realizes the shift under its start rule and step budget - at Sections 3 to 5. Section 5 answers what a post-hoc map
+can recover (Proposition 2, and the per-label calibration that changes the order across labels), which is what
+makes the third question's protocol necessary; it does not answer the realization question. The pointer now reads
+"Sections 3 and 4" for the second question and "Sections 5 and 6" for the third. A wrong pointer corrected, no new
+claim, printed length unchanged; manifest revision 6, stamped before T_a. Measured after the change: `check_rows.sh`
+passes twice, the body ends on page 12 in all five rows, and the three gates return identical output in both rounds.
+
+An external review of 2026-09-22 proposed eleven further body changes; the author adopted this one for the pre-freeze
+window and scheduled the structural items (the start paragraph of Section 6 first) for 2026-09-25 to 10-02, because
+the prepared chain holds about 160 exact-text anchors across every region those items touch and the body is exactly
+full. Rejected on the record: replacing Figure 1 with a concept figure (two measured tests this week lost readers),
+a new venue-fit paragraph in Section 1, promoting the external-validity material (the scope layer already did it),
+moving the evidence-tier labels out of the body, and downgrading the name "matched-twin audit".
 
 ### 2f. What the dry run of 2026-09-22 established (before T_a; no draw was read)
 
