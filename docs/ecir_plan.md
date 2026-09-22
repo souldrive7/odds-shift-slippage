@@ -732,6 +732,31 @@ finished); the receiver skips 0-byte sources and the local copies are kept.
   existing files (the range of the uncapped slippage over the six registered draws; a customer bootstrap of the capped
   Santander twin comparisons, 24 of 24 verdicts unchanged). Body on page 12 in the filled layout proof, supplement 23
   pages. Title, abstract (269 words, the text for the freeze) and keywords unchanged. V5 stays tagged as the fallback.
+- 2026-09-22 BODY REVISION, PHASES (author's approvals of 2026-09-22). An external review of the v2 layout proof
+  proposed twelve body changes (C1 to C12). Phase 0, before T_a: C4' only, the roadmap pointer correction in group
+  N2 of `patch_narrative.py` (runbook section 2e-bis, manifest revision 6). Phase 1: the analysis day, no structural
+  change. Phase 2, 2026-09-25 to 10-02, with the real numbers and the real page budget, in this order:
+  (1) C3', the start paragraph of Section 6 - the item every reader has named since V6 - as a small table or a tight
+  subsection, keeping the Section 3 start paragraph's ending intact (a registered fill contradicts it otherwise);
+  (2) C2', compressing the Contributions without undoing the significance layer; (3) C5, Related Work forward with
+  three sub-headings and no new citations, its cost on pages 1-3 paid for on pages 11-12; (4) C10-lite, a notation
+  table in the supplement with one pointer from the body; (5) C12, the anonymous URL as a first-page footnote, only
+  if the measured cost is not positive; (6) the plain-language parts of C11 (`dead label`, `realized share`, `N0`).
+  One measurement decides the medium of (1): a compressed configuration map with the start among its axes, measured
+  against the real page budget - at 12 lines or less it becomes C3's medium, otherwise C3' is the small table and the
+  map is dropped.
+  Rejected on the record, with reasons: C1, replacing Figure 1 with a concept figure (two measured tests this week
+  lost readers; the float already carries the scope strip and Figure 2 carries the mechanism); C6, a new venue-fit
+  paragraph in Section 1 (the first paragraph already frames the problem as cross-collection score comparability
+  with the same citations, and a line there costs about six at the end); C7, promoting the external-validity
+  material (the scope layer did it); C8, moving the evidence-tier labels into captions and footnotes (the tier
+  travels with the number) and consolidating four Limitations headings into three (no measured gain); the part of
+  C11 that would downgrade "matched-twin audit" (the deliverable's name, preferred by 9 of 9 paired readers);
+  and the hedge purge (the registered word "indeterminate" is in the frozen abstract).
+  Closed, not deferred: subordinating Section 5 under the abstract's protocol sentence by demoting the section. The
+  review's premise was that Section 5 has no anchor in the abstract; it does, through the sentence "calibrating only
+  the weighted ranker can reverse a verdict", which Proposition 2 and the per-label calibration result ground. With
+  the premise gone the demotion carries risk and no motive (author's ruling, 2026-09-22).
 - 2026-09-21 V6.1 = CURRENT: source d9acf23, submission checksums 2f0f144. Six blind reviews of V6 with the rubric of the
   version comparison: overall 5.82 (sd 0.34; V1 to V5 pooled 5.52, V5 5.55), clarity 4.97 (V5 4.40), five of six weak
   accept, and none of the three defects every earlier version shared was reported again. Their new findings are in
