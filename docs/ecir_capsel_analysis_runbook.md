@@ -309,6 +309,59 @@ IR-normalization numbers into the body, b6's E3 the seed-stability clause, b6's 
 Prepared-folder manifests, stamped before T_a: revision 1 `timestamps_2026-09-22`, revision 2 (the BB1 fix)
 `timestamps_2026-09-22b`, revision 3 (these cuts) `timestamps_2026-09-22c`.
 
+### 2h. The corrections of the adversarial audit, and the row-by-row page fit (approvals U-A, U-B of 2026-09-22)
+
+An adversarial regression audit of the prepared chain against the primary sources (the plan, the supplement, the
+macro definitions, the frozen hand wording, `check_claims.py`) found nine faults that the layers or the late cuts
+had introduced, each verified before it was fixed. `patch_fixes.py` in the prepared folder applies the corrections
+last in the chain; `patch_bodyback.py` carries BB2 in the supplement's own wording. Nothing registered, no number
+and no Recipe step changes.
+
+* Group R2 of `patch_body_b3.py` put a body sentence calling Experiment B "a registered secondary". The frozen
+  hand wording of 2026-09-21 (section 4) makes Experiment B DESCRIPTIVE and says to print no sentence about it in
+  the body; PREREG_v2 section 5 registers the selected cap only. F1 removes the clause.
+* "The replication" had come to absorb the six uncapped Santander draws, the Instacart draws and the MLP seeds,
+  which are descriptive. F3 separates them again.
+* BB2 said the tail-utility leads "stayed inside the plan's margin". PREREG_v1's G3a is decided on P@7 and PSP@7
+  with its own margin, and the supplement says only "not shown beyond the registered margin", which is what BB2
+  now says; claiming equivalence there overstated the registration.
+* The `Unsigned` macro wrapped four interval-valued macros, so the PDF printed "0.0121 [+0.0112, +0.0130]": the
+  point value without its sign beside an interval that kept its signs. F7 unwraps those four; the direction stays
+  in the prose.
+* The Conclusion had lost "on Instacart the twin still leads", which generalizes a Santander reading (F8); the
+  scope layer had dropped the result "the documented weight halves MAP@K in 8 of 55 learner cells" (F9); a
+  supplement pointer to Santander features resolved to nothing (F4); an antecedent was lost with the metasearch
+  preamble (F5); and a percentage and an absolute MAP@7 value were joined as complements on Instacart (F6).
+* The two sentences the late cuts removed carried 17 citation keys, and 13 reference entries left with them. The
+  call is "LNCS, 12 pages plus references", so those entries cost no body page: F5, FBL and FC put every key back
+  (47 entries), FBL as a clause on the sentence already there.
+
+Chain and the row's own skips (measured twice on the mocks; the body ends on page 12 in every row, and the three
+gates pass twice with identical output):
+
+```
+bash <prepared>/apply_layers.sh <tree> "<b>" "<b3>" "<b6>" "<sig>" "SC2 SC3 CAPIC SC4"
+python <prepared>/patch_bodyback.py <tree> BB3          # S4: BB3 BB1
+python <prepared>/patch_latecut.py <tree>
+python <prepared>/patch_fixes.py <tree> FB              # FB is the long citation clause; FBL is what was measured
+bash <prepared>/check_rows.sh                           # after ANY change to any patch
+```
+
+| outcome row | extra skips beyond the above | page |
+|---|---|---|
+| the start control still trails (S5) | none | 12 |
+| all within the margin (S2) | none | 12 |
+| the twin leads everywhere (S1) | significance `G6` | 12 |
+| mixed (S3) | significance `G6` | 12 |
+| the weight leads on Instacart (S4) | significance `G6`; body-back `BB3 BB1` | 12 |
+
+Reserves measured: `G6` (the audit's name in Section 6's heading and in the Recipe) 2 lines, `BB3` 2, `F9` 1, and
+the lean citation form `FBL` about 1.7 against `FB`. `TIERTRIM` buys nothing, and b3's `CUT2`/`CUT3b` cannot be
+applied at all: they rewrite the sentence b6's `E4` needs, which then aborts. Two sentences stay outcome-dependent
+and are decided on the day under section 3d: F8's Instacart clause (true of the full-data runs in every outcome,
+but it sits beside the registered verdict) and the reading of the weighted-prior start against the registered
+draws.
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
