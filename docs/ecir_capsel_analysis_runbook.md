@@ -362,6 +362,32 @@ and are decided on the day under section 3d: F8's Instacart clause (true of the 
 but it sits beside the registered verdict) and the reading of the weighted-prior start against the registered
 draws.
 
+### 2i. The two outcome-dependent sentences of step 3d, drafted per category (PROPOSED, 2026-09-22)
+
+`patch_startrec.py <tree> <R1|R2|R3|R4|R5|incomplete>` in the prepared folder (manifest revision 5, stamped before
+T_a) writes them, after the fills and after `patch_fixes.py`. **The author's ruling on the wording is still open**;
+nothing is applied without it, and what is applied is recorded under deviation C41 (d).
+
+Why they are needed. The body prints the start control's full-data reading twice, in Section 6 ("the twin leads by
+..., inside the margin; W0 gains ... on W") and in the Conclusion ("the weighted-prior start covers most of that
+lead"), and both are single runs, while the registered control is decided on repeated draws. A reader of the S5
+layout proof took the two readings as a contradiction the paper never confronts, and the frozen hand wording of
+2026-09-21 (section 3) names exactly these two sentences as the ones to decide on the day.
+
+* Section 6: the bare pointer to the per-draw figure becomes the draws' reading in the category's own words.
+  R1 and R4 "and the twin led it in every draw of the control"; R3 "and the two stayed inside the registered
+  margin in every draw of the control"; R2 "and W0 led its twin in every draw of the control"; R5 "and the
+  direction depended on the draw in the control"; incomplete "and the control's draws did not resolve the
+  direction". The clause says "the control", because the start control is registered for the Santander LightGBM
+  pair alone.
+* The Conclusion: "though **on the full data** the Instacart twin still leads (single runs)", so a single-run
+  reading cannot be taken for the registered verdict.
+
+No causal wording about the start (C41 (i)), no new number, no registered sentence changed. Page fit measured, and
+twice for the R1 row: the body ends on page 12 in every row - S5 with no extra skip, S1, S2 and S3 with the
+significance group `G6`, S4 with `G6` and body-back `BB3 BB1`; the reference list holds 47 entries and the three
+gates return identical output in both rounds.
+
 ## 3. Paper
 
 1. `python publications/shared/make_fig_capsel.py` — writes `figures/fig3_capsel_ecir.pdf`; the float in
