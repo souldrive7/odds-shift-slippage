@@ -184,7 +184,8 @@ result, number, registered sentence or Recipe step. What each piece was measured
 left out, is in `docs/audits/2026-09-21_assessment_and_prepared_revision.md` (sections 4 to 10). The scripts are kept
 with the project records, outside the repository (folder `prepared_for_09-24`; SHA-256 prefixes: patch_body_b
 c5f09f29, b2 a81ba683, b3 c9002248, b4 d9aef600, b5 d0684ca9, b6 b3b2d43f, patch_narrative e0bdfc68,
-patch_significance 5ccfdcd4, patch_scope 210b65fd, make_fig_scope e80e8110, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
+patch_significance 26e658e2 (the overclaim fix saved at 01:15 on 2026-09-22, twenty minutes after the prefix
+5ccfdcd4 was written here; the replaced version no longer exists), patch_scope 210b65fd, make_fig_scope e80e8110, apply_fig2_per_label 80402a78, apply_layers.sh, audit_function.patch 6f0d7cec).
 
 Order, in a fresh worktree of the commit of the day (the first script restores `main.tex`, so the layers come
 before the fills, never after; the driver refuses a tree whose three target files are modified):
@@ -229,8 +230,10 @@ E5, E6, E7, E9 of b6 and G5 of the significance layer is made on the filled layo
 | the weight leads on Instacart | B3cut | the same + R5 | E5 E6 E7 E9 E3 E8 E1 | short clause of the hand wording |
 
 With the scope layer these rows need E1 dropped as well (it buys one line); the mocks then end between 0.1 and 2.6
-lines over page 12, most over on "mixed", and the rest has to be found on the filled layout. The largest untested
-reserve is the b4 group PTR, about eight lines, which has never been read-tested.
+lines over page 12, most over on "mixed", and the rest has to be found on the filled layout. The S5 row reaches
+0.1 only when E3 and E8 are skipped as well, that is with S1's b6 list; with the list printed above it lands 1.2
+lines over (dry run of 2026-09-22). The b4 group PTR is not a reserve of lines: it ADDS about eight lines because
+it reflows two pages, which is why it is deliberately not applied, so nothing is gained by applying it.
 
 Layout: pages 2 to 4 sit on a cliff (one extra line there moves a float and costs about eleven lines at the end of
 the body); only cuts on the last two pages buy a line at the end. After the layers: gates (`check_claims`,
@@ -245,6 +248,66 @@ extra rule; run the mirror's leak scan after adding it, as for every refresh.
 
 Record on the day: one new deviation row for the body layers and the library function (what changed, that nothing
 registered changed, where the measurements are); writing it needs the author's OK like every write to `prereg/`.
+
+### 2f. What the dry run of 2026-09-22 established (before T_a; no draw was read)
+
+The whole chain was run once in an isolated worktree of f31e005 on mock outcomes with dummy numbers, and the three
+gates were run twice on the result. Records, tools and reference builds: project records folder
+`dryrun_2026-09-22` (README, LADDER.txt, four builds, `ladder.sh`, `spill.py`, the two rounds of each gate).
+
+* `apply_layers.sh` applies the whole stack and refuses a tree whose three target files are modified, as designed.
+  The recovery is `git checkout --` of `publications/ecir/main.tex`, `publications/shared/make_fig1.py`,
+  `make_fig_mechanism.py`, `make_tables.py`, `publications/shared/figures/numbers.tex`, plus
+  `rm publications/shared/make_fig_scope.py`.
+* `check_claims`, `verify_numbers` and `check_release_safety` gave byte-identical output in both rounds on the
+  layered tree (8 claims hold; no hand-typed numbers, all macros defined; 0 matches across 382 files). The build
+  with `ALLOW_URL_PLACEHOLDER=1` fails while any outcome placeholder is in and names each one, as C42 (b) records.
+* `patch_bodyback.py` aborted in every row that keeps E8, because that group rewrites the phrase its BB1 anchor
+  matched. The anchor was corrected the same day (it now starts after the margin phrase and is unique with and
+  without E8; the sentence in the paper is unchanged), the canonical copy was replaced, and manifest revision 2
+  was stamped (records folder `timestamps_2026-09-22b`). BB2 and BB3 were never affected.
+* Two options recorded elsewhere are gone: `cutA` of the outcome mocks no longer matches anything once b6's CUTE
+  group and the narrative layer have rewritten that sentence, and `G5` of the significance layer is inert under the
+  scope layer (its target paragraph is rewritten; the group is optional, so skipping it changes nothing).
+* Line budget on mock fills, counted as body lines landing on page 13 (the packages' "lines over page 12" is
+  quantised, because the Conclusion block moves whole): S5 with the layers 4 lines, with `patch_bodyback` as well
+  **8 lines**; the mixed row 6 and **12 lines**. `patch_bodyback` therefore costs about four lines, not six (BB1
+  about two, BB2 none, BB3 about two). Once it is in, skipping E3, E8, `cutB` or `shortcon` buys nothing at the end
+  of the body, and the scope layer is worth about four lines in the other direction (its `FIG1S` pays for the
+  strip). What pays for the remaining lines has to be prepared before T_a, in Sections 5 to 6 or the Conclusion;
+  none of the prepared groups reaches that far.
+
+### 2g. The late cuts, decided on 2026-09-22 (author's decision (A)), applied after `patch_bodyback.py`
+
+`patch_latecut.py` in the prepared folder, then the scope skips become `"SC2 SC3 CAPIC SC4"`. Measured twice on the
+layout mocks: with the layers, the full `patch_bodyback.py` (BB1 BB2 BB3), these cuts and SC4 switched off, the body
+ends on page 12 in **all five** outcome rows, and the three gates pass twice with identical output. Nothing
+registered, no number and no Recipe step changes; the material that leaves the body is already in the supplement.
+
+```
+bash <prepared_for_09-24>/apply_layers.sh <tree> "<b skips>" "<b3 skips>" "<b6 skips>" "<sig skips>" "SC2 SC3 CAPIC SC4"
+python <prepared_for_09-24>/patch_bodyback.py <tree>
+python <prepared_for_09-24>/patch_latecut.py <tree>
+```
+
+| group | what leaves or changes | measured on the mocks |
+|---|---|---|
+| W1-W4 | wording only, in Related Work, Limitations and the Conclusion | nothing at the end of the body |
+| C1 | the post-hoc calibration sentence, with its nine citations | 2 lines |
+| C2 | the metasearch preamble; the three normalization numbers stay in the body | 1 line |
+| C3 | the seed-stability clause of "Scope of the decision" | 1 line, and only where b6's E3 is applied |
+| C4 | the cost-sensitive and decoupled-training sentence, with its eight citations | 2 lines |
+| SC4 off | one clause of the scope layer, on what the twin costs | the 4 lines that decide it |
+
+The alternative that also fits is to keep SC4 and drop BB3; the author chose to keep all three returned sentences.
+Two warnings from the dry run: wording compression and the height of the scope strip buy nothing at the end,
+because the Conclusion block moves whole; and three anchors exist in some outcome rows only (b's B3 carries the
+IR-normalization numbers into the body, b6's E3 the seed-stability clause, b6's E8 the margin parenthesis), so
+**run `check_rows.sh` after any change to any patch** — it applies the layers, `patch_bodyback.py` and
+`patch_latecut.py` in each of the five rows and reports whether every anchor still matches.
+
+Prepared-folder manifests, stamped before T_a: revision 1 `timestamps_2026-09-22`, revision 2 (the BB1 fix)
+`timestamps_2026-09-22b`, revision 3 (these cuts) `timestamps_2026-09-22c`.
 
 ## 3. Paper
 
