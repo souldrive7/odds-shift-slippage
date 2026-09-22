@@ -362,11 +362,12 @@ and are decided on the day under section 3d: F8's Instacart clause (true of the 
 but it sits beside the registered verdict) and the reading of the weighted-prior start against the registered
 draws.
 
-### 2i. The two outcome-dependent sentences of step 3d, drafted per category (PROPOSED, 2026-09-22)
+### 2i. The two outcome-dependent sentences of step 3d, per category (author's ruling of 2026-09-22: APPROVED as written)
 
 `patch_startrec.py <tree> <R1|R2|R3|R4|R5|incomplete>` in the prepared folder (manifest revision 5, stamped before
-T_a) writes them, after the fills and after `patch_fixes.py`. **The author's ruling on the wording is still open**;
-nothing is applied without it, and what is applied is recorded under deviation C41 (d).
+T_a) writes them, after the fills and after `patch_fixes.py`. The author approved this wording on 2026-09-22, so on
+the day the category is passed to the script and nothing is re-worded; what is applied is recorded under deviation
+C41 (d). A sentence is changed only if it turns out to be false for the categories obtained, as section 3a requires.
 
 Why they are needed. The body prints the start control's full-data reading twice, in Section 6 ("the twin leads by
 ..., inside the margin; W0 gains ... on W") and in the Conclusion ("the weighted-prior start covers most of that
