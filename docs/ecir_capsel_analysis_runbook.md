@@ -140,6 +140,36 @@ cp artifacts/results/canonical/santander_lgbm_capsel_draws.json ../run1_santande
 its file: a wrong `--draw-arrays` path prints "arms missing" five times, writes a file whose category is
 "incomplete" and still exits with code 0. Both invocations stay in the log.
 
+### 2b-bis. The start control: is a W0 reading a result or a fault? (no extra computation, the result file only)
+
+The body states the control's full-data reading: the twin leads the default-start arm by
+$\nStartTwinGapTwoLgbmPoint$, leads the weighted-prior arm by $\nStartWzeroDeltaZeroTwoLgbmPoint$, and the
+weighted-prior start gains $\nStartWzeroGainTwoLgbm$ on the default one, where $0.0156 - 0.0035 = 0.0121$ holds
+exactly. If the registered draws return $\Delta_0$ about equal to $\Delta$, that is either a finding (the full-data
+gain does not reproduce over draws - section 2i carries the sentence for it) or a fault (the W0 arm is the W arm).
+These three checks separate the two, and all three read only the result file the analysis has just written.
+
+1. Per draw, $\Delta_s - \Delta_{0,s}$ and the stored `W0_minus_W` must agree at the precision they are printed
+   at. The analysis stores both readings per draw: `result["W0"][<protocol>][<s>]["N_minus_W0"]` and
+   `["W0_minus_W"]`, and their summaries in `result["summary_W0"]`.
+2. The two arms must be different arrays: in `inputs`, `weighted_mds<tag>_sub<s>` and
+   `weighted_bfa0_mds<tag>_sub<s>` must carry different `content_sha256`.
+3. If every draw has `W0_minus_W` about zero, or any of those hash pairs is identical, **stop**: that is a fault
+   and not a result. Fill no start-control sentence, record it in `prereg/deviations.md` (the write needs the
+   author's OK), and let the fill script decide the registered comparison with the control excluded, as section 5
+   prescribes for a missing arm.
+
+The registered construction makes an accidental fault unlikely but not impossible: W0 is the weighted arm with its
+initial score at the weighted prior $\operatorname{logit}\pi_j + \ln w_j$, which is $0$ for this weight
+(`prereg/PREREG_v2_capsel.md`, the W0 line of section 5), and the arms live in their own directory
+`weighted_bfa0_mds<tag>_sub<s>`, which `code/capsel_draws.py` reads separately and omits when it is absent. The
+check therefore catches a mis-trained or mis-copied arm, not the script.
+
+One thing not to re-open: the layout proofs print the same range for $\Delta$ and $\Delta_0$ because the mock's
+dummy table reuses one tuple per category (the R1 row of `make_outcome_packages.py`), and the cross in the mock's
+Figure 3 overlaps the circle for the same reason. That coincidence is an artefact of the dummies, not a
+measurement; the per-draw W0 macros do not exist before the analysis day.
+
 ### 2c. Per-draw slippage (descriptive, not registered; the script is fixed before T_a)
 
 After the registered analysis of a setting (and, on workstation B, after its second computation agreed), run the
