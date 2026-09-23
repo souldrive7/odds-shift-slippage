@@ -9,7 +9,16 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 
 ## 1. Before the analysis (both machines)
 
-- [ ] Both queues finished; `status.md` (EB) and `capsel_queue.out` (AW) show no failed config.
+- [ ] Both queues finished and show no failed config. Where the files are: EB's report on the project drive,
+      `transfer/eb_reports/capsel_2026-09-18/status.md` (not inside the experiment tree), and AW's
+      `C:\dev\msc-thesis\experiments\santander_product_proxy\capsel_queue.out`. Checked on 2026-09-23: AW 7 jobs, every
+      `rc=0`; EB "queue finished. skipped/incomplete draws: none", every `rc=0` of 19, and its array checker reports
+      10 then 12 then 2 Instacart configs "OK (no metric was computed)". The two lines that read
+      `lgbm_c5 ... 'arrays missing, skipped'` are EXPECTED and closed: the Instacart full-data twin
+      `unweighted_mds5` was trained on AW and was absent on EB, so the capped block of the W0 contrast was skipped
+      on 2026-09-19; the arm was then received over the drive (`transfer/aw_to_eb/arrays/instacart_unweighted_mds5/`,
+      SHA-256 07788e8d...) and placed in `outputs_matched_pair/unweighted_mds5`, and EB's handoff of 2026-09-20
+      confirms it is usable as `--ref-twin`. Do not read those lines as a failed configuration on the day.
 - [ ] Workstation A holds the Instacart full-data reference pair: `outputs_matched_pair/weighted_mds5` (trained there) and
       `outputs_matched_pair/unweighted_mds5` (trained on workstation B; found missing on A on 2026-09-19 and copied from
       Drive `transfer/aw_to_eb/arrays/instacart_unweighted_mds5/`, SHA-256 07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b,
@@ -28,7 +37,9 @@ Paths: `E` = `C:\dev\msc-thesis\experiments\santander_product_proxy`, `I` = `…
 - [ ] BOTH machines run the analysis from the SAME commit of `ecir27` (the analysis writes `git_commit` into every
       result, and `code/run_provenance.py` refuses tracked changes). Workstation A does not commit or push, and its
       repository clone sat on an old `main` on 2026-09-20: before T_a it fetches the private remote and checks out the
-      commit that workstation B reports (section 2a). Compare `git rev-parse HEAD` on both machines before the first command.
+      commit that workstation B reports (section 2a); its remote for the private repository is named `origin`,
+      not `dev`. Compare `git rev-parse HEAD` on both machines before the first command. Checked on 2026-09-23:
+      `origin/ecir27` on workstation A is dc0662d, the commit this repository is on.
 - [ ] Inputs that can be checked the day before WITHOUT opening a draw directory: the three prior files
       (`$E/outputs_matched_pair/unweighted/run_meta.json`, `$E/outputs_matched_pair_xgb/unweighted/run_meta.json`,
       `$I/outputs_matched_pair/unweighted/run_meta.json`; each has `n_train` and `per_label[].n_pos`),
@@ -85,7 +96,7 @@ Workstation A has its own paths. `R` = its clone of the private repository (`C:\
 
 ```
 cd $R
-git fetch dev
+git fetch origin      # on workstation A the remote for the private repository is named origin, not dev (same URL)
 git worktree add --detach C:/dev/capsel-analysis <the commit workstation B reports>   # a NEW worktree: the clone and the
 cd C:/dev/capsel-analysis                                                         # training worktrees are left as they are
 git status --porcelain --untracked-files=no                   # must print nothing; never commit or push from this machine
