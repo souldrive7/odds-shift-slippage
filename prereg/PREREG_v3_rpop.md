@@ -145,3 +145,28 @@ artifacts/results/regpop/; the prediction arrays are opened read-only and no exi
 Any change to a rule after this commit makes the affected item exploratory and is logged in this file
 under a dated "Deviations" heading.
 ```
+
+## Deviations — 2026-09-23 (correction of the filing record; no rule changed)
+
+Recorded after the Santander measurement (commit 796286c) and before the Instacart measurement. It changes no
+definition, arm, cap, row set, criterion or category; it corrects what section 0 says was seen before filing.
+
+1. Section 0 states "The session that files this registration did not open the values of (ii)-(iv)". That is
+   wrong for (ii). Before filing, this session printed the `descriptive` block of
+   artifacts/results/canonical/santander_tail_utility.json, i.e. for Santander UNCAPPED isotonic-calibrated
+   W and N on the test-split evaluation rows: catalog coverage@7, exposure Gini and tail recall@7. For (iii)
+   and (iv) only key names and their counts were listed; no value was printed. Gini was already exploratory
+   under section 0(ii); ARP and APLT at c=2 or c=5, and any metric of the INV arm's ranked list, had not been
+   computed or seen, so the criterion is unaffected.
+2. Not disclosed in section 0: before filing, a read-only search agent of this session listed the key names of
+   the Santander and Instacart prediction files (numpy.load, key list only) and computed the SHA-256 of the
+   Santander files; no array value was read or summarised. This session also printed the MAP@7/P@7/R@7/NDCG@7
+   of the Instacart popularity baselines in artifacts/results/canonical/instacart_ptopfreq.json (ranking
+   metrics of released baselines, not the metrics registered here).
+3. The full record of what was run and seen, with timestamps, is the session transcript. A snapshot taken
+   2026-09-23T17:22:50+09:00 is hashed in artifacts/results/regpop/TRANSCRIPTS_SHA256.txt; the snapshot
+   itself is kept with the project records, not in this repository (it contains local paths).
+4. Evidence of order: the Santander registration and result exist only as local commits (147063e before
+   796286c); no external timestamp precedes the Santander measurement, and none can be obtained after it.
+   The branch is pushed to the private development remote after this entry and before the Instacart
+   measurement, so the Instacart addendum (2d02676) and this entry carry the remote's receipt time.
