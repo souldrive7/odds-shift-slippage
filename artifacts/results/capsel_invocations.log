@@ -3,3 +3,8 @@
 2026-09-18T03:09:23.921641+00:00 setting=santander_xgb reference_only=True out=dry_xgb.json
 2026-09-18T03:10:09.413251+00:00 setting=santander_xgb reference_only=True out=dry_xgb.json
 2026-09-18T03:10:57.031700+00:00 setting=santander_xgb reference_only=True out=dry_xgb.json
+2026-09-24T03:46:58.382531+00:00 setting=santander_lgbm reference_only=False out=santander_lgbm_capsel_draws.json
+2026-09-24T03:57:48.661054+00:00 setting=santander_lgbm reference_only=False out=santander_lgbm_capsel_draws.json
+2026-09-24T04:08:08.706426+00:00 setting=santander_xgb reference_only=False out=santander_xgb_capsel_draws.json
+2026-09-24T04:11:45.496352+00:00 setting=santander_xgb reference_only=False out=santander_xgb_capsel_draws.json
+2026-09-24T04:09:06.430384+00:00 setting=instacart reference_only=False out=instacart_capsel_draws.json [workstation A; line copied from its own log by workstation B]

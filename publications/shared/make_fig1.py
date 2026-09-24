@@ -61,7 +61,7 @@ SEARCH_BOUND = (
     39.9  # bisection bound of the label-free prevalence-matching shift (run_experiment.py)
 )
 ECIR = "--ecir" in sys.argv
-CEIL_WORD = "reference" if ECIR else "ceiling"
+CEIL_WORD = "in-sample ref." if ECIR else "ceiling"
 CAL_WORD = "protocol" if ECIR else "calibrator"  # ECIR: each arm gets its own fit of the same calibration protocol
 SHIFT_ROW = "$-$ promised odds shift on the twin" if ECIR else "$-$ ideal odds shift (Prop. 1)"  # ECIR (audit round 13, #4): the in-sample isotonic fit is a reference, not a bound
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
@@ -80,7 +80,7 @@ DATASETS = [  # key, panel label, marker for panel B
     ("instacart", "Instacart", "s"),
 ]
 panels = []
-for key, title, marker in DATASETS:
+for key, title, marker in (DATASETS[:1] if ECIR else DATASETS):  # ECIR: the Santander panel only (2026-09-22 test)
     lad, wi, cs = (
         _load(f"{key}_ladder.json"),
         _load(f"{key}_whatif.json"),
@@ -167,7 +167,7 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     inv_share = (inv - s_raw) / loss if loss > 0 else float("nan")
     rep_share = (rep - s_raw) / loss if loss > 0 else float("nan")
     rep_note = (
-        f"{rep:.3f}  returns {100 * rep_share:.0f}%, {CEIL_WORD} {ceil:.3f}"
+        (f"{rep:.3f}  closes {100 * rep_share:.0f}% of that gap (in-sample ref. {ceil:.3f})" if ECIR else f"{rep:.3f}  returns {100 * rep_share:.0f}%, {CEIL_WORD} {ceil:.3f}")
         if rep_share <= 1.0
         else (f"{rep:.3f}  ($w{{=}}1$ calibrated {n_cal:.3f}), {CEIL_WORD} {ceil:.3f}" if ECIR else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}")
     )
@@ -175,10 +175,10 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     flip0 = ECIR and n_cal > n_raw
     labels = [
         (max(n_raw, n_cal), (f"raw {n_raw:.3f}   ($\\circ$ calibrated twin {n_cal:.3f})" if flip0 else f"{n_raw:.3f}   ($\\circ$ {n_cal:.3f} same {CAL_WORD})")),
-        (n_raw, f"{n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
-        (whatif, f"{whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
-        (s_raw, f"{s_raw:.3f}"),
-        (max(inv, s_raw), f"{inv:.3f}  returns {100 * inv_share:.0f}%"),
+        (n_raw, f"{n_raw - whatif:.3f}  = {100 * odds:.0f}% of the {loss:.3f} gap" if ECIR else f"{n_raw - whatif:.3f}  = {100 * odds:.0f}% of the loss"),
+        (whatif, f"{whatif - s_raw:.3f}  = {100 * slip:.0f}% of the {loss:.3f} gap" if ECIR else f"{whatif - s_raw:.3f}  = {100 * slip:.0f}% of the loss"),
+        (s_raw, f"{s_raw:.3f}" + (f"   (gap to the twin {loss:.3f})" if ECIR else "")),
+        (max(inv, s_raw), f"{inv:.3f}  closes {100 * inv_share:.0f}% of that gap" if ECIR else f"{inv:.3f}  returns {100 * inv_share:.0f}%"),
         (max(rep, ceil), rep_note),
     ]
     for i_row, (y, (x, text)) in enumerate(zip(ys, labels, strict=True)):

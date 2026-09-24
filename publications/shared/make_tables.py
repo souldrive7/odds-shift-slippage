@@ -3170,6 +3170,31 @@ if _f.exists():
     _put_new("MulanTwinLeadMax", f"{_md['max_twin_lead']:+.3f}")
     _put_new("MulanWeightedLeadMax", f"{_md['max_weighted_lead']:+.3f}")
 
+# ---- Three ways to ship the documented weight on the public benchmarks (2026-09-22): a re-aggregation of the
+# dose-response file, descriptive and not registered; new macros only. The third way is the decision rule above.
+_f = RES / "mulan_dose_response.json"
+if _f.exists():
+    _dr = json.loads(_f.read_text(encoding="utf-8"))
+    _ways = {"Raw": [], "Inv": [], "Cal": []}
+    for _x in _dr["datasets"].values():
+        for _L in _dr["learners"]:
+            _n, _w = _x["cells"].get(f"{_L}|w=1"), _x["cells"].get(f"{_L}|w=r")
+            if _n is None or _w is None:
+                continue
+            _ways["Raw"].append(_n["map_raw"] - _w["map_raw"])
+            _ways["Inv"].append(_n["map_raw"] - _w["map_elkan_inversion_known_w"])
+            _ways["Cal"].append(_n["map_per_label_iso_prior"] - _w["map_per_label_iso_prior"])
+    _eps = 0.005
+    for _k, _v in _ways.items():
+        _put_new(f"nMulanShip{_k}TwinAhead", sum(1 for _g in _v if _g > _eps))
+        _put_new(f"nMulanShip{_k}Within", sum(1 for _g in _v if abs(_g) <= _eps))
+        _put_new(f"nMulanShip{_k}WeightAhead", sum(1 for _g in _v if _g < -_eps))
+        _put_new(f"MulanShip{_k}Mean", f"{sum(_v) / len(_v):+.3f}")
+        _put_new(f"MulanShip{_k}Max", f"{max(_v):+.3f}")
+    # the third way must be the comparison the paper already prints
+    _md2 = json.loads((RES / "mulan_twin_decision.json").read_text(encoding="utf-8"))
+    assert [sum(1 for _g in _ways["Cal"] if _g > _eps), sum(1 for _g in _ways["Cal"] if _g < -_eps), len(_ways["Cal"])] == [_md2["n_twin_ahead"], _md2["n_weighted_ahead"], _md2["n_cells"]]
+
 # ---- PREREG_v2_capsel (2026-09-24): the replication at the validation-selected caps. Nothing is emitted until
 # the analysis has run, so the paper builds unchanged before the freeze; every macro is new.
 CAPSEL = {"santander_lgbm": "Slgbm", "santander_xgb": "Sxgb", "instacart": "Ic"}

@@ -353,7 +353,7 @@ dataset & arm & raw & standard & sum & z-score & per-label iso. \\
 \caption{The registered replication at the validation-selected caps (PREREG\_v2\_capsel): one row per 90\% training-row
 draw. $\mapseven$ after per-label isotonic regression with the prior fallback, fitted separately for each arm on the
 validation period and evaluated on all test rows with at least one positive (deployment protocol); $\Delta$ is the twin
-minus the weighted arm, with a paired cluster bootstrap over customers (Santander) or users (Instacart), \nbootB{}
+minus the weighted arm, with a paired cluster bootstrap over customers (Santander) or users (Instacart), \nCapselBootB{}
 draws. The test-split column repeats $\Delta$ under the protocol used elsewhere in this paper. ``selected $c$'' is the
 cap that draw's validation raw $\mapseven$ chose in Experiment B (the registered secondary that re-selects the cap within each draw), where it was run. The full-data rows are a reference,
 not draws: their test-split gaps were known when the plan was written.}
