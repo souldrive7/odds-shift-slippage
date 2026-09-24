@@ -80,6 +80,14 @@ CAPSEL_CONFIGS: dict[str, dict] = {
     "weighted_bfa0": _cfg(True, bfa=False),
 }
 CONFIGS.update(CAPSEL_CONFIGS)
+# PREREG_v4 factorial (code written 2026-09-24, before the plan was registered): on Instacart only the start contrast,
+# uncapped and at the fixed 60 trees, W0 (weighted, started at its weighted prior) against the unweighted twin on the
+# five 50% draws of the Santander factorial (seeds 10-14); no cap or budget selection. The full-data pair is the
+# released weighted_bfa0 / unweighted.
+FACTORIAL_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_cinf_h{s}": _cfg(arm != "n", 0.0, 0.5, 10 + s, bfa=arm != "w0") for arm in ("w0", "n") for s in range(5)
+}
+CONFIGS.update(FACTORIAL_CONFIGS)
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c and c not in CAPSEL_CONFIGS)
 TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds") and c not in CAPSEL_CONFIGS)
@@ -272,6 +280,7 @@ def main() -> None:
     p.add_argument("--log", type=Path, default=None)
     p.add_argument("--machine-code", type=str, default=None, help="A or B (PREREG_v2_capsel runs): records provenance and refuses a dirty tree")
     p.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
+    p.add_argument("--plan", type=str, default="prereg/PREREG_v2_capsel.md", help="the registration recorded in the provenance")
     args = p.parse_args()
     redirect_log(args.log)
 
@@ -301,13 +310,15 @@ def main() -> None:
         done = all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs)
         if done and args.save_margins:
             done = all((args.output_dir / oname / "margins.npz").exists() for oname, _k in outs)
+        if done and cname in FACTORIAL_CONFIGS:  # PREREG_v4: run_meta.json, written last, is the completion record
+            done = all((args.output_dir / oname / "run_meta.json").exists() for oname, _k in outs)
         if done:
             log(f"[{cname}] already done, skipping")
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         mask = row_mask_for(cfg, n_train_full)
         n_train = n_train_full if mask is None else int(mask.sum())
-        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
         if cfg.get("common_weight"):  # T5b: exp of the median ln(n_-/n_+) over the fitted labels with positives
             pos = np.asarray((Y_tr if mask is None else Y_tr[mask])[:, label_cols].sum(0)).ravel().astype(np.float64)
             alive = pos > 0

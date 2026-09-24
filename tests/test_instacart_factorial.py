@@ -1,0 +1,94 @@
+"""PREREG_v4 factorial on Instacart (written before the plan was registered): the ten configurations are W0 and the
+twin, uncapped, at 60 trees, on the five 50% draws of seeds 10-14; a run of one draw pair on a synthetic processed
+directory records the plan, the draw's rows and the start, and fits exactly what a direct lightgbm.train of that
+configuration fits. Synthetic data only."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import scipy.sparse as sp
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code" / "instacart_train"))
+sys.path.insert(0, str(ROOT / "code"))
+lgb = pytest.importorskip("lightgbm")
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("instacart_train_matched_pair", ROOT / "code" / "instacart_train" / "train_matched_pair.py")
+tmp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tmp)
+from build_features import save_csr_bundle  # noqa: E402
+
+
+def test_factorial_configs() -> None:
+    fx = tmp.FACTORIAL_CONFIGS
+    assert sorted(fx) == sorted(f"fx_{a}_cinf_h{s}" for a in ("w0", "n") for s in range(5))
+    for s in range(5):
+        w0, n = fx[f"fx_w0_cinf_h{s}"], fx[f"fx_n_cinf_h{s}"]
+        assert w0 == {"weighted": True, "max_delta_step": 0.0, "train_subsample": 0.5, "subsample_seed": 10 + s, "boost_from_average": False}
+        assert n == {"weighted": False, "max_delta_step": 0.0, "train_subsample": 0.5, "subsample_seed": 10 + s, "boost_from_average": True}
+        mask = tmp.row_mask_for(w0, 1000)
+        np.testing.assert_array_equal(mask, np.random.default_rng(10 + s).random(1000) < 0.5)
+    # the earlier configurations are untouched and none of them is a factorial one
+    for name in ("unweighted", "weighted_bfa0", "weighted_mds5_sub0", "unweighted_mds5_sub4"):
+        assert name in tmp.CONFIGS and name not in fx
+    assert tmp.CONFIGS["weighted_bfa0"] == tmp._cfg(True, bfa=False)
+    assert not any(c in tmp.SUBSAMPLE_CONFIGS or c in tmp.TWIN_CONFIGS or c in tmp.TUNED_CONFIGS for c in fx)
+
+
+def _processed(d: Path, n_tr: int = 600, n_va: int = 200, n_te: int = 200, dim: int = 5, L: int = 6) -> None:
+    rng = np.random.default_rng(3)
+    X = rng.normal(size=(n_tr + n_va + n_te, dim))
+    logits = X[:, [0, 1, 2, 0, 1, 2]][:, :L] * 1.2 + np.array([-1.0, -2.0, -3.0, -4.0, -5.0, -9.0])[:L]
+    Y = (rng.random((X.shape[0], L)) < 1.0 / (1.0 + np.exp(-logits))).astype(np.int8)
+    Y[:n_tr, L - 1] = 0  # a label without training positives
+    a, b = n_tr, n_tr + n_va
+    save_csr_bundle(d / "features.npz", X_tr=sp.csr_matrix(X[:a]), X_va=sp.csr_matrix(X[a:b]), X_te=sp.csr_matrix(X[b:]))
+    save_csr_bundle(d / "labels_topN.npz", Y_tr=sp.csr_matrix(Y[:a]), Y_va=sp.csr_matrix(Y[a:b]), Y_te=sp.csr_matrix(Y[b:]))
+    (d / "label_meta.json").write_text(json.dumps({"top_n": {"product_ids": list(range(101, 101 + L)), "info": "synthetic"}}), encoding="utf-8")
+    (d / "split.json").write_text(json.dumps({"basis_rule": "synthetic"}), encoding="utf-8")
+
+
+def test_draw_pair_fits_what_it_says(tmp_path: Path) -> None:
+    proc, out = tmp_path / "processed", tmp_path / "out"
+    proc.mkdir()
+    _processed(proc)
+    cmd = [sys.executable, str(ROOT / "code" / "instacart_train" / "train_matched_pair.py"), "--processed-dir", str(proc), "--output-dir", str(out),
+           "--configs", "fx_w0_cinf_h2,fx_n_cinf_h2", "--n-jobs", "1", "--num-threads", "1", "--block-size", "4",
+           "--machine-code", "A", "--allow-uncommitted", "--plan", "prereg/PREREG_v4_factorial.md"]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+    from build_features import load_csr_bundle
+
+    f = load_csr_bundle(proc / "features.npz")
+    lab = load_csr_bundle(proc / "labels_topN.npz")
+    mask = np.random.default_rng(12).random(600) < 0.5
+    Xtr, Ytr = f["X_tr"][mask], np.asarray(lab["Y_tr"][mask].todense())
+    for cname, weighted, bfa in (("fx_w0_cinf_h2", True, False), ("fx_n_cinf_h2", False, True)):
+        meta = json.loads((out / cname / "run_meta.json").read_text(encoding="utf-8"))
+        assert meta["provenance"]["plan"] == "prereg/PREREG_v4_factorial.md"
+        assert meta["n_train"] == int(mask.sum()) and meta["train_subsample"] == 0.5 and meta["subsample_seed"] == 12
+        assert meta["boost_from_average"] is bfa and meta["weighted"] is weighted and meta["max_delta_step"] == 0.0
+        assert meta["n_trees"] == 60
+        with np.load(out / cname / "predictions.npz") as z:
+            p_te = z["p_te"]
+        base = {"objective": "binary", "num_leaves": 31, "learning_rate": 0.05, "seed": 42, "verbose": -1, "force_row_wise": True, "num_threads": 1}
+        ds = lgb.Dataset(Xtr, label=np.zeros(Xtr.shape[0], np.float32), params=dict(base), free_raw_data=False).construct()
+        for j in range(Ytr.shape[1]):
+            y = Ytr[:, j].astype(np.float32)
+            npos = int(y.sum())
+            ds.set_label(y)
+            params = tmp.label_params(base, tmp.FACTORIAL_CONFIGS[cname], (len(y) - npos) / max(npos, 1))
+            assert ("scale_pos_weight" in params) is weighted and params.get("boost_from_average", True) is bfa
+            bst = lgb.train(params, ds, num_boost_round=60)
+            np.testing.assert_allclose(p_te[:, j], bst.predict(f["X_te"], num_threads=1).astype(np.float32), rtol=0, atol=1e-6)
+    # a second invocation finds both configurations complete and fits nothing
+    r2 = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    assert r2.returncode == 0 and r2.stdout.count("already done") + r2.stderr.count("already done") == 2
