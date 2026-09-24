@@ -1,6 +1,15 @@
-% PREREG_v4 factorial: the sentences the plan (section 6) fixes for each outcome, and the descriptive five-draw rare-label
-% ranges. Until the analysis exists these are PLACEHOLDERS of the length of a mixed outcome (for page fit only); the
-% build replaces them with ../shared/figures/factorial_numbers.tex when that file exists. Never print a placeholder.
-\providecommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw, in every setting; with its cap and budget chosen on validation it trailed its twin in every draw, in every setting; started at its weighted prior it stayed within the margin of its twin in every draw on Santander LightGBM, Santander XGBoost and bibtex, and the twin led in every draw on corel5k, corel16k and enron.}
-\providecommand{\FxInstacart}{[FX] On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw.}
-\providecommand{\FxRare}{[FX] On rare-tercile recall@7 the twin led in every draw, in every setting and at both starts.}
+% PREREG_v4 factorial: the sentences the plan (section 6, printed forms of deviation C45) fixes for each outcome.
+% When ../shared/figures/factorial_numbers.tex exists (written by scripts/make_factorial_display.py from the analysis
+% files), these names point at its macros. Otherwise they are PLACEHOLDERS of the length of a mixed outcome, for page
+% fit only, marked [FX]; a build with a placeholder is never submitted.
+\ifdefined\nFxThesis
+\newcommand{\FxThesis}{\nFxThesis}
+\newcommand{\FxInstacart}{\nFxThesisIc}
+\newcommand{\FxRare}{\nFxThesisRareLead}
+\newcommand{\FxOverride}{\nFxOverrideWzeroLead}
+\else
+\newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw in every setting. Started at its weighted prior it led its twin in every draw on Santander LightGBM and corel5k, and stayed within the margin of its twin in every draw on Santander XGBoost, bibtex, corel16k and enron.}
+\newcommand{\FxInstacart}{[FX] On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw.}
+\newcommand{\FxRare}{[FX] On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw in every setting. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k, and stayed within the margin of its twin in every draw on Santander XGBoost, bibtex, corel16k and enron.}
+\newcommand{\FxOverride}{[FX] On Santander LightGBM and corel5k the weighted arm led its twin when started at its weighted prior.}
+\fi
