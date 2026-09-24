@@ -221,6 +221,9 @@ python make_fig_mechanism.py     # -> figures/fig2_mechanism_ecir.pdf           
                              #    from santander_ladder.json (the per-label weights of the released arm)
 python make_fig_capsel.py        # -> figures/fig3_capsel_ecir.pdf                    = ECIR Fig. 3 (body)
                              #    from *_capsel_draws.json; only after the analysis freeze T_a
+python make_fig_configmap.py     # -> figures/fig_configmap_ecir.pdf (+ .json sidecar)  = the configuration map, candidate for ECIR Fig. 2
+                             #    from twin_realized_shift*.json, capsel_extra.json, instacart_start_control*.json, *_capsweep.json;
+                             #    --extra-markers <json> adds markers in the sidecar's schema (e.g. registered factorial W0 arms)
 python make_fig_mulan.py --ecir  # -> figures/fig3_mulan_collapse_ecir.pdf                        = not typeset in the ECIR version (its counts are in the Limitations)
                              #    the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched
 cd ../arxiv                  # the canonical version; full-paper/ and ecir/ build the same way
