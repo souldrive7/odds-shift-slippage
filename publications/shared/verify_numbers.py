@@ -58,6 +58,7 @@ DESIGN = {
     "90\\%",  # train-row draws (the "seed" substitute of the matched pairs)
     "50\\%",  # PREREG_v4: the factorial's training-row draws
     "0.02",  # PREREG_v4: the registered margin of rare-tercile recall@7
+    "10,000",  # PREREG_v5: the size rule that chose bookmarks (test rows)
 }
 
 fail = 0
