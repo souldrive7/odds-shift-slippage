@@ -1,0 +1,746 @@
+"""Tests of scripts/make_factorial_display.py (the results display of PREREG_v4_factorial) on synthetic analysis
+outputs only.
+
+Written before any real result of the factorial exists. The analysis outputs are code/factorial_analysis.py runs on
+its own synthetic arrays (in a temporary directory), with the per-draw differences planted so that the registered
+categorize() returns the categories each case asks for. No real array or result file is read. The expected
+sentences are written out by hand from section 6 of prereg/PREREG_v4_factorial.md.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "make_factorial_display.py"
+if not SCRIPT.is_file():
+    pytest.skip("scripts/make_factorial_display.py is not part of this tree", allow_module_level=True)
+_spec = importlib.util.spec_from_file_location("make_factorial_display", SCRIPT)
+fd = importlib.util.module_from_spec(_spec)
+sys.modules["make_factorial_display"] = fd
+_spec.loader.exec_module(fd)
+
+C = fd.CLAIM  # macro stem of the abstract sentence of plan section 6
+EVERY = "the twin led in every draw in every setting"
+SIX = "Santander LightGBM, Santander XGBoost, corel5k, bibtex, corel16k and enron"
+V4_CASES = ("clean", "mixed", "w0_leads", "incomplete", "r5_signs")  # the cases of 1ce7a66; "hybrid" adds PREREG_v5
+
+
+@pytest.fixture(scope="module")
+def templates(tmp_path_factory):
+    return fd.mock_templates(tmp_path_factory.mktemp("fxd_templates"))
+
+
+@pytest.fixture(scope="module")
+def cases(templates, tmp_path_factory):
+    work = tmp_path_factory.mktemp("fxd_cases")
+    out = {}
+    for case in (*V4_CASES, "hybrid"):
+        results = fd.mock_results(case, work, templates)
+        fd.write_inputs(results, work / case / "inputs")
+        loaded, inputs = fd.load_results(work / case / "inputs", {})
+        rec = fd.render(loaded, inputs, work / case, figures=False)
+        legacy = fd.render(loaded, inputs, work / f"{case}_legacy", figures=False, legacy=True)
+        out[case] = {"dir": work / case, "legacy_dir": work / f"{case}_legacy", "results": loaded, "record": rec, "s": rec["sentences"], "legacy": legacy}
+    return out
+
+
+# (0) the synthetic outputs follow the analysis --------------------------------------------------------------------
+
+
+def test_recompute_reproduces_an_unmodified_analysis_output(templates):
+    for tpl in templates:
+        again = copy.deepcopy(tpl)
+        for key in ("summaries", "sign_agreement", "decisions"):
+            again[key] = None
+        again["secondary_metrics"]["by_comparison"] = None
+        fd.recompute(again)
+        assert json.dumps(again, sort_keys=True) == json.dumps(tpl, sort_keys=True)
+
+
+def test_planted_categories_are_what_categorize_returns(cases):
+    res = cases["mixed"]["results"]
+    assert res["santander_lgbm"]["summaries"]["Bstar"]["w0"]["own"]["map_at_k"]["decision"]["category"] == "R2 stable weighted advantage"
+    assert res["santander_xgb"]["summaries"]["Bstar"]["w0"]["own"]["map_at_k"]["decision"]["category"] == "R3 practically equivalent"
+    inc = cases["incomplete"]["results"]
+    assert inc["mulan_enron"] is None
+    assert inc["mulan_bibtex"]["summaries"]["B60"]["w"]["own"]["map_at_k"]["decision"]["category"] == "R1 stable twin advantage (n = 4)"
+    assert inc["mulan_corel16k"]["summaries"]["B60"]["w"]["own"]["map_at_k"]["decision"]["category"] == "incomplete"
+    assert inc["instacart"]["summaries"]["fixed"]["w0"]["own"]["map_at_k"]["decision"]["category"] == "R1 stable twin advantage (n = 3)"
+
+
+# (a) a clean outcome: R1 everywhere --------------------------------------------------------------------------------
+
+
+def test_clean_outcome_sentences(cases):
+    s = cases["clean"]["s"]
+    per = {k: v for k, v in s.items() if k.endswith("Sentence")}
+    assert len(per) == 6 * 16 + 2 and set(per.values()) == {"the twin led in every draw"}
+    assert {v for k, v in s.items() if k.startswith("Across")} == {EVERY}
+    for mt in ("", "Rare"):
+        assert s[f"{C}{mt}"] == (
+            "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; "
+            "with its cap and budget chosen on validation it trailed its twin in every draw in every setting. "
+            "Started at its weighted prior it trailed its twin in every draw in every setting."
+        )
+        assert s[f"{C}{mt}Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw."
+        assert s[f"Override{mt}Wzero"] == "" and s[f"Override{mt}WzeroSettings"] == "none"
+    assert s["OverrideWzeroLead"] == ""
+    assert s[C + "RareLead"] == "On rare-tercile recall@7, from" + s[C + "Rare"][len("From"):]
+    assert s[C + "RareIcLead"] == (
+        "On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw."
+    )
+
+
+# (b) a mixed outcome: W0 R2 on two settings, R3 on the others, W R1 ------------------------------------------------
+
+
+def test_mixed_outcome_sentences(cases):
+    c = cases["mixed"]
+    s = c["s"]
+    assert s["SlgbmWzeroBstarOwnMapSentence"] == "the weighted arm led in every draw"
+    assert s["SxgbWzeroBstarOwnMapSentence"] == "the two stayed within the margin in every draw"
+    assert s["SlgbmWBsixtyOwnMapSentence"] == "the twin led in every draw"
+    assert s["IcWzeroFixedOwnMapSentence"] == "the two stayed within the margin in every draw"
+    assert s["SlgbmWzeroBstarOwnRareSentence"] == "the direction depended on the draw"
+    assert s["AcrossWBsixtyOwnMap"] == EVERY and s["AcrossWBstarOwnMap"] == EVERY
+    # C46 group names: a lone Santander learner and a lone benchmark by name; three benchmarks as "three of the four"
+    three = "Santander XGBoost and three of the four benchmarks (bibtex, corel16k and enron)"
+    both = f"the weighted arm led in every draw on Santander LightGBM and corel5k; the two stayed within the margin in every draw on {three}"
+    assert s["AcrossWzeroBstarOwnMap"] == both and s["AcrossWzeroBsixtyOwnMap"] == both
+    assert s["AcrossWzeroBstarOwnRare"] == f"the direction depended on the draw on Santander LightGBM and corel5k; the two stayed within the margin in every draw on {three}"
+    assert s[C] == (
+        "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; "
+        "with its cap and budget chosen on validation it trailed its twin in every draw in every setting. "
+        "Started at its weighted prior it led its twin in every draw on Santander LightGBM and corel5k, "
+        f"and stayed within the margin of its twin in every draw on {three}."
+    )
+    assert s[C + "WzeroBstar"] + "." == s[C].split(". ", 1)[1]
+    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm stayed within the margin of its twin in every draw."
+    assert s["OverrideWzero"] == "On Santander LightGBM and corel5k the weighted arm led its twin when started at its weighted prior."
+    assert s["OverrideWzeroSettings"] == "Santander LightGBM and corel5k"
+    # C47: W0 is R2 at B* on both settings, so the headline already prints "led its twin": no separate lead
+    assert s["OverrideWzeroLead"] == "" and c["legacy"]["sentences"]["OverrideWzeroLead"] == s["OverrideWzero"]
+    assert s[C + "RareWzeroBstar"] == (
+        "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k, "
+        f"and stayed within the margin of its twin in every draw on {three}"
+    )
+    assert s["OverrideRareWzero"] == ""
+    assert s["RareShort"] == "On rare-tercile recall@7 the same held, except that started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k."
+    assert s["InterpStart"] == "From its weighted prior the weight led its twin on Santander LightGBM and corel5k. " + fd.INTERP_START_DEPENDS
+
+
+def test_w0_leads_outcome_sentences_and_override(cases):
+    s = cases["w0_leads"]["s"]
+    five = "both Santander learners and three of the four benchmarks (corel5k, bibtex and corel16k)"  # C46 group names
+    assert s[C] == (
+        "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; "
+        f"with its cap and budget chosen on validation it trailed its twin in every draw on {five}, "
+        "and stayed within the margin of its twin in every draw on enron. "
+        f"Started at its weighted prior it led its twin in every draw on {five}, and stayed within the margin of its twin in every draw on enron."
+    )
+    # R4 (W, B*, five settings) and R3 (enron): not "in every setting"; R4 prints the R1/R4 words
+    assert s["AcrossWBstarOwnMap"] == f"the twin led in every draw on {five}; the two stayed within the margin in every draw on enron"
+    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw."
+    # the override names every setting where W0 is R2, Instacart included, whatever the rest shows
+    assert s["OverrideWzero"] == (
+        "On both Santander learners, three of the four benchmarks (corel5k, bibtex and corel16k) and Instacart the weighted arm led its twin when started at its weighted prior."
+    )
+    assert s["OverrideRareWzero"] == f"On {five} the weighted arm led its twin when started at its weighted prior."
+    assert s["OverrideWzeroLead"] == ""  # C47: every R2 of W0 is also R2 at B*, or Instacart's
+    assert s["InterpBudget"] == (
+        "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median "
+        f"on {five}, and not on enron."
+    )
+    assert s["InterpStart"] == (
+        "From its weighted prior the weight led its twin on both Santander learners, three of the four benchmarks (corel5k, bibtex and corel16k) "
+        "and Instacart. " + fd.INTERP_START_DEPENDS
+    )
+
+
+# (c) incomplete settings and fewer draws ---------------------------------------------------------------------------
+
+
+def test_incomplete_settings_and_fewer_draws(cases):
+    c = cases["incomplete"]
+    s = c["s"]
+    # C46 group names; "(n = k)" of a setting inside a group follows the group's names
+    four = "both Santander learners and two of the four benchmarks (corel5k and bibtex; n = 4 on bibtex)"
+    two = "two of the four benchmarks (corel16k and enron)"
+    # bibtex: four draws; corel16k: two draws (incomplete); enron: no file (incomplete)
+    assert s["BibtexWBsixtyOwnMapSentence"] == "the twin led in every draw (n = 4)"
+    assert s["CorelsixteenkWBsixtyOwnMapSentence"] == "too few draws were analysed"
+    assert s["EnronWBsixtyOwnMapSentence"] == "too few draws were analysed"
+    assert s["IcWzeroFixedOwnMapSentence"] == "the twin led in every draw (n = 3)"
+    tail = f"; too few draws were analysed on {two}"
+    assert s["AcrossWBsixtyOwnMap"] == f"the twin led in every draw on {four}{tail}"
+    # bibtex is R4 (n = 4) at W, B*: the R1/R4 words are one clause, but not "in every setting"
+    assert s["AcrossWBstarOwnMap"] == f"the twin led in every draw on {four}{tail}"
+    assert s["AcrossWzeroBstarOwnMap"] == (
+        "the twin led in every draw on both Santander learners and bibtex (n = 4); "
+        "the two stayed within the margin in every draw on corel5k" + tail
+    )
+    assert s[C] == (
+        f"From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on {four}, "
+        f"and was analysed in too few draws on {two}; "
+        f"with its cap and budget chosen on validation it trailed its twin in every draw on {four}, "
+        f"and was analysed in too few draws on {two}. "
+        "Started at its weighted prior it trailed its twin in every draw on both Santander learners and bibtex (n = 4), "
+        f"stayed within the margin of its twin in every draw on corel5k, and was analysed in too few draws on {two}."
+    )
+    # C46 (4) with C47 (5): settings analysed in too few draws have their own clause and are never among "the others"
+    assert s["InterpBudget"] == (
+        "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median "
+        f"on {four}, and was analysed in too few draws on {two}."
+    )
+    assert s["InterpStart"] == fd.INTERP_START_OTHER and s["InterpUtility"] == ""
+    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw (n = 3)."
+    assert c["record"]["missing_settings"] == ["mulan_enron"]
+    tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+    for line in (r"\newcommand{\nFxEnronWBsixtyOwnMapCategory}{incomplete}", r"\newcommand{\nFxEnronWBsixtyOwnMapDraws}{0}",
+                 r"\newcommand{\nFxEnronWBsixtyOwnMapMin}{\mbox{--}}", r"\newcommand{\nFxEnronSelWBstarCap}{\mbox{--}}",
+                 r"\newcommand{\nFxBibtexWBsixtyOwnMapCategoryWords}{R1 stable twin advantage (n = 4)}",
+                 r"\newcommand{\nFxCorelsixteenkWBsixtyOwnMapDraws}{2}", r"\newcommand{\nFxNSettingsAnalysed}{5}"):
+        assert line in tex, line
+    body = (c["dir"] / "tab_factorial_body.tex").read_text(encoding="utf-8")
+    assert r"enron & B60 & \multicolumn{4}{c}{incomplete} & \mbox{--} & \mbox{--} & \mbox{--} \\" in body
+    assert r"bibtex & B60 & R1$_{4}$ +.027 & R1$_{4}$ +.11 &" in body
+    assert r"Instacart & fixed & \mbox{--} & \mbox{--} & R1$_{3}$ " in body
+    cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
+    assert r"corel16k & \multicolumn{4}{c}{incomplete} \\" in cat and r"enron & \multicolumn{4}{c}{incomplete} \\" in cat
+
+
+# grouping rule on constructed cells --------------------------------------------------------------------------------
+
+
+def _cells(codes, n=None):
+    n = n or [5] * len(codes)
+    words = {"R1": "R1 stable twin advantage", "R2": "R2 weighted advantage", "R3": "R3 practically equivalent", "R4": "R4 directional twin advantage", "R5": "R5 unresolved"}
+    return [(s, fd.Cell("incomplete" if c == "incomplete" else words[c] + ("" if k == 5 else f" (n = {k})"), k)) for s, c, k in zip(fd.SETTINGS, codes, n)]
+
+
+def test_grouping_rule_of_section_6():
+    assert fd.across_statement(_cells(["R3"] * 6)) == "the two stayed within the margin in every draw in every setting"
+    assert fd.across_statement(_cells(["R1"] * 6, [5, 5, 5, 4, 5, 3])) == f"{EVERY} (n = 4 on bibtex, n = 3 on enron)"
+    # R1 and R4 are different categories: no "in every setting", one clause for their shared words
+    assert fd.across_statement(_cells(["R1", "R4", "R1", "R1", "R4", "R1"])) == f"the twin led in every draw on {SIX}"
+    assert fd.predicate_statement(_cells(["R5", "R1", "R1", "R2", "R1", "R5"])) == (
+        "trailed or led its twin depending on the draw on Santander LightGBM and enron, "
+        "trailed its twin in every draw on Santander XGBoost, corel5k and corel16k, and led its twin in every draw on bibtex"
+    )
+    for text in (fd.across_statement(_cells(["R2", "R3", "R5", "R1", "R4", "incomplete"])),):
+        assert "at least one" not in text and "every setting" not in text
+
+
+def test_generated_words_are_checked():
+    fd.check_words("the twin led in every draw")
+    for bad in ("the weighted arm never led", "the two are equivalent", "a free gain", "the replication showed"):
+        with pytest.raises(SystemExit):
+            fd.check_words(bad)
+
+
+# refusals ----------------------------------------------------------------------------------------------------------
+
+
+def test_refuses_a_tampered_category_margin_or_setting(cases, tmp_path):
+    src = cases["mixed"]["dir"] / "inputs"
+    good = json.loads((src / "santander_lgbm_factorial.json").read_text(encoding="utf-8"))
+    tampered = {
+        "category": lambda r: r["summaries"]["B60"]["w"]["own"]["map_at_k"]["decision"].update(category="R4 directional twin advantage"),
+        "margin": lambda r: r["eps"].update(rare_tercile_recall_at_k=0.01),
+        "setting": lambda r: r.update(setting="santander_xgb"),
+    }
+    for name, edit in tampered.items():
+        r = copy.deepcopy(good)
+        edit(r)
+        p = tmp_path / name / "santander_lgbm_factorial.json"
+        p.parent.mkdir()
+        p.write_text(json.dumps(r), encoding="utf-8")
+        with pytest.raises(SystemExit):
+            results, _ = fd.load_results(p.parent, {})
+            fd.collect(results)
+
+
+# figures and LaTeX -------------------------------------------------------------------------------------------------
+
+
+def test_figures_build_at_text_width(cases, tmp_path):
+    pytest.importorskip("matplotlib")
+    for case in ("mixed", "incomplete", "hybrid"):
+        c = cases[case]
+        cells = fd.collect(c["results"])
+        extra = 0.55 if case == "hybrid" else 0.0  # PREREG_v5: one more setting row (bookmarks), about 0.26 cm per metric row
+        for stem, metrics in (("fig_factorial_ecir", ("map", "rare")), ("fig_factorial_map_ecir", ("map",))):
+            w, h = fd.draw_figure(cells, tmp_path / case, stem, metrics)
+            assert abs(w - 12.2) < 0.05 and h <= (6.0 if len(metrics) == 2 else 3.3) + extra, (case, stem, w, h)
+            assert (tmp_path / case / f"{stem}.pdf").stat().st_size > 5000 and (tmp_path / case / f"{stem}.png").is_file()
+
+
+def find_pdflatex() -> str | None:
+    cands = [os.environ.get("PDFLATEX"), shutil.which("pdflatex"), str(Path.home() / "AppData/Local/Programs/MiKTeX/miktex/bin/x64/pdflatex.exe")]
+    return next((c for c in cands if c and Path(c).is_file()), None)
+
+
+DOC = r"""\documentclass{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\input{factorial_numbers.tex}
+\newsavebox\fxbox
+\begin{document}
+\typeout{FXWIDTH textwidth=\the\textwidth}
+\sbox\fxbox{\input{tab_factorial_body.tex}}\typeout{FXWIDTH body=\the\wd\fxbox}\typeout{FXHEIGHT body=\the\ht\fxbox}
+\sbox\fxbox{\input{tab_factorial_categories_body.tex}}\typeout{FXWIDTH categories=\the\wd\fxbox}\typeout{FXHEIGHT categories=\the\ht\fxbox}
+\sbox\fxbox{\input{tab_factorial_secondary_body.tex}}\typeout{FXWIDTH secondary=\the\wd\fxbox}
+\begin{table}[t]\caption{Body.}\centering\input{tab_factorial_body.tex}\end{table}
+\begin{table}[t]\caption{Categories.}\centering\input{tab_factorial_categories_body.tex}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig_factorial_ecir.pdf}\caption{Figure.}\end{figure}
+\nFxThesis{} \nFxThesisIc{} \nFxOverrideWzero{} Selected: $c=\nFxSlgbmSelWBstarCap$, $T=\nFxSlgbmSelWBstarTrees$;
+range $\nFxSlgbmWBsixtyOwnMapMin$ to $\nFxSlgbmWBsixtyOwnMapMax$.
+\begin{table}\caption{Secondary.}\centering\input{tab_factorial_secondary_body.tex}\end{table}
+\clearpage
+{\scriptsize %s}
+\end{document}
+"""
+
+
+@pytest.mark.parametrize("case", ["mixed", "incomplete", "hybrid"])
+def test_tables_and_macros_compile_and_fit_the_text_width(cases, case, tmp_path):
+    exe = find_pdflatex()
+    if exe is None:
+        pytest.skip("pdflatex not found")
+    pytest.importorskip("matplotlib")
+    d = tmp_path / case
+    shutil.copytree(cases[case]["dir"], d, ignore=shutil.ignore_patterns("inputs"))
+    fd.draw_figure(fd.collect(cases[case]["results"]), d, "fig_factorial_ecir", ("map", "rare"))
+    names = re.findall(r"\\newcommand\{\\(nFx[A-Za-z]+)\}", (d / "factorial_numbers.tex").read_text(encoding="utf-8"))
+    assert len(names) == len(set(names)) > 800
+    (d / "doc.tex").write_text(DOC % " ".join(f"\\{n}{{}}" for n in names), encoding="utf-8", newline="\n")
+    run = subprocess.run([exe, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"], cwd=d, capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0, run.stdout[-3000:]
+    widths = {k: float(v) for k, v in re.findall(r"FXWIDTH (\w+)=([\d.]+)pt", run.stdout)}
+    heights = {k: float(v) for k, v in re.findall(r"FXHEIGHT (\w+)=([\d.]+)pt", run.stdout)}
+    print(case, {k: f"{v / 72.27 * 2.54:.2f} cm" for k, v in widths.items()}, {k: f"{v / 72.27 * 2.54:.2f} cm high" for k, v in heights.items()})
+    assert widths["body"] <= widths["textwidth"] and widths["secondary"] <= widths["textwidth"], widths
+    # the categories-only variant: narrower, and about two thirds of the height
+    assert widths["categories"] < 0.9 * widths["body"] and heights["categories"] < 0.75 * heights["body"], (widths, heights)
+    assert "Overfull" not in run.stdout
+
+
+# (C45) R5 by the signs of its draws, and the grouping by the printed sentence ------------------------------------------
+
+
+def _by_rule(points, eps=0.005, se=0.001):
+    """A cell whose category is what the registered categorize() returns for these per-draw points."""
+    ci95 = [[x - 1.96 * se, x + 1.96 * se] for x in points]
+    ci90 = [[x - 1.645 * se, x + 1.645 * se] for x in points]
+    cat = fd._registered_categorize()(points, ci95, ci90, eps)["category"]
+    return fd.Cell(cat, len(points), list(range(len(points))), list(points))
+
+
+R5_UP = [0.001, 0.002, 0.009, 0.003, 0.004]  # every draw above zero, median within the margin
+R5_DOWN = [-x for x in R5_UP]
+R5_MIXED = [-0.008, 0.003, 0.010, -0.002, 0.006]
+R5_ZERO = [0.0, 0.002, 0.009, 0.003, 0.004]  # a draw at exactly 0 counts as mixed
+R3_PTS = [0.001, -0.001, 0.0015, 0.0, -0.0015]
+
+
+def test_r5_sentence_and_predicate_follow_the_signs_of_the_draws():
+    expected = {
+        "up": (R5_UP, "the twin led in every draw, by at most the margin at the median", "trailed its twin in every draw, by at most the margin at the median"),
+        "down": (R5_DOWN, "the weighted arm led in every draw, by at most the margin at the median", "led its twin in every draw, by at most the margin at the median"),
+        "mixed": (R5_MIXED, "the direction depended on the draw", "trailed or led its twin depending on the draw"),
+        "zero": (R5_ZERO, "the direction depended on the draw", "trailed or led its twin depending on the draw"),
+    }
+    for name, (pts, sentence, predicate) in expected.items():
+        c = _by_rule(pts)
+        assert c.code == "R5", (name, c.category)
+        assert fd.comparison_sentence(c) == sentence, name
+        assert fd.PREDICATE[fd.wording(c)] == predicate, name
+    four = _by_rule(R5_UP[:4])
+    assert four.code == "R5" and fd.comparison_sentence(four) == "the twin led in every draw, by at most the margin at the median (n = 4)"
+    # the categories that are not R5 keep their registered words whatever the signs
+    assert fd.comparison_sentence(_by_rule([0.020, 0.022, 0.019, 0.021, 0.023])) == "the twin led in every draw"
+    assert fd.comparison_sentence(_by_rule(R3_PTS)) == "the two stayed within the margin in every draw"
+
+
+def test_grouping_keys_on_the_printed_sentence_so_r5_forms_are_separate_groups():
+    cells = list(zip(fd.SETTINGS, [_by_rule(R5_UP), _by_rule(R5_MIXED), _by_rule(R5_UP), _by_rule(R3_PTS), _by_rule(R3_PTS), _by_rule(R5_DOWN)]))
+    assert [c.code for _, c in cells] == ["R5", "R5", "R5", "R3", "R3", "R5"]
+    assert fd.across_statement(cells) == (
+        "the twin led in every draw, by at most the margin at the median on Santander LightGBM and corel5k; "
+        "the direction depended on the draw on Santander XGBoost; the two stayed within the margin in every draw on bibtex and corel16k; "
+        "the weighted arm led in every draw, by at most the margin at the median on enron"
+    )
+    # a predicate holding a comma: the clauses are joined by semicolons
+    assert fd.predicate_statement(cells) == (
+        "trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and corel5k; "
+        "trailed or led its twin depending on the draw on Santander XGBoost; stayed within the margin of its twin in every draw on bibtex and corel16k; "
+        "and led its twin in every draw, by at most the margin at the median on enron"
+    )
+    # one category (R5) in every setting but two printed sentences: no "in every setting"
+    two = [(s, _by_rule(R5_UP if i % 2 else R5_MIXED)) for i, s in enumerate(fd.SETTINGS)]
+    assert fd.across_statement(two) == (
+        "the direction depended on the draw on Santander LightGBM, corel5k and corel16k; "
+        "the twin led in every draw, by at most the margin at the median on Santander XGBoost, bibtex and enron"
+    )
+    same = [(s, _by_rule(R5_DOWN)) for s in fd.SETTINGS]
+    assert fd.across_statement(same) == "the weighted arm led in every draw, by at most the margin at the median in every setting"
+    assert fd.predicate_statement(same) == "led its twin in every draw, by at most the margin at the median in every setting"
+
+
+def test_r1_and_r4_in_every_setting_print_one_clause_in_the_template_too():
+    assert fd.predicate_statement(_cells(["R1", "R4", "R1", "R1", "R4", "R1"])) == f"trailed its twin in every draw on {SIX}"
+
+
+def test_r5_signs_outcome_end_to_end(cases):
+    c = cases["r5_signs"]
+    s = c["s"]
+    cat = c["results"]["santander_lgbm"]["summaries"]["Bstar"]["w0"]["own"]["map_at_k"]["decision"]["category"]
+    assert cat == "R5 unresolved (twin not worse by more than eps)"
+    assert s["SlgbmWzeroBstarOwnMapSentence"] == "the twin led in every draw, by at most the margin at the median"
+    assert s["SxgbWzeroBstarOwnMapSentence"] == "the weighted arm led in every draw, by at most the margin at the median"
+    assert s["CorelfivekWzeroBstarOwnMapSentence"] == "the direction depended on the draw"
+    assert s["BibtexWzeroBstarOwnMapSentence"] == "the twin led in every draw, by at most the margin at the median (n = 4)"
+    assert s["AcrossWzeroBstarOwnMap"] == (
+        "the twin led in every draw, by at most the margin at the median on Santander LightGBM and bibtex (n = 4); "
+        "the weighted arm led in every draw, by at most the margin at the median on Santander XGBoost; "
+        "the direction depended on the draw on corel5k; the two stayed within the margin in every draw on two of the four benchmarks (corel16k and enron)"
+    )
+    assert s[C] == (
+        "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting (n = 4 on bibtex); "
+        "with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and the four benchmarks (n = 4 on bibtex). "
+        "Started at its weighted prior it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bibtex (n = 4); "
+        "led its twin in every draw, by at most the margin at the median on Santander XGBoost; trailed or led its twin depending on the draw on corel5k; "
+        "and stayed within the margin of its twin in every draw on two of the four benchmarks (corel16k and enron)."
+    )
+    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw, by at most the margin at the median."
+    assert s[C + "RareIcLead"] == (
+        "On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, "
+        "the weighted arm trailed its twin in every draw, by at most the margin at the median."
+    )
+    assert s[C + "RareLead"] == (
+        "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting (n = 4 on bibtex); "
+        "with its cap and budget chosen on validation it trailed its twin in every draw in every setting (n = 4 on bibtex). "
+        "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM, "
+        "and stayed within the margin of its twin in every draw on Santander XGBoost and the four benchmarks (n = 4 on bibtex)."
+    )
+    assert s["OverrideWzero"] == s["OverrideWzeroLead"] == ""
+    tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+    assert r"\newcommand{\nFxSlgbmWzeroBstarOwnMapCategory}{R5}" in tex and r"\newcommand{\nFxOverrideWzeroLead}{}" in tex
+
+
+# the forms of 1ce7a66 are reproduced (legacy), and the new forms change only the assembled statements --------------
+
+# per case, from scripts/make_factorial_display.py at 1ce7a66 on these mock cases (2026-09-25): SHA-256 (first 16 hex)
+# of the sentences (json, sorted keys), of the three tables concatenated, of factorial_numbers.tex, and its length
+PINNED_1CE7A66 = {
+    "clean": ("8b9808cfd4bef6b6", "bb3371f1189569b7", "11b9dbf431502ac7", 53816),
+    "mixed": ("00fbdbd686f8ecfd", "07d99da211e2c51a", "2066657fe99e0c88", 56509),
+    "w0_leads": ("2ec255c0ee29bcea", "cb01155461189152", "ff30e8d1cb3574e8", 57494),
+    "incomplete": ("7bf15b4c2a4ab4c2", "fb106a9faabd82f4", "d5840c18ac3f36e1", 58280),
+    "r5_signs": ("fa4fe068c8830ca2", "31b019dcf1a904c1", "f19c39e38cd6f5fa", 57263),
+}
+NEW_KEYS = ("InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "RareShort")
+TABLES = ("tab_factorial_body.tex", "tab_factorial_categories_body.tex", "tab_factorial_secondary_body.tex")
+
+
+def _h(b: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(b).hexdigest()[:16]
+
+
+@pytest.mark.parametrize("case", V4_CASES)
+def test_legacy_forms_reproduce_1ce7a66_and_nothing_of_prereg_v5_appears_without_its_files(cases, case):
+    c = cases[case]
+    legacy = c["legacy"]["sentences"]
+    assert list(legacy)[-len(NEW_KEYS):] == list(NEW_KEYS)  # the new macros come after every earlier one
+    old = {k: v for k, v in legacy.items() if k not in NEW_KEYS}
+    s_hash, t_hash, m_hash, m_len = PINNED_1CE7A66[case]
+    assert _h(json.dumps(old, sort_keys=True, ensure_ascii=False).encode()) == s_hash
+    for d in (c["legacy_dir"], c["dir"]):  # the tables hold no assembled statement: identical in both forms
+        assert _h(b"".join((d / t).read_bytes() for t in TABLES)) == t_hash, d
+    tex = (c["legacy_dir"] / "factorial_numbers.tex").read_bytes()
+    assert _h(tex[:m_len]) == m_hash  # the earlier file, then the new macros appended
+    assert b"\\newcommand" not in tex[:m_len].split(b"\n")[-1] and b"nFxInterpBudget" in tex[m_len:]
+    # no PREREG_v5 key without its files
+    for rec in (c["record"], c["legacy"]):
+        assert "prereg_v5" not in rec and not any("Bookmarks" in k or re.search("IcW(?!zero)", k) for k in rec["sentences"])
+        assert "mulan_bookmarks" not in rec["categories"]
+    # the per-comparison sentences are the registered words in both forms; the forms differ only where settings are named
+    assert {k: v for k, v in c["s"].items() if k.endswith("Sentence")} == {k: v for k, v in legacy.items() if k.endswith("Sentence")}
+
+
+# C46 (1) group names -----------------------------------------------------------------------------------------------
+
+WORDS = {"R1": "R1 stable twin advantage", "R2": "R2 stable weighted advantage", "R3": "R3 practically equivalent", "R4": "R4 directional twin advantage", "R5": "R5 unresolved"}
+PTS = {"R1": [0.02] * 5, "R2": [-0.02] * 5, "R3": [0.001] * 5, "R4": [0.008] * 5, "R5": R5_MIXED, "R5+": R5_UP, "R5-": R5_DOWN}
+
+
+def _c(code: str, n: int = 5):
+    """A cell of the given code (R5+ / R5-: R5 with every draw above / below zero) and n draws."""
+    if code == "incomplete":
+        return fd.Cell()
+    return fd.Cell(WORDS[code.rstrip("+-")] + ("" if n == 5 else f" (n = {n})"), n, list(range(n)), list(PTS[code][:n]))
+
+
+def _grid(spec: dict | None = None, bookmarks: bool = False, ic_w: bool = False, default: str = "R1") -> dict:
+    """A full cells dict: spec maps (setting key, arm, budget, metric) -> code (budget "fixed" for Instacart);
+    metric "*" sets both metrics; everything else is `default`."""
+    spec = spec or {}
+
+    def code(k, a, b, m):
+        return spec.get((k, a, b, m), spec.get((k, a, b, "*"), default))
+
+    settings = (*fd.SETTINGS, fd.BOOKMARKS) if bookmarks else fd.SETTINGS
+    cells = {s.key: {(a, b, c, m): _c(code(s.key, a, b, m)) for a in fd.ARMS for b in fd.BUDGETS for c in fd.CMPS for m in fd.METRIC_KEYS} for s in settings}
+    cells["instacart"] = {(a, fd.FIXED, fd.PRIMARY, m): _c(code("instacart", a, fd.FIXED, m)) for a in (("w", "w0") if ic_w else ("w0",)) for m in fd.METRIC_KEYS}
+    return cells
+
+
+BENCH4 = ("mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")
+
+
+def test_group_names_of_c46():
+    v4, v5 = fd.Layout(), fd.Layout((*fd.SETTINGS, fd.BOOKMARKS))
+    by_key = {s.key: s for s in (*fd.SETTINGS, fd.BOOKMARKS, fd.INSTACART)}
+
+    def m(*keys, n=None):
+        n = n or {}
+        return [(by_key[k], _c("R1", n.get(k, 5))) for k in keys]
+
+    g = fd.group_names
+    assert g(m("santander_lgbm", "santander_xgb"), v4) == "both Santander learners"
+    assert g(m("santander_xgb"), v4) == "Santander XGBoost"
+    assert g(m(*BENCH4), v4) == "the four benchmarks"
+    assert g(m(*BENCH4, "mulan_bookmarks"), v5) == "the five benchmarks"
+    assert g(m(*BENCH4), v5) == "four of the five benchmarks (corel5k, bibtex, corel16k and enron)"
+    assert g(m("mulan_bibtex", "mulan_enron"), v4) == "two of the four benchmarks (bibtex and enron)"
+    assert g(m("mulan_corel16k"), v4) == "corel16k"  # a lone benchmark by name
+    assert g(m("santander_lgbm", "santander_xgb", *BENCH4), v4) == "both Santander learners and the four benchmarks"
+    assert g(m("santander_lgbm", "mulan_corel5k", "mulan_enron", "instacart"), v4) == "Santander LightGBM, two of the four benchmarks (corel5k and enron) and Instacart"
+    # "(n = k)": after a name, or inside the group's parentheses
+    assert g(m("santander_lgbm", "santander_xgb", n={"santander_xgb": 4}), v4) == "both Santander learners (n = 4 on Santander XGBoost)"
+    assert g(m(*BENCH4, n={"mulan_bibtex": 3}), v4) == "the four benchmarks (n = 3 on bibtex)"
+    assert g(m("mulan_corel5k", "mulan_bibtex", n={"mulan_bibtex": 4}), v4) == "two of the four benchmarks (corel5k and bibtex; n = 4 on bibtex)"
+    assert g(m("santander_lgbm", "mulan_enron", n={"mulan_enron": 4}), v4) == "Santander LightGBM and enron (n = 4)"
+    # the statements use them; the default (and --legacy-c45) names every setting
+    cells = _grid({(k, "w0", "Bstar", "*"): "R3" for k in BENCH4})
+    s = fd.sentences(cells)
+    assert s["AcrossWzeroBstarOwnMap"] == "the twin led in every draw on both Santander learners; the two stayed within the margin in every draw on the four benchmarks"
+    assert fd.sentences(cells, legacy=True)["AcrossWzeroBstarOwnMap"] == (
+        "the twin led in every draw on Santander LightGBM and Santander XGBoost; the two stayed within the margin in every draw on corel5k, bibtex, corel16k and enron"
+    )
+
+
+# C46 (4) interpretive sentences and (5) the recipe -----------------------------------------------------------------
+
+
+def _interp(spec, **kw):
+    return fd.sentences(_grid(spec, **kw))
+
+
+def test_interpretive_budget_sentence_follows_its_three_cases():
+    assert _interp({("santander_xgb", "w", "Bstar", "map"): "R4"})["InterpBudget"] == fd.INTERP_BUDGET_ALL_H  # R1 and R4 are H
+    none_h = {(s.key, "w", "Bstar", "map"): c for s, c in zip(fd.SETTINGS, ["R3", "R5", "R2", "R3", "R5+", "R3"])}
+    assert _interp(none_h)["InterpBudget"] == fd.INTERP_BUDGET_NONE_H
+    some = _interp({(k, "w", "Bstar", "map"): "R3" for k in BENCH4})
+    assert some["InterpBudget"] == (
+        "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin "
+        "at the median on both Santander learners, and not on the four benchmarks."
+    )
+    # C47 (5): settings analysed in too few draws have their own clause and are never among "the others"
+    lead = "With its cap and training budget chosen on validation, the default-start weight "
+    no_h = _interp({**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
+    assert no_h["InterpBudget"] == lead + "trailed its twin by more than the margin at the median in no analysed setting, and was analysed in too few draws on enron."
+    some_inc = _interp({("mulan_corel5k", "w", "Bstar", "map"): "R3", ("mulan_bibtex", "w", "Bstar", "map"): "R5",
+                        ("mulan_corel16k", "w", "Bstar", "map"): "incomplete", ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
+    assert some_inc["InterpBudget"] == (
+        lead + "still trailed its twin by more than the margin at the median on both Santander learners, and not on two of the four benchmarks "
+        "(corel5k and bibtex), and was analysed in too few draws on two of the four benchmarks (corel16k and enron)."
+    )
+    h_and_inc = _interp({("santander_xgb", "w", "Bstar", "map"): "incomplete"})  # no analysed setting besides H: no "not on"
+    assert h_and_inc["InterpBudget"] == (
+        lead + "still trailed its twin by more than the margin at the median on Santander LightGBM and the four benchmarks, "
+        "and was analysed in too few draws on Santander XGBoost."
+    )
+    all_inc = _interp({(s.key, "w", "Bstar", "map"): "incomplete" for s in fd.SETTINGS})
+    assert all_inc["InterpBudget"].endswith("in no analysed setting, and was analysed in too few draws on both Santander learners and the four benchmarks.")
+    # only MAP@7 and W at B* decide it
+    assert _interp({**{(k, "w", "Bstar", "rare"): "R3" for k in BENCH4}, **{(k, "w", "B60", "map"): "R3" for k in BENCH4}})["InterpBudget"] == fd.INTERP_BUDGET_ALL_H
+
+
+def test_interpretive_start_sentence_follows_its_cases():
+    w0 = lambda codes: {(s.key, "w0", "Bstar", "map"): c for s, c in zip(fd.SETTINGS, codes)}  # noqa: E731
+    # P where W at B* is H: the second sentence follows
+    assert _interp(w0(["R2", "R1", "R3", "R3", "R3", "R3"]))["InterpStart"] == "From its weighted prior the weight led its twin on Santander LightGBM. " + fd.INTERP_START_DEPENDS
+    # P where W at B* is not H: no second sentence
+    no_dep = _interp({**w0(["R2", "R1", "R3", "R3", "R3", "R3"]), ("santander_lgbm", "w", "Bstar", "map"): "R3"})
+    assert no_dep["InterpStart"] == "From its weighted prior the weight led its twin on Santander LightGBM."
+    # Instacart's W0 cell counts for P, but has no W at B*: alone it does not bring the second sentence
+    ic = _interp({**w0(["R3"] * 6), ("instacart", "w0", "fixed", "map"): "R2"})
+    assert ic["InterpStart"] == "From its weighted prior the weight led its twin on Instacart."
+    both = _interp({**w0(["R2", "R2", "R3", "R3", "R3", "R3"]), ("instacart", "w0", "fixed", "map"): "R2"})
+    assert both["InterpStart"] == "From its weighted prior the weight led its twin on both Santander learners and Instacart. " + fd.INTERP_START_DEPENDS
+    assert _interp(w0(["R3"] * 6))["InterpStart"] == fd.INTERP_START_ALL_E
+    assert _interp(w0(["R1", "R4", "R1", "R1", "R1", "R1"]))["InterpStart"] == fd.INTERP_START_ALL_H
+    assert _interp(w0(["R3", "R3", "R5", "R3", "R3", "R3"]))["InterpStart"] == fd.INTERP_START_OTHER
+    assert _interp(w0(["R3", "R3", "R3", "R3", "R3", "incomplete"]))["InterpStart"] == fd.INTERP_START_OTHER
+    # with bookmarks, "all" means all seven
+    seven = {**w0(["R3"] * 6), ("mulan_bookmarks", "w0", "Bstar", "map"): "R5"}
+    assert _interp(seven, bookmarks=True)["InterpStart"] == fd.INTERP_START_OTHER
+    assert _interp({**w0(["R3"] * 6), ("mulan_bookmarks", "w0", "Bstar", "map"): "R3"}, bookmarks=True)["InterpStart"] == fd.INTERP_START_ALL_E
+
+
+def test_interpretive_utility_sentence_and_the_recipe():
+    base = {(s.key, "w0", "Bstar", "*"): "R3" for s in fd.SETTINGS}
+    assert _interp(base)["InterpUtility"] == ""
+    rare_only = {**base, **{(k, "w0", "Bstar", "rare"): "R1" for k in fd.SANTANDER_KEYS}}
+    assert _interp(rare_only)["InterpUtility"] == fd.INTERP_UTIL_RARE_ONLY.format(s="both Santander learners")
+    map_only = {**base, ("mulan_bibtex", "w0", "Bstar", "map"): "R4"}
+    assert _interp(map_only)["InterpUtility"] == fd.INTERP_UTIL_MAP_ONLY.format(s="bibtex")
+    assert _interp({**rare_only, ("mulan_bibtex", "w0", "Bstar", "map"): "R4"})["InterpUtility"] == (
+        fd.INTERP_UTIL_RARE_ONLY.format(s="both Santander learners") + " " + fd.INTERP_UTIL_MAP_ONLY.format(s="bibtex")
+    )
+    assert _interp(base)["RecipeRule"] == (
+        "Keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin."
+    )
+
+
+# C47: the rare-label short form, the override lead, the word count ---------------------------------------------------
+
+
+def test_rare_short_names_only_the_parts_and_settings_that_differ():
+    assert _interp({})["RareShort"] == "On rare-tercile recall@7 the same held."
+    # one part, one setting
+    one = _interp({("mulan_corel5k", "w", "B60", "rare"): "R3"})
+    assert one["RareShort"] == (
+        "On rare-tercile recall@7 the same held, except that from the default start with a fixed 60-tree budget the weighted arm "
+        "stayed within the margin of its twin in every draw on corel5k."
+    )
+    # every setting differs, all alike: the headline's own "in every setting"
+    every = _interp({(s.key, "w", "Bstar", "rare"): "R3" for s in fd.SETTINGS})
+    assert every["RareShort"] == (
+        "On rare-tercile recall@7 the same held, except that with its cap and budget chosen on validation it stayed within the margin of its twin in every draw in every setting."
+    )
+    # several parts, group names, and Instacart's sentence whole (PREREG_v5's one sentence when W is there)
+    many = _interp({**{(k, "w0", "Bstar", "rare"): "R5" for k in BENCH4}, ("mulan_bookmarks", "w0", "Bstar", "rare"): "R5",
+                    ("santander_lgbm", "w", "B60", "rare"): "R4", ("instacart", "w", "fixed", "rare"): "R5+"},
+                   bookmarks=True, ic_w=True)
+    assert many["RareShort"] == (
+        "On rare-tercile recall@7 the same held, except that started at its weighted prior it trailed or led its twin depending on the draw on the five benchmarks; "
+        "and on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw, by at most the margin at the median; "
+        "started at its weighted prior it trailed its twin in every draw."
+    )  # R1 and R4 print the same predicate: the Santander B60 cell does not differ
+    # PREREG_v4's Instacart sentence (no W)
+    v4 = _interp({("instacart", "w0", "fixed", "rare"): "R3"})
+    assert v4["RareShort"] == (
+        "On rare-tercile recall@7 the same held, except that on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm "
+        "stayed within the margin of its twin in every draw."
+    )
+
+
+def test_override_lead_only_where_w0_is_r2_at_b60_and_the_headline_does_not_say_led():
+    def lead(spec):
+        return _interp(spec)["OverrideWzeroLead"]
+
+    r2_60 = {(k, "w0", "B60", "map"): "R2" for k in fd.SANTANDER_KEYS}
+    assert lead({**r2_60, **{(k, "w0", "Bstar", "map"): "R3" for k in fd.SANTANDER_KEYS}}) == "On both Santander learners the weighted arm led its twin when started at its weighted prior."
+    assert lead({**r2_60, **{(k, "w0", "Bstar", "map"): "R2" for k in fd.SANTANDER_KEYS}}) == ""  # the headline prints "led its twin"
+    assert lead({**r2_60, **{(k, "w0", "Bstar", "map"): "R5-" for k in fd.SANTANDER_KEYS}}) == ""  # so does R5 with every draw below 0
+    # R5 with draws of both signs prints "trailed or led its twin depending on the draw": not a lead, so the override is printed
+    assert lead({**r2_60, **{(k, "w0", "Bstar", "map"): "R5" for k in fd.SANTANDER_KEYS}}) == "On both Santander learners the weighted arm led its twin when started at its weighted prior."
+    mixed = {**r2_60, ("santander_lgbm", "w0", "Bstar", "map"): "R2", ("santander_xgb", "w0", "Bstar", "map"): "R3"}
+    assert lead(mixed) == "On Santander XGBoost the weighted arm led its twin when started at its weighted prior."
+    assert _interp(mixed)["OverrideWzero"] == "On both Santander learners the weighted arm led its twin when started at its weighted prior."
+    # never Instacart (its own sentence prints "led its twin"); the rare-label R2 does not make a lead
+    assert lead({("instacart", "w0", "fixed", "map"): "R2"}) == ""
+    assert lead({(k, "w0", "B60", "rare"): "R2" for k in fd.SANTANDER_KEYS}) == ""
+    # legacy (1ce7a66): the lead is the override
+    legacy = fd.sentences(_grid(mixed), legacy=True)
+    assert legacy["OverrideWzeroLead"] == legacy["OverrideWzero"] == "On Santander LightGBM and Santander XGBoost the weighted arm led its twin when started at its weighted prior."
+
+
+def test_words_of_the_abstract_block(cases):
+    assert fd.count_words("trailed its twin in every draw (n = 4 on bibtex).") == 10  # "=" is not a word
+    assert fd.count_words("On rare-tercile recall@7 the same held.") == 6
+    for case, c in cases.items():
+        s = c["s"]
+        block = " ".join(s[k] for k in (C, C + "Ic", "RareShort", "OverrideWzeroLead") if s[k])
+        assert c["record"]["words_abstract_block"] == fd.count_words(block), case
+        tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+        assert f"\\newcommand{{\\nFxWordsAbstractBlock}}{{{fd.count_words(block)}}}" in tex, case
+    assert {case: c["record"]["words_abstract_block"] for case, c in cases.items() if case in ("clean", "mixed", "w0_leads", "incomplete", "hybrid")} == {
+        "clean": 80, "mixed": 132, "w0_leads": 203, "incomplete": 175, "hybrid": 119}
+
+
+# PREREG_v5: bookmarks and Instacart's W, present by their files only ------------------------------------------------
+
+
+def test_hybrid_case_with_bookmarks_and_instacart_w(cases):
+    c = cases["hybrid"]
+    s, rec = c["s"], c["record"]
+    assert rec["prereg_v5"] == {"plan": "prereg/PREREG_v5_factorial.md", "settings": [*(x.key for x in fd.SETTINGS), "mulan_bookmarks"], "instacart_arms": ["w", "w0"]}
+    assert list(rec["categories"]) == [*(x.key for x in fd.SETTINGS), "mulan_bookmarks", "instacart"]
+    assert s[C] == (
+        "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; "
+        "with its cap and budget chosen on validation it trailed its twin in every draw in every setting. "
+        "Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, "
+        "and trailed or led its twin depending on the draw on four of the five benchmarks (corel5k, bibtex, corel16k and enron)."
+    )
+    # PREREG_v5 section 6: one Instacart sentence for both starts, C45 predicates; the rare-label form likewise
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; "
+                           "started at its weighted prior it led its twin in every draw.")
+    assert s[C + "RareIcLead"] == "On rare-tercile recall@7 " + fd.lower_first(s[C + "RareIc"]) and s[C + "RareIc"] == s[C + "Ic"]
+    assert not any(k.startswith(C) and k.endswith(("IcW", "IcWLead")) for k in s)  # no separate W sentence
+    assert s["IcWFixedOwnMapSentence"] == "the twin led in every draw" and s["BookmarksWzeroBstarOwnMapSentence"] == "the two stayed within the margin in every draw"
+    assert s["RareShort"] == "On rare-tercile recall@7 the same held."
+    assert s["OverrideWzero"] == "On Instacart the weighted arm led its twin when started at its weighted prior." and s["OverrideWzeroLead"] == ""
+    assert s["InterpBudget"] == fd.INTERP_BUDGET_ALL_H and s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart."
+    tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+    for line in (r"\newcommand{\nFxNSettingsAnalysed}{7}", r"\newcommand{\nFxBookmarksWzeroBstarOwnMapCategory}{R3}", r"\newcommand{\nFxIcWFixedOwnMapCategory}{R1}",
+                 r"\newcommand{\nFxIcSelWFixedCap}{\ensuremath{\infty}}", r"\newcommand{\nFxIcSelWFixedTrees}{60}"):
+        assert line in tex, line
+    body = (c["dir"] / "tab_factorial_body.tex").read_text(encoding="utf-8")
+    assert body.index("enron & B60") < body.index("bookmarks & B60") < body.index("Instacart & fixed")
+    ic_row = next(ln for ln in body.splitlines() if ln.startswith("Instacart & fixed"))
+    assert ic_row.startswith("Instacart & fixed & R1 +") and ic_row.endswith(r"& $\infty$/60 & $\infty$/60 & $\infty$/60 \\") and ic_row.count("R2 $-$") == 2
+    cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
+    assert r"Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} \\" in cat
+    assert cat.index("enron &") < cat.index("bookmarks &")
+    sec = (c["dir"] / "tab_factorial_secondary_body.tex").read_text(encoding="utf-8")
+    assert sec.index(r"\emph{enron}") < sec.index(r"\emph{bookmarks}") < sec.index(r"\emph{Instacart}") and "W, fixed &" in sec and "W0, fixed &" in sec
+
+
+def test_prereg_v5_parts_can_be_forced_and_then_print_incomplete(cases, tmp_path):
+    src = cases["mixed"]["dir"] / "inputs"
+    plain, _ = fd.load_results(src, {})
+    assert "mulan_bookmarks" not in plain
+    forced, inputs = fd.load_results(src, {}, with_bookmarks=True)
+    assert forced["mulan_bookmarks"] is None
+    rec = fd.render(forced, inputs, tmp_path / "forced", figures=False, instacart_w=True)
+    s = rec["sentences"]
+    assert s["BookmarksWBsixtyOwnMapSentence"] == "too few draws were analysed" and s["IcWFixedOwnMapSentence"] == "too few draws were analysed"
+    assert s[C + "WBsixty"].endswith("and was analysed in too few draws on bookmarks")
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm was analysed in too few draws; "
+                           "started at its weighted prior it stayed within the margin of its twin in every draw.")
+    assert rec["missing_settings"] == ["mulan_bookmarks"]
+    tex = (tmp_path / "forced" / "factorial_numbers.tex").read_text(encoding="utf-8")
+    assert r"\newcommand{\nFxIcSelWFixedCap}{\mbox{--}}" in tex and r"\newcommand{\nFxNSettingsAnalysed}{6}" in tex
+    # the command line reads a bookmarks file given by --file
+    out = tmp_path / "cli"
+    bm = cases["hybrid"]["dir"] / "inputs" / "mulan_bookmarks_factorial.json"
+    assert fd.main(["--in", str(src), "--file", f"mulan_bookmarks={bm}", "--out", str(out), "--no-figures"]) == 0
+    assert json.loads((out / "factorial_display.json").read_text(encoding="utf-8"))["prereg_v5"]["settings"][-1] == "mulan_bookmarks"

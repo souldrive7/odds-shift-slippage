@@ -88,6 +88,12 @@ FACTORIAL_CONFIGS: dict[str, dict] = {
     f"fx_{arm}_cinf_h{s}": _cfg(arm != "n", 0.0, 0.5, 10 + s, bfa=arm != "w0") for arm in ("w0", "n") for s in range(5)
 }
 CONFIGS.update(FACTORIAL_CONFIGS)
+# PREREG_v5 (code written 2026-09-25, before prereg/PREREG_v5_factorial.md is registered): the weighted arm from the
+# DEFAULT start (boost_from_average), uncapped, at the fixed 60 trees, on the same five 50% draws (seeds 10-14) as
+# fx_w0 / fx_n above; the full-data reference is the released `weighted`. Runs record PLAN_V5 (--plan).
+PLAN_V5 = "prereg/PREREG_v5_factorial.md"
+FACTORIAL_V5_CONFIGS: dict[str, dict] = {f"fx_w_cinf_h{s}": _cfg(True, 0.0, 0.5, 10 + s) for s in range(5)}
+CONFIGS.update(FACTORIAL_V5_CONFIGS)
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c and c not in CAPSEL_CONFIGS)
 TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds") and c not in CAPSEL_CONFIGS)
@@ -290,6 +296,11 @@ def main() -> None:
         sys.exit(f"unknown configs: {unknown}; choose from {list(CONFIGS)}")
     if args.save_margins and any("checkpoints" in CONFIGS[c] for c in configs):
         sys.exit("--save-margins stores the final model's margins only; it is not available for checkpoint configs")
+    v5 = [c for c in configs if c in FACTORIAL_V5_CONFIGS]
+    if v5 and len(v5) != len(configs):
+        sys.exit(f"{v5} belong to PREREG_v5: run them in their own invocation, with --plan {PLAN_V5}")
+    if v5 and args.machine_code and args.plan != PLAN_V5:
+        sys.exit(f"{v5} belong to PREREG_v5: pass --plan {PLAN_V5} (configurations of other plans run in separate invocations)")
     features_path = args.processed_dir / "features.npz"
     labels_path = args.processed_dir / "labels_topN.npz"
     label_meta = json.loads((args.processed_dir / "label_meta.json").read_text(encoding="utf-8"))
@@ -310,7 +321,7 @@ def main() -> None:
         done = all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs)
         if done and args.save_margins:
             done = all((args.output_dir / oname / "margins.npz").exists() for oname, _k in outs)
-        if done and cname in FACTORIAL_CONFIGS:  # PREREG_v4: run_meta.json, written last, is the completion record
+        if done and (cname in FACTORIAL_CONFIGS or cname in FACTORIAL_V5_CONFIGS):  # PREREG_v4/v5: run_meta.json, written last, is the completion record
             done = all((args.output_dir / oname / "run_meta.json").exists() for oname, _k in outs)
         if done:
             log(f"[{cname}] already done, skipping")
@@ -319,6 +330,8 @@ def main() -> None:
         mask = row_mask_for(cfg, n_train_full)
         n_train = n_train_full if mask is None else int(mask.sum())
         prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
+        if prov is not None and not prov["prereg_commit"] and not args.allow_uncommitted:
+            sys.exit(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")
         if cfg.get("common_weight"):  # T5b: exp of the median ln(n_-/n_+) over the fitted labels with positives
             pos = np.asarray((Y_tr if mask is None else Y_tr[mask])[:, label_cols].sum(0)).ravel().astype(np.float64)
             alive = pos > 0

@@ -45,6 +45,10 @@ Usage:
       --fixed "w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}" --flat-layout
       --fixed-reference "w0=<I>/outputs_capsel_draws/weighted_bfa0,n=<I>/outputs_matched_pair/unweighted"
       --eps-rare <eps> --machine-code A --out <dir>/instacart_factorial.json
+  PREREG_v5 (--plan prereg/PREREG_v5_factorial.md: guarded, recorded and logged instead of PREREG_v4): bookmarks as a
+  MULAN setting (--setting mulan_bookmarks), and Instacart with both weighted arms,
+      --fixed "w=fx_w_cinf_{draw},w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}" --flat-layout
+      --fixed-reference "w=<I>/outputs_matched_pair/weighted,w0=<I>/outputs_capsel_draws/weighted_bfa0,n=<I>/outputs_matched_pair/unweighted"
 """
 
 from __future__ import annotations
@@ -78,7 +82,9 @@ from tail_utility import A_PROP, B_PROP, propensity, row_prec_psp  # noqa: E402
 ROOT = HERE.parent
 SPEC_VERSION = "FACTORIAL_SPEC 2026-09-24"
 PLAN = "prereg/PREREG_v4_factorial.md"
-LOG = ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
+PLAN_V5 = "prereg/PREREG_v5_factorial.md"  # the extensions (bookmarks; Instacart's W): --plan, recorded instead of PLAN
+PLANS = (PLAN, PLAN_V5)
+LOG =ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
 ARMS = ("w", "w0", "n")
 WEIGHTED = ("w", "w0")
 TWIN = "n"
@@ -136,18 +142,19 @@ def _git(repo: Path, *args: str) -> str:
         raise SystemExit(f"refused: git {' '.join(args)} failed in {repo}: {e}") from e
 
 
-def plan_guard(repo: Path = ROOT) -> dict:
-    """The factorial may be analysed only after its plan is registered: PLAN must exist, have a commit
-    (git log -1 -- PLAN) and carry no uncommitted change. Returns the plan commit and the file's SHA-256."""
-    path = repo / PLAN
+def plan_guard(repo: Path = ROOT, plan: str = PLAN) -> dict:
+    """The factorial may be analysed only after its plan is registered: the plan (PLAN, or PLAN_V5 for the PREREG_v5
+    extensions) must exist, have a commit (git log -1 -- plan) and carry no uncommitted change. Returns the plan path,
+    its commit and the file's SHA-256."""
+    path = repo / plan
     if not path.is_file():
-        raise SystemExit(f"refused: {PLAN} does not exist; the factorial may not be analysed before its plan is registered")
-    commit = _git(repo, "log", "-1", "--format=%H", "--", PLAN)
+        raise SystemExit(f"refused: {plan} does not exist; the factorial may not be analysed before its plan is registered")
+    commit = _git(repo, "log", "-1", "--format=%H", "--", plan)
     if not commit:
-        raise SystemExit(f"refused: {PLAN} is not committed (git log -1 -- {PLAN} is empty)")
-    if _git(repo, "status", "--porcelain", "--", PLAN):
-        raise SystemExit(f"refused: {PLAN} has uncommitted changes")
-    return {"path": PLAN, "commit": commit, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        raise SystemExit(f"refused: {plan} is not committed (git log -1 -- {plan} is empty)")
+    if _git(repo, "status", "--porcelain", "--", plan):
+        raise SystemExit(f"refused: {plan} has uncommitted changes")
+    return {"path": plan, "commit": commit, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 # ---- names, selection ------------------------------------------------------------------------------------------
@@ -805,33 +812,36 @@ def hand_example_secondary() -> tuple[np.ndarray, np.ndarray, np.ndarray, int, d
     return y, s, np.array([1.0, 2.0, 1.0, 4.0, 1.0, 3.0]), 3, expected
 
 
-def _guard_cases(tmp: Path) -> list[tuple[str, bool]]:
-    """(case, refused) for the plan guard in a scratch git repository."""
-    repo = tmp / "guard_repo"
+def _guard_cases(tmp: Path, plan: str = PLAN) -> list[tuple[str, bool]]:
+    """(case, refused) for the plan guard of `plan` in a scratch git repository."""
+    repo = tmp / ("guard_repo" if plan == PLAN else "guard_repo_" + Path(plan).stem)
     repo.mkdir()
     ident = ["-c", "user.name=selftest", "-c", "user.email=selftest@localhost", "-c", "commit.gpgsign=false"]
     _git(repo, "init", "-q")
     (repo / "README").write_text("x\n", encoding="utf-8", newline="\n")
-    _git(repo, "add", "README")
+    (repo / "prereg").mkdir()
+    if plan != PLAN:  # another plan: PREREG_v4 is committed from the start and must not satisfy its guard
+        (repo / PLAN).write_text("v4 plan\n", encoding="utf-8", newline="\n")
+    _git(repo, "add", ".")
     _git(repo, *ident, "commit", "-q", "-m", "init")
     out: list[tuple[str, bool]] = []
 
     def attempt(case: str) -> None:
         try:
-            plan_guard(repo)
+            got = plan_guard(repo) if plan == PLAN else plan_guard(repo, plan)
+            assert got["path"] == plan
             out.append((case, False))
         except SystemExit:
             out.append((case, True))
 
     attempt("absent")
-    (repo / "prereg").mkdir()
-    (repo / PLAN).write_text("plan\n", encoding="utf-8", newline="\n")
+    (repo / plan).write_text("plan\n", encoding="utf-8", newline="\n")
     attempt("untracked")
-    _git(repo, "add", PLAN)
+    _git(repo, "add", plan)
     attempt("staged, not committed")
     _git(repo, *ident, "commit", "-q", "-m", "plan")
     attempt("committed")
-    (repo / PLAN).write_text("plan, edited\n", encoding="utf-8", newline="\n")
+    (repo / plan).write_text("plan, edited\n", encoding="utf-8", newline="\n")
     attempt("committed, then edited")
     return out
 
@@ -890,9 +900,10 @@ def selftest() -> None:
         assert json.dumps(again, sort_keys=True) == json.dumps(res, sort_keys=True)
         print("(d) two runs give identical output: OK")
         # (e) the plan guard
-        cases = dict(_guard_cases(tmp))
-        assert cases == {"absent": True, "untracked": True, "staged, not committed": True, "committed": False, "committed, then edited": True}, cases
-        print("(e) guard refuses an absent or uncommitted plan and accepts a committed one: OK")
+        for plan in PLANS:
+            cases = dict(_guard_cases(tmp, plan))
+            assert cases == {"absent": True, "untracked": True, "staged, not committed": True, "committed": False, "committed, then edited": True}, (plan, cases)
+        print("(e) guard refuses an absent or uncommitted plan and accepts a committed one (PREREG_v4 and PREREG_v5): OK")
         # (f) selection only: the same selection as the full analysis, the configurations the draws need, no scoring
         so = analyse(f"synthetic_{(tmp / 'lead').name}", tmp / "lead", tmp / "lead" / config_name(TWIN, "inf", "full") / "run_meta.json",
                      tmp / "lead_customer_ids" / "customer_ids_te.npz", 7, ckpt, EPS_MAP, None, list(DRAWS_DEFAULT), selection_only=True)
@@ -959,6 +970,8 @@ def main() -> None:
     ap.add_argument("--fixed-checkpoint", type=int, default=None, help="fixed mode without --flat-layout: read <arrays>/<config>/T<k>/predictions.npz")
     ap.add_argument("--fixed-reference", default=None, help='fixed mode: full-data reference per arm, a config name under --arrays or a directory path '
                     '(absolute or with a separator), e.g. "w0=weighted_bfa0,n=unweighted" (skipped when absent)')
+    ap.add_argument("--plan", choices=PLANS, default=PLAN, help="the registration: guarded (committed, unchanged), recorded in the output and the "
+                    f"provenance, and logged when not the default; {PLAN_V5} for its extensions (bookmarks, Instacart's W)")
     args = ap.parse_args()
     if args.selftest:
         selftest()
@@ -981,6 +994,8 @@ def main() -> None:
         check_fixed(fixed, reference, args.flat_layout, args.fixed_checkpoint)
     if args.setting.startswith("santander") and args.customer_ids is None:
         ap.error("Santander settings are resampled by customer: pass --customer-ids")
+    if "bookmarks" in args.setting and args.plan != PLAN_V5:
+        ap.error(f"bookmarks is registered in {PLAN_V5}: pass --plan {PLAN_V5}")
     draws = [d.strip() for d in args.draws.split(",") if d.strip()]
     if not draws or any(not (d.startswith("h") and d[1:].isdigit()) for d in draws):
         ap.error(f"--draws must be h<int> names, got {args.draws}")
@@ -990,9 +1005,10 @@ def main() -> None:
     with open(LOG, "a", encoding="utf-8", newline="\n") as f:
         ref_note = None if reference is None else ",".join(f"{a}={ref_label(r)}" for a, r in reference.items())  # no machine path
         fixed_note = "" if fixed is None else f" fixed={args.fixed} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
-        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}\n")
-    plan = plan_guard()  # before any array is read
-    prov = provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)
+        plan_note = "" if args.plan == PLAN else f" plan={args.plan}"  # a PREREG_v4 line stays as it was
+        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}{plan_note}\n")
+    plan = plan_guard(plan=args.plan)  # before any array is read
+    prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)
     prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
     if fixed is not None:
         result = analyse_fixed(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, args.eps_map, args.eps_rare, draws, fixed, reference, args.flat_layout, args.fixed_checkpoint)

@@ -15,6 +15,14 @@ Data     the rule the plan states: the four MULAN datasets with the most labels 
 Split    the MULAN test file is the test set. The train file is permuted with np.random.default_rng(42); the first
          floor(3n/5) rows of the permutation are the fit rows, the rest the validation rows (used by the analysis
          for cap/checkpoint selection and isotonic calibration).
+         A dataset published as ONE file without a train/test split (SINGLE_FILE: bookmarks): all n rows are
+         permuted with np.random.default_rng(42); the first floor(7n/10) rows of that permutation are the "train
+         file" (in permutation order), the rest the test set; then the 60/40 split above and the draws below,
+         exactly as for the other datasets.
+PREREG_v5 (code written 2026-09-25, before prereg/PREREG_v5_factorial.md is registered): the MULAN dataset bookmarks
+         (tag suggestion, 208 labels, one file). It is kept out of DATASETS (V5_DATASETS), so the default of a run
+         is the four datasets of PREREG_v4, unchanged; its runs record PLAN_V5 (--plan, which must name each
+         requested dataset's own plan, and whose file must have a commit unless --allow-uncommitted).
 Draws    on the fit rows: `full`, and `h0`..`h4` = np.random.default_rng(10 + s).random(n_fit) < 0.5.
 Learner  LGBMClassifier per label: 600 trees, learning_rate 0.05, num_leaves 31, random_state 42,
          force_row_wise=True, verbose=-1, every other parameter at its default.
@@ -41,6 +49,8 @@ Usage (the cache and the output root are always given on the command line):
   python code/mulan_factorial.py --selftest                                  # synthetic data only, under a minute
   python code/mulan_factorial.py --machine-code A --n-jobs 16 --data-dir <cache> --out-root <out>   # all four
   python code/mulan_factorial.py --machine-code A --data-dir <cache> --out-root <out> --datasets enron --configs fx_w_c2_full,fx_n_c2_full
+  python code/mulan_factorial.py --fetch-only --data-dir <cache> --datasets bookmarks
+  python code/mulan_factorial.py --machine-code A --n-jobs 16 --data-dir <cache> --out-root <out> --datasets bookmarks --plan prereg/PREREG_v5_factorial.md
 With --n-jobs > 1 the labels of a config are trained in a process pool and every LightGBM runs with num_threads=1.
 """
 
@@ -75,7 +85,13 @@ from run_provenance import MACHINE_CODES, provenance  # noqa: E402
 # the plan's rule: the four MULAN datasets with the most labels among those whose earlier uncapped run finished in
 # under 1,200 s, in the order of their label counts (374, 159, 153, 53)
 DATASETS = ("corel5k", "bibtex", "corel16k", "enron")
-PLAN = "prereg/PREREG_v4_factorial.md"  # the registration recorded in every run's provenance
+PLAN = "prereg/PREREG_v4_factorial.md"  # the registration recorded in every run's provenance (the default of --plan)
+# PREREG_v5 (2026-09-25): one more benchmark, run only when named (--datasets bookmarks) and under its own plan
+V5_DATASETS = ("bookmarks",)
+PLAN_V5 = "prereg/PREREG_v5_factorial.md"
+KNOWN_DATASETS = DATASETS + V5_DATASETS
+DATASET_PLAN: dict[str, str] = {**{name: PLAN for name in DATASETS}, **{name: PLAN_V5 for name in V5_DATASETS}}
+SINGLE_FILE = ("bookmarks",)  # published as one ARFF without a train/test split: the split is made here (split_single_file)
 # the data cache and the output root are given on the command line (no machine path is written into the code)
 
 # SHA-256 and byte count of every MULAN file, as fetched by the earlier runs: the fetch_provenance of
@@ -94,7 +110,13 @@ PINNED: dict[str, tuple[str, int]] = {
     "enron/enron.xml": ("ed40c92d7f613eed51714912cab10dddc4ce456262137d8fef230d44c7f4457b", 1604),
     "enron/enron-train.arff": ("2988cefc1cdf7a8004a20ef84615cc8fa1b5d7434c16687283b41454e2d9d194", 607799),
     "enron/enron-test.arff": ("2f3aad54a8f54caaab4ab01246fe9dd385ba944a2633028f52747b57eac5474e", 324140),
+    # bookmarks (PREREG_v5): no earlier MULAN run fetched it, so there is no fetch_provenance to copy. Pinned from the
+    # fetch of 2026-09-24 15:40 UTC from the same mirror (mulan_io.BASE); the git blob SHA-1 of both files equalled the GitHub
+    # listing of tsoumakas/mulan master (bookmarks.xml 3b8d1022..., bookmarks.arff a4811320...).
+    "bookmarks/bookmarks.xml": ("710acecc1aa359f357df8766e9359190e2788c05e4927bc73dc280d3b80c9d97", 7547),
+    "bookmarks/bookmarks.arff": ("5ce6788f4ed7704bb9b0f474b504c840055c68380f94f2889bc1e2a36bf5efd8", 73273832),
 }
+PIN_SOURCE_V5 = "the first fetch (2026-09-24 UTC); no earlier MULAN run fetched this dataset"
 
 T_MAX = 600
 CHECKPOINTS: tuple[int, ...] = tuple(range(60, T_MAX + 1, 60))
@@ -102,6 +124,7 @@ LEARNING_RATE = 0.05
 NUM_LEAVES = 31
 RANDOM_STATE = 42
 SPLIT_SEED = 42
+SINGLE_FILE_TRAIN = (7, 10)  # a SINGLE_FILE dataset: the first floor(7n/10) permuted rows are the train file
 DRAW_SEED0 = 10
 DRAW_FRAC = 0.5
 
@@ -166,8 +189,11 @@ def _atomic_write_bytes(path: Path, raw: bytes) -> None:
 
 # ---------------------------------------------------------------- data: cache, pins, parse, split
 def dataset_files(name: str) -> list[str]:
-    """Relative paths (as on the MULAN mirror and in the cache) of the label XML, the train and the test ARFF."""
+    """Relative paths (as on the MULAN mirror and in the cache) of the label XML, the train and the test ARFF; for a
+    SINGLE_FILE dataset the label XML and its one ARFF."""
     stem = FILE_STEM.get(name, name)
+    if name in SINGLE_FILE:
+        return [f"{name}/{stem}.xml", f"{name}/{stem}.arff"]
     return [f"{name}/{stem}.xml", f"{name}/{stem}-train.arff", f"{name}/{stem}-test.arff"]
 
 
@@ -197,6 +223,10 @@ def fetch(data_dir: Path, names: Sequence[str]) -> dict[str, dict]:
             sha = check_pinned(rel, raw)
             if not dest.exists():
                 _atomic_write_bytes(dest, raw)
+            if name in V5_DATASETS:  # no earlier run fetched it: the pin is the first fetch itself (see PINNED)
+                prov[rel] = {"url": url, "sha256": sha, "bytes": len(raw), "matches_pin": True, "pin": PIN_SOURCE_V5, "fetched_at": fetched_at}
+                _log(f"  {dest}  sha256 {sha}  ({len(raw)} bytes) matches the pin ({PIN_SOURCE_V5})")
+                continue
             prov[rel] = {"url": url, "sha256": sha, "bytes": len(raw), "matches_earlier_fetch": True, "fetched_at": fetched_at}
             _log(f"  {dest}  sha256 {sha}  ({len(raw)} bytes) matches the earlier fetch")
     _atomic_write_json(prov_path, prov)
@@ -239,6 +269,14 @@ def split_train_file(n: int) -> tuple[np.ndarray, np.ndarray]:
     return perm[:n_fit], perm[n_fit:]
 
 
+def split_single_file(n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Train-file and test row indices of a SINGLE_FILE dataset of n rows: the first floor(7n/10) rows of
+    np.random.default_rng(42).permutation(n), and the rest (both in permutation order)."""
+    perm = np.random.default_rng(SPLIT_SEED).permutation(n)
+    n_train_file = n * SINGLE_FILE_TRAIN[0] // SINGLE_FILE_TRAIN[1]
+    return perm[:n_train_file], perm[n_train_file:]
+
+
 def draw_mask(draw: str, n_fit: int) -> np.ndarray | None:
     """None for `full`; for `h{s}` the 50% row mask np.random.default_rng(10 + s).random(n_fit) < 0.5."""
     if draw == "full":
@@ -246,10 +284,12 @@ def draw_mask(draw: str, n_fit: int) -> np.ndarray | None:
     return np.random.default_rng(DRAW_SEED0 + int(draw[1:])).random(n_fit) < DRAW_FRAC
 
 
-def prepare(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarray, label_names: list[str]) -> Prepared:
+def prepare(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarray, label_names: list[str], file_split: dict | None = None) -> Prepared:
+    """file_split: the record of split_single_file for a SINGLE_FILE dataset (None: a MULAN train and test file)."""
     fit_idx, va_idx = split_train_file(len(x_tr))
+    head = {"test": "the MULAN test file"} if file_split is None else file_split
     split = {
-        "test": "the MULAN test file",
+        **head,
         "n_train_file": int(len(x_tr)),
         "perm_seed": SPLIT_SEED,
         "fit_rows": "first floor(3n/5) rows of np.random.default_rng(42).permutation(n); validation = the rest",
@@ -259,9 +299,28 @@ def prepare(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarr
     return Prepared(x_tr[fit_idx], y_tr[fit_idx], x_tr[va_idx], y_tr[va_idx], x_te, np.asarray(y_te).astype(np.int8), list(label_names), split)
 
 
+def prepare_single_file(x: np.ndarray, y: np.ndarray, label_names: list[str]) -> Prepared:
+    """A SINGLE_FILE dataset: the train file and test set of split_single_file, then prepare() as for every dataset."""
+    tr_idx, te_idx = split_single_file(len(x))
+    file_split = {
+        "test": "the last n - floor(7n/10) rows of np.random.default_rng(42).permutation(n) of the one MULAN file",
+        "n_file": int(len(x)),
+        "file_perm_seed": SPLIT_SEED,
+        "train_file_rows": "first floor(7n/10) rows of np.random.default_rng(42).permutation(n), in that order",
+        "train_file_idx_sha256": hashlib.sha256(tr_idx.astype(np.int64).tobytes()).hexdigest(),
+    }
+    return prepare(x[tr_idx], y[tr_idx], x[te_idx], y[te_idx], label_names, file_split)
+
+
 def load_dataset(data_dir: Path, name: str) -> tuple[Prepared, dict[str, dict]]:
     """Parse the cached files of one dataset (raw features) and split them. Returns the arrays and the file SHA-256."""
     texts, files = read_cached(data_dir, name)
+    if name in SINGLE_FILE:
+        xml, one = dataset_files(name)
+        labels = mulan_io.parse_labels_xml(texts[xml])
+        x, y, names = mulan_io.parse_mulan_arff_raw(texts[one], labels)
+        del texts
+        return prepare_single_file(x, y, names), files
     xml, train, test = dataset_files(name)
     labels = mulan_io.parse_labels_xml(texts[xml])
     x_tr, y_tr, names_tr = mulan_io.parse_mulan_arff_raw(texts[train], labels)
@@ -363,13 +422,13 @@ def config_done(out_dir: Path) -> bool:
     return (last / "predictions.npz").exists() and (last / "run_meta.json").exists()
 
 
-def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool) -> dict:
+def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool, plan: str = PLAN) -> dict:
     """Train every label of one config, then write run_meta.json and the checkpoint directories (T600 last)."""
     cfg = CONFIGS[cname]
     arm, cap = cfg["arm"], CAPS[cfg["cap"]]
     mask = draw_mask(cfg["draw"], len(data.x_fit))
     x, y = (data.x_fit, data.y_fit) if mask is None else (data.x_fit[mask], data.y_fit[mask])
-    prov = provenance(machine_code, allow_uncommitted, mask, plan=PLAN) if machine_code else None
+    prov = provenance(machine_code, allow_uncommitted, mask, plan=plan) if machine_code else None
     n, L = y.shape
     n_pos = y.sum(0).astype(int)
     constant = {j: (0.0 if n_pos[j] == 0 else 1.0) for j in range(L) if n_pos[j] in (0, n)}
@@ -449,7 +508,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
     return meta
 
 
-def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root: Path, *, files: dict, load_sec: float = 0.0, n_jobs: int = 1, machine_code: str | None = None, allow_uncommitted: bool = False) -> list[str]:
+def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root: Path, *, files: dict, load_sec: float = 0.0, n_jobs: int = 1, machine_code: str | None = None, allow_uncommitted: bool = False, plan: str = PLAN) -> list[str]:
     """Every config of one dataset that is not finished yet; returns the configs trained in this call."""
     done = []
     for cname in configs:
@@ -457,12 +516,12 @@ def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root:
         if config_done(out_dir):
             _log(f"[{dataset}] {cname}: T{CHECKPOINTS[-1]} exists, skipped")
             continue
-        run_config(cname, data, out_dir, dataset=dataset, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted)
+        run_config(cname, data, out_dir, dataset=dataset, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan)
         done.append(cname)
     return done
 
 
-def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_root: Path, *, n_jobs: int, machine_code: str, allow_uncommitted: bool) -> None:
+def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_root: Path, *, n_jobs: int, machine_code: str, allow_uncommitted: bool, plan: str = PLAN) -> None:
     for name in datasets:
         todo = [c for c in configs if not config_done(out_root / name / c)]
         if not todo:
@@ -472,7 +531,7 @@ def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_roo
         data, files = load_dataset(data_dir, name)
         load_sec = time.perf_counter() - t0
         _log(f"[{name}] fit {data.x_fit.shape}, val {data.x_va.shape}, test {data.x_te.shape}, {len(data.label_names)} labels; {len(todo)} of {len(configs)} configs to train")
-        run_prepared(data, name, todo, out_root, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted)
+        run_prepared(data, name, todo, out_root, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan)
 
 
 # ---------------------------------------------------------------- self-tests (synthetic data only)
@@ -572,9 +631,99 @@ def check_config_names() -> None:
 
 
 def check_datasets() -> None:
-    """The four datasets of the plan's rule, each with its three files pinned."""
-    assert DATASETS == ("corel5k", "bibtex", "corel16k", "enron")
-    assert set(PINNED) == {rel for name in DATASETS for rel in dataset_files(name)}
+    """The four datasets of the plan's rule, each with its three files pinned; bookmarks (PREREG_v5) outside the
+    default, with its two files pinned and its own plan."""
+    assert DATASETS == ("corel5k", "bibtex", "corel16k", "enron") and V5_DATASETS == ("bookmarks",)
+    assert set(PINNED) == {rel for name in KNOWN_DATASETS for rel in dataset_files(name)}
+    assert dataset_files("bookmarks") == ["bookmarks/bookmarks.xml", "bookmarks/bookmarks.arff"]
+    assert {DATASET_PLAN[n] for n in DATASETS} == {PLAN} and {DATASET_PLAN[n] for n in V5_DATASETS} == {PLAN_V5}
+
+
+def selftest_single_file_split() -> None:
+    """A SINGLE_FILE dataset: the first floor(7n/10) rows of np.random.default_rng(42).permutation(n) are the train
+    file, the rest the test set; then the 60/40 split of the train file, exactly as for the other datasets. At the
+    published size of bookmarks (87,856 rows): 36,899 fit, 24,600 validation and 26,357 test rows."""
+    for n in (10, 301, 87856):
+        tr, te = split_single_file(n)
+        assert len(tr) == n * 7 // 10 and len(tr) + len(te) == n
+        assert np.array_equal(np.concatenate([tr, te]), np.random.default_rng(42).permutation(n))
+        assert np.array_equal(tr, split_single_file(n)[0])
+    tr, te = split_single_file(87856)
+    assert (len(split_train_file(len(tr))[0]), len(split_train_file(len(tr))[1]), len(te)) == (36899, 24600, 26357)
+    n = 301
+    x = np.arange(2 * n, dtype=np.float64).reshape(n, 2)
+    y = (np.arange(n)[:, None] % np.array([2, 3]) == 0).astype(np.int8)
+    data = prepare_single_file(x, y, ["a", "b"])
+    tr, te = split_single_file(n)
+    fit, va = split_train_file(len(tr))
+    assert np.array_equal(data.x_te, x[te]) and np.array_equal(data.y_te, y[te])
+    assert np.array_equal(data.x_fit, x[tr][fit]) and np.array_equal(data.y_fit, y[tr][fit])
+    assert np.array_equal(data.x_va, x[tr][va]) and np.array_equal(data.y_va, y[tr][va])
+    assert data.split["n_file"] == n and data.split["n_train_file"] == len(tr) and data.split["test"].startswith("the last n - floor(7n/10)")
+    # the MULAN train/test datasets keep their split record exactly as before
+    assert list(prepare(x, y, x[:3], y[:3], ["a", "b"]).split) == ["test", "n_train_file", "perm_seed", "fit_rows", "fit_idx_sha256"]
+
+
+@contextmanager
+def _pinned(extra: dict[str, tuple[str, int]]) -> Iterator[None]:
+    """PINNED with `extra` in place of (or beside) its entries, restored afterwards (self-tests only)."""
+    saved = {k: PINNED[k] for k in extra if k in PINNED}
+    PINNED.update(extra)
+    try:
+        yield
+    finally:
+        for k in extra:
+            if k in saved:
+                PINNED[k] = saved[k]
+            else:
+                del PINNED[k]
+
+
+SINGLE_FILE_SHAPE = {"n": 400, "d": 30, "L": 12}
+
+
+def synthetic_single_file(cache: Path, name: str = "bookmarks", n: int = 400, d: int = 30, L: int = 12, seed: int = 5) -> tuple[dict[str, tuple[str, int]], np.ndarray, np.ndarray]:
+    """A dataset as ONE sparse ARFF (binary features, then the labels) and its label XML, written into `cache` under
+    the names of `name`; label L-1 never positive. Returns the pins of the two files and the designed X and Y."""
+    rng = np.random.default_rng(seed)
+    x = (rng.random((n, d)) < 0.15).astype(np.float64)
+    feat = rng.integers(0, d, size=L)
+    y = ((x[:, feat] == 1) & (rng.random((n, L)) < 0.6)).astype(np.int8)
+    y[:, L - 1] = 0
+    head = [f"@relation {name}_synthetic"] + [f"@attribute f{i} numeric" for i in range(d)] + [f"@attribute tag{j} {{0,1}}" for j in range(L)] + ["@data"]
+    rows = ["{" + ",".join([f"{i} 1" for i in np.flatnonzero(x[r])] + [f"{d + j} 1" for j in np.flatnonzero(y[r])]) + "}" for r in range(n)]
+    xml = '<?xml version="1.0" encoding="utf-8"?>\n<labels xmlns="http://mulan.sourceforge.net/labels">\n' + "".join(f'<label name="tag{j}"></label>\n' for j in range(L)) + "</labels>\n"
+    pins = {}
+    for rel, text in zip(dataset_files(name), (xml, "\n".join(head + rows) + "\n"), strict=True):
+        raw = text.encode("utf-8")
+        _atomic_write_bytes(cache / rel, raw)
+        pins[rel] = (hashlib.sha256(raw).hexdigest(), len(raw))
+    return pins, x, y
+
+
+def check_single_file_end_to_end(tmp: Path, n_jobs: int = 2) -> dict[str, int]:
+    """bookmarks read from a synthetic one-file cache: parsed, split by the fixed rule, trained with the spec's layout;
+    the test and validation rows are those the rule names. Returns the constant labels per config."""
+    cache, out = tmp / "cache", tmp / "out"
+    pins, x, y = synthetic_single_file(cache, **SINGLE_FILE_SHAPE)
+    with _pinned(pins):
+        data, files = load_dataset(cache, "bookmarks")
+    assert set(files) == set(dataset_files("bookmarks"))
+    tr, te = split_single_file(len(x))
+    fit, va = split_train_file(len(tr))
+    assert np.array_equal(data.x_te, x[te]) and np.array_equal(data.y_te, y[te]) and np.array_equal(data.x_fit, x[tr][fit])
+    assert data.label_names == [f"tag{j}" for j in range(y.shape[1])]
+    assert run_prepared(data, "bookmarks", LIKE_CONFIGS, out, files=files, n_jobs=n_jobs) == list(LIKE_CONFIGS)
+    check_layout(out, "bookmarks", LIKE_CONFIGS, (x[tr], y[tr], x[te], y[te], data.label_names))
+    n_constant = {}
+    for cname in LIKE_CONFIGS:
+        meta = json.loads((out / "bookmarks" / cname / "run_meta.json").read_text(encoding="utf-8"))
+        assert meta["split"]["n_file"] == len(x) and meta["split"]["test"].startswith("the last") and set(meta["files"]) == set(files)
+        assert meta["per_label"][-1]["constant"] and meta["provenance"] is None
+        with np.load(out / "bookmarks" / cname / f"T{CHECKPOINTS[-1]}" / "predictions.npz") as z:
+            assert np.array_equal(z["Y_te"], y[te]) and np.array_equal(z["Y_va"], y[tr][va])
+        n_constant[cname] = meta["n_constant_labels"]
+    return n_constant
 
 
 def run_synthetic(out_root: Path, n_jobs: int = 2) -> list[str]:
@@ -716,9 +865,11 @@ def selftest() -> int:
     check_config_names()
     print("ok  config names: 108 = 3 arms x 6 caps x 6 draws, spec cap tags and checkpoints")
     check_datasets()
-    print(f"ok  datasets {', '.join(DATASETS)}: every file pinned")
+    print(f"ok  datasets {', '.join(DATASETS)} (PREREG_v4, the default) and {', '.join(V5_DATASETS)} (PREREG_v5): every file pinned")
     selftest_split()
     print("ok  split 60/40 on the train file (rng 42) and the h0..h4 masks (rng 10+s)")
+    selftest_single_file_split()
+    print("ok  one-file dataset (bookmarks): train file = first floor(7n/10) of permutation(n) (rng 42), test = the rest, then 60/40")
     selftest_parser()
     print("ok  raw ARFF parser: unscaled values; parse_mulan_arff = its z-score, byte for byte")
     print(f"ok  (a) block-accumulated probability = predict_proba(num_iteration=k), max |diff| {selftest_checkpoints():.2e}")
@@ -739,14 +890,17 @@ def selftest() -> int:
             run_like(a, name)
             n_constant = check_like(a, name)
             print(f"ok  {name} ({shape['n_labels']} labels): layout, and constant exactly where the fitted rows hold no positive {n_constant}")
+        n_constant = check_single_file_end_to_end(Path(tmp) / "single")
+        print(f"ok  bookmarks from a synthetic one-file cache: parsed, split by the rule, layout and rows as named {n_constant}")
     print(f"selftest passed in {time.perf_counter() - t0:.1f}s")
     return 0
 
 
 # ---------------------------------------------------------------- CLI
 def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN corel5k, bibtex, Corel16k001 and enron")
-    ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {DATASETS}")
+    ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN corel5k, bibtex, Corel16k001 and enron (PREREG_v4), and bookmarks (PREREG_v5)")
+    ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {KNOWN_DATASETS} (default: the four of PREREG_v4)")
+    ap.add_argument("--plan", default=PLAN, help=f"the registration recorded in the provenance; must be each requested dataset's own plan ({PLAN} for {', '.join(DATASETS)}; {PLAN_V5} for {', '.join(V5_DATASETS)})")
     ap.add_argument("--data-dir", type=Path, default=None, help="local cache of the MULAN files (required except for --selftest)")
     ap.add_argument("--out-root", type=Path, default=None, help="output root (required for training)")
     ap.add_argument("--configs", default=None, help="comma list of config names (default: all 108)")
@@ -760,9 +914,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.selftest:
         return selftest()
     datasets = [s.strip() for s in args.datasets.split(",") if s.strip()]
-    unknown = [s for s in datasets if s not in DATASETS]
+    unknown = [s for s in datasets if s not in KNOWN_DATASETS]
     if unknown:
-        ap.error(f"unknown datasets {unknown}; choose from {DATASETS}")
+        ap.error(f"unknown datasets {unknown}; choose from {KNOWN_DATASETS}")
     if args.data_dir is None:
         ap.error("--data-dir is required")
     if args.fetch_only:
@@ -778,8 +932,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:
         ap.error(f"unknown configs {unknown}")
-    provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)  # refuse a dirty tree before any data is read
-    run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted)
+    other_plan = [s for s in datasets if DATASET_PLAN[s] != args.plan]
+    if other_plan:
+        ap.error(f"--plan {args.plan} is not the registration of {other_plan}: " + "; ".join(f"{s} runs under {DATASET_PLAN[s]}" for s in other_plan)
+                 + " (datasets of different plans run in separate invocations)")
+    prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)  # refuse a dirty tree before any data is read
+    if not prov["prereg_commit"] and not args.allow_uncommitted:
+        ap.error(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")
+    run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted, plan=args.plan)
     return 0
 
 

@@ -181,6 +181,19 @@ def test_guard_refuses_an_absent_or_uncommitted_plan(tmp_path):
     }
 
 
+def test_guard_of_prereg_v5_is_not_met_by_prereg_v4(tmp_path):
+    """--plan prereg/PREREG_v5_factorial.md: refused while that file is absent (PREREG_v4 committed beside it),
+    untracked, staged or edited; accepted once committed."""
+    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5)
+    assert dict(fa._guard_cases(tmp_path, fa.PLAN_V5)) == {
+        "absent": True,
+        "untracked": True,
+        "staged, not committed": True,
+        "committed": False,
+        "committed, then edited": True,
+    }
+
+
 # (A) descriptive secondary metrics --------------------------------------------------------------------------------
 
 
@@ -355,8 +368,9 @@ def test_fixed_mode_command_line_end_to_end(flat, tmp_path, monkeypatch):
     out = tmp_path / "instacart_factorial.json"
     log = tmp_path / "invocations.log"
     monkeypatch.setattr(fa, "LOG", log)
-    monkeypatch.setattr(fa, "plan_guard", lambda: {"path": fa.PLAN, "commit": "stub", "sha256": "stub"})
-    monkeypatch.setattr(fa, "provenance", lambda *a, **k: {"stub": True})
+    guarded, recorded = [], []
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: guarded.append(plan) or {"path": plan, "commit": "stub", "sha256": "stub"})
+    monkeypatch.setattr(fa, "provenance", lambda *a, **k: recorded.append(k["plan"]) or {"stub": True})
     argv = ["factorial_analysis.py", "--setting", "instacart", "--arrays", str(root), "--prior-meta", str(n_dir / "run_meta.json"),
             "--fixed", "w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}", "--flat-layout", "--fixed-reference", f"w0={w0_dir},n={n_dir}",
             "--customer-ids", str(ids), "--eps-rare", "0.01", "--machine-code", "A", "--out", str(out)]
@@ -366,9 +380,14 @@ def test_fixed_mode_command_line_end_to_end(flat, tmp_path, monkeypatch):
     assert res["summaries"]["fixed"]["w0"]["own"]["map_at_k"]["decision"]["category"].startswith("R1")
     assert res["per_draw"] == json.loads(json.dumps(fa.analyse_synthetic_fixed(root, ids)["per_draw"]))
     assert res["fixed_reference"] == {"w0": "outputs_capsel_draws/weighted_bfa0", "n": "outputs_matched_pair/unweighted"}
+    # the default plan is PREREG_v4: guarded, recorded, and the log line exactly as before --plan existed
+    assert guarded == recorded == [fa.PLAN] and res["plan"]["path"] == fa.PLAN
     text = log.read_text(encoding="utf-8")
-    assert "fixed=w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw} flat=True" in text
-    assert "reference=w0=outputs_capsel_draws/weighted_bfa0,n=outputs_matched_pair/unweighted" in text and str(tmp_path) not in text
+    assert text.splitlines()[-1].split(" ", 1)[1] == (
+        "setting=instacart out=instacart_factorial.json eps_map=0.005 eps_rare=0.01 fixed=w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw} "
+        "flat=True checkpoint=None reference=w0=outputs_capsel_draws/weighted_bfa0,n=outputs_matched_pair/unweighted"
+    )
+    assert str(tmp_path) not in text
     for extra in (["--selection-only"], ["--fixed-checkpoint", "60"]):  # no selection in the fixed mode; flat has no T<k>
         monkeypatch.setattr(sys, "argv", argv + extra)
         with pytest.raises(SystemExit):
@@ -377,6 +396,70 @@ def test_fixed_mode_command_line_end_to_end(flat, tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", no_prior)
     with pytest.raises(SystemExit):  # the fixed mode needs --prior-meta
         fa.main()
+
+
+def test_fixed_mode_with_both_weighted_arms_and_three_reference_paths(flat, tmp_path, monkeypatch):
+    """PREREG_v5 on Instacart: W (default start) and W0 against the twin on the same five draws, flat layout, with the
+    full-data references given as paths in two directories (W and N the released pair, W0 the capsel draw's
+    weighted_bfa0). The command line of the plan, the plan guard and provenance stubbed, the log in a temporary file."""
+    root, ids = flat
+    base = tmp_path / "I"
+    refs = {"w": base / "outputs_matched_pair" / "weighted", "w0": base / "outputs_capsel_draws" / "weighted_bfa0", "n": base / "outputs_matched_pair" / "unweighted"}
+    for arm, dst in refs.items():
+        shutil.copytree(root / fa.FLAT_REFERENCE[arm], dst)
+    out = tmp_path / "instacart_factorial.json"
+    log = tmp_path / "invocations.log"
+    monkeypatch.setattr(fa, "LOG", log)
+    guarded, recorded = [], []
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: guarded.append(plan) or {"path": plan, "commit": "stub", "sha256": "stub"})
+    monkeypatch.setattr(fa, "provenance", lambda *a, **k: recorded.append(k["plan"]) or {"stub": True})
+    fixed = "w=fx_w_cinf_{draw},w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}"
+    argv = ["factorial_analysis.py", "--setting", "instacart", "--arrays", str(root), "--prior-meta", str(refs["n"] / "run_meta.json"),
+            "--fixed", fixed, "--flat-layout", "--fixed-reference", ",".join(f"{a}={p}" for a, p in refs.items()),
+            "--customer-ids", str(ids), "--eps-rare", "0.02", "--machine-code", "A", "--out", str(out), "--plan", "prereg/PREREG_v5_factorial.md"]
+    monkeypatch.setattr(sys, "argv", argv)
+    fa.main()
+    res = json.loads(out.read_text(encoding="utf-8"))
+    # PREREG_v5 is guarded, recorded in the output and the provenance, and logged
+    assert guarded == recorded == ["prereg/PREREG_v5_factorial.md"] and res["plan"]["path"] == "prereg/PREREG_v5_factorial.md"
+    assert log.read_text(encoding="utf-8").splitlines()[-1].endswith(" plan=prereg/PREREG_v5_factorial.md")
+    assert res["mode"] == "fixed" and res["arms"] == {"weighted": ["w", "w0"], "twin": "n"} and res["layout"] == "flat"
+    assert res["compared_cells"] == {"fixed": {a: {"own": {"weighted": f"fx_{a}_cinf_{{draw}}", "twin": "fx_n_cinf_{draw}"}} for a in ("w", "w0")}}
+    assert res["fixed_reference"] == {"w": "outputs_matched_pair/weighted", "w0": "outputs_capsel_draws/weighted_bfa0", "n": "outputs_matched_pair/unweighted"}
+    for a, name in (("w", "outputs_matched_pair/weighted"), ("w0", "outputs_capsel_draws/weighted_bfa0")):
+        ref = res["full_data_reference"]["fixed"][a]["own"]
+        assert (ref["weighted"], ref["twin"]) == (name, "outputs_matched_pair/unweighted") and ref["delta_map"]["point"] > 0
+        for metric in fa.METRICS:
+            assert res["summaries"]["fixed"][a]["own"][metric]["decision"]["category"] == fa.recategorize(res, "fixed", a, "own", metric)
+        assert res["summaries"]["fixed"][a]["own"]["map_at_k"]["decision"]["category"].startswith("R1")
+        assert set(res["secondary_metrics"]["by_comparison"]["fixed"][a]["own"]) == set(fa.SECONDARY)
+    assert len(res["decisions"]) == 4 and res["missing_cells"] == []
+    # the same numbers as with the references given by config name under --arrays
+    by_name = json.loads(json.dumps(fa.analyse_fixed("instacart", root, root / "unweighted" / "run_meta.json", ids, 7, fa.EPS_MAP, 0.02, list(fa.DRAWS_DEFAULT),
+                                                     {a: fa.FLAT_TEMPLATES[a] for a in fa.ARMS}, dict(fa.FLAT_REFERENCE), flat=True)))
+    assert res["per_draw"] == by_name["per_draw"] and res["summaries"] == by_name["summaries"]
+    for a in ("w", "w0"):
+        strip = lambda blk: {k: v for k, v in blk.items() if k not in ("weighted", "twin")}  # noqa: E731
+        assert strip(res["full_data_reference"]["fixed"][a]["own"]) == strip(by_name["full_data_reference"]["fixed"][a]["own"])
+    # W0's comparison is unchanged by adding W
+    two = json.loads(json.dumps(fa.analyse_synthetic_fixed(root, ids, eps_rare=0.02)))
+    for d in fa.DRAWS_DEFAULT:
+        assert res["per_draw"][d]["fixed"]["w0"] == two["per_draw"][d]["fixed"]["w0"]
+    assert res["summaries"]["fixed"]["w0"] == two["summaries"]["fixed"]["w0"]
+    text = log.read_text(encoding="utf-8")
+    assert f"fixed={fixed} flat=True" in text and str(tmp_path) not in text
+    assert "reference=w=outputs_matched_pair/weighted,w0=outputs_capsel_draws/weighted_bfa0,n=outputs_matched_pair/unweighted" in text
+
+
+def test_plan_option_accepts_the_two_registrations_and_bookmarks_needs_prereg_v5(tmp_path, monkeypatch):
+    monkeypatch.setattr(fa, "LOG", tmp_path / "invocations.log")
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: pytest.fail("refused before the guard"))
+    base = ["factorial_analysis.py", "--arrays", str(tmp_path), "--eps-rare", "0.02", "--machine-code", "A", "--out", str(tmp_path / "o.json")]
+    for extra in (["--setting", "mulan_bookmarks"], ["--setting", "mulan_bookmarks", "--plan", fa.PLAN], ["--setting", "mulan_enron", "--plan", "prereg/PREREG_v6.md"]):
+        monkeypatch.setattr(sys, "argv", base + extra)
+        with pytest.raises(SystemExit):
+            fa.main()
+    assert not (tmp_path / "invocations.log").exists()  # refused by the argument checks, before the log
 
 
 @pytest.mark.parametrize(
