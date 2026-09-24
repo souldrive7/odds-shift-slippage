@@ -34,9 +34,10 @@ def provenance(machine_code: str, allow_uncommitted: bool = False, mask: np.ndar
     """
     if machine_code not in MACHINE_CODES:
         raise SystemExit(f"--machine-code must be one of {MACHINE_CODES}")
-    # the analysis appends to its own tracked invocation log before this check runs, so that file is not evidence
+    # the analyses append to their own tracked invocation logs before this check runs, so those files are not evidence
     # that the code or the results were edited
-    changed = [ln for ln in _git("status", "--porcelain", "--untracked-files=no").splitlines() if not ln.endswith("artifacts/results/capsel_invocations.log")]
+    logs = ("artifacts/results/capsel_invocations.log", "artifacts/results/factorial_invocations.log")
+    changed = [ln for ln in _git("status", "--porcelain", "--untracked-files=no").splitlines() if not ln.endswith(logs)]
     dirty = bool(changed)
     if dirty and not allow_uncommitted:
         raise SystemExit("uncommitted changes to tracked files; commit first or pass --allow-uncommitted (smoke runs only)")

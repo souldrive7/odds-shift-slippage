@@ -61,6 +61,7 @@ from run_provenance import provenance  # noqa: E402
 ROOT = HERE.parent
 SPEC_VERSION = "FACTORIAL_SPEC 2026-09-24"
 PLAN = "prereg/PREREG_v4_factorial.md"
+LOG = ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
 ARMS = ("w", "w0", "n")
 WEIGHTED = ("w", "w0")
 TWIN = "n"
@@ -656,9 +657,12 @@ def main() -> None:
     if not draws or any(not (d.startswith("h") and d[1:].isdigit()) for d in draws):
         ap.error(f"--draws must be h<int> names, got {args.draws}")
     checkpoints = [int(t) for t in args.checkpoints.split(",") if t.strip()]
-    plan = plan_guard()  # before any array is read
-    prov = provenance(args.machine_code, args.allow_uncommitted)
     now = datetime.now(UTC)
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8", newline="\n") as f:
+        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}\n")
+    plan = plan_guard()  # before any array is read
+    prov = provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)
     prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
     result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws)
     result["plan"] = plan
