@@ -167,7 +167,8 @@ for gi, (_key, title, _marker, lad, wi, _cs) in enumerate(panels):
     inv_share = (inv - s_raw) / loss if loss > 0 else float("nan")
     rep_share = (rep - s_raw) / loss if loss > 0 else float("nan")
     rep_note = (
-        (f"{rep:.3f}  closes {100 * rep_share:.0f}% of that gap (in-sample ref. {ceil:.3f})" if ECIR else f"{rep:.3f}  returns {100 * rep_share:.0f}%, {CEIL_WORD} {ceil:.3f}")
+        # ECIR: the matched reading only (the twin calibrated the same way), never the calibrated arm against the raw twin
+        (f"{rep:.3f}  calibrated twin still ahead by {n_cal - rep:.3f}" if ECIR else f"{rep:.3f}  returns {100 * rep_share:.0f}%, {CEIL_WORD} {ceil:.3f}")
         if rep_share <= 1.0
         else (f"{rep:.3f}  ($w{{=}}1$ calibrated {n_cal:.3f}), {CEIL_WORD} {ceil:.3f}" if ECIR else f"{rep:.3f}  above $w{{=}}1$ raw, ceiling {ceil:.3f}")
     )
