@@ -39,16 +39,20 @@ Deviation C46 (recorded 2026-09-25, before any factorial result was read), imple
       P = R2, U = R5/incomplete; over the factorial settings; Instacart's W0 cell counts for the start sentence's P);
   (5) the two-utility recipe \\nFxRecipeRule.
 Record C47 (proposed 2026-09-25): the composition of the abstract. \\nFxRareShort ("On rare-tercile recall@7 the same
-held[, except that ...]."), \\nFxOverrideWzeroLead only for settings where W0 is R2 at B60 while its B* part does
-not print "led its twin" (never Instacart), and \\nFxWordsAbstractBlock = the words of \\nFxThesis \\nFxThesisIc
-\\nFxRareShort \\nFxOverrideWzeroLead as printed (whitespace-separated tokens holding a letter or a digit).
+held[, except that ...]." in the headline's own forms and Instacart's sentence), \\nFxOverrideWzeroLead only for
+settings where W0 is R2 at B60 while its B* part does not print a sentence beginning "led its twin" (never
+Instacart), \\nFxWordsAbstractBlock = the words of \\nFxThesis \\nFxThesisIc \\nFxRareShort \\nFxOverrideWzeroLead
+as printed (whitespace-separated tokens holding a letter or a digit), and C47 (5): group names "k of the N
+benchmarks" for k >= 2; the budget sentence names settings analysed in too few draws in their own clause, never
+among "the others"; "any"/"every setting" in the start sentences mean the factorial settings.
 PREREG_v5 (code written 2026-09-25, before that plan is registered), by data presence, so that the outputs of the
 six settings and Instacart's W0 cell do not change when neither exists:
   - an optional seventh setting mulan_bookmarks (row "bookmarks", after enron, a benchmark in the group names), read
     when <in>/mulan_bookmarks_factorial.json exists (or with --with-bookmarks, as incomplete when it does not);
   - Instacart's W cell (default start, uncapped, 60 trees) beside W0 when the Instacart analysis holds arm w (or
-    with --with-instacart-w): one row with both cells in the tables, drawn in the default-start B60 panel, and its
-    own sentence \\nFxThesisIcW (a PROPOSED template, not registered in PREREG_v4).
+    with --with-instacart-w): one row with both cells in the tables, drawn in the default-start B60 panel, and
+    \\nFxThesisIc becomes PREREG_v5's one sentence "On Instacart, uncapped with 60 trees, from the default start the
+    weighted arm {p}; started at its weighted prior it {p}." (the rare-label form likewise).
 --legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override), for
 comparison only; with it and without PREREG_v5 inputs, every earlier output is unchanged (tests pin them).
 
@@ -186,9 +190,8 @@ PREDICATE = {
 RARE_LEAD = "On rare-tercile recall@7, "  # C45: the rare-label abstract sentence "in the same form beside it"
 RARE_IC_LEAD = "On rare-tercile recall@7 "  # + "on Instacart, started at ..." (the template, first letter lower-cased)
 CLAIM = "Thesis"  # macro stem of the plan's abstract/conclusion sentence (section 6)
-# PREREG_v5, Instacart's W cell: NOT registered in PREREG_v4 (proposed; PREREG_v5 must fix its words)
-INSTACART_W_TEMPLATE = "On Instacart, from the default start, uncapped, with 60 trees, the weighted arm {sentence}"
-IC_TEMPLATE = {"w0": INSTACART_TEMPLATE, "w": INSTACART_W_TEMPLATE}
+# PREREG_v5 section 6 (draft): with Instacart's W cell, ONE sentence for both starts, the C45 predicates in the slots
+INSTACART_V5_TEMPLATE = "On Instacart, uncapped with 60 trees, from the default start the weighted arm {pw}; started at its weighted prior it {pw0}"
 
 # ---- C46 (deviations row, 2026-09-25): group names, interpretive sentences, the recipe ---------------------------------
 SANTANDER_GROUP = "both Santander learners"
@@ -197,7 +200,11 @@ INTERP_BUDGET_ALL_H = "Choosing each arm's cap and training budget on validation
 INTERP_BUDGET_NONE_H = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than the "
                         "margin at the median in no setting, so its cost at 60 trees depends on the budget.")
 INTERP_BUDGET_SOME_H = ("With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more "
-                        "than the margin at the median on {h}, and not on {others}.")
+                        "than the margin at the median on {h}")  # + INTERP_NOT_ON (others) + INTERP_TOO_FEW (incomplete) + "."
+INTERP_NOT_ON = ", and not on {others}"
+INTERP_TOO_FEW = ", and was analysed in too few draws on {settings}"  # C47 (5): incomplete settings, never among "the others"
+INTERP_BUDGET_NONE_ANALYSED = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than "
+                               "the margin at the median in no analysed setting, and was analysed in too few draws on {settings}.")  # C47 (5)
 INTERP_START_P = "From its weighted prior the weight led its twin on {p}."
 INTERP_START_DEPENDS = "Whether a class weight pays therefore depends on where the booster starts."
 INTERP_START_ALL_E = "From its weighted prior the weight neither led nor trailed its twin by more than the margin in any setting."
@@ -213,11 +220,9 @@ RECIPE_RULE = ("Keep the weight only if it beats its twin on one utility fixed i
 # ---- C47 (proposed 2026-09-25): the composition of the abstract ---------------------------------------------------------
 RARE_SHORT_SAME = "On rare-tercile recall@7 the same held."
 RARE_SHORT_EXCEPT = "On rare-tercile recall@7 the same held, except that {parts}."
-RARE_SHORT_PART = {  # the headline's parts, lower-cased at the start, for the parts whose rare-label sentence differs
-    ("w", "B60"): "from the default start with a fixed 60-tree budget the weighted arm {sentence}",
-    ("w", "Bstar"): "with its cap and budget chosen on validation it {sentence}",
-    ("w0", "Bstar"): "from its weighted prior it {sentence}",
-}
+RARE_SHORT_PART = {  # the headline's parts (PART_TEMPLATE), lower-cased at the start, for the parts whose rare-label sentence differs
+    part: tpl[:1].lower() + tpl[1:] for part, tpl in PART_TEMPLATE.items()
+}  # "from the default start with a fixed 60-tree budget the weighted arm", "with its cap ...", "started at its weighted prior it"
 LED = "led its twin"  # a W0-at-B* predicate that starts with it meets the override (R2, and R5 with every draw below 0)
 ABSTRACT_BLOCK = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead")  # C47: the macros the abstract prints
 FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", "replication", "at least one setting",
@@ -483,22 +488,27 @@ def c46_class(c: Cell) -> str:
 
 
 def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
-    """C46 (4), on MAP@7, the primary comparison, over the factorial settings (six; seven with bookmarks).
-    Budget: W at B*. Start: W0 at B*, and Instacart's W0 cell for P. Utilities: W0 at B*, MAP@7 against rare-tercile
-    recall@7. The budget case "no H, and a setting incomplete" has no sentence in C46 (the "otherwise" form would
-    name no H setting): the macro is empty and the JSON records why."""
+    """C46 (4), on MAP@7, the primary comparison, over the factorial settings (six; seven with bookmarks), with the
+    clarifications of C47 (5). Budget: W at B*; settings analysed in too few draws are named in their own clause and
+    never among "the others". Start: W0 at B*, and Instacart's W0 cell for P only; "any"/"every setting" mean the
+    factorial settings. Utilities: W0 at B*, MAP@7 against rare-tercile recall@7."""
     def cell(s: Setting, a: str, b: str, m: str = "map") -> Cell:
         return cells[s.key][(a, b, PRIMARY, m)]
 
     out: dict[str, str] = {}
     ws = [(s, cell(s, "w", "Bstar")) for s in lay.settings]
     h = [(s, c) for s, c in ws if c46_class(c) == "H"]
+    inc = [(s, c) for s, c in ws if c.code == "incomplete"]
+    others = [(s, c) for s, c in ws if c46_class(c) != "H" and c.code != "incomplete"]
     if len(h) == len(ws):
         out["InterpBudget"] = INTERP_BUDGET_ALL_H
+    elif not h and not inc:
+        out["InterpBudget"] = INTERP_BUDGET_NONE_H
     elif not h:
-        out["InterpBudget"] = "" if any(c.code == "incomplete" for _, c in ws) else INTERP_BUDGET_NONE_H
+        out["InterpBudget"] = INTERP_BUDGET_NONE_ANALYSED.format(settings=namer(inc))
     else:
-        out["InterpBudget"] = INTERP_BUDGET_SOME_H.format(h=namer(h), others=namer([(s, c) for s, c in ws if c46_class(c) != "H"]))
+        out["InterpBudget"] = (INTERP_BUDGET_SOME_H.format(h=namer(h)) + (INTERP_NOT_ON.format(others=namer(others)) if others else "")
+                               + (INTERP_TOO_FEW.format(settings=namer(inc)) if inc else "") + ".")
     w0 = [(s, cell(s, "w0", "Bstar")) for s in lay.settings]
     p = [(s, c) for s, c in [*w0, (INSTACART, cells[INSTACART.key][("w0", FIXED, PRIMARY, "map")])] if c46_class(c) == "P"]
     if p:
@@ -519,20 +529,30 @@ def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
     return out
 
 
+def ic_sentence(cells: dict, lay: Layout, m: str) -> str:
+    """Instacart's sentence on metric m: PREREG_v4's (W0 only) or, with its W cell, PREREG_v5's one sentence for both
+    starts; the C45 predicates, each followed by its "(n = k)"."""
+    ic = cells[INSTACART.key]
+    w0 = printed(ic[("w0", FIXED, PRIMARY, m)])
+    if "w" in lay.ic_arms:
+        return INSTACART_V5_TEMPLATE.format(pw=printed(ic[("w", FIXED, PRIMARY, m)]), pw0=w0) + "."
+    return INSTACART_TEMPLATE.format(sentence=w0) + "."
+
+
 def rare_short(cells: dict, lay: Layout, namer: Namer) -> str:
     """C47 (2): "On rare-tercile recall@7 the same held." when, for every part of the headline and for Instacart's
     cell(s), the rare-label printed sentence equals the MAP@7 one in every setting; otherwise "..., except that
-    {parts}." with only the differing parts and settings, in the headline's own forms and C46's group names."""
+    {parts}." with only the differing parts and settings, in the headline's own forms and C46's group names; when an
+    Instacart predicate differs, Instacart's rare-label sentence is one part, whole."""
     parts = []
     for (a, b), tpl in RARE_SHORT_PART.items():
         diff = [(s, cells[s.key][(a, b, PRIMARY, "rare")]) for s in lay.settings
                 if printed(cells[s.key][(a, b, PRIMARY, "rare")]) != printed(cells[s.key][(a, b, PRIMARY, "map")])]
         if diff:
             parts.append(tpl.format(sentence=predicate_statement(diff, namer, every=len(diff) == len(lay.settings))))
-    for a in sorted(lay.ic_arms, key=("w0", "w").index):  # the registered W0 cell first
-        cm, cr = cells[INSTACART.key][(a, FIXED, PRIMARY, "map")], cells[INSTACART.key][(a, FIXED, PRIMARY, "rare")]
-        if printed(cr) != printed(cm):
-            parts.append(lower_first(IC_TEMPLATE[a]).format(sentence=printed(cr)))
+    ic = cells[INSTACART.key]
+    if any(printed(ic[(a, FIXED, PRIMARY, "rare")]) != printed(ic[(a, FIXED, PRIMARY, "map")]) for a in lay.ic_arms):
+        parts.append(lower_first(ic_sentence(cells, lay, "rare"))[:-1])
     if not parts:
         return RARE_SHORT_SAME
     joined = parts[0] if len(parts) == 1 else "; ".join(parts[:-1]) + "; and " + parts[-1]
@@ -541,7 +561,8 @@ def rare_short(cells: dict, lay: Layout, namer: Namer) -> str:
 
 def override_lead(cells: dict, lay: Layout, namer: Namer) -> str:
     """C47 (3): the override in C45's form, in the abstract, only for the settings where W0 is R2 at B60 while the
-    headline's weighted-prior part (W0 at B*) does not print "led its twin" (never Instacart, whose sentence does)."""
+    headline's weighted-prior part (W0 at B*) does not print a sentence beginning "led its twin" (never Instacart, whose
+    own sentence prints it)."""
     hits = [(s, cells[s.key][("w0", "B60", PRIMARY, "map")]) for s in lay.settings
             if cells[s.key][("w0", "B60", PRIMARY, "map")].code == "R2" and not PREDICATE[wording(cells[s.key][("w0", "Bstar", PRIMARY, "map")])].startswith(LED)]
     return f"On {namer(hits)} {OVERRIDE}." if hits else ""
@@ -577,16 +598,10 @@ def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
             parts[(a, b)] = tpl.format(sentence=predicate_statement([(s, cells[s.key][(a, b, PRIMARY, m)]) for s in lay.settings], namer))
             out[f"{CLAIM}{mt}{ARM_TAG[a]}{BUDGET_TAG[b]}"] = parts[(a, b)]
         out[f"{CLAIM}{mt}"] = f"{parts[('w', 'B60')]}; {parts[('w', 'Bstar')]}. {parts[('w0', 'Bstar')]}."
-        ic = cells[INSTACART.key][("w0", FIXED, PRIMARY, m)]
-        out[f"{CLAIM}{mt}Ic"] = INSTACART_TEMPLATE.format(sentence=PREDICATE[wording(ic)] + n_note(ic)) + "."
-        if "w" in lay.ic_arms:  # PREREG_v5: Instacart's W cell (proposed template)
-            icw = cells[INSTACART.key][("w", FIXED, PRIMARY, m)]
-            out[f"{CLAIM}{mt}IcW"] = INSTACART_W_TEMPLATE.format(sentence=printed(icw)) + "."
+        out[f"{CLAIM}{mt}Ic"] = ic_sentence(cells, lay, m)  # PREREG_v4's, or PREREG_v5's one sentence with W
         if m == "rare":  # C45: "in the same form beside it"
             out[f"{CLAIM}RareLead"] = RARE_LEAD + lower_first(out[f"{CLAIM}Rare"])
             out[f"{CLAIM}RareIcLead"] = RARE_IC_LEAD + lower_first(out[f"{CLAIM}RareIc"])
-            if "w" in lay.ic_arms:
-                out[f"{CLAIM}RareIcWLead"] = RARE_IC_LEAD + lower_first(out[f"{CLAIM}RareIcW"])
         # the override: W0's primary comparison is R2 at any budget of the setting (Instacart: its fixed cell)
         hits = []
         for s in lay.all:
@@ -648,8 +663,6 @@ def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
             num[k + "Trees"] = r"\mbox{--}" if sel is None else str(sel[1])
     num.update(sents)
     num["WordsAbstractBlock"] = str(count_words(abstract_block(sents)))  # C47
-    if "w" in lay.ic_arms:  # PREREG_v5: the same with Instacart's W sentence after the W0 one
-        num["WordsAbstractBlockWithIcW"] = str(count_words(abstract_block(sents) + " " + sents[CLAIM + "IcW"]))
     return num
 
 
@@ -670,9 +683,9 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
     tail = [
         "% C46 (2026-09-25): group names in the assembled statements; \\nFxInterpBudget, \\nFxInterpStart, \\nFxInterpUtility",
         "% (empty when no setting qualifies) and \\nFxRecipeRule. C47 (proposed): \\nFxRareShort, \\nFxOverrideWzeroLead only",
-        "% where W0 is R2 at B60 but its B* part does not print \"led its twin\", and \\nFxWordsAbstractBlock (the words of",
-        "% \\nFxThesis \\nFxThesisIc \\nFxRareShort \\nFxOverrideWzeroLead as printed). PREREG_v5 (when present): bookmarks",
-        "% (tag Bookmarks) and Instacart's W cell (\\nFxThesisIcW, a proposed template).",
+        "% where W0 is R2 at B60 but its B* part does not print a sentence beginning \"led its twin\", and",
+        "% \\nFxWordsAbstractBlock (the words of \\nFxThesis \\nFxThesisIc \\nFxRareShort \\nFxOverrideWzeroLead as printed).",
+        "% PREREG_v5 (when present): bookmarks (tag Bookmarks); with Instacart's W cell \\nFxThesisIc is one sentence for both starts.",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -969,9 +982,7 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
     record = {"plan": "prereg/PREREG_v4_factorial.md", "inputs": inputs, "missing_settings": [k for k, v in results.items() if v is None],
               "categories": categories, "sentences": sents, "figure_sizes_cm": sizes,
               "forms": "C45 (1ce7a66, for comparison)" if legacy else "C45 + C46 + C47",
-              "words_abstract_block": int(num["WordsAbstractBlock"]),
-              "interp_budget_note": "" if sents["InterpBudget"] or not any(c.code == "incomplete" for c in (cells[s.key][("w", "Bstar", PRIMARY, "map")] for s in lay.settings))
-              else "empty: no setting is H at W B* and one is incomplete; C46 fixes no sentence for this case"}
+              "words_abstract_block": int(num["WordsAbstractBlock"])}
     if lay.v5:
         record["prereg_v5"] = {"plan": PLAN_V5, "settings": [s.key for s in lay.settings], "instacart_arms": list(lay.ic_arms)}
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -1208,7 +1219,7 @@ def main(argv: list[str] | None = None) -> int:
     results, inputs = load_results(args.in_dir, files, args.with_bookmarks)
     rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
-    keys = (CLAIM, CLAIM + "Ic", CLAIM + "IcW", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
+    keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
             "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule")
     for k in keys:
         if k in rec["sentences"]:

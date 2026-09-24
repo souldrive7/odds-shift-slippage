@@ -136,7 +136,7 @@ def test_mixed_outcome_sentences(cases):
         f"and stayed within the margin of its twin in every draw on {three}"
     )
     assert s["OverrideRareWzero"] == ""
-    assert s["RareShort"] == "On rare-tercile recall@7 the same held, except that from its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k."
+    assert s["RareShort"] == "On rare-tercile recall@7 the same held, except that started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k."
     assert s["InterpStart"] == "From its weighted prior the weight led its twin on Santander LightGBM and corel5k. " + fd.INTERP_START_DEPENDS
 
 
@@ -158,7 +158,10 @@ def test_w0_leads_outcome_sentences_and_override(cases):
     )
     assert s["OverrideRareWzero"] == f"On {five} the weighted arm led its twin when started at its weighted prior."
     assert s["OverrideWzeroLead"] == ""  # C47: every R2 of W0 is also R2 at B*, or Instacart's
-    assert s["InterpBudget"] == fd.INTERP_BUDGET_SOME_H.format(h=five, others="enron")
+    assert s["InterpBudget"] == (
+        "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median "
+        f"on {five}, and not on enron."
+    )
     assert s["InterpStart"] == (
         "From its weighted prior the weight led its twin on both Santander learners, three of the four benchmarks (corel5k, bibtex and corel16k) "
         "and Instacart. " + fd.INTERP_START_DEPENDS
@@ -195,8 +198,11 @@ def test_incomplete_settings_and_fewer_draws(cases):
         "Started at its weighted prior it trailed its twin in every draw on both Santander learners and bibtex (n = 4), "
         f"stayed within the margin of its twin in every draw on corel5k, and was analysed in too few draws on {two}."
     )
-    # C46 (4) as registered: "the others" are every setting not H, the incomplete ones included
-    assert s["InterpBudget"] == fd.INTERP_BUDGET_SOME_H.format(h=four, others=two)
+    # C46 (4) with C47 (5): settings analysed in too few draws have their own clause and are never among "the others"
+    assert s["InterpBudget"] == (
+        "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median "
+        f"on {four}, and was analysed in too few draws on {two}."
+    )
     assert s["InterpStart"] == fd.INTERP_START_OTHER and s["InterpUtility"] == ""
     assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw (n = 3)."
     assert c["record"]["missing_settings"] == ["mulan_enron"]
@@ -555,9 +561,23 @@ def test_interpretive_budget_sentence_follows_its_three_cases():
         "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin "
         "at the median on both Santander learners, and not on the four benchmarks."
     )
-    # no H and a setting incomplete: C46 fixes no sentence (the "otherwise" form would name no H setting)
-    gap = _interp({**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
-    assert gap["InterpBudget"] == ""
+    # C47 (5): settings analysed in too few draws have their own clause and are never among "the others"
+    lead = "With its cap and training budget chosen on validation, the default-start weight "
+    no_h = _interp({**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
+    assert no_h["InterpBudget"] == lead + "trailed its twin by more than the margin at the median in no analysed setting, and was analysed in too few draws on enron."
+    some_inc = _interp({("mulan_corel5k", "w", "Bstar", "map"): "R3", ("mulan_bibtex", "w", "Bstar", "map"): "R5",
+                        ("mulan_corel16k", "w", "Bstar", "map"): "incomplete", ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
+    assert some_inc["InterpBudget"] == (
+        lead + "still trailed its twin by more than the margin at the median on both Santander learners, and not on two of the four benchmarks "
+        "(corel5k and bibtex), and was analysed in too few draws on two of the four benchmarks (corel16k and enron)."
+    )
+    h_and_inc = _interp({("santander_xgb", "w", "Bstar", "map"): "incomplete"})  # no analysed setting besides H: no "not on"
+    assert h_and_inc["InterpBudget"] == (
+        lead + "still trailed its twin by more than the margin at the median on Santander LightGBM and the four benchmarks, "
+        "and was analysed in too few draws on Santander XGBoost."
+    )
+    all_inc = _interp({(s.key, "w", "Bstar", "map"): "incomplete" for s in fd.SETTINGS})
+    assert all_inc["InterpBudget"].endswith("in no analysed setting, and was analysed in too few draws on both Santander learners and the four benchmarks.")
     # only MAP@7 and W at B* decide it
     assert _interp({**{(k, "w", "Bstar", "rare"): "R3" for k in BENCH4}, **{(k, "w", "B60", "map"): "R3" for k in BENCH4}})["InterpBudget"] == fd.INTERP_BUDGET_ALL_H
 
@@ -615,15 +635,21 @@ def test_rare_short_names_only_the_parts_and_settings_that_differ():
     assert every["RareShort"] == (
         "On rare-tercile recall@7 the same held, except that with its cap and budget chosen on validation it stayed within the margin of its twin in every draw in every setting."
     )
-    # several parts, group names, Instacart's cells (W0 first, then PREREG_v5's W)
+    # several parts, group names, and Instacart's sentence whole (PREREG_v5's one sentence when W is there)
     many = _interp({**{(k, "w0", "Bstar", "rare"): "R5" for k in BENCH4}, ("mulan_bookmarks", "w0", "Bstar", "rare"): "R5",
-                    ("santander_lgbm", "w", "B60", "rare"): "R4", ("instacart", "w0", "fixed", "rare"): "R3", ("instacart", "w", "fixed", "rare"): "R5+"},
+                    ("santander_lgbm", "w", "B60", "rare"): "R4", ("instacart", "w", "fixed", "rare"): "R5+"},
                    bookmarks=True, ic_w=True)
     assert many["RareShort"] == (
-        "On rare-tercile recall@7 the same held, except that from its weighted prior it trailed or led its twin depending on the draw on the five benchmarks; "
-        "on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm stayed within the margin of its twin in every draw; "
-        "and on Instacart, from the default start, uncapped, with 60 trees, the weighted arm trailed its twin in every draw, by at most the margin at the median."
+        "On rare-tercile recall@7 the same held, except that started at its weighted prior it trailed or led its twin depending on the draw on the five benchmarks; "
+        "and on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw, by at most the margin at the median; "
+        "started at its weighted prior it trailed its twin in every draw."
     )  # R1 and R4 print the same predicate: the Santander B60 cell does not differ
+    # PREREG_v4's Instacart sentence (no W)
+    v4 = _interp({("instacart", "w0", "fixed", "rare"): "R3"})
+    assert v4["RareShort"] == (
+        "On rare-tercile recall@7 the same held, except that on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm "
+        "stayed within the margin of its twin in every draw."
+    )
 
 
 def test_override_lead_only_where_w0_is_r2_at_b60_and_the_headline_does_not_say_led():
@@ -657,7 +683,7 @@ def test_words_of_the_abstract_block(cases):
         tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
         assert f"\\newcommand{{\\nFxWordsAbstractBlock}}{{{fd.count_words(block)}}}" in tex, case
     assert {case: c["record"]["words_abstract_block"] for case, c in cases.items() if case in ("clean", "mixed", "w0_leads", "incomplete", "hybrid")} == {
-        "clean": 80, "mixed": 131, "w0_leads": 202, "incomplete": 175, "hybrid": 108}
+        "clean": 80, "mixed": 132, "w0_leads": 203, "incomplete": 175, "hybrid": 119}
 
 
 # PREREG_v5: bookmarks and Instacart's W, present by their files only ------------------------------------------------
@@ -674,8 +700,11 @@ def test_hybrid_case_with_bookmarks_and_instacart_w(cases):
         "Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, "
         "and trailed or led its twin depending on the draw on four of the five benchmarks (corel5k, bibtex, corel16k and enron)."
     )
-    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw."
-    assert s[C + "IcW"] == "On Instacart, from the default start, uncapped, with 60 trees, the weighted arm trailed its twin in every draw."
+    # PREREG_v5 section 6: one Instacart sentence for both starts, C45 predicates; the rare-label form likewise
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; "
+                           "started at its weighted prior it led its twin in every draw.")
+    assert s[C + "RareIcLead"] == "On rare-tercile recall@7 " + fd.lower_first(s[C + "RareIc"]) and s[C + "RareIc"] == s[C + "Ic"]
+    assert not any(k.startswith(C) and k.endswith(("IcW", "IcWLead")) for k in s)  # no separate W sentence
     assert s["IcWFixedOwnMapSentence"] == "the twin led in every draw" and s["BookmarksWzeroBstarOwnMapSentence"] == "the two stayed within the margin in every draw"
     assert s["RareShort"] == "On rare-tercile recall@7 the same held."
     assert s["OverrideWzero"] == "On Instacart the weighted arm led its twin when started at its weighted prior." and s["OverrideWzeroLead"] == ""
@@ -705,7 +734,8 @@ def test_prereg_v5_parts_can_be_forced_and_then_print_incomplete(cases, tmp_path
     s = rec["sentences"]
     assert s["BookmarksWBsixtyOwnMapSentence"] == "too few draws were analysed" and s["IcWFixedOwnMapSentence"] == "too few draws were analysed"
     assert s[C + "WBsixty"].endswith("and was analysed in too few draws on bookmarks")
-    assert s[C + "IcW"] == "On Instacart, from the default start, uncapped, with 60 trees, the weighted arm was analysed in too few draws."
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm was analysed in too few draws; "
+                           "started at its weighted prior it stayed within the margin of its twin in every draw.")
     assert rec["missing_settings"] == ["mulan_bookmarks"]
     tex = (tmp_path / "forced" / "factorial_numbers.tex").read_text(encoding="utf-8")
     assert r"\newcommand{\nFxIcSelWFixedCap}{\mbox{--}}" in tex and r"\newcommand{\nFxNSettingsAnalysed}{6}" in tex
