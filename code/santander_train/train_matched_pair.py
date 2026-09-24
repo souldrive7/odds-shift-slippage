@@ -117,8 +117,21 @@ EXTRA_CONFIGS: dict[str, dict] = {
     **{f"unweighted_bfa0_mds2_sub{s}": _cfg(False, 2.0, sub=0.9, sub_seed=s, bfa=False) for s in range(5)},
 }
 CONFIGS.update(EXTRA_CONFIGS)
+# PREREG_v4 factorial (code written 2026-09-24, before the plan was registered): arms w (weighted, default start),
+# w0 (weighted, started at its weighted prior) and n (the unweighted twin), every cap of the grid and uncapped, on the
+# full fit rows and on five 50% draws (seeds 10-14, so no mask coincides with a PREREG_v2 draw). Run with
+# --checkpoints: one fit to the largest checkpoint yields every budget.
+FX_CAPS = {"0.3": 0.3, "0.7": 0.7, "1": 1.0, "2": 2.0, "5": 5.0, "inf": 0.0}
+FX_DRAWS: dict[str, tuple[float | None, int | None]] = {"full": (None, None), **{f"h{s}": (0.5, 10 + s) for s in range(5)}}
+FACTORIAL_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_c{tag}_{draw}": _cfg(arm != "n", mds, sub=sub, sub_seed=seed, bfa=arm != "w0")
+    for arm in ("w", "w0", "n")
+    for tag, mds in FX_CAPS.items()
+    for draw, (sub, seed) in FX_DRAWS.items()
+}
+CONFIGS.update(FACTORIAL_CONFIGS)
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
-V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS)
+V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS and c not in FACTORIAL_CONFIGS)
 
 
 def _log(msg: str) -> None:
@@ -168,6 +181,14 @@ def main() -> None:
     p.add_argument("--learning-rate", type=float, default=0.05)
     p.add_argument("--num-leaves", type=int, default=31)
     p.add_argument(
+        "--checkpoints",
+        type=str,
+        default=None,
+        help="comma list of tree counts (PREREG_v4 factorial): fit to the largest and write <config>/T<k>/ for "
+        "every k (--n-trees is then ignored)",
+    )
+    p.add_argument("--plan", type=str, default="prereg/PREREG_v2_capsel.md", help="the registration recorded in the provenance")
+    p.add_argument(
         "--log",
         type=Path,
         default=None,
@@ -175,6 +196,11 @@ def main() -> None:
         "has no console (launch it detached, e.g. with pythonw.exe).",
     )
     args = p.parse_args()
+    ckpts = sorted({int(x) for x in args.checkpoints.split(",") if x.strip()}) if args.checkpoints else None
+    if ckpts:
+        if args.save_margins:
+            sys.exit("--save-margins is not supported with --checkpoints")
+        args.n_trees = ckpts[-1]
 
     if args.log is not None:
         args.log.parent.mkdir(parents=True, exist_ok=True)
@@ -264,8 +290,10 @@ def main() -> None:
         cfg = CONFIGS[cname]
         out_dir = args.output_dir / cname
         out_npz = out_dir / "predictions.npz"
-        if out_npz.exists():
-            _log(f"[{cname}] already done ({out_npz}), skipping")
+        # with checkpoints, the last checkpoint's run_meta.json is written last: a config interrupted before it is redone
+        done_npz = out_dir / f"T{ckpts[-1]}" / "run_meta.json" if ckpts else out_npz
+        if done_npz.exists():
+            _log(f"[{cname}] already done ({done_npz}), skipping")
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         # 90% train-row draw (v3 "three seeds": LightGBM's seed only re-samples bin boundaries here)
@@ -275,7 +303,7 @@ def main() -> None:
         else:
             mask = None
             X_fit, Y_fit = X_tr_t, Y_tr
-        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
         y_tr_pos = Y_fit.sum(0).astype(int)
         w_fixed = common_weight(y_tr_pos, len(X_fit)) if cfg["common_weight"] else None
         _log(
@@ -334,22 +362,40 @@ def main() -> None:
                 f"n_pos={int(y_tr_pos[j]):>8d} spw={sub.scale_pos_[0]:>12.1f} fit {dt:5.1f}s"
             )
         fit_sec = time.time() - t_total
-        _log(f"[{cname}] total fit {fit_sec:.1f}s; predicting val/test ...")
-        p_va64 = model.predict_proba_matrix(X_va_t)
-        p_te64 = model.predict_proba_matrix(X_te_t)
-        p_va = p_va64.astype(np.float32)
-        p_te = p_te64.astype(np.float32)
-        _atomic_savez(
-            out_npz,
-            p_te=p_te,
-            p_va=p_va,
-            Y_te=Y_te.astype(np.int8),
-            Y_va=Y_va.astype(np.int8),
-        )
-        if args.save_margins:
-            _atomic_savez(out_dir / "margins.npz", m_te=model.predict_raw_matrix(X_te_t), m_va=model.predict_raw_matrix(X_va_t), p_te_f64=p_te64, p_va_f64=p_va64)
-            _log(f"[{cname}] wrote margins.npz (raw margins and float64 probabilities)")
-        del p_va64, p_te64
+        if ckpts:
+            _log(f"[{cname}] total fit {fit_sec:.1f}s; predicting val/test at checkpoints {ckpts} ...")
+            for j, clf in enumerate(model.models_):
+                per_label[j]["n_trees_fitted"] = int(clf.booster_.current_iteration())
+            pairs = zip(model.predict_proba_checkpoints(X_va_t, ckpts), model.predict_proba_checkpoints(X_te_t, ckpts))
+            for (k, p_va_k), (k_te, p_te_k) in pairs:
+                assert k == k_te
+                (out_dir / f"T{k}").mkdir(parents=True, exist_ok=True)
+                _atomic_savez(
+                    out_dir / f"T{k}" / "predictions.npz",
+                    p_te=p_te_k.astype(np.float32),
+                    p_va=p_va_k.astype(np.float32),
+                    Y_te=Y_te.astype(np.int8),
+                    Y_va=Y_va.astype(np.int8),
+                )
+                _log(f"[{cname}] wrote T{k}/predictions.npz")
+                del p_va_k, p_te_k
+        else:
+            _log(f"[{cname}] total fit {fit_sec:.1f}s; predicting val/test ...")
+            p_va64 = model.predict_proba_matrix(X_va_t)
+            p_te64 = model.predict_proba_matrix(X_te_t)
+            p_va = p_va64.astype(np.float32)
+            p_te = p_te64.astype(np.float32)
+            _atomic_savez(
+                out_npz,
+                p_te=p_te,
+                p_va=p_va,
+                Y_te=Y_te.astype(np.int8),
+                Y_va=Y_va.astype(np.int8),
+            )
+            if args.save_margins:
+                _atomic_savez(out_dir / "margins.npz", m_te=model.predict_raw_matrix(X_te_t), m_va=model.predict_raw_matrix(X_va_t), p_te_f64=p_te64, p_va_f64=p_va64)
+                _log(f"[{cname}] wrote margins.npz (raw margins and float64 probabilities)")
+            del p_va64, p_te64
         meta = {
             "generated_at": datetime.now(UTC).isoformat(),
             "config": cname,
@@ -383,10 +429,21 @@ def main() -> None:
             "total_fit_sec": round(fit_sec, 1),
             "per_label": per_label,
         }
+        if ckpts:
+            meta["checkpoints"] = ckpts
         (out_dir / "run_meta.json").write_text(
             json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"
         )
-        _log(f"[{cname}] wrote {out_npz}")
+        if ckpts:
+            # every checkpoint directory reads like an ordinary arm (predictions.npz + run_meta.json); the last is the
+            # completion record
+            for k in ckpts:
+                (out_dir / f"T{k}" / "run_meta.json").write_text(
+                    json.dumps({**meta, "checkpoint": k, "n_trees": k}, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"
+                )
+            _log(f"[{cname}] wrote {len(ckpts)} checkpoints under {out_dir}")
+        else:
+            _log(f"[{cname}] wrote {out_npz}")
     _log("done")
 
 

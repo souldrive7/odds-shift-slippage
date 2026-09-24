@@ -23,8 +23,15 @@ def mask_sha256(mask: np.ndarray | None) -> str | None:
     return None if mask is None else hashlib.sha256(np.packbits(np.asarray(mask, dtype=bool)).tobytes()).hexdigest()
 
 
-def provenance(machine_code: str, allow_uncommitted: bool = False, mask: np.ndarray | None = None) -> dict:
-    """Refuses to run on a dirty tree (unless allowed, for smoke runs) or without a machine code A/B."""
+PLAN_V2 = "prereg/PREREG_v2_capsel.md"
+
+
+def provenance(machine_code: str, allow_uncommitted: bool = False, mask: np.ndarray | None = None, plan: str = PLAN_V2) -> dict:
+    """Refuses to run on a dirty tree (unless allowed, for smoke runs) or without a machine code A/B.
+
+    ``plan`` names the registration the run belongs to; its last commit is recorded as ``prereg_commit``. Runs of the
+    PREREG_v4 factorial pass their own plan file and also record its path (earlier runs keep their fields as they were).
+    """
     if machine_code not in MACHINE_CODES:
         raise SystemExit(f"--machine-code must be one of {MACHINE_CODES}")
     # the analysis appends to its own tracked invocation log before this check runs, so that file is not evidence
@@ -39,13 +46,16 @@ def provenance(machine_code: str, allow_uncommitted: bool = False, mask: np.ndar
             versions[mod] = __import__(mod).__version__
         except ImportError:
             versions[mod] = None
-    return {
+    out = {
         "machine_code": machine_code,
         "versions": versions,
         "logical_cpus": os.cpu_count(),
         "omp_num_threads": os.environ.get("OMP_NUM_THREADS"),
         "git_commit": _git("rev-parse", "HEAD"),
         "uncommitted_changes": dirty,
-        "prereg_commit": _git("log", "-1", "--format=%H", "--", "prereg/PREREG_v2_capsel.md"),
+        "prereg_commit": _git("log", "-1", "--format=%H", "--", plan),
         "train_mask_sha256": mask_sha256(mask),
     }
+    if plan != PLAN_V2:
+        out["plan"] = plan
+    return out

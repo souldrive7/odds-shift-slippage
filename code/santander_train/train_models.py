@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any, Literal
 
 import numpy as np
@@ -201,6 +202,26 @@ class PerLabelScalePosLGBM:
             p = clf.predict_proba(X)
             ps.append(p[:, 1] if p.shape[1] > 1 else p[:, 0])
         return np.stack(ps, axis=1)
+
+    def predict_proba_checkpoints(self, X: Any, checkpoints: list[int]) -> Iterator[tuple[int, np.ndarray]]:
+        """Yield ``(k, P_k)`` for every checkpoint in increasing order: the (n, L) float64 probabilities after the
+        first k trees of every label (PREREG_v4 factorial, a budget read off one fit).
+
+        Raw margins are accumulated block by block (``start_iteration``/``num_iteration``), so the cost is that of
+        one prediction with all trees, and ``P_k`` equals ``predict_proba(X, num_iteration=k)``. A booster that
+        stopped before k trees (no split left) contributes nothing beyond its last tree. LightGBM reads
+        ``num_iteration <= 0`` as "all trees", so an empty block is never requested.
+        """
+        acc = np.zeros((X.shape[0], len(self.models_)), dtype=np.float64)
+        prev = 0
+        for k in sorted(int(c) for c in checkpoints):
+            for j, clf in enumerate(self.models_):
+                n_it = int(clf.booster_.current_iteration())
+                a, b = min(prev, n_it), min(k, n_it)
+                if b > a:
+                    acc[:, j] += clf.predict(X, raw_score=True, start_iteration=a, num_iteration=b - a)
+            prev = k
+            yield k, 1.0 / (1.0 + np.exp(-np.clip(acc, -700.0, 700.0)))
 
 
 def make_lgbm_per_label_pipeline(
