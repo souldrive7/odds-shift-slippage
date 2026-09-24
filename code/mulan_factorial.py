@@ -1,0 +1,787 @@
+"""The factorial on public MULAN multi-label benchmarks: one LightGBM per label, trained to 600 trees with
+predictions saved every 60 trees, for three arms x six leaf-step caps x six row draws (108 configs per dataset).
+
+Written on 2026-09-24, before the plan PREREG_v4 was registered, to the shared engineering spec of the factorial
+(arms, caps, draws, config names and output layout are identical to the Santander branch). This script trains and
+writes predictions only; it computes no metric.
+
+Data     the rule the plan states: the four MULAN datasets with the most labels among those whose earlier uncapped
+         run finished in under 1,200 s, i.e. corel5k (374 labels), bibtex (159), corel16k (153; sample 001, the split
+         the earlier Corel16k run used, mulan_dose.FILE_STEM) and enron (53). The MULAN ARFF/XML files are fetched
+         once by URL into a local cache (--fetch-only) and pinned by the SHA-256 that the earlier MULAN runs recorded
+         (PINNED below); training runs read only the cache and never touch the network.
+         Features are the raw ARFF values: trees need no scaling, so the per-file z-score of
+         mulan_io.parse_mulan_arff is not applied (mulan_io.parse_mulan_arff_raw).
+Split    the MULAN test file is the test set. The train file is permuted with np.random.default_rng(42); the first
+         floor(3n/5) rows of the permutation are the fit rows, the rest the validation rows (used by the analysis
+         for cap/checkpoint selection and isotonic calibration).
+Draws    on the fit rows: `full`, and `h0`..`h4` = np.random.default_rng(10 + s).random(n_fit) < 0.5.
+Learner  LGBMClassifier per label: 600 trees, learning_rate 0.05, num_leaves 31, random_state 42,
+         force_row_wise=True, verbose=-1, every other parameter at its default.
+         w   scale_pos_weight = n_neg / max(n_pos, 1) on the rows fitted, default start (boost_from_average)
+         w0  the same weight, boost_from_average=False: the trees start at margin 0, the weighted prior
+         n   no weight, default start
+         cap max_delta_step in {0.3, 0.7, 1, 2, 5}; `inf` = not set (LightGBM's 0.0, no cap)
+         A label without a positive in the fitted rows (common in corel5k, and more so in the half draws) is not
+         trained: probability 0 for every row at every checkpoint, flagged "constant": true in run_meta (a label
+         without a negative, which MULAN does not have, gets probability 1 and the same flag).
+Budget   raw margins accumulated block by block (predict(raw_score=True, start_iteration=a, num_iteration=b-a))
+         at the checkpoints 60, 120, ..., 600, then the sigmoid; equal to the library's predict_proba at that
+         number of trees (asserted by --selftest).
+
+Outputs (every file written atomically; a config whose last checkpoint exists is skipped, so a run resumes):
+  <out-root>/<dataset>/<config>/run_meta.json           config fields, checkpoints, n_train, n_train_full,
+                                                        per_label, provenance, timings, dataset SHA-256
+  <out-root>/<dataset>/<config>/T{k}/predictions.npz    p_te, p_va (float32), Y_te, Y_va (int8)
+  <out-root>/<dataset>/<config>/T{k}/run_meta.json      the config's run_meta plus "checkpoint": k
+  config = fx_{arm}_c{cap}_{draw}, cap tags 0.3 0.7 1 2 5 inf, e.g. fx_w0_cinf_h3, fx_n_c2_full
+
+Usage (the cache and the output root are always given on the command line):
+  python code/mulan_factorial.py --fetch-only --data-dir <cache>             # download and verify, compute nothing
+  python code/mulan_factorial.py --selftest                                  # synthetic data only, under a minute
+  python code/mulan_factorial.py --machine-code A --n-jobs 16 --data-dir <cache> --out-root <out>   # all four
+  python code/mulan_factorial.py --machine-code A --data-dir <cache> --out-root <out> --datasets enron --configs fx_w_c2_full,fx_n_c2_full
+With --n-jobs > 1 the labels of a config are trained in a process pool and every LightGBM runs with num_threads=1.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.request
+import warnings
+from collections.abc import Iterator, Sequence
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mulan_io  # noqa: E402
+from mulan_dose import FILE_STEM  # noqa: E402
+from run_provenance import MACHINE_CODES, provenance  # noqa: E402
+
+# the plan's rule: the four MULAN datasets with the most labels among those whose earlier uncapped run finished in
+# under 1,200 s, in the order of their label counts (374, 159, 153, 53)
+DATASETS = ("corel5k", "bibtex", "corel16k", "enron")
+PLAN = "prereg/PREREG_v4_factorial.md"  # the registration recorded in every run's provenance
+# the data cache and the output root are given on the command line (no machine path is written into the code)
+
+# SHA-256 and byte count of every MULAN file, as fetched by the earlier runs: the fetch_provenance of
+# artifacts/results/canonical/mulan_dose_response.json (corel5k, bibtex, enron) and mulan_dose_response_corel16k.json
+# (Corel16k001).
+PINNED: dict[str, tuple[str, int]] = {
+    "corel5k/Corel5k.xml": ("54ef6a6ccb7ca9b77524052b34b306d5d501661a5609b9d1cc7085b2b597679d", 11222),
+    "corel5k/Corel5k-train.arff": ("d285b9e44171c3e760a7cb7fbceb68d7212fe6d0ffe3cd249f0e03cc55fe0b39", 7879772),
+    "corel5k/Corel5k-test.arff": ("1907f52eb64cac755e24265990c6674ca209ebd868a967d9d0a36ef42e888cac", 895771),
+    "bibtex/bibtex.xml": ("08fe20013c1e75dcf1888c185f5187c95e76495b8518ce289b4d3afce38d1232", 5880),
+    "bibtex/bibtex-train.arff": ("8dcc9de6e0b2cebaec8c1f4fac78431adeeb73cfd3ab879b530a66d366e59174", 2292961),
+    "bibtex/bibtex-test.arff": ("9b03329cde64d3f994bdf7fbbac3f3b10fe185c311cb9ae725475f59c7f3f922", 1215637),
+    "corel16k/Corel16k001.xml": ("98dd73595b67dff0681c9af9993e251de40ba414b4c0792821bd5b51022f38bf", 4650),
+    "corel16k/Corel16k001-train.arff": ("f40d018199f2f0821162548dae679f08661f3108964291f97b94fb2e775dbba1", 6793086),
+    "corel16k/Corel16k001-test.arff": ("1b948b57684403b4973e54c9eba17cf077fd64be888727e783e8d0d166f956ee", 2295221),
+    "enron/enron.xml": ("ed40c92d7f613eed51714912cab10dddc4ce456262137d8fef230d44c7f4457b", 1604),
+    "enron/enron-train.arff": ("2988cefc1cdf7a8004a20ef84615cc8fa1b5d7434c16687283b41454e2d9d194", 607799),
+    "enron/enron-test.arff": ("2f3aad54a8f54caaab4ab01246fe9dd385ba944a2633028f52747b57eac5474e", 324140),
+}
+
+T_MAX = 600
+CHECKPOINTS: tuple[int, ...] = tuple(range(60, T_MAX + 1, 60))
+LEARNING_RATE = 0.05
+NUM_LEAVES = 31
+RANDOM_STATE = 42
+SPLIT_SEED = 42
+DRAW_SEED0 = 10
+DRAW_FRAC = 0.5
+
+ARMS = ("w", "w0", "n")
+CAPS: dict[str, float] = {"0.3": 0.3, "0.7": 0.7, "1": 1.0, "2": 2.0, "5": 5.0, "inf": math.inf}
+DRAWS = ("full", "h0", "h1", "h2", "h3", "h4")
+CONFIG_RE = re.compile(r"^fx_(w|w0|n)_c(0\.3|0\.7|1|2|5|inf)_(full|h[0-4])$")
+
+
+def config_name(arm: str, cap: str, draw: str) -> str:
+    return f"fx_{arm}_c{cap}_{draw}"
+
+
+def _cfg(arm: str, cap: str, draw: str) -> dict:
+    return {
+        "arm": arm,
+        "weighted": arm != "n",
+        "boost_from_average": arm != "w0",
+        "cap": cap,
+        "max_delta_step": 0.0 if cap == "inf" else CAPS[cap],  # 0.0 = LightGBM's "no cap"; not passed for inf
+        "draw": draw,
+        "draw_seed": None if draw == "full" else DRAW_SEED0 + int(draw[1:]),
+        "draw_frac": None if draw == "full" else DRAW_FRAC,
+    }
+
+
+CONFIGS: dict[str, dict] = {config_name(a, c, d): _cfg(a, c, d) for d in DRAWS for c in CAPS for a in ARMS}
+
+
+def _log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# ---------------------------------------------------------------- atomic writes (LF, UTF-8, no BOM)
+def _atomic_write_json(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def _atomic_savez(path: Path, **arrays: np.ndarray) -> None:
+    # The temp name must itself end in .npz -- np.savez_compressed appends .npz otherwise.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.stem + ".partial.npz")
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, path)
+
+
+def _atomic_write_bytes(path: Path, raw: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".partial")
+    tmp.write_bytes(raw)
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- data: cache, pins, parse, split
+def dataset_files(name: str) -> list[str]:
+    """Relative paths (as on the MULAN mirror and in the cache) of the label XML, the train and the test ARFF."""
+    stem = FILE_STEM.get(name, name)
+    return [f"{name}/{stem}.xml", f"{name}/{stem}-train.arff", f"{name}/{stem}-test.arff"]
+
+
+def check_pinned(rel: str, raw: bytes) -> str:
+    """SHA-256 of `raw`; refuses bytes that differ from the earlier fetch of the same file."""
+    sha = hashlib.sha256(raw).hexdigest()
+    pin_sha, pin_bytes = PINNED[rel]
+    if sha != pin_sha or len(raw) != pin_bytes:
+        raise SystemExit(f"{rel}: SHA-256 {sha} ({len(raw)} bytes) differs from the earlier fetch {pin_sha} ({pin_bytes} bytes)")
+    return sha
+
+
+def fetch(data_dir: Path, names: Sequence[str]) -> dict[str, dict]:
+    """Download the files of `names` that are not cached yet, verify every file against PINNED, and record
+    <data_dir>/fetch_provenance.json. The only function that uses the network."""
+    prov_path = data_dir / "fetch_provenance.json"
+    prov: dict[str, dict] = json.loads(prov_path.read_text(encoding="utf-8")) if prov_path.exists() else {}
+    for name in names:
+        for rel in dataset_files(name):
+            dest = data_dir / rel
+            url = mulan_io.BASE.format(rel)
+            if dest.exists():
+                raw, fetched_at = dest.read_bytes(), prov.get(rel, {}).get("fetched_at")
+            else:
+                _log(f"downloading {url}")
+                raw, fetched_at = urllib.request.urlopen(url, timeout=300, context=mulan_io._CTX).read(), _now()
+            sha = check_pinned(rel, raw)
+            if not dest.exists():
+                _atomic_write_bytes(dest, raw)
+            prov[rel] = {"url": url, "sha256": sha, "bytes": len(raw), "matches_earlier_fetch": True, "fetched_at": fetched_at}
+            _log(f"  {dest}  sha256 {sha}  ({len(raw)} bytes) matches the earlier fetch")
+    _atomic_write_json(prov_path, prov)
+    return prov
+
+
+def read_cached(data_dir: Path, name: str) -> tuple[dict[str, str], dict[str, dict]]:
+    """The cached files of one dataset as text, each verified against PINNED (no network)."""
+    texts: dict[str, str] = {}
+    files: dict[str, dict] = {}
+    for rel in dataset_files(name):
+        path = data_dir / rel
+        if not path.exists():
+            raise SystemExit(f"{path} is missing: run --fetch-only first (training runs never download)")
+        raw = path.read_bytes()
+        files[rel] = {"url": mulan_io.BASE.format(rel), "sha256": check_pinned(rel, raw), "bytes": len(raw)}
+        texts[rel] = raw.decode("utf-8", "ignore")
+    return texts, files
+
+
+@dataclass
+class Prepared:
+    """The arrays every config of one dataset shares: fit rows (before the draw), validation and test rows."""
+
+    x_fit: np.ndarray
+    y_fit: np.ndarray
+    x_va: np.ndarray
+    y_va: np.ndarray
+    x_te: np.ndarray
+    y_te: np.ndarray
+    label_names: list[str]
+    split: dict
+
+
+def split_train_file(n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Fit and validation row indices of the MULAN train file: the first floor(3n/5) rows of
+    np.random.default_rng(42).permutation(n), and the rest (both in permutation order)."""
+    perm = np.random.default_rng(SPLIT_SEED).permutation(n)
+    n_fit = n * 3 // 5
+    return perm[:n_fit], perm[n_fit:]
+
+
+def draw_mask(draw: str, n_fit: int) -> np.ndarray | None:
+    """None for `full`; for `h{s}` the 50% row mask np.random.default_rng(10 + s).random(n_fit) < 0.5."""
+    if draw == "full":
+        return None
+    return np.random.default_rng(DRAW_SEED0 + int(draw[1:])).random(n_fit) < DRAW_FRAC
+
+
+def prepare(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarray, label_names: list[str]) -> Prepared:
+    fit_idx, va_idx = split_train_file(len(x_tr))
+    split = {
+        "test": "the MULAN test file",
+        "n_train_file": int(len(x_tr)),
+        "perm_seed": SPLIT_SEED,
+        "fit_rows": "first floor(3n/5) rows of np.random.default_rng(42).permutation(n); validation = the rest",
+        "fit_idx_sha256": hashlib.sha256(fit_idx.astype(np.int64).tobytes()).hexdigest(),
+    }
+    y_tr = np.asarray(y_tr).astype(np.int8)
+    return Prepared(x_tr[fit_idx], y_tr[fit_idx], x_tr[va_idx], y_tr[va_idx], x_te, np.asarray(y_te).astype(np.int8), list(label_names), split)
+
+
+def load_dataset(data_dir: Path, name: str) -> tuple[Prepared, dict[str, dict]]:
+    """Parse the cached files of one dataset (raw features) and split them. Returns the arrays and the file SHA-256."""
+    texts, files = read_cached(data_dir, name)
+    xml, train, test = dataset_files(name)
+    labels = mulan_io.parse_labels_xml(texts[xml])
+    x_tr, y_tr, names_tr = mulan_io.parse_mulan_arff_raw(texts[train], labels)
+    x_te, y_te, names_te = mulan_io.parse_mulan_arff_raw(texts[test], labels)
+    if names_tr != names_te or x_tr.shape[1] != x_te.shape[1]:
+        raise SystemExit(f"{name}: train and test files disagree on the labels or the feature count")
+    return prepare(x_tr, y_tr, x_te, y_te, names_tr), files
+
+
+# ---------------------------------------------------------------- learner and checkpoints
+@contextmanager
+def _quiet() -> Iterator[None]:
+    # scikit-learn's feature-name check warns on every predict of a LightGBM 4.6 model fitted on a bare array
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="X does not have valid feature names")
+        yield
+
+
+def lgbm_params(arm: str, cap: float, num_threads: int | None = None) -> dict:
+    """LGBMClassifier arguments shared by every label of a config (scale_pos_weight is added per label)."""
+    params: dict[str, Any] = {
+        "n_estimators": T_MAX,
+        "learning_rate": LEARNING_RATE,
+        "num_leaves": NUM_LEAVES,
+        "random_state": RANDOM_STATE,
+        "force_row_wise": True,
+        "verbose": -1,
+    }
+    if arm == "w0":
+        params["boost_from_average"] = False
+    if math.isfinite(cap):
+        params["max_delta_step"] = float(cap)
+    if num_threads is not None:
+        params["num_threads"] = int(num_threads)
+    return params
+
+
+def label_weight(arm: str, y: np.ndarray) -> float:
+    """scale_pos_weight of one label: n_neg / max(n_pos, 1) on the rows fitted for w and w0, 1 (not set) for n."""
+    if arm == "n":
+        return 1.0
+    n_pos = int(np.sum(y))
+    return float((len(y) - n_pos) / max(n_pos, 1))
+
+
+def train_label(x: np.ndarray, y: np.ndarray, arm: str, cap: float, num_threads: int | None = None) -> Any:
+    from lightgbm import LGBMClassifier
+
+    params = lgbm_params(arm, cap, num_threads)
+    if arm != "n":
+        params["scale_pos_weight"] = label_weight(arm, y)
+    return LGBMClassifier(**params).fit(x, y)
+
+
+def checkpoint_margins(clf: Any, x: np.ndarray, checkpoints: Sequence[int] = CHECKPOINTS) -> np.ndarray:
+    """(len(checkpoints), n) raw margins: each block of trees added to the margin of the previous checkpoint.
+    A model that stopped early (no split left) gets nothing from the blocks past its last tree."""
+    out = np.empty((len(checkpoints), len(x)))
+    m = np.zeros(len(x))
+    a = 0
+    with _quiet():
+        for i, b in enumerate(checkpoints):
+            m = m + clf.predict(x, raw_score=True, start_iteration=a, num_iteration=b - a)
+            out[i] = m
+            a = b
+    return out
+
+
+def sigmoid(z: np.ndarray) -> np.ndarray:
+    with np.errstate(over="ignore"):
+        return 1.0 / (1.0 + np.exp(-z))
+
+
+def fit_label(x: np.ndarray, y: np.ndarray, x_evals: Sequence[np.ndarray], arm: str, cap: float, num_threads: int | None) -> tuple[dict, list[np.ndarray]]:
+    """Train one label; returns its timing record and the checkpoint margins on every evaluation set."""
+    t0 = time.perf_counter()
+    clf = train_label(x, y, arm, cap, num_threads)
+    t1 = time.perf_counter()
+    margins = [checkpoint_margins(clf, xe) for xe in x_evals]
+    rec = {"fit_sec": round(t1 - t0, 3), "predict_sec": round(time.perf_counter() - t1, 3), "n_iterations": int(clf.booster_.current_iteration())}
+    return rec, margins
+
+
+_WORKER: dict[str, Any] = {}
+
+
+def _init_worker(x: np.ndarray, y: np.ndarray, x_evals: tuple[np.ndarray, ...], arm: str, cap: float) -> None:
+    _WORKER.update(x=x, y=y, x_evals=x_evals, arm=arm, cap=cap)
+
+
+def _pool_task(j: int) -> tuple[dict, list[np.ndarray]]:
+    w = _WORKER
+    return fit_label(w["x"], w["y"][:, j], w["x_evals"], w["arm"], w["cap"], num_threads=1)
+
+
+# ---------------------------------------------------------------- one config
+def config_done(out_dir: Path) -> bool:
+    last = out_dir / f"T{CHECKPOINTS[-1]}"
+    return (last / "predictions.npz").exists() and (last / "run_meta.json").exists()
+
+
+def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool) -> dict:
+    """Train every label of one config, then write run_meta.json and the checkpoint directories (T600 last)."""
+    cfg = CONFIGS[cname]
+    arm, cap = cfg["arm"], CAPS[cfg["cap"]]
+    mask = draw_mask(cfg["draw"], len(data.x_fit))
+    x, y = (data.x_fit, data.y_fit) if mask is None else (data.x_fit[mask], data.y_fit[mask])
+    prov = provenance(machine_code, allow_uncommitted, mask, plan=PLAN) if machine_code else None
+    n, L = y.shape
+    n_pos = y.sum(0).astype(int)
+    constant = {j: (0.0 if n_pos[j] == 0 else 1.0) for j in range(L) if n_pos[j] in (0, n)}
+    trained = [j for j in range(L) if j not in constant]
+    num_threads = None if n_jobs == 1 else 1
+    evals = (data.x_te, data.x_va)
+
+    t0 = time.perf_counter()
+    if n_jobs == 1 or len(trained) <= 1:
+        results = [fit_label(x, y[:, j], evals, arm, cap, num_threads) for j in trained]
+    else:
+        workers = min(n_jobs, 61, len(trained))  # 61: the Windows ceiling of ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(x, y, evals, arm, cap)) as ex:
+            results = list(ex.map(_pool_task, trained))
+    wall = time.perf_counter() - t0
+
+    n_ck = len(CHECKPOINTS)
+    p_te = np.zeros((n_ck, len(data.x_te), L))
+    p_va = np.zeros((n_ck, len(data.x_va), L))
+    by_label = dict(zip(trained, results, strict=True))
+    per_label = []
+    for j in range(L):
+        rec = {"label": data.label_names[j], "n_pos": int(n_pos[j]), "scale_pos_weight": label_weight(arm, y[:, j]), "constant": j in constant}
+        if j in constant:
+            p_te[:, :, j] = constant[j]
+            p_va[:, :, j] = constant[j]
+            rec.update(fit_sec=0.0, n_iterations=0)
+        else:
+            r, (m_te, m_va) = by_label[j]
+            p_te[:, :, j] = sigmoid(m_te)
+            p_va[:, :, j] = sigmoid(m_va)
+            rec.update(fit_sec=r["fit_sec"], n_iterations=r["n_iterations"])
+        per_label.append(rec)
+
+    meta = {
+        "generated_at": _now(),
+        "script": "code/mulan_factorial.py",
+        "dataset": dataset,
+        "config": cname,
+        **cfg,
+        "checkpoints": list(CHECKPOINTS),
+        "n_estimators": T_MAX,
+        "learning_rate": LEARNING_RATE,
+        "num_leaves": NUM_LEAVES,
+        "random_state": RANDOM_STATE,
+        "lgbm_params": lgbm_params(arm, cap, num_threads),
+        "scale_pos_weight": None if arm == "n" else "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)",
+        "api": "lightgbm.LGBMClassifier per label; probabilities = sigmoid of raw margins accumulated block by block",
+        "features": "raw ARFF values (mulan_io.parse_mulan_arff_raw, no z-score)",
+        "n_train": int(n),
+        "n_train_full": int(len(data.x_fit)),
+        "n_val": int(len(data.x_va)),
+        "n_test": int(len(data.x_te)),
+        "n_labels": int(L),
+        "n_features": int(x.shape[1]),
+        "n_constant_labels": len(constant),
+        "split": data.split,
+        "files": files,
+        "label_names": data.label_names,
+        "per_label": per_label,
+        "provenance": prov,
+        "timings": {
+            "load_sec": round(load_sec, 2),
+            "fit_predict_wall_sec": round(wall, 2),
+            "fit_sec_sum": round(sum(r["fit_sec"] for r, _ in results), 2),
+            "predict_sec_sum": round(sum(r["predict_sec"] for r, _ in results), 2),
+            "n_jobs": int(n_jobs),
+            "lgbm_num_threads": num_threads,
+        },
+    }
+    _atomic_write_json(out_dir / "run_meta.json", meta)
+    for i, k in enumerate(CHECKPOINTS):
+        ck = out_dir / f"T{k}"
+        _atomic_savez(ck / "predictions.npz", p_te=p_te[i].astype(np.float32), p_va=p_va[i].astype(np.float32), Y_te=data.y_te.astype(np.int8), Y_va=data.y_va.astype(np.int8))
+        _atomic_write_json(ck / "run_meta.json", {**meta, "checkpoint": k})
+    _log(f"[{dataset}] {cname}: {L} labels ({len(constant)} constant) on {n} rows, fit+predict {wall:.1f}s wall")
+    return meta
+
+
+def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root: Path, *, files: dict, load_sec: float = 0.0, n_jobs: int = 1, machine_code: str | None = None, allow_uncommitted: bool = False) -> list[str]:
+    """Every config of one dataset that is not finished yet; returns the configs trained in this call."""
+    done = []
+    for cname in configs:
+        out_dir = out_root / dataset / cname
+        if config_done(out_dir):
+            _log(f"[{dataset}] {cname}: T{CHECKPOINTS[-1]} exists, skipped")
+            continue
+        run_config(cname, data, out_dir, dataset=dataset, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted)
+        done.append(cname)
+    return done
+
+
+def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_root: Path, *, n_jobs: int, machine_code: str, allow_uncommitted: bool) -> None:
+    for name in datasets:
+        todo = [c for c in configs if not config_done(out_root / name / c)]
+        if not todo:
+            _log(f"[{name}] all {len(configs)} configs finished")
+            continue
+        t0 = time.perf_counter()
+        data, files = load_dataset(data_dir, name)
+        load_sec = time.perf_counter() - t0
+        _log(f"[{name}] fit {data.x_fit.shape}, val {data.x_va.shape}, test {data.x_te.shape}, {len(data.label_names)} labels; {len(todo)} of {len(configs)} configs to train")
+        run_prepared(data, name, todo, out_root, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted)
+
+
+# ---------------------------------------------------------------- self-tests (synthetic data only)
+SELFTEST_CONFIGS = ("fx_w_c0.3_full", "fx_w0_cinf_h3", "fx_n_c2_full", "fx_w_c2_h0")
+
+
+def synthetic_dataset(n_train: int = 300, n_test: int = 120, d: int = 6, seed: int = 0) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[str]]:
+    """Four labels: common, rare, never positive in the train file, and one with a single positive placed on a
+    fit row that the h0 draw leaves out (trained in `full`, constant in `h0`)."""
+    rng = np.random.default_rng(seed)
+    x_tr, x_te = rng.normal(size=(n_train, d)), rng.normal(size=(n_test, d))
+
+    def labels(x: np.ndarray) -> np.ndarray:
+        e = rng.normal(size=(len(x), 2))
+        return np.stack([x[:, 0] + e[:, 0] > 0.7, x[:, 1] + e[:, 1] > 2.0, np.zeros(len(x), bool), np.zeros(len(x), bool)], axis=1).astype(np.int8)
+
+    y_tr, y_te = labels(x_tr), labels(x_te)
+    fit_idx, _ = split_train_file(n_train)
+    left_out = np.flatnonzero(~draw_mask("h0", len(fit_idx)))[0]
+    y_tr[fit_idx[left_out], 3] = 1
+    return x_tr, y_tr, x_te, y_te, ["common", "rare", "never", "single"]
+
+
+def selftest_checkpoints() -> float:
+    """(a) The block-accumulated probability equals LGBMClassifier.predict_proba(X, num_iteration=k)[:, 1] at every
+    checkpoint, for every arm, capped and uncapped, and for a model that stopped after its first tree."""
+    x_tr, y_tr, x_te, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    x, y = x_tr[fit_idx], y_tr[fit_idx, 1]
+    cases = [(arm, cap, x) for arm in ARMS for cap in (0.7, math.inf)]
+    cases.append(("w0", math.inf, np.ones_like(x)))  # no split possible: LightGBM stops after one tree
+    worst = 0.0
+    for arm, cap, xx in cases:
+        clf = train_label(xx, y, arm, cap)
+        if xx is not x:
+            assert clf.booster_.current_iteration() == 1, "the constant-feature case should stop after one tree"
+        m = checkpoint_margins(clf, x_te)
+        with _quiet():
+            for i, k in enumerate(CHECKPOINTS):
+                ref = clf.predict_proba(x_te, num_iteration=k)[:, 1]
+                worst = max(worst, float(np.abs(sigmoid(m[i]) - ref).max()))
+    assert worst <= 1e-6, f"checkpoint probabilities differ from predict_proba by {worst:.3g}"
+    return worst
+
+
+def selftest_w0_start() -> dict:
+    """(e) w0 starts at margin 0; w and n start at LightGBM's boost-from-average logit(pi), which ignores the
+    weight. Under a cap c the first tree moves the margin by at most learning_rate * c, so its margin pins the start."""
+    x_tr, y_tr, _, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    x, y = x_tr[fit_idx], y_tr[fit_idx, 1]
+    pi = float(y.mean())
+    prior = math.log(pi / (1 - pi))
+    bound = LEARNING_RATE * 0.3 + 1e-12
+    assert abs(prior) > 10 * bound, "the synthetic label must have a prior far from 0.5"
+    m1 = {}
+    with _quiet():
+        for arm in ARMS:
+            m1[arm] = train_label(x, y, arm, 0.3).predict(x, raw_score=True, start_iteration=0, num_iteration=1)
+    assert np.abs(m1["w0"]).max() <= bound, "w0 must start at margin 0"
+    assert np.abs(m1["w"] - prior).max() <= bound and np.abs(m1["n"] - prior).max() <= bound, "w and n must start at logit(pi)"
+    offset = float(np.mean(m1["w"] - m1["w0"]))
+    assert abs(offset - prior) <= 2 * bound, f"w - w0 after one tree is {offset:.4f}, not the offset logit(pi) = {prior:.4f}"
+    return {"logit_pi": prior, "first_tree_w_minus_w0": offset}
+
+
+def selftest_split() -> None:
+    for n in (7, 300, 4880):
+        fit, va = split_train_file(n)
+        assert len(fit) == n * 3 // 5 and len(fit) + len(va) == n
+        assert np.array_equal(np.sort(np.concatenate([fit, va])), np.arange(n))
+        assert np.array_equal(fit, split_train_file(n)[0])
+    assert draw_mask("full", 100) is None
+    for s in range(5):
+        assert np.array_equal(draw_mask(f"h{s}", 100), np.random.default_rng(10 + s).random(100) < 0.5)
+
+
+def selftest_parser() -> None:
+    """parse_mulan_arff_raw returns the ARFF values unscaled, and parse_mulan_arff is exactly its z-score."""
+    labels = {"lab_a", "lab_b"}
+    head = "@relation r\n@attribute f1 numeric\n@attribute lab_a {0,1}\n@attribute f2 {red,green}\n@attribute lab_b {0,1}\n@data\n"
+    dense = head + "1.5,1,green,0\n-2,0,red,1\n4,1,?,1\n"
+    sparse = head + "{0 1.5,1 1,2 green}\n{0 -2,3 1}\n{0 4,1 1,3 1}\n"
+    for text in (dense, sparse):
+        x, y, names = mulan_io.parse_mulan_arff_raw(text, labels)
+        assert names == ["lab_a", "lab_b"]
+        assert np.array_equal(x, [[1.5, 1.0], [-2.0, 0.0], [4.0, 0.0]]) and np.array_equal(y, [[1, 0], [0, 1], [1, 1]])
+        xz, yz = mulan_io.parse_mulan_arff(text, labels)
+        assert xz.tobytes() == ((x - x.mean(0)) / (x.std(0) + 1e-9)).tobytes() and np.array_equal(yz, y)
+
+
+def check_config_names() -> None:
+    """(b) 3 arms x 6 caps x 6 draws, named fx_{arm}_c{cap}_{draw} with the spec's cap tags."""
+    assert len(CONFIGS) == 108 and all(CONFIG_RE.match(c) for c in CONFIGS)
+    assert {"fx_w0_cinf_h3", "fx_n_c2_full", "fx_w_c0.3_h0", "fx_w0_c0.7_h4", "fx_n_c1_h2", "fx_w_c5_full"} <= set(CONFIGS)
+    assert tuple(CAPS) == ("0.3", "0.7", "1", "2", "5", "inf") and CHECKPOINTS == (60, 120, 180, 240, 300, 360, 420, 480, 540, 600)
+
+
+def check_datasets() -> None:
+    """The four datasets of the plan's rule, each with its three files pinned."""
+    assert DATASETS == ("corel5k", "bibtex", "corel16k", "enron")
+    assert set(PINNED) == {rel for name in DATASETS for rel in dataset_files(name)}
+
+
+def run_synthetic(out_root: Path, n_jobs: int = 2) -> list[str]:
+    x_tr, y_tr, x_te, y_te, names = synthetic_dataset()
+    return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), "synthetic", SELFTEST_CONFIGS, out_root, files={}, n_jobs=n_jobs)
+
+
+# Shaped like the two sparse datasets of the four: the real label counts (corel5k 374, enron 53), binary features
+# and a long tail of prevalences, with rows and features scaled down so that the check runs in seconds. n_val_only
+# echoes the 21 corel5k labels without a fit positive in the earlier 70/30 split.
+LIKE_SHAPES: dict[str, dict[str, int]] = {
+    "corel5k_like": {"n_labels": 374, "n_train": 400, "n_test": 100, "d": 100, "n_empty": 10, "n_val_only": 21},
+    "enron_like": {"n_labels": 53, "n_train": 300, "n_test": 100, "d": 100, "n_empty": 2, "n_val_only": 3},
+}
+LIKE_CONFIGS = ("fx_w_c2_full", "fx_w0_cinf_h1")
+
+
+def synthetic_like(n_labels: int, n_train: int, n_test: int, d: int, n_empty: int, n_val_only: int, seed: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[str]]:
+    """Binary bag-of-words features; label j is positive with probability q_j (falling as a power of j) on the rows
+    that carry its own feature. The last n_empty labels have no positive in the train file, the n_val_only labels
+    before them have positives on validation rows only (both are constant in every draw), and label 0 has a single
+    fit positive, on a row the h1 draw leaves out (trained in `full`, constant in `h1`). The tail adds more labels
+    without fit positives, as in the real sets."""
+    rng = np.random.default_rng(seed)
+    x_tr = (rng.random((n_train, d)) < 0.2).astype(np.float64)
+    x_te = (rng.random((n_test, d)) < 0.2).astype(np.float64)
+    feat = rng.integers(0, d, size=n_labels)
+    q = np.minimum(1.0, 2.0 * np.arange(1, n_labels + 1) ** -0.7)
+
+    def labels(x: np.ndarray) -> np.ndarray:
+        return ((x[:, feat] == 1) & (rng.random((len(x), n_labels)) < q)).astype(np.int8)
+
+    y_tr, y_te = labels(x_tr), labels(x_te)
+    fit_idx, va_idx = split_train_file(n_train)
+    val_only = np.arange(n_labels - n_empty - n_val_only, n_labels - n_empty)
+    y_tr[:, n_labels - n_empty :] = 0
+    y_tr[fit_idx[:, None], val_only] = 0
+    y_tr[va_idx[val_only % len(va_idx)], val_only] = 1
+    y_tr[fit_idx, 0] = 0
+    y_tr[fit_idx[np.flatnonzero(~draw_mask("h1", len(fit_idx)))[0]], 0] = 1
+    return x_tr, y_tr, x_te, y_te, [f"label{j:03d}" for j in range(n_labels)]
+
+
+def run_like(out_root: Path, name: str, n_jobs: int = 4) -> list[str]:
+    x_tr, y_tr, x_te, y_te, names = synthetic_like(**LIKE_SHAPES[name])
+    return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), name, LIKE_CONFIGS, out_root, files={}, n_jobs=n_jobs)
+
+
+def check_like(out_root: Path, name: str) -> dict[str, int]:
+    """Many labels, some never positive: every config finishes with the spec's layout, and a label is constant exactly
+    when the rows it was fitted on hold no positive (probability 0 on every row at every checkpoint, flagged in
+    run_meta), while every trained label scores some row above 0. Returns the constant labels per config."""
+    shape = LIKE_SHAPES[name]
+    arrays = synthetic_like(**shape)
+    check_layout(out_root, name, LIKE_CONFIGS, arrays)
+    x_tr, y_tr, _, y_te, _ = arrays
+    fit_idx, va_idx = split_train_file(len(x_tr))
+    L = shape["n_labels"]
+    designed = np.arange(L - shape["n_empty"] - shape["n_val_only"], L)
+    assert y_tr[va_idx][:, designed[: shape["n_val_only"]]].sum(0).min() > 0, "the validation-only labels need validation positives"
+    n_constant = {}
+    for cname in LIKE_CONFIGS:
+        d = out_root / name / cname
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        mask = draw_mask(CONFIGS[cname]["draw"], len(fit_idx))
+        n_pos = (y_tr[fit_idx] if mask is None else y_tr[fit_idx][mask]).sum(0)
+        const = n_pos == 0
+        assert [r["n_pos"] for r in meta["per_label"]] == n_pos.tolist()
+        assert [r["constant"] for r in meta["per_label"]] == const.tolist() and meta["n_constant_labels"] == int(const.sum())
+        assert const[designed].all() and const[0] == (CONFIGS[cname]["draw"] == "h1")
+        for k in CHECKPOINTS:
+            with np.load(d / f"T{k}" / "predictions.npz") as z:
+                assert not z["p_te"][:, const].any() and not z["p_va"][:, const].any()
+                assert z["p_te"][:, ~const].any(0).all() and z["p_va"][:, ~const].any(0).all()
+                assert np.array_equal(z["Y_te"], y_te) and np.array_equal(z["Y_va"], y_tr[va_idx])
+        n_constant[cname] = int(const.sum())
+    return n_constant
+
+
+def check_layout(out_root: Path, dataset: str = "synthetic", configs: Sequence[str] = SELFTEST_CONFIGS, arrays: tuple | None = None) -> None:
+    """(b) Exactly the files of the spec, with the spec's keys, dtypes and run_meta fields."""
+    x_tr, y_tr, x_te, _, _ = arrays if arrays is not None else synthetic_dataset()
+    n_fit, L = len(split_train_file(len(x_tr))[0]), y_tr.shape[1]
+    for cname in configs:
+        d = out_root / dataset / cname
+        found = {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file()}
+        expected = {"run_meta.json"} | {f"T{k}/{f}" for k in CHECKPOINTS for f in ("predictions.npz", "run_meta.json")}
+        assert found == expected, sorted(found ^ expected)
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        for key in ("config", "arm", "cap", "draw", "max_delta_step", "boost_from_average", "weighted", "checkpoints", "n_train", "n_train_full", "per_label", "provenance", "timings", "files"):
+            assert key in meta, key
+        assert meta["config"] == cname and meta["checkpoints"] == list(CHECKPOINTS) and meta["n_train_full"] == n_fit
+        assert meta["n_train"] == (n_fit if cname.endswith("_full") else int(draw_mask(cname[-2:], n_fit).sum()))
+        assert len(meta["per_label"]) == L
+        for rec in meta["per_label"]:
+            assert {"label", "n_pos", "scale_pos_weight", "fit_sec", "constant"} <= set(rec)
+        for k in CHECKPOINTS:
+            assert json.loads((d / f"T{k}" / "run_meta.json").read_text(encoding="utf-8")) == {**meta, "checkpoint": k}
+            with np.load(d / f"T{k}" / "predictions.npz") as z:
+                assert sorted(z.files) == ["Y_te", "Y_va", "p_te", "p_va"]
+                assert z["p_te"].dtype == np.float32 and z["p_va"].dtype == np.float32
+                assert z["Y_te"].dtype == np.int8 and z["Y_va"].dtype == np.int8
+                assert z["p_te"].shape == z["Y_te"].shape == (len(x_te), L) and z["p_va"].shape == z["Y_va"].shape == (len(x_tr) - n_fit, L)
+
+
+def check_identical(root_a: Path, root_b: Path) -> int:
+    """(c) Two runs write byte-identical predictions.npz."""
+    files = sorted(p.relative_to(root_a) for p in root_a.rglob("predictions.npz"))
+    assert len(files) == len(SELFTEST_CONFIGS) * len(CHECKPOINTS)
+    for rel in files:
+        assert (root_a / rel).read_bytes() == (root_b / rel).read_bytes(), f"{rel} differs between two runs"
+    return len(files)
+
+
+def check_zero_positive(out_root: Path) -> None:
+    """(d) A label without a positive in the draw is constant 0 at every checkpoint and flagged in run_meta; the
+    never-positive label is constant everywhere; the single-positive label is trained where its positive is kept."""
+    for cname, single_constant in (("fx_w_c2_h0", True), ("fx_w_c0.3_full", False)):
+        d = out_root / "synthetic" / cname
+        per_label = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))["per_label"]
+        assert per_label[2]["constant"] and per_label[2]["n_pos"] == 0
+        assert per_label[3]["constant"] is single_constant and per_label[3]["n_pos"] == (0 if single_constant else 1)
+        assert not per_label[0]["constant"] and not per_label[1]["constant"]
+        for k in CHECKPOINTS:
+            with np.load(d / f"T{k}" / "predictions.npz") as z:
+                assert not z["p_te"][:, 2].any() and not z["p_va"][:, 2].any()
+                assert (not z["p_te"][:, 3].any()) is single_constant
+
+
+def check_resume(out_root: Path) -> None:
+    """A second call with the same configs trains nothing and leaves every file untouched."""
+    stamp = {p: p.stat().st_mtime_ns for p in out_root.rglob("*") if p.is_file()}
+    assert run_synthetic(out_root) == []
+    assert stamp == {p: p.stat().st_mtime_ns for p in out_root.rglob("*") if p.is_file()}
+
+
+def selftest() -> int:
+    t0 = time.perf_counter()
+    check_config_names()
+    print("ok  config names: 108 = 3 arms x 6 caps x 6 draws, spec cap tags and checkpoints")
+    check_datasets()
+    print(f"ok  datasets {', '.join(DATASETS)}: every file pinned")
+    selftest_split()
+    print("ok  split 60/40 on the train file (rng 42) and the h0..h4 masks (rng 10+s)")
+    selftest_parser()
+    print("ok  raw ARFF parser: unscaled values; parse_mulan_arff = its z-score, byte for byte")
+    print(f"ok  (a) block-accumulated probability = predict_proba(num_iteration=k), max |diff| {selftest_checkpoints():.2e}")
+    r = selftest_w0_start()
+    print(f"ok  (e) w0 starts at margin 0; w - w0 after one capped tree {r['first_tree_w_minus_w0']:.4f} vs logit(pi) {r['logit_pi']:.4f}")
+    with tempfile.TemporaryDirectory(prefix="mulan_factorial_selftest_") as tmp:
+        a, b = Path(tmp) / "a", Path(tmp) / "b"
+        run_synthetic(a)
+        run_synthetic(b)
+        check_layout(a)
+        print("ok  (b) layout <root>/<dataset>/<config>/T{k}/{predictions.npz,run_meta.json} + run_meta.json")
+        print(f"ok  (c) two runs: {check_identical(a, b)} predictions.npz byte-identical")
+        check_zero_positive(a)
+        print("ok  (d) zero-positive label: constant 0 and \"constant\": true")
+        check_resume(a)
+        print("ok  resume: finished configs are skipped and left untouched")
+        for name, shape in LIKE_SHAPES.items():
+            run_like(a, name)
+            n_constant = check_like(a, name)
+            print(f"ok  {name} ({shape['n_labels']} labels): layout, and constant exactly where the fitted rows hold no positive {n_constant}")
+    print(f"selftest passed in {time.perf_counter() - t0:.1f}s")
+    return 0
+
+
+# ---------------------------------------------------------------- CLI
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN corel5k, bibtex, Corel16k001 and enron")
+    ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {DATASETS}")
+    ap.add_argument("--data-dir", type=Path, default=None, help="local cache of the MULAN files (required except for --selftest)")
+    ap.add_argument("--out-root", type=Path, default=None, help="output root (required for training)")
+    ap.add_argument("--configs", default=None, help="comma list of config names (default: all 108)")
+    ap.add_argument("--machine-code", choices=MACHINE_CODES, default=None, help="required for training: recorded in the provenance")
+    ap.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
+    ap.add_argument("--n-jobs", type=int, default=1, help="labels trained in parallel processes (LightGBM then uses one thread each)")
+    ap.add_argument("--fetch-only", action="store_true", help="download and verify the cache, compute nothing")
+    ap.add_argument("--selftest", action="store_true", help="synthetic data only")
+    args = ap.parse_args(argv)
+
+    if args.selftest:
+        return selftest()
+    datasets = [s.strip() for s in args.datasets.split(",") if s.strip()]
+    unknown = [s for s in datasets if s not in DATASETS]
+    if unknown:
+        ap.error(f"unknown datasets {unknown}; choose from {DATASETS}")
+    if args.data_dir is None:
+        ap.error("--data-dir is required")
+    if args.fetch_only:
+        fetch(args.data_dir, datasets)
+        return 0
+    if args.out_root is None:
+        ap.error("--out-root is required for a training run")
+    if args.machine_code is None:
+        ap.error("--machine-code is required for a training run")
+    if args.n_jobs < 1:
+        ap.error("--n-jobs must be at least 1")
+    configs = list(CONFIGS) if args.configs is None else [c.strip() for c in args.configs.split(",") if c.strip()]
+    unknown = [c for c in configs if c not in CONFIGS]
+    if unknown:
+        ap.error(f"unknown configs {unknown}")
+    provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)  # refuse a dirty tree before any data is read
+    run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

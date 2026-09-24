@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 from datasets import sha256  # noqa: E402
 from run_provenance import provenance  # noqa: E402
-from train_matched_pair import _atomic_savez, _cfg  # noqa: E402
+from train_matched_pair import FX_CAPS, FX_DRAWS, _atomic_savez, _cfg  # noqa: E402
 
 CONFIGS: dict[str, dict] = {
     "unweighted": _cfg(False),
@@ -73,6 +73,34 @@ CAPSEL_CONFIGS: dict[str, dict] = {
     "unweighted_bfa0_mds2": _cfg(False, 2.0, bfa=False),
 }
 CONFIGS.update(CAPSEL_CONFIGS)
+# PREREG_v4 factorial (code written 2026-09-24, before the plan was registered): the same arms, caps and draws as the
+# LightGBM trainer. w0 starts at XGBoost's automatic intercept (the weighted prior); w and n at the base margin
+# logit(pi_j). Run with --checkpoints.
+FACTORIAL_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_c{tag}_{draw}": _cfg(arm != "n", mds, sub=sub, sub_seed=seed, bfa=arm != "w0")
+    for arm in ("w", "w0", "n")
+    for tag, mds in FX_CAPS.items()
+    for draw, (sub, seed) in FX_DRAWS.items()
+}
+CONFIGS.update(FACTORIAL_CONFIGS)
+
+
+def _predict_checkpoints(bst, X: np.ndarray, f0: float, ckpts: list[int], chunk: int = 500_000) -> dict[int, np.ndarray]:
+    """{k: float32 probabilities after the first k rounds} for one label (PREREG_v4 factorial). Tree margins are
+    accumulated block by block with a zero base margin (a base margin replaces base_score, so each block is the sum of
+    its trees alone) and added to the label's intercept ``f0`` (the base margin logit(pi_j), or the automatic intercept
+    as a logit): the cost of one prediction with all rounds instead of one per checkpoint."""
+    out = {k: np.empty(X.shape[0], np.float32) for k in ckpts}
+    for i in range(0, X.shape[0], chunk):
+        xb = X[i : i + chunk]
+        zero = np.zeros(xb.shape[0], dtype=np.float32)
+        acc = np.full(xb.shape[0], f0, dtype=np.float64)
+        prev = 0
+        for k in ckpts:
+            acc += bst.inplace_predict(xb, predict_type="margin", base_margin=zero, iteration_range=(prev, k))
+            out[k][i : i + chunk] = 1.0 / (1.0 + np.exp(-np.clip(acc, -700.0, 700.0)))
+            prev = k
+    return out
 
 
 def _log(msg: str) -> None:
@@ -111,7 +139,12 @@ def main() -> None:
     p.add_argument("--log", type=Path, default=None)
     p.add_argument("--machine-code", type=str, default=None, help="A or B (PREREG_v2_capsel runs): records provenance and refuses a dirty tree")
     p.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
+    p.add_argument("--checkpoints", type=str, default=None, help="comma list of round counts (PREREG_v4 factorial): train to the largest, write <config>/T<k>/ for every k (--n-trees is then ignored; no margins.npz)")
+    p.add_argument("--plan", type=str, default="prereg/PREREG_v2_capsel.md", help="the registration recorded in the provenance")
     args = p.parse_args()
+    ckpts = sorted({int(x) for x in args.checkpoints.split(",") if x.strip()}) if args.checkpoints else None
+    if ckpts:
+        args.n_trees = ckpts[-1]
     if args.log is not None:
         args.log.parent.mkdir(parents=True, exist_ok=True)
         sys.stdout = sys.stderr = open(args.log, "a", encoding="utf-8", buffering=1)  # noqa: SIM115
@@ -150,8 +183,10 @@ def main() -> None:
         cfg = CONFIGS[cname]
         out_dir = args.output_dir / cname
         out_npz = out_dir / "predictions.npz"
-        if out_npz.exists():
-            _log(f"[{cname}] already done ({out_npz}), skipping")
+        # with checkpoints, the last checkpoint's run_meta.json is written last: a config interrupted before it is redone
+        done_npz = out_dir / f"T{ckpts[-1]}" / "run_meta.json" if ckpts else out_npz
+        if done_npz.exists():
+            _log(f"[{cname}] already done ({done_npz}), skipping")
             continue
         key = cfg["subsample_seed"]
         if key != dtr_key:
@@ -167,7 +202,7 @@ def main() -> None:
             del X_fit
             dtr_key = key
             _log(f"  QuantileDMatrix built for draw {key} ({n:,} rows) in {time.time() - t0:.0f}s")
-        prov = provenance(args.machine_code, args.allow_uncommitted, mask) if args.machine_code else None
+        prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
         auto_intercept = not cfg["boost_from_average"]
         out_dir.mkdir(parents=True, exist_ok=True)
         _log(f"[{cname}] training {L} XGBoost models on {n:,} rows (rounds={args.n_trees}, eta={args.learning_rate}, max_leaves={args.max_leaves}, weighted={cfg['weighted']}, max_delta_step={cfg['max_delta_step']}, nthread={args.nthread})")
@@ -175,6 +210,9 @@ def main() -> None:
         p_te = np.empty((X_te.shape[0], L), np.float32)
         m_va = np.empty((X_va.shape[0], L), np.float32)
         m_te = np.empty((X_te.shape[0], L), np.float32)
+        if ckpts:
+            pk_va = {k: np.empty((X_va.shape[0], L), np.float32) for k in ckpts}
+            pk_te = {k: np.empty((X_te.shape[0], L), np.float32) for k in ckpts}
         per_label = []
         t_total = time.time()
         for j in range(L):
@@ -219,15 +257,26 @@ def main() -> None:
                 f0_used = None
             else:
                 f0_used = f0
-            p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0_used)
-            p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0_used)
+            if ckpts:
+                for part, X_part in ((pk_va, X_va), (pk_te, X_te)):
+                    for k, pk in _predict_checkpoints(bst, X_part, f0, ckpts).items():
+                        part[k][:, j] = pk
+            else:
+                p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0_used)
+                p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0_used)
             dt = time.time() - t0
             per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "intercept_rule": "automatic (base_score as estimated)" if auto_intercept else "base margin logit(pi_j)", "fit_sec": round(dt, 2)})
             _log(f"  [{cname}] label {j + 1:2d}/{L} ({label_names[j]:24s}) n_pos={n_pos:>8d} spw={spw:>12.1f} fit {dt:5.1f}s")
             del bst
         fit_sec = time.time() - t_total
-        _atomic_savez(out_npz, p_te=p_te, p_va=p_va, Y_te=Y_te, Y_va=Y_va)
-        _atomic_savez(out_dir / "margins.npz", m_te=m_te, m_va=m_va)
+        if ckpts:
+            for k in ckpts:
+                (out_dir / f"T{k}").mkdir(parents=True, exist_ok=True)
+                _atomic_savez(out_dir / f"T{k}" / "predictions.npz", p_te=pk_te[k], p_va=pk_va[k], Y_te=Y_te, Y_va=Y_va)
+            del pk_va, pk_te
+        else:
+            _atomic_savez(out_npz, p_te=p_te, p_va=p_va, Y_te=Y_te, Y_va=Y_va)
+            _atomic_savez(out_dir / "margins.npz", m_te=m_te, m_va=m_va)
         meta = {
             "generated_at": datetime.now(UTC).isoformat(),
             "config": cname,
@@ -272,8 +321,16 @@ def main() -> None:
             "per_label": per_label,
             "margins": {"file": "margins.npz", "keys": ["m_te", "m_va"], "dtype": "float32", "note": "raw margins (log-odds) of the same boosters"},
         }
+        if ckpts:
+            meta["checkpoints"] = ckpts
+            meta["margins"] = None
         (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
-        _log(f"[{cname}] wrote {out_npz} (fit {fit_sec:.0f}s)")
+        if ckpts:
+            for k in ckpts:
+                (out_dir / f"T{k}" / "run_meta.json").write_text(json.dumps({**meta, "checkpoint": k, "n_trees": k}, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+            _log(f"[{cname}] wrote {len(ckpts)} checkpoints under {out_dir} (fit {fit_sec:.0f}s)")
+        else:
+            _log(f"[{cname}] wrote {out_npz} (fit {fit_sec:.0f}s)")
     _log("done")
 
 

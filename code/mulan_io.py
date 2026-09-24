@@ -4,6 +4,7 @@ Self-contained (no dependency outside this directory). Every fetched file is pin
 SHA-256 in `_FETCH_PROV`, which the result JSON records as `fetch_provenance`.
 The parser is the frozen one used for every MULAN number in the paper: dense or sparse ARFF,
 nominal attributes mapped to integer codes, missing values to 0, features z-scored per column.
+parse_mulan_arff_raw returns the same arrays before the z-score (used by mulan_factorial.py only).
 """
 
 from __future__ import annotations
@@ -40,8 +41,9 @@ def parse_labels_xml(text):
     return set(re.findall(r'<label\s+name="([^"]+)"', text))
 
 
-def parse_mulan_arff(text, label_names):
-    """Parse a MULAN ARFF (dense or sparse). Returns X (features), Y (binary labels)."""
+def parse_mulan_arff_raw(text, label_names):
+    """The parser of parse_mulan_arff without the z-score (added 2026-09-24 for mulan_factorial.py: trees need
+    no scaling). Returns X (raw feature values), Y (binary labels) and the label attribute names in column order."""
     attrs = []  # (name, kind, nom_map)
     data_lines = []
     in_data = False
@@ -96,5 +98,11 @@ def parse_mulan_arff(text, label_names):
                     full[r, i] = float(c)
     Y = full[:, label_idx].astype(int)
     X = full[:, feat_idx]
+    return X, Y, [attrs[i][0] for i in label_idx]
+
+
+def parse_mulan_arff(text, label_names):
+    """Parse a MULAN ARFF (dense or sparse). Returns X (features), Y (binary labels)."""
+    X, Y, _ = parse_mulan_arff_raw(text, label_names)
     X = (X - X.mean(0)) / (X.std(0) + 1e-9)
     return X, Y
