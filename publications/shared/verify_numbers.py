@@ -56,6 +56,8 @@ DESIGN = {
     "49,688",
     "8,320",
     "90\\%",  # train-row draws (the "seed" substitute of the matched pairs)
+    "50\\%",  # PREREG_v4: the factorial's training-row draws
+    "0.02",  # PREREG_v4: the registered margin of rare-tercile recall@7
 }
 
 fail = 0

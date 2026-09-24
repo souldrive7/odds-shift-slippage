@@ -138,7 +138,11 @@ def same_start_direction():
     body = _body()
     i = body.find(r"\nStartSharedTsMax")
     if i < 0:
-        return "nStartSharedTsMax is no longer used; this claim needs rewriting"
+        # Track W (2026-09-25): the body no longer reports the shared-start contrast at all; a claim it does not make
+        # cannot point the wrong way. If either macro of that contrast comes back, the check applies again.
+        if r"\nStartSameStartPoint" in body or r"\nStartTwinGapSameStart" in body:
+            return "the shared-start contrast is back in the body without nStartSharedTsMax; this claim needs rewriting"
+        return None
     window = body[max(0, i - 900): i + 200]
     same_sign = (dep > 0) == (ts > 0)
     if same_sign and re.search(r"\binstead\b|\breverse[sd]?\b|\bthe other way\b", window):
