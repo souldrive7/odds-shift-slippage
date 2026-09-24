@@ -579,3 +579,64 @@
   doi       = {10.1145/383952.383975},
   annotation = {verified: Crossref record 2026-09-17 (title, authors, SIGIR 2001, pages 137-145); cited for rank-based per-document category assignment (RCut) versus per-category score thresholds}
 }
+
+@inproceedings{Wydmuch2021PSPLT,
+  author    = {Wydmuch, Marek and Jasinska-Kobus, Kalina and Babbar, Rohit and Dembczy{\'n}ski, Krzysztof},
+  title     = {Propensity-Scored Probabilistic Label Trees},
+  booktitle = {Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2021},
+  pages     = {2252--2256},
+  doi       = {10.1145/3404835.3463084},
+  annotation = {verified 2026-09-25: Crossref record for the DOI (pages 2252-2256); full text arXiv:2110.10803 Sect. 3: "the Bayes optimal classifier for PSP@k is determined by the conditional probabilities of labels scaled by the inverse of the label propensity"; applies to binary relevance trained with proper composite losses; Conclusion: "does not require any retraining of underlining classifiers if the propensities change"; compared against PW-DiSMEC with a re-balanced loss}
+}
+
+@inproceedings{Schultheis2023GenUtil,
+  author    = {Schultheis, Erik and Wydmuch, Marek and Kot{\l}owski, Wojciech and Babbar, Rohit and Dembczy{\'n}ski, Krzysztof},
+  title     = {Generalized Test Utilities for Long-Tail Performance in Extreme Multi-Label Classification},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
+  year      = {2023},
+  pages     = {22269--22303},
+  doi       = {10.52202/075280-0978},
+  annotation = {verified 2026-09-25: Crossref record for the DOI and the NeurIPS proceedings BibTeX (vol. 36, pp. 22269-22303); arXiv:2311.05081 v2 text: macro-recall@k is linear in the predictions and its optimal strategy is "selection of k labels with the highest p_j^{-1} eta_j, with p estimated on the training set"; propensity-scored metrics "confound the problems of long-tail and missing labels"}
+}
+
+@inproceedings{Steck2011Popularity,
+  author    = {Steck, Harald},
+  title     = {Item Popularity and Recommendation Accuracy},
+  booktitle = {Proceedings of the Fifth ACM Conference on Recommender Systems (RecSys)},
+  year      = {2011},
+  pages     = {125--132},
+  doi       = {10.1145/2043932.2043957},
+  annotation = {verified 2026-09-25: Crossref record (pages 125-132) and the OpenAlex abstract: an accuracy measure "that can be gradually tuned towards the long tail" (popularity-stratified recall), "a refinement for training collaborative-filtering approaches", and a user study in which "only a small, if any, bias of the recommendations towards less popular items is appreciated by users"}
+}
+
+@inproceedings{Zhang2021PDA,
+  author    = {Zhang, Yang and Feng, Fuli and He, Xiangnan and Wei, Tianxin and Song, Chonggang and Ling, Guohui and Zhang, Yongdong},
+  title     = {Causal Intervention for Leveraging Popularity Bias in Recommendation},
+  booktitle = {Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2021},
+  pages     = {11--20},
+  doi       = {10.1145/3404835.3462875},
+  annotation = {verified 2026-09-25: Crossref record (pages 11-20); arXiv:2105.06067 text: training models the click probability as a matching score times popularity^gamma (Eq. 5) and removes it; inference ranks by the matching score times the predicted popularity^gamma-tilde (Eq. 9), gamma-tilde a hyper-parameter tuned on validation}
+}
+
+@article{Luo2025GBDTImbalance,
+  author    = {Luo, Jiaqi and Yuan, Yuan and Xu, Shixin},
+  title     = {Improving {GBDT} Performance on Imbalanced Datasets: An Empirical Study of Class-Balanced Loss Functions},
+  journal   = {Neurocomputing},
+  volume    = {634},
+  pages     = {129896},
+  year      = {2025},
+  doi       = {10.1016/j.neucom.2025.129896},
+  annotation = {verified 2026-09-25: Crossref record (vol. 634, article 129896, June 2025); arXiv:2407.14381 v1 text: weighted cross-entropy, focal and asymmetric losses in LightGBM, XGBoost and SketchBoost; 15 binary, 15 multi-class and 10 multi-label datasets (incl. Corel5k and bibtex, multi-label run with SketchBoost only); Optuna tuning with early stopping; primary metric F1; reports gains from class-balanced losses, largest in multi-label; the start (initial score) and probability calibration are not discussed}
+}
+
+@inproceedings{Krichene2020Sampled,
+  author    = {Krichene, Walid and Rendle, Steffen},
+  title     = {On Sampled Metrics for Item Recommendation},
+  booktitle = {Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
+  year      = {2020},
+  pages     = {1748--1757},
+  doi       = {10.1145/3394486.3403226},
+  annotation = {verified 2026-09-25: Crossref record (pages 1748-1757) and the OpenAlex abstract: sampled metrics "are inconsistent with their exact version", do not persist "recommender A is better than B", and a correction improves them; an audit of a widely used evaluation shortcut}
+}
