@@ -5,9 +5,11 @@ Written on 2026-09-24, before the plan PREREG_v4 was registered, to the shared e
 (arms, caps, draws, config names and output layout are identical to the Santander branch). This script trains and
 writes predictions only; it computes no metric.
 
-Data     bibtex and Corel16k (sample 001, the split the earlier Corel16k run used; mulan_dose.FILE_STEM). The MULAN
-         ARFF/XML files are fetched once by URL into a local cache (--fetch-only) and pinned by the SHA-256 that the
-         earlier MULAN runs recorded (PINNED below); training runs read only the cache and never touch the network.
+Data     the rule the plan states: the four MULAN datasets with the most labels among those whose earlier uncapped
+         run finished in under 1,200 s, i.e. corel5k (374 labels), bibtex (159), corel16k (153; sample 001, the split
+         the earlier Corel16k run used, mulan_dose.FILE_STEM) and enron (53). The MULAN ARFF/XML files are fetched
+         once by URL into a local cache (--fetch-only) and pinned by the SHA-256 that the earlier MULAN runs recorded
+         (PINNED below); training runs read only the cache and never touch the network.
          Features are the raw ARFF values: trees need no scaling, so the per-file z-score of
          mulan_io.parse_mulan_arff is not applied (mulan_io.parse_mulan_arff_raw).
 Split    the MULAN test file is the test set. The train file is permuted with np.random.default_rng(42); the first
@@ -20,9 +22,9 @@ Learner  LGBMClassifier per label: 600 trees, learning_rate 0.05, num_leaves 31,
          w0  the same weight, boost_from_average=False: the trees start at margin 0, the weighted prior
          n   no weight, default start
          cap max_delta_step in {0.3, 0.7, 1, 2, 5}; `inf` = not set (LightGBM's 0.0, no cap)
-         A label without a positive in the fitted rows is not trained: probability 0 for every row at every
-         checkpoint, flagged "constant": true in run_meta (a label without a negative, which MULAN does not have,
-         gets probability 1 and the same flag).
+         A label without a positive in the fitted rows (common in corel5k, and more so in the half draws) is not
+         trained: probability 0 for every row at every checkpoint, flagged "constant": true in run_meta (a label
+         without a negative, which MULAN does not have, gets probability 1 and the same flag).
 Budget   raw margins accumulated block by block (predict(raw_score=True, start_iteration=a, num_iteration=b-a))
          at the checkpoints 60, 120, ..., 600, then the sigmoid; equal to the library's predict_proba at that
          number of trees (asserted by --selftest).
@@ -34,11 +36,11 @@ Outputs (every file written atomically; a config whose last checkpoint exists is
   <out-root>/<dataset>/<config>/T{k}/run_meta.json      the config's run_meta plus "checkpoint": k
   config = fx_{arm}_c{cap}_{draw}, cap tags 0.3 0.7 1 2 5 inf, e.g. fx_w0_cinf_h3, fx_n_c2_full
 
-Usage:
-  python code/mulan_factorial.py --fetch-only                     # download and verify the cache, compute nothing
-  python code/mulan_factorial.py --selftest                       # synthetic data only, seconds
-  python code/mulan_factorial.py --machine-code A --n-jobs 16     # every config of both datasets
-  python code/mulan_factorial.py --machine-code A --datasets bibtex --configs fx_w_c2_full,fx_n_c2_full
+Usage (the cache and the output root are always given on the command line):
+  python code/mulan_factorial.py --fetch-only --data-dir <cache>             # download and verify, compute nothing
+  python code/mulan_factorial.py --selftest                                  # synthetic data only, under a minute
+  python code/mulan_factorial.py --machine-code A --n-jobs 16 --data-dir <cache> --out-root <out>   # all four
+  python code/mulan_factorial.py --machine-code A --data-dir <cache> --out-root <out> --datasets enron --configs fx_w_c2_full,fx_n_c2_full
 With --n-jobs > 1 the labels of a config are trained in a process pool and every LightGBM runs with num_threads=1.
 """
 
@@ -70,19 +72,28 @@ import mulan_io  # noqa: E402
 from mulan_dose import FILE_STEM  # noqa: E402
 from run_provenance import MACHINE_CODES, provenance  # noqa: E402
 
-DATASETS = ("bibtex", "corel16k")
+# the plan's rule: the four MULAN datasets with the most labels among those whose earlier uncapped run finished in
+# under 1,200 s, in the order of their label counts (374, 159, 153, 53)
+DATASETS = ("corel5k", "bibtex", "corel16k", "enron")
 PLAN = "prereg/PREREG_v4_factorial.md"  # the registration recorded in every run's provenance
 # the data cache and the output root are given on the command line (no machine path is written into the code)
 
 # SHA-256 and byte count of every MULAN file, as fetched by the earlier runs: the fetch_provenance of
-# artifacts/results/canonical/mulan_dose_response.json (bibtex) and mulan_dose_response_corel16k.json (Corel16k001).
+# artifacts/results/canonical/mulan_dose_response.json (corel5k, bibtex, enron) and mulan_dose_response_corel16k.json
+# (Corel16k001).
 PINNED: dict[str, tuple[str, int]] = {
+    "corel5k/Corel5k.xml": ("54ef6a6ccb7ca9b77524052b34b306d5d501661a5609b9d1cc7085b2b597679d", 11222),
+    "corel5k/Corel5k-train.arff": ("d285b9e44171c3e760a7cb7fbceb68d7212fe6d0ffe3cd249f0e03cc55fe0b39", 7879772),
+    "corel5k/Corel5k-test.arff": ("1907f52eb64cac755e24265990c6674ca209ebd868a967d9d0a36ef42e888cac", 895771),
     "bibtex/bibtex.xml": ("08fe20013c1e75dcf1888c185f5187c95e76495b8518ce289b4d3afce38d1232", 5880),
     "bibtex/bibtex-train.arff": ("8dcc9de6e0b2cebaec8c1f4fac78431adeeb73cfd3ab879b530a66d366e59174", 2292961),
     "bibtex/bibtex-test.arff": ("9b03329cde64d3f994bdf7fbbac3f3b10fe185c311cb9ae725475f59c7f3f922", 1215637),
     "corel16k/Corel16k001.xml": ("98dd73595b67dff0681c9af9993e251de40ba414b4c0792821bd5b51022f38bf", 4650),
     "corel16k/Corel16k001-train.arff": ("f40d018199f2f0821162548dae679f08661f3108964291f97b94fb2e775dbba1", 6793086),
     "corel16k/Corel16k001-test.arff": ("1b948b57684403b4973e54c9eba17cf077fd64be888727e783e8d0d166f956ee", 2295221),
+    "enron/enron.xml": ("ed40c92d7f613eed51714912cab10dddc4ce456262137d8fef230d44c7f4457b", 1604),
+    "enron/enron-train.arff": ("2988cefc1cdf7a8004a20ef84615cc8fa1b5d7434c16687283b41454e2d9d194", 607799),
+    "enron/enron-test.arff": ("2f3aad54a8f54caaab4ab01246fe9dd385ba944a2633028f52747b57eac5474e", 324140),
 }
 
 T_MAX = 600
@@ -560,17 +571,95 @@ def check_config_names() -> None:
     assert tuple(CAPS) == ("0.3", "0.7", "1", "2", "5", "inf") and CHECKPOINTS == (60, 120, 180, 240, 300, 360, 420, 480, 540, 600)
 
 
+def check_datasets() -> None:
+    """The four datasets of the plan's rule, each with its three files pinned."""
+    assert DATASETS == ("corel5k", "bibtex", "corel16k", "enron")
+    assert set(PINNED) == {rel for name in DATASETS for rel in dataset_files(name)}
+
+
 def run_synthetic(out_root: Path, n_jobs: int = 2) -> list[str]:
     x_tr, y_tr, x_te, y_te, names = synthetic_dataset()
     return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), "synthetic", SELFTEST_CONFIGS, out_root, files={}, n_jobs=n_jobs)
 
 
-def check_layout(out_root: Path) -> None:
+# Shaped like the two sparse datasets of the four: the real label counts (corel5k 374, enron 53), binary features
+# and a long tail of prevalences, with rows and features scaled down so that the check runs in seconds. n_val_only
+# echoes the 21 corel5k labels without a fit positive in the earlier 70/30 split.
+LIKE_SHAPES: dict[str, dict[str, int]] = {
+    "corel5k_like": {"n_labels": 374, "n_train": 400, "n_test": 100, "d": 100, "n_empty": 10, "n_val_only": 21},
+    "enron_like": {"n_labels": 53, "n_train": 300, "n_test": 100, "d": 100, "n_empty": 2, "n_val_only": 3},
+}
+LIKE_CONFIGS = ("fx_w_c2_full", "fx_w0_cinf_h1")
+
+
+def synthetic_like(n_labels: int, n_train: int, n_test: int, d: int, n_empty: int, n_val_only: int, seed: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[str]]:
+    """Binary bag-of-words features; label j is positive with probability q_j (falling as a power of j) on the rows
+    that carry its own feature. The last n_empty labels have no positive in the train file, the n_val_only labels
+    before them have positives on validation rows only (both are constant in every draw), and label 0 has a single
+    fit positive, on a row the h1 draw leaves out (trained in `full`, constant in `h1`). The tail adds more labels
+    without fit positives, as in the real sets."""
+    rng = np.random.default_rng(seed)
+    x_tr = (rng.random((n_train, d)) < 0.2).astype(np.float64)
+    x_te = (rng.random((n_test, d)) < 0.2).astype(np.float64)
+    feat = rng.integers(0, d, size=n_labels)
+    q = np.minimum(1.0, 2.0 * np.arange(1, n_labels + 1) ** -0.7)
+
+    def labels(x: np.ndarray) -> np.ndarray:
+        return ((x[:, feat] == 1) & (rng.random((len(x), n_labels)) < q)).astype(np.int8)
+
+    y_tr, y_te = labels(x_tr), labels(x_te)
+    fit_idx, va_idx = split_train_file(n_train)
+    val_only = np.arange(n_labels - n_empty - n_val_only, n_labels - n_empty)
+    y_tr[:, n_labels - n_empty :] = 0
+    y_tr[fit_idx[:, None], val_only] = 0
+    y_tr[va_idx[val_only % len(va_idx)], val_only] = 1
+    y_tr[fit_idx, 0] = 0
+    y_tr[fit_idx[np.flatnonzero(~draw_mask("h1", len(fit_idx)))[0]], 0] = 1
+    return x_tr, y_tr, x_te, y_te, [f"label{j:03d}" for j in range(n_labels)]
+
+
+def run_like(out_root: Path, name: str, n_jobs: int = 4) -> list[str]:
+    x_tr, y_tr, x_te, y_te, names = synthetic_like(**LIKE_SHAPES[name])
+    return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), name, LIKE_CONFIGS, out_root, files={}, n_jobs=n_jobs)
+
+
+def check_like(out_root: Path, name: str) -> dict[str, int]:
+    """Many labels, some never positive: every config finishes with the spec's layout, and a label is constant exactly
+    when the rows it was fitted on hold no positive (probability 0 on every row at every checkpoint, flagged in
+    run_meta), while every trained label scores some row above 0. Returns the constant labels per config."""
+    shape = LIKE_SHAPES[name]
+    arrays = synthetic_like(**shape)
+    check_layout(out_root, name, LIKE_CONFIGS, arrays)
+    x_tr, y_tr, _, y_te, _ = arrays
+    fit_idx, va_idx = split_train_file(len(x_tr))
+    L = shape["n_labels"]
+    designed = np.arange(L - shape["n_empty"] - shape["n_val_only"], L)
+    assert y_tr[va_idx][:, designed[: shape["n_val_only"]]].sum(0).min() > 0, "the validation-only labels need validation positives"
+    n_constant = {}
+    for cname in LIKE_CONFIGS:
+        d = out_root / name / cname
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        mask = draw_mask(CONFIGS[cname]["draw"], len(fit_idx))
+        n_pos = (y_tr[fit_idx] if mask is None else y_tr[fit_idx][mask]).sum(0)
+        const = n_pos == 0
+        assert [r["n_pos"] for r in meta["per_label"]] == n_pos.tolist()
+        assert [r["constant"] for r in meta["per_label"]] == const.tolist() and meta["n_constant_labels"] == int(const.sum())
+        assert const[designed].all() and const[0] == (CONFIGS[cname]["draw"] == "h1")
+        for k in CHECKPOINTS:
+            with np.load(d / f"T{k}" / "predictions.npz") as z:
+                assert not z["p_te"][:, const].any() and not z["p_va"][:, const].any()
+                assert z["p_te"][:, ~const].any(0).all() and z["p_va"][:, ~const].any(0).all()
+                assert np.array_equal(z["Y_te"], y_te) and np.array_equal(z["Y_va"], y_tr[va_idx])
+        n_constant[cname] = int(const.sum())
+    return n_constant
+
+
+def check_layout(out_root: Path, dataset: str = "synthetic", configs: Sequence[str] = SELFTEST_CONFIGS, arrays: tuple | None = None) -> None:
     """(b) Exactly the files of the spec, with the spec's keys, dtypes and run_meta fields."""
-    x_tr, _, x_te, _, _ = synthetic_dataset()
-    n_fit = len(split_train_file(len(x_tr))[0])
-    for cname in SELFTEST_CONFIGS:
-        d = out_root / "synthetic" / cname
+    x_tr, y_tr, x_te, _, _ = arrays if arrays is not None else synthetic_dataset()
+    n_fit, L = len(split_train_file(len(x_tr))[0]), y_tr.shape[1]
+    for cname in configs:
+        d = out_root / dataset / cname
         found = {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file()}
         expected = {"run_meta.json"} | {f"T{k}/{f}" for k in CHECKPOINTS for f in ("predictions.npz", "run_meta.json")}
         assert found == expected, sorted(found ^ expected)
@@ -579,6 +668,7 @@ def check_layout(out_root: Path) -> None:
             assert key in meta, key
         assert meta["config"] == cname and meta["checkpoints"] == list(CHECKPOINTS) and meta["n_train_full"] == n_fit
         assert meta["n_train"] == (n_fit if cname.endswith("_full") else int(draw_mask(cname[-2:], n_fit).sum()))
+        assert len(meta["per_label"]) == L
         for rec in meta["per_label"]:
             assert {"label", "n_pos", "scale_pos_weight", "fit_sec", "constant"} <= set(rec)
         for k in CHECKPOINTS:
@@ -587,7 +677,7 @@ def check_layout(out_root: Path) -> None:
                 assert sorted(z.files) == ["Y_te", "Y_va", "p_te", "p_va"]
                 assert z["p_te"].dtype == np.float32 and z["p_va"].dtype == np.float32
                 assert z["Y_te"].dtype == np.int8 and z["Y_va"].dtype == np.int8
-                assert z["p_te"].shape == z["Y_te"].shape == (len(x_te), 4) and z["p_va"].shape == z["Y_va"].shape == (len(x_tr) - n_fit, 4)
+                assert z["p_te"].shape == z["Y_te"].shape == (len(x_te), L) and z["p_va"].shape == z["Y_va"].shape == (len(x_tr) - n_fit, L)
 
 
 def check_identical(root_a: Path, root_b: Path) -> int:
@@ -625,6 +715,8 @@ def selftest() -> int:
     t0 = time.perf_counter()
     check_config_names()
     print("ok  config names: 108 = 3 arms x 6 caps x 6 draws, spec cap tags and checkpoints")
+    check_datasets()
+    print(f"ok  datasets {', '.join(DATASETS)}: every file pinned")
     selftest_split()
     print("ok  split 60/40 on the train file (rng 42) and the h0..h4 masks (rng 10+s)")
     selftest_parser()
@@ -643,13 +735,17 @@ def selftest() -> int:
         print("ok  (d) zero-positive label: constant 0 and \"constant\": true")
         check_resume(a)
         print("ok  resume: finished configs are skipped and left untouched")
+        for name, shape in LIKE_SHAPES.items():
+            run_like(a, name)
+            n_constant = check_like(a, name)
+            print(f"ok  {name} ({shape['n_labels']} labels): layout, and constant exactly where the fitted rows hold no positive {n_constant}")
     print(f"selftest passed in {time.perf_counter() - t0:.1f}s")
     return 0
 
 
 # ---------------------------------------------------------------- CLI
 def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN bibtex and Corel16k")
+    ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN corel5k, bibtex, Corel16k001 and enron")
     ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {DATASETS}")
     ap.add_argument("--data-dir", type=Path, default=None, help="local cache of the MULAN files (required except for --selftest)")
     ap.add_argument("--out-root", type=Path, default=None, help="output root (required for training)")

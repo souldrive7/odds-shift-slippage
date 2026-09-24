@@ -40,10 +40,16 @@ def test_raw_parser_is_the_frozen_parser_before_the_z_score() -> None:
     mf.selftest_parser()
 
 
+def test_the_four_datasets_are_pinned() -> None:
+    mf.check_datasets()
+
+
 def test_pins_equal_the_earlier_fetch_provenance() -> None:
     """PINNED was copied from the fetch_provenance of the earlier MULAN result files; only that key is read."""
     canon = ROOT / "artifacts" / "results" / "canonical"
-    sources = {"bibtex": canon / "mulan_dose_response.json", "corel16k": canon / "mulan_dose_response_corel16k.json"}
+    dose = canon / "mulan_dose_response.json"
+    sources = {"corel5k": dose, "bibtex": dose, "corel16k": canon / "mulan_dose_response_corel16k.json", "enron": dose}
+    assert set(sources) == set(mf.DATASETS)
     if not all(p.exists() for p in sources.values()):
         pytest.skip("result files not present")
     for name, path in sources.items():
@@ -90,3 +96,13 @@ def test_zero_positive_label_is_constant_and_flagged(two_runs: tuple[Path, Path]
 @needs_lgbm
 def test_resume_skips_finished_configs(two_runs: tuple[Path, Path]) -> None:
     mf.check_resume(two_runs[1])
+
+
+@needs_lgbm
+@pytest.mark.parametrize("name", sorted(mf.LIKE_SHAPES))
+def test_many_labels_some_never_positive_run_end_to_end(tmp_path: Path, name: str) -> None:
+    """corel5k-like (374 labels) and enron-like (53): labels without fit positives in a split or a draw are constant."""
+    assert mf.run_like(tmp_path, name) == list(mf.LIKE_CONFIGS)
+    n_constant = mf.check_like(tmp_path, name)
+    shape = mf.LIKE_SHAPES[name]
+    assert min(n_constant.values()) >= shape["n_empty"] + shape["n_val_only"]
