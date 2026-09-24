@@ -379,6 +379,55 @@ def test_fixed_mode_command_line_end_to_end(flat, tmp_path, monkeypatch):
         fa.main()
 
 
+def test_fixed_mode_with_both_weighted_arms_and_three_reference_paths(flat, tmp_path, monkeypatch):
+    """PREREG_v5 on Instacart: W (default start) and W0 against the twin on the same five draws, flat layout, with the
+    full-data references given as paths in two directories (W and N the released pair, W0 the capsel draw's
+    weighted_bfa0). The command line of the plan, the plan guard and provenance stubbed, the log in a temporary file."""
+    root, ids = flat
+    base = tmp_path / "I"
+    refs = {"w": base / "outputs_matched_pair" / "weighted", "w0": base / "outputs_capsel_draws" / "weighted_bfa0", "n": base / "outputs_matched_pair" / "unweighted"}
+    for arm, dst in refs.items():
+        shutil.copytree(root / fa.FLAT_REFERENCE[arm], dst)
+    out = tmp_path / "instacart_factorial.json"
+    log = tmp_path / "invocations.log"
+    monkeypatch.setattr(fa, "LOG", log)
+    monkeypatch.setattr(fa, "plan_guard", lambda: {"path": fa.PLAN, "commit": "stub", "sha256": "stub"})
+    monkeypatch.setattr(fa, "provenance", lambda *a, **k: {"stub": True})
+    fixed = "w=fx_w_cinf_{draw},w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}"
+    argv = ["factorial_analysis.py", "--setting", "instacart", "--arrays", str(root), "--prior-meta", str(refs["n"] / "run_meta.json"),
+            "--fixed", fixed, "--flat-layout", "--fixed-reference", ",".join(f"{a}={p}" for a, p in refs.items()),
+            "--customer-ids", str(ids), "--eps-rare", "0.02", "--machine-code", "A", "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", argv)
+    fa.main()
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert res["mode"] == "fixed" and res["arms"] == {"weighted": ["w", "w0"], "twin": "n"} and res["layout"] == "flat"
+    assert res["compared_cells"] == {"fixed": {a: {"own": {"weighted": f"fx_{a}_cinf_{{draw}}", "twin": "fx_n_cinf_{draw}"}} for a in ("w", "w0")}}
+    assert res["fixed_reference"] == {"w": "outputs_matched_pair/weighted", "w0": "outputs_capsel_draws/weighted_bfa0", "n": "outputs_matched_pair/unweighted"}
+    for a, name in (("w", "outputs_matched_pair/weighted"), ("w0", "outputs_capsel_draws/weighted_bfa0")):
+        ref = res["full_data_reference"]["fixed"][a]["own"]
+        assert (ref["weighted"], ref["twin"]) == (name, "outputs_matched_pair/unweighted") and ref["delta_map"]["point"] > 0
+        for metric in fa.METRICS:
+            assert res["summaries"]["fixed"][a]["own"][metric]["decision"]["category"] == fa.recategorize(res, "fixed", a, "own", metric)
+        assert res["summaries"]["fixed"][a]["own"]["map_at_k"]["decision"]["category"].startswith("R1")
+        assert set(res["secondary_metrics"]["by_comparison"]["fixed"][a]["own"]) == set(fa.SECONDARY)
+    assert len(res["decisions"]) == 4 and res["missing_cells"] == []
+    # the same numbers as with the references given by config name under --arrays
+    by_name = json.loads(json.dumps(fa.analyse_fixed("instacart", root, root / "unweighted" / "run_meta.json", ids, 7, fa.EPS_MAP, 0.02, list(fa.DRAWS_DEFAULT),
+                                                     {a: fa.FLAT_TEMPLATES[a] for a in fa.ARMS}, dict(fa.FLAT_REFERENCE), flat=True)))
+    assert res["per_draw"] == by_name["per_draw"] and res["summaries"] == by_name["summaries"]
+    for a in ("w", "w0"):
+        strip = lambda blk: {k: v for k, v in blk.items() if k not in ("weighted", "twin")}  # noqa: E731
+        assert strip(res["full_data_reference"]["fixed"][a]["own"]) == strip(by_name["full_data_reference"]["fixed"][a]["own"])
+    # W0's comparison is unchanged by adding W
+    two = json.loads(json.dumps(fa.analyse_synthetic_fixed(root, ids, eps_rare=0.02)))
+    for d in fa.DRAWS_DEFAULT:
+        assert res["per_draw"][d]["fixed"]["w0"] == two["per_draw"][d]["fixed"]["w0"]
+    assert res["summaries"]["fixed"]["w0"] == two["summaries"]["fixed"]["w0"]
+    text = log.read_text(encoding="utf-8")
+    assert f"fixed={fixed} flat=True" in text and str(tmp_path) not in text
+    assert "reference=w=outputs_matched_pair/weighted,w0=outputs_capsel_draws/weighted_bfa0,n=outputs_matched_pair/unweighted" in text
+
+
 @pytest.mark.parametrize(
     "fixed, reference, flat_layout, checkpoint",
     [

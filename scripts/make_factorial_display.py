@@ -31,6 +31,26 @@ templates are the plan's words. Proposed as deviation C45 (awaiting the author's
   - the grouping key is the printed sentence (R1 and R4 share theirs; the three R5 forms do not), and "in every
     setting" needs one category and one sentence in all six settings;
   - the rare-label abstract sentence "in the same form beside it": ...RareLead = "On rare-tercile recall@7, " + it.
+Deviation C46 (recorded 2026-09-25, before any factorial result was read), implemented here:
+  (1) group names in every assembled statement (headline parts, across settings, the override, the interpretive
+      sentences): "both Santander learners", "the four benchmarks" (five with bookmarks) or "k of the four benchmarks
+      (names)" for k >= 2; a lone benchmark, a lone Santander learner and Instacart are named one by one;
+  (4) the interpretive sentences \\nFxInterpBudget, \\nFxInterpStart and \\nFxInterpUtility (H = R1/R4, E = R3,
+      P = R2, U = R5/incomplete; over the factorial settings; Instacart's W0 cell counts for the start sentence's P);
+  (5) the two-utility recipe \\nFxRecipeRule.
+Record C47 (proposed 2026-09-25): the composition of the abstract. \\nFxRareShort ("On rare-tercile recall@7 the same
+held[, except that ...]."), \\nFxOverrideWzeroLead only for settings where W0 is R2 at B60 while its B* part does
+not print "led its twin" (never Instacart), and \\nFxWordsAbstractBlock = the words of \\nFxThesis \\nFxThesisIc
+\\nFxRareShort \\nFxOverrideWzeroLead as printed (whitespace-separated tokens holding a letter or a digit).
+PREREG_v5 (code written 2026-09-25, before that plan is registered), by data presence, so that the outputs of the
+six settings and Instacart's W0 cell do not change when neither exists:
+  - an optional seventh setting mulan_bookmarks (row "bookmarks", after enron, a benchmark in the group names), read
+    when <in>/mulan_bookmarks_factorial.json exists (or with --with-bookmarks, as incomplete when it does not);
+  - Instacart's W cell (default start, uncapped, 60 trees) beside W0 when the Instacart analysis holds arm w (or
+    with --with-instacart-w): one row with both cells in the tables, drawn in the default-start B60 panel, and its
+    own sentence \\nFxThesisIcW (a PROPOSED template, not registered in PREREG_v4).
+--legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override), for
+comparison only; with it and without PREREG_v5 inputs, every earlier output is unchanged (tests pin them).
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -44,6 +64,7 @@ import hashlib
 import json
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -77,6 +98,44 @@ SETTINGS = (  # the six factorial settings, in the plan's order
 INSTACART = Setting("instacart", "Instacart", "Ic", "lgbm")  # the start contrast only (fixed cell)
 INSTACART_CELL = ("inf", 60)  # section 2: W0 against N, uncapped, at the fixed 60 trees
 ALL_SETTINGS = (*SETTINGS, INSTACART)
+# PREREG_v5: the optional seventh factorial setting, after enron; present only when its analysis file is
+BOOKMARKS = Setting("mulan_bookmarks", "bookmarks", "Bookmarks", "lgbm")
+KNOWN_SETTINGS = (*SETTINGS, BOOKMARKS, INSTACART)  # every file load_results looks for, in the plan's order
+PLAN_V5 = "prereg/PREREG_v5_factorial.md"
+SANTANDER_KEYS = ("santander_lgbm", "santander_xgb")
+
+
+@dataclass(frozen=True)
+class Layout:
+    """What an output shows: the factorial settings (the six of PREREG_v4, bookmarks after enron when present) and
+    Instacart's fixed-cell arms (W0; W beside it under PREREG_v5)."""
+
+    settings: tuple[Setting, ...] = SETTINGS
+    ic_arms: tuple[str, ...] = ("w0",)
+
+    @property
+    def all(self) -> tuple[Setting, ...]:
+        return (*self.settings, INSTACART)
+
+    @property
+    def benchmarks(self) -> tuple[Setting, ...]:
+        return tuple(s for s in self.settings if s.key.startswith("mulan_"))
+
+    @property
+    def v5(self) -> bool:
+        return BOOKMARKS in self.settings or "w" in self.ic_arms
+
+
+def layout_of(results: dict, instacart_w: bool = False) -> Layout:
+    """From the loaded results: bookmarks when its key is there; Instacart's W when its analysis holds arm w."""
+    ic = results.get(INSTACART.key)
+    has_w = instacart_w or (ic is not None and "w" in ic.get("summaries", {}).get(FIXED, {}))
+    return Layout(tuple(s for s in (*SETTINGS, BOOKMARKS) if s.key in results), ("w", "w0") if has_w else ("w0",))
+
+
+def layout_of_cells(cells: dict) -> Layout:
+    ic = cells[INSTACART.key]
+    return Layout(tuple(s for s in (*SETTINGS, BOOKMARKS) if s.key in cells), tuple(a for a in ("w", "w0") if (a, FIXED, PRIMARY, "map") in ic))
 
 ARMS = ("w", "w0")
 TWIN = "n"
@@ -127,6 +186,40 @@ PREDICATE = {
 RARE_LEAD = "On rare-tercile recall@7, "  # C45: the rare-label abstract sentence "in the same form beside it"
 RARE_IC_LEAD = "On rare-tercile recall@7 "  # + "on Instacart, started at ..." (the template, first letter lower-cased)
 CLAIM = "Thesis"  # macro stem of the plan's abstract/conclusion sentence (section 6)
+# PREREG_v5, Instacart's W cell: NOT registered in PREREG_v4 (proposed; PREREG_v5 must fix its words)
+INSTACART_W_TEMPLATE = "On Instacart, from the default start, uncapped, with 60 trees, the weighted arm {sentence}"
+IC_TEMPLATE = {"w0": INSTACART_TEMPLATE, "w": INSTACART_W_TEMPLATE}
+
+# ---- C46 (deviations row, 2026-09-25): group names, interpretive sentences, the recipe ---------------------------------
+SANTANDER_GROUP = "both Santander learners"
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+INTERP_BUDGET_ALL_H = "Choosing each arm's cap and training budget on validation did not remove the default-start weight's cost."
+INTERP_BUDGET_NONE_H = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than the "
+                        "margin at the median in no setting, so its cost at 60 trees depends on the budget.")
+INTERP_BUDGET_SOME_H = ("With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more "
+                        "than the margin at the median on {h}, and not on {others}.")
+INTERP_START_P = "From its weighted prior the weight led its twin on {p}."
+INTERP_START_DEPENDS = "Whether a class weight pays therefore depends on where the booster starts."
+INTERP_START_ALL_E = "From its weighted prior the weight neither led nor trailed its twin by more than the margin in any setting."
+INTERP_START_ALL_H = "Even from its weighted prior the weight trailed its twin by more than the margin at the median in every setting."
+INTERP_START_OTHER = "From its weighted prior the weight led its twin in no setting, and the outcome varied by setting."
+INTERP_UTIL_RARE_ONLY = ("On {s}, from its weighted prior, the weight trailed its twin by more than the margin at the median on "
+                         "rare-tercile recall@7 but not on MAP@7.")
+INTERP_UTIL_MAP_ONLY = ("On {s}, from its weighted prior, the weight trailed its twin by more than the margin at the median on MAP@7 "
+                        "but not on rare-tercile recall@7.")
+RECIPE_RULE = ("Keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead "
+               "on the other; otherwise keep the twin.")
+
+# ---- C47 (proposed 2026-09-25): the composition of the abstract ---------------------------------------------------------
+RARE_SHORT_SAME = "On rare-tercile recall@7 the same held."
+RARE_SHORT_EXCEPT = "On rare-tercile recall@7 the same held, except that {parts}."
+RARE_SHORT_PART = {  # the headline's parts, lower-cased at the start, for the parts whose rare-label sentence differs
+    ("w", "B60"): "from the default start with a fixed 60-tree budget the weighted arm {sentence}",
+    ("w", "Bstar"): "with its cap and budget chosen on validation it {sentence}",
+    ("w0", "Bstar"): "from its weighted prior it {sentence}",
+}
+LED = "led its twin"  # a W0-at-B* predicate that starts with it meets the override (R2, and R5 with every draw below 0)
+ABSTRACT_BLOCK = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead")  # C47: the macros the abstract prints
 FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", "replication", "at least one setting",
                    "significant", "confirmed", "equivalent")  # section 6 and, for R3, section 5
 
@@ -140,6 +233,7 @@ DRAW_OFFSETS = (0.32, 0.16, 0.0, -0.16, -0.32)  # h0 on top, in row units
 INSTACART_GAP = 0.5  # extra rows between the six settings and Instacart
 PANELS = (("w", "B60"), ("w", "Bstar"), ("w0", "B60"), ("w0", "Bstar"))
 INSTACART_PANEL = ("w0", "Bstar")  # its fixed cell is drawn in the weighted-prior B* panel only
+IC_PANEL = {"w0": INSTACART_PANEL, "w": ("w", "B60")}  # PREREG_v5: W's cell (default start, 60 trees) in the B60 panel
 
 
 # ---- reading the analysis outputs ---------------------------------------------------------------------------------
@@ -204,14 +298,16 @@ def read_cell(res: dict | None, budget: str, arm: str, cmp: str, metric: str) ->
     return Cell(cat, len(pts), idx, pts, ci95, sm.get("min"), sm.get("median"), sm.get("max"), int(sm.get("n_positive", 0)))
 
 
-def load_results(in_dir: Path | None, files: dict[str, Path]) -> tuple[dict[str, dict | None], dict[str, dict]]:
-    """{setting: analysis output or None}, and {setting: {file, sha256}} of the files read."""
+def load_results(in_dir: Path | None, files: dict[str, Path], with_bookmarks: bool = False) -> tuple[dict[str, dict | None], dict[str, dict]]:
+    """{setting: analysis output or None}, and {setting: {file, sha256}} of the files read. bookmarks (PREREG_v5) has
+    a key only when its file exists, or as None with with_bookmarks."""
     out: dict[str, dict | None] = {}
     inputs: dict[str, dict] = {}
-    for s in ALL_SETTINGS:
+    for s in KNOWN_SETTINGS:
         p = files.get(s.key) or (in_dir / f"{s.key}_factorial.json" if in_dir else None)
         if p is None or not p.is_file():
-            out[s.key] = None
+            if s is not BOOKMARKS or with_bookmarks:
+                out[s.key] = None
             continue
         raw = p.read_bytes()
         res = json.loads(raw.decode("utf-8"))
@@ -229,22 +325,26 @@ def load_results(in_dir: Path | None, files: dict[str, Path]) -> tuple[dict[str,
     return out, inputs
 
 
-def comparisons(s: Setting) -> list[tuple[str, str, str]]:
+def comparisons(s: Setting, lay: Layout | None = None) -> list[tuple[str, str, str]]:
     """(arm, budget, comparison) of a setting."""
     if s is INSTACART:
-        return [("w0", FIXED, PRIMARY)]
+        return [(a, FIXED, PRIMARY) for a in (lay or Layout()).ic_arms]
     return [(a, b, c) for a in ARMS for b in BUDGETS for c in CMPS]
 
 
-def collect(results: dict[str, dict | None]) -> dict:
+def collect(results: dict[str, dict | None], instacart_w: bool = False) -> dict:
     """{setting: {(arm, budget, cmp, metric): Cell}}"""
-    return {s.key: {(a, b, c, m): read_cell(results[s.key], b, a, c, m) for a, b, c in comparisons(s) for m in METRIC_KEYS} for s in ALL_SETTINGS}
+    lay = layout_of(results, instacart_w)
+    return {s.key: {(a, b, c, m): read_cell(results.get(s.key), b, a, c, m) for a, b, c in comparisons(s, lay) for m in METRIC_KEYS} for s in lay.all}
 
 
-def selection(res: dict | None, s: Setting) -> dict[tuple[str, str], tuple[str, int] | None]:
+def selection(res: dict | None, s: Setting, lay: Layout | None = None) -> dict[tuple[str, str], tuple[str, int] | None]:
     """{(arm, budget): (cap tag, trees)} on the full data; Instacart: the plan's fixed cell."""
     if s is INSTACART:
-        return {(a, FIXED): (INSTACART_CELL if res is not None else None) for a in ("w0", TWIN)}
+        def ran(a: str) -> bool:  # W (PREREG_v5) only when the analysis holds it
+            return res is not None and (a != "w" or "w" in res.get("summaries", {}).get(FIXED, {}))
+
+        return {(a, FIXED): (INSTACART_CELL if ran(a) else None) for a in (*(lay or Layout()).ic_arms, TWIN)}
     out = {}
     for a in (*ARMS, TWIN):
         for b in BUDGETS:
@@ -294,32 +394,74 @@ def grouped(cells: list[tuple[Setting, Cell]], words: dict[str, str]) -> list[tu
     return list(clauses.items())
 
 
-def names(members: list[tuple[Setting, Cell]]) -> str:
+Members = list[tuple[Setting, Cell]]
+
+
+def names(members: Members) -> str:
+    """The settings one by one, in the plan's order, each with its "(n = k)"."""
     return join_and([s.name + n_note(c) for s, c in members])
 
 
-def every_setting(cells: list[tuple[Setting, Cell]], words: dict[str, str]) -> str:
+def group_names(members: Members, lay: Layout) -> str:
+    """C46 (1): "both Santander learners" for Santander LightGBM and XGBoost together; "the four benchmarks" (five with
+    bookmarks) for all of them, "k of the four benchmarks (names)" for k >= 2 of them; a lone Santander learner, a lone
+    benchmark and Instacart one by one. The members come in the plan's order (Santander, benchmarks, Instacart), and
+    "(n = k)" follows a name, or the group's name as "(n = k on setting)"."""
+
+    def notes(ms: Members) -> list[str]:
+        return [f"n = {c.n} on {s.name}" for s, c in ms if c.reduced]
+
+    bench_keys = {s.key for s in lay.benchmarks}
+    sant = [(s, c) for s, c in members if s.key in SANTANDER_KEYS]
+    bench = [(s, c) for s, c in members if s.key in bench_keys]
+    rest = [(s, c) for s, c in members if s.key not in SANTANDER_KEYS and s.key not in bench_keys]
+    parts: list[str] = []
+    if len(sant) == len(SANTANDER_KEYS):
+        ns = notes(sant)
+        parts.append(SANTANDER_GROUP + (f" ({', '.join(ns)})" if ns else ""))
+    else:
+        parts += [s.name + n_note(c) for s, c in sant]
+    nb = len(bench_keys)
+    if len(bench) == nb and nb >= 2:
+        ns = notes(bench)
+        parts.append(f"the {NUMBER_WORDS[nb]} benchmarks" + (f" ({', '.join(ns)})" if ns else ""))
+    elif len(bench) >= 2:
+        ns = notes(bench)
+        parts.append(f"{NUMBER_WORDS[len(bench)]} of the {NUMBER_WORDS[nb]} benchmarks ({join_and([s.name for s, _ in bench])}" + (f"; {', '.join(ns)}" if ns else "") + ")")
+    else:
+        parts += [s.name + n_note(c) for s, c in bench]
+    parts += [s.name + n_note(c) for s, c in rest]
+    return join_and(parts)
+
+
+Namer = Callable[[Members], str]
+
+
+def every_setting(cells: Members, words: dict[str, str]) -> str:
     key = wording(cells[0][1])
     notes = [f"n = {c.n} on {s.name}" for s, c in cells if c.reduced]
     return f"{words[key]} {EVERY_SETTING}" + (f" ({', '.join(notes)})" if notes else "")
 
 
-def across_statement(cells: list[tuple[Setting, Cell]]) -> str:
+def across_statement(cells: Members, namer: Namer = names) -> str:
     """Section 6, across settings, from the registered sentences: "in every setting" only if all share the category;
     otherwise each group named ("on <settings>"), clauses joined by semicolons."""
     groups = grouped(cells, SENTENCE)
     if groups is None:
         return every_setting(cells, SENTENCE)
-    return "; ".join(f"{w} on {names(m)}" for w, m in groups)
+    return "; ".join(f"{w} on {namer(m)}" for w, m in groups)
 
 
-def predicate_statement(cells: list[tuple[Setting, Cell]]) -> str:
+def predicate_statement(cells: Members, namer: Namer = names, every: bool = True) -> str:
     """The same grouping with PREDICATE, for the templates' slot; clauses joined by commas, the last by ", and"; by
-    semicolons ("; and" before the last) when a predicate itself holds a comma (the C45 R5 forms "R5+" / "R5-")."""
+    semicolons ("; and" before the last) when a predicate itself holds a comma (the C45 R5 forms "R5+" / "R5-").
+    every=False: `cells` are some of the settings only, so a shared predicate names them instead of "in every setting"."""
     groups = grouped(cells, PREDICATE)
     if groups is None:
-        return every_setting(cells, PREDICATE)
-    parts = [f"{w} on {names(m)}" for w, m in groups]
+        if every:
+            return every_setting(cells, PREDICATE)
+        groups = [(PREDICATE[wording(cells[0][1])], list(cells))]
+    parts = [f"{w} on {namer(m)}" for w, m in groups]
     if len(parts) == 1:  # one clause naming every setting (R1 and R4 mixed)
         return parts[0]
     sep = "; " if any("," in w for w, _ in groups) else ", "
@@ -330,39 +472,134 @@ def lower_first(s: str) -> str:
     return s[:1].lower() + s[1:]
 
 
-def sentences(cells: dict) -> dict[str, str]:
-    """Every assembled sentence, keyed by its macro name (without the \\nFx prefix)."""
+def printed(c: Cell) -> str:
+    """The predicate a cell prints in the templates' slot, with its "(n = k)"."""
+    return PREDICATE[wording(c)] + n_note(c)
+
+
+def c46_class(c: Cell) -> str:
+    """C46 (4): H = R1 or R4, E = R3, P = R2, U = R5 or incomplete."""
+    return {"R1": "H", "R4": "H", "R3": "E", "R2": "P"}.get(c.code, "U")
+
+
+def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
+    """C46 (4), on MAP@7, the primary comparison, over the factorial settings (six; seven with bookmarks).
+    Budget: W at B*. Start: W0 at B*, and Instacart's W0 cell for P. Utilities: W0 at B*, MAP@7 against rare-tercile
+    recall@7. The budget case "no H, and a setting incomplete" has no sentence in C46 (the "otherwise" form would
+    name no H setting): the macro is empty and the JSON records why."""
+    def cell(s: Setting, a: str, b: str, m: str = "map") -> Cell:
+        return cells[s.key][(a, b, PRIMARY, m)]
+
     out: dict[str, str] = {}
-    for s in ALL_SETTINGS:
+    ws = [(s, cell(s, "w", "Bstar")) for s in lay.settings]
+    h = [(s, c) for s, c in ws if c46_class(c) == "H"]
+    if len(h) == len(ws):
+        out["InterpBudget"] = INTERP_BUDGET_ALL_H
+    elif not h:
+        out["InterpBudget"] = "" if any(c.code == "incomplete" for _, c in ws) else INTERP_BUDGET_NONE_H
+    else:
+        out["InterpBudget"] = INTERP_BUDGET_SOME_H.format(h=namer(h), others=namer([(s, c) for s, c in ws if c46_class(c) != "H"]))
+    w0 = [(s, cell(s, "w0", "Bstar")) for s in lay.settings]
+    p = [(s, c) for s, c in [*w0, (INSTACART, cells[INSTACART.key][("w0", FIXED, PRIMARY, "map")])] if c46_class(c) == "P"]
+    if p:
+        out["InterpStart"] = INTERP_START_P.format(p=namer(p))
+        if any(s is not INSTACART and c46_class(cell(s, "w", "Bstar")) == "H" for s, _ in p):
+            out["InterpStart"] += " " + INTERP_START_DEPENDS
+    elif all(c46_class(c) == "E" for _, c in w0):
+        out["InterpStart"] = INTERP_START_ALL_E
+    elif all(c46_class(c) == "H" for _, c in w0):
+        out["InterpStart"] = INTERP_START_ALL_H
+    else:
+        out["InterpStart"] = INTERP_START_OTHER
+    rare_only = [(s, cell(s, "w0", "Bstar")) for s in lay.settings if c46_class(cell(s, "w0", "Bstar")) != "H" and c46_class(cell(s, "w0", "Bstar", "rare")) == "H"]
+    map_only = [(s, cell(s, "w0", "Bstar")) for s in lay.settings if c46_class(cell(s, "w0", "Bstar")) == "H" and c46_class(cell(s, "w0", "Bstar", "rare")) != "H"]
+    util = [tpl.format(s=namer(ms)) for tpl, ms in ((INTERP_UTIL_RARE_ONLY, rare_only), (INTERP_UTIL_MAP_ONLY, map_only)) if ms]
+    out["InterpUtility"] = " ".join(util)
+    out["RecipeRule"] = RECIPE_RULE
+    return out
+
+
+def rare_short(cells: dict, lay: Layout, namer: Namer) -> str:
+    """C47 (2): "On rare-tercile recall@7 the same held." when, for every part of the headline and for Instacart's
+    cell(s), the rare-label printed sentence equals the MAP@7 one in every setting; otherwise "..., except that
+    {parts}." with only the differing parts and settings, in the headline's own forms and C46's group names."""
+    parts = []
+    for (a, b), tpl in RARE_SHORT_PART.items():
+        diff = [(s, cells[s.key][(a, b, PRIMARY, "rare")]) for s in lay.settings
+                if printed(cells[s.key][(a, b, PRIMARY, "rare")]) != printed(cells[s.key][(a, b, PRIMARY, "map")])]
+        if diff:
+            parts.append(tpl.format(sentence=predicate_statement(diff, namer, every=len(diff) == len(lay.settings))))
+    for a in sorted(lay.ic_arms, key=("w0", "w").index):  # the registered W0 cell first
+        cm, cr = cells[INSTACART.key][(a, FIXED, PRIMARY, "map")], cells[INSTACART.key][(a, FIXED, PRIMARY, "rare")]
+        if printed(cr) != printed(cm):
+            parts.append(lower_first(IC_TEMPLATE[a]).format(sentence=printed(cr)))
+    if not parts:
+        return RARE_SHORT_SAME
+    joined = parts[0] if len(parts) == 1 else "; ".join(parts[:-1]) + "; and " + parts[-1]
+    return RARE_SHORT_EXCEPT.format(parts=joined)
+
+
+def override_lead(cells: dict, lay: Layout, namer: Namer) -> str:
+    """C47 (3): the override in C45's form, in the abstract, only for the settings where W0 is R2 at B60 while the
+    headline's weighted-prior part (W0 at B*) does not print "led its twin" (never Instacart, whose sentence does)."""
+    hits = [(s, cells[s.key][("w0", "B60", PRIMARY, "map")]) for s in lay.settings
+            if cells[s.key][("w0", "B60", PRIMARY, "map")].code == "R2" and not PREDICATE[wording(cells[s.key][("w0", "Bstar", PRIMARY, "map")])].startswith(LED)]
+    return f"On {namer(hits)} {OVERRIDE}." if hits else ""
+
+
+def count_words(text: str) -> int:
+    """Words as printed: whitespace-separated tokens holding a letter or a digit ("=" in "(n = 4)" is not a word)."""
+    return sum(any(ch.isalnum() for ch in tok) for tok in text.split())
+
+
+def abstract_block(sents: dict[str, str]) -> str:
+    return " ".join(sents[k] for k in ABSTRACT_BLOCK if sents[k])
+
+
+def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
+    """Every assembled sentence, keyed by its macro name (without the \\nFx prefix). legacy: the forms of 1ce7a66
+    (settings one by one, the override lead = the override); the C46/C47 macros are added either way, after them."""
+    lay = layout_of_cells(cells)
+    namer: Namer = names if legacy else (lambda ms: group_names(ms, lay))
+    out: dict[str, str] = {}
+    for s in lay.all:
         for (a, b, c, m), cell in cells[s.key].items():
             out[f"{s.tag}{ARM_TAG[a]}{BUDGET_TAG[b]}{CMP_TAG[c]}{METRIC_TAG[m]}Sentence"] = comparison_sentence(cell)
     for a in ARMS:
         for b in BUDGETS:
             for c in CMPS:
                 for m in METRIC_KEYS:
-                    out[f"Across{ARM_TAG[a]}{BUDGET_TAG[b]}{CMP_TAG[c]}{METRIC_TAG[m]}"] = across_statement([(s, cells[s.key][(a, b, c, m)]) for s in SETTINGS])
+                    out[f"Across{ARM_TAG[a]}{BUDGET_TAG[b]}{CMP_TAG[c]}{METRIC_TAG[m]}"] = across_statement([(s, cells[s.key][(a, b, c, m)]) for s in lay.settings], namer)
     for m in METRIC_KEYS:
         mt = "" if m == "map" else "Rare"
         parts = {}
         for (a, b), tpl in PART_TEMPLATE.items():
-            parts[(a, b)] = tpl.format(sentence=predicate_statement([(s, cells[s.key][(a, b, PRIMARY, m)]) for s in SETTINGS]))
+            parts[(a, b)] = tpl.format(sentence=predicate_statement([(s, cells[s.key][(a, b, PRIMARY, m)]) for s in lay.settings], namer))
             out[f"{CLAIM}{mt}{ARM_TAG[a]}{BUDGET_TAG[b]}"] = parts[(a, b)]
         out[f"{CLAIM}{mt}"] = f"{parts[('w', 'B60')]}; {parts[('w', 'Bstar')]}. {parts[('w0', 'Bstar')]}."
         ic = cells[INSTACART.key][("w0", FIXED, PRIMARY, m)]
         out[f"{CLAIM}{mt}Ic"] = INSTACART_TEMPLATE.format(sentence=PREDICATE[wording(ic)] + n_note(ic)) + "."
+        if "w" in lay.ic_arms:  # PREREG_v5: Instacart's W cell (proposed template)
+            icw = cells[INSTACART.key][("w", FIXED, PRIMARY, m)]
+            out[f"{CLAIM}{mt}IcW"] = INSTACART_W_TEMPLATE.format(sentence=printed(icw)) + "."
         if m == "rare":  # C45: "in the same form beside it"
             out[f"{CLAIM}RareLead"] = RARE_LEAD + lower_first(out[f"{CLAIM}Rare"])
             out[f"{CLAIM}RareIcLead"] = RARE_IC_LEAD + lower_first(out[f"{CLAIM}RareIc"])
+            if "w" in lay.ic_arms:
+                out[f"{CLAIM}RareIcWLead"] = RARE_IC_LEAD + lower_first(out[f"{CLAIM}RareIcW"])
         # the override: W0's primary comparison is R2 at any budget of the setting (Instacart: its fixed cell)
         hits = []
-        for s in ALL_SETTINGS:
+        for s in lay.all:
             budgets = (FIXED,) if s is INSTACART else BUDGETS
             r2 = [cells[s.key][("w0", b, PRIMARY, m)] for b in budgets if cells[s.key][("w0", b, PRIMARY, m)].code == "R2"]
             if r2:
                 hits.append((s, min(r2, key=lambda c: c.n)))
-        out[f"Override{mt}Wzero"] = f"On {names(hits)} {OVERRIDE}." if hits else ""
+        out[f"Override{mt}Wzero"] = f"On {namer(hits)} {OVERRIDE}." if hits else ""
         out[f"Override{mt}WzeroSettings"] = join_and([s.name for s, _ in hits]) if hits else "none"
-    out["OverrideWzeroLead"] = out["OverrideWzero"]  # C45: the abstract's lead, the same sentence (or empty)
+    # the abstract's lead: C45 printed the override itself; C47 prints it only where the headline does not say it
+    out["OverrideWzeroLead"] = out["OverrideWzero"] if legacy else override_lead(cells, lay, namer)
+    out.update(interpretive(cells, lay, namer))  # C46 (4), (5)
+    out["RareShort"] = rare_short(cells, lay, namer)  # C47 (2)
     return out
 
 
@@ -389,11 +626,12 @@ MACRO_DECIMALS = {"map": 4, "rare": 3}
 
 
 def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
+    lay = layout_of_cells(cells)
     num: dict[str, str] = {"EpsMap": f"{EPS['map']:g}", "EpsRare": f"{EPS['rare']:g}", "DrawsRegistered": str(REGISTERED_DRAWS)}
     boots = {r["bootstrap"]["B"] for r in results.values() if r is not None and "bootstrap" in r}
     num["BootB"] = str(boots.pop()) if len(boots) == 1 else r"\mbox{--}"  # one B across the analysed settings
-    num["NSettingsAnalysed"] = str(sum(results[s.key] is not None for s in SETTINGS))
-    for s in ALL_SETTINGS:
+    num["NSettingsAnalysed"] = str(sum(results.get(s.key) is not None for s in lay.settings))
+    for s in lay.all:
         for (a, b, c, m), cell in cells[s.key].items():
             k = f"{s.tag}{ARM_TAG[a]}{BUDGET_TAG[b]}{CMP_TAG[c]}{METRIC_TAG[m]}"
             nd = MACRO_DECIMALS[m]
@@ -404,11 +642,14 @@ def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
             num[k + "Min"] = signed(cell.min, nd)
             num[k + "Median"] = signed(cell.median, nd)
             num[k + "Max"] = signed(cell.max, nd)
-        for (a, b), sel in selection(results[s.key], s).items():
+        for (a, b), sel in selection(results.get(s.key), s, lay).items():
             k = f"{s.tag}Sel{ARM_TAG[a]}{BUDGET_TAG[b]}"
             num[k + "Cap"] = r"\mbox{--}" if sel is None else cap_tex(sel[0])
             num[k + "Trees"] = r"\mbox{--}" if sel is None else str(sel[1])
     num.update(sents)
+    num["WordsAbstractBlock"] = str(count_words(abstract_block(sents)))  # C47
+    if "w" in lay.ic_arms:  # PREREG_v5: the same with Instacart's W sentence after the W0 one
+        num["WordsAbstractBlockWithIcW"] = str(count_words(abstract_block(sents) + " " + sents[CLAIM + "IcW"]))
     return num
 
 
@@ -426,7 +667,14 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
         "% R3 contains a word section 5 bars from the prose: print Category, not CategoryWords, there.",
         "% Signed numbers follow numbers.tex: +0.0223 / -0.0040 (put them in $...$).",
     ]
-    lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()]
+    tail = [
+        "% C46 (2026-09-25): group names in the assembled statements; \\nFxInterpBudget, \\nFxInterpStart, \\nFxInterpUtility",
+        "% (empty when no setting qualifies) and \\nFxRecipeRule. C47 (proposed): \\nFxRareShort, \\nFxOverrideWzeroLead only",
+        "% where W0 is R2 at B60 but its B* part does not print \"led its twin\", and \\nFxWordsAbstractBlock (the words of",
+        "% \\nFxThesis \\nFxThesisIc \\nFxRareShort \\nFxOverrideWzeroLead as printed). PREREG_v5 (when present): bookmarks",
+        "% (tag Bookmarks) and Instacart's W cell (\\nFxThesisIcW, a proposed template).",
+    ]
+    lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -455,7 +703,9 @@ TABLE_HEAD = "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not ed
 def write_body_table(path: Path, cells: dict, results: dict) -> None:
     """Two rows per setting (B60, B*): for each start the MAP@7 category with the median of twin minus weighted over
     the draws (3 decimals) and the rare-tercile recall@7 category with its median (2 decimals); then the (cap/trees)
-    that each arm selected on the full data for that budget. Instacart: its fixed cell."""
+    that each arm selected on the full data for that budget. Instacart: its fixed cell (W0; W beside it under
+    PREREG_v5, in the same row). bookmarks (PREREG_v5): two rows after enron."""
+    lay = layout_of_cells(cells)
     L = [
         TABLE_HEAD + " (each arm at its own",
         "% selection). Category code and median twin - weighted over the draws (leading zero dropped); R1$_4$: four draws.",
@@ -470,8 +720,8 @@ def write_body_table(path: Path, cells: dict, results: dict) -> None:
         r" & & MAP@7 & rare & MAP@7 & rare & W & W0 & N \\",
         r"\midrule",
     ]
-    for s in SETTINGS:
-        cs, sel = cells[s.key], selection(results[s.key], s)
+    for s in lay.settings:
+        cs, sel = cells[s.key], selection(results.get(s.key), s)
         head = (s.name.split(" ", 1) + [""])[:2]  # "Santander" over "LightGBM"
         for i, b in enumerate(BUDGETS):
             row = [head[i], BUDGET_TEX[b]]
@@ -479,11 +729,11 @@ def write_body_table(path: Path, cells: dict, results: dict) -> None:
             row += [r"\multicolumn{4}{c}{incomplete}"] if set(four) == {"incomplete"} else four
             row += [sel_cell(sel[(a, b)]) for a in (*ARMS, TWIN)]
             L.append(" & ".join(row) + r" \\")
-    cs, sel = cells[INSTACART.key], selection(results[INSTACART.key], INSTACART)
+    cs, sel = cells[INSTACART.key], selection(results.get(INSTACART.key), INSTACART, lay)
+    ic = {a: [table_cell(cs[(a, FIXED, PRIMARY, m)], MEDIAN_DECIMALS[m]) for m in ("map", "rare")] if a in lay.ic_arms else [r"\mbox{--}", r"\mbox{--}"] for a in ARMS}
     L.append(r"\midrule")
-    L.append(" & ".join(["Instacart", "fixed", r"\mbox{--}", r"\mbox{--}", table_cell(cs[("w0", FIXED, PRIMARY, "map")], MEDIAN_DECIMALS["map"]),
-                         table_cell(cs[("w0", FIXED, PRIMARY, "rare")], MEDIAN_DECIMALS["rare"]), r"\mbox{--}", sel_cell(sel[("w0", FIXED)]),
-                         sel_cell(sel[(TWIN, FIXED)])]) + r" \\")
+    L.append(" & ".join(["Instacart", "fixed", *ic["w"], *ic["w0"], sel_cell(sel[("w", FIXED)]) if "w" in lay.ic_arms else r"\mbox{--}",
+                         sel_cell(sel[("w0", FIXED)]), sel_cell(sel[(TWIN, FIXED)])]) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
@@ -506,13 +756,15 @@ def write_categories_table(path: Path, cells: dict) -> None:
         r" & B60 & B$^{*}$ & B60 & B$^{*}$ \\",
         r"\midrule",
     ]
-    for s in SETTINGS:
+    lay = layout_of_cells(cells)
+    for s in lay.settings:
         cs = cells[s.key]
         four = [pair(cs[(a, b, PRIMARY, "map")], cs[(a, b, PRIMARY, "rare")]) for a in ARMS for b in BUDGETS]
         L.append(f"{s.name} & " + (r"\multicolumn{4}{c}{incomplete}" if set(four) == {"incomplete"} else " & ".join(four)) + r" \\")
     cs = cells[INSTACART.key]
     L.append(r"\midrule")
-    L.append(r"Instacart & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: " + pair(cs[("w0", FIXED, PRIMARY, "map")], cs[("w0", FIXED, PRIMARY, "rare")]) + r"} \\")
+    ic = {a: r"\multicolumn{2}{c}{fixed cell: " + pair(cs[(a, FIXED, PRIMARY, "map")], cs[(a, FIXED, PRIMARY, "rare")]) + "}" for a in lay.ic_arms}
+    L.append("Instacart & " + ic.get("w", r"\mbox{--} & \mbox{--}") + " & " + ic["w0"] + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
@@ -528,9 +780,10 @@ def short(x: float | None, nd: int = 3) -> str:
     return f"$-${v[1:]}" if v.startswith("-") else v
 
 
-def write_secondary_table(path: Path, results: dict) -> None:
+def write_secondary_table(path: Path, results: dict, instacart_w: bool = False) -> None:
     """Descriptive; no decision. Per setting and primary comparison, for each secondary metric: the median of twin
     minus weighted over the draws with (draws whose sign agrees with MAP@7's / draws), and [min, max] below."""
+    lay = layout_of(results, instacart_w)
     L = [
         "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. PREREG_v4_factorial section 4:",
         "% descriptive secondary metrics, no interval, category, margin or decision. Twin minus weighted over the draws:",
@@ -541,11 +794,11 @@ def write_secondary_table(path: Path, results: dict) -> None:
         r"\multicolumn{" + str(1 + len(SECONDARY)) + r"}{@{}l}{\emph{descriptive; no decision}} \\",
         " & " + " & ".join(t for _, t in SECONDARY) + r" \\",
     ]
-    for s in ALL_SETTINGS:
+    for s in lay.all:
         L.append(r"\midrule")
         L.append(r"\multicolumn{" + str(1 + len(SECONDARY)) + r"}{@{}l}{\emph{" + s.name + r"}} \\")
-        res = results[s.key]
-        for a, b, c in comparisons(s):
+        res = results.get(s.key)
+        for a, b, c in comparisons(s, lay):
             if c != PRIMARY:
                 continue
             label = f"{'W0' if a == 'w0' else 'W'}, {BUDGET_TEX[b]}"
@@ -575,14 +828,20 @@ def annotation(c: Cell) -> str:
     return "incomplete" if c.code == "incomplete" else c.code + (f" (n = {c.n})" if c.reduced else "")
 
 
-def row_y(i: int) -> float:
-    return -i if i < len(SETTINGS) else -(len(SETTINGS) + INSTACART_GAP)
+def row_y(i: int, n_settings: int = len(SETTINGS)) -> float:
+    return -i if i < n_settings else -(n_settings + INSTACART_GAP)
+
+
+def ic_arm_in(p: tuple[str, str], lay: Layout) -> str | None:
+    """The Instacart arm drawn in panel p: W0 in INSTACART_PANEL; W (PREREG_v5) in the default-start B60 panel."""
+    return next((a for a in lay.ic_arms if IC_PANEL[a] == p), None)
 
 
 def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], panels=PANELS) -> tuple[float, float]:
     """Panels = (start, budget) of the primary comparison; rows = settings (Instacart's fixed cell in
-    INSTACART_PANEL only); per draw a marker with its 95% cluster interval (h0 on top); band: the registered margin;
-    to the right of each panel the category the registered rule returns. Returns (width, height) in cm."""
+    INSTACART_PANEL only; its W cell under PREREG_v5 in the default-start B60 panel); per draw a marker with its 95%
+    cluster interval (h0 on top); band: the registered margin; to the right of each panel the category the
+    registered rule returns. Returns (width, height) in cm."""
     import matplotlib  # noqa: PLC0415
 
     matplotlib.use("Agg")
@@ -591,8 +850,10 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
 
     plt.rcParams.update({"pdf.fonttype": 42, "font.size": FS["base"]})
     pt = 1 / 72
-    rows = [*SETTINGS, INSTACART]
-    ylo, yhi = row_y(len(rows) - 1) - 0.55, 0.55
+    lay = layout_of_cells(cells)
+    rows = [*lay.settings, INSTACART]
+    ns = len(lay.settings)
+    ylo, yhi = row_y(len(rows) - 1, ns) - 0.55, 0.55
     block_h = (yhi - ylo) * ROW_PITCH_PT
     title_h, tick_h, xlabel_h, gap_h = 17.0, 8.0, 8.5, 3.0
     height_pt = title_h + len(metrics) * (block_h + tick_h + xlabel_h) + (len(metrics) - 1) * gap_h + 1.0
@@ -610,9 +871,9 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
     label_w = max(text_w(x, FS["note"]) for x in labels) + 3.0
     ann_w = {}
     for p in panels:
-        texts = [annotation(cells[s.key][(p[0], p[1], PRIMARY, m)]) for s in SETTINGS for m in metrics]
-        if p == INSTACART_PANEL:
-            texts += [annotation(cells[INSTACART.key][("w0", FIXED, PRIMARY, m)]) for m in metrics]
+        texts = [annotation(cells[s.key][(p[0], p[1], PRIMARY, m)]) for s in lay.settings for m in metrics]
+        if ic_arm_in(p, lay):
+            texts += [annotation(cells[INSTACART.key][(ic_arm_in(p, lay), FIXED, PRIMARY, m)]) for m in metrics]
         ann_w[p] = max(text_w(x, FS["small"]) for x in texts) + 3.0
     gap_w = 3.0
     panel_w = (W - label_w - sum(ann_w.values()) - gap_w * (len(panels) - 1) - 1.0) / len(panels)
@@ -622,9 +883,9 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
     for m in metrics:
         lo, hi = -1.25 * EPS[m], 1.25 * EPS[m]
         for p in panels:
-            cs = [cells[s.key][(p[0], p[1], PRIMARY, m)] for s in SETTINGS]
-            if p == INSTACART_PANEL:
-                cs.append(cells[INSTACART.key][("w0", FIXED, PRIMARY, m)])
+            cs = [cells[s.key][(p[0], p[1], PRIMARY, m)] for s in lay.settings]
+            if ic_arm_in(p, lay):
+                cs.append(cells[INSTACART.key][(ic_arm_in(p, lay), FIXED, PRIMARY, m)])
             for c in cs:
                 for (a, b), x in zip(c.ci95, c.points):
                     lo, hi = min(lo, a, x), max(hi, b, x)
@@ -643,12 +904,12 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
             ax.axvline(0.0, color="black", lw=0.5)
             for i, s in enumerate(rows):
                 if s is INSTACART:
-                    if p != INSTACART_PANEL:
+                    if ic_arm_in(p, lay) is None:
                         continue
-                    c = cells[s.key][("w0", FIXED, PRIMARY, m)]
+                    c = cells[s.key][(ic_arm_in(p, lay), FIXED, PRIMARY, m)]
                 else:
                     c = cells[s.key][(p[0], p[1], PRIMARY, m)]
-                y, col = row_y(i), COLOUR[s.learner]
+                y, col = row_y(i, ns), COLOUR[s.learner]
                 for d, x, ci in zip(c.draws, c.points, c.ci95):
                     yy = y + DRAW_OFFSETS[d] if d < len(DRAW_OFFSETS) else y
                     ax.plot(ci, [yy, yy], color=col, lw=0.45, solid_capstyle="butt", zorder=2)
@@ -663,7 +924,7 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
             ax.spines["bottom"].set_linewidth(0.5)
             for side in ("top", "right", "left"):
                 ax.spines[side].set_visible(False)
-            ax.set_yticks([row_y(i) for i in range(len(rows))])
+            ax.set_yticks([row_y(i, ns) for i in range(len(rows))])
             if pi == 0:
                 ax.set_yticklabels(labels, fontsize=FS["note"])
                 ax.tick_params(axis="y", length=0, pad=2.0)
@@ -687,9 +948,10 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
 # ---- all outputs --------------------------------------------------------------------------------------------------
 
 
-def render(results: dict, inputs: dict, out: Path, figures: bool = True) -> dict:
-    cells = collect(results)
-    sents = sentences(cells)
+def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False) -> dict:
+    cells = collect(results, instacart_w)
+    lay = layout_of_cells(cells)
+    sents = sentences(cells, legacy)
     for v in sents.values():
         check_words(v)
     out.mkdir(parents=True, exist_ok=True)
@@ -697,15 +959,21 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True) -> dict
     write_macros(out / "factorial_numbers.tex", num)
     write_body_table(out / "tab_factorial_body.tex", cells, results)
     write_categories_table(out / "tab_factorial_categories_body.tex", cells)
-    write_secondary_table(out / "tab_factorial_secondary_body.tex", results)
+    write_secondary_table(out / "tab_factorial_secondary_body.tex", results, instacart_w)
     sizes = {}
     if figures:
         sizes["fig_factorial_ecir"] = draw_figure(cells, out, "fig_factorial_ecir", ("map", "rare"))
         sizes["fig_factorial_map_ecir"] = draw_figure(cells, out, "fig_factorial_map_ecir", ("map",))
         sizes["fig_factorial_rare_ecir"] = draw_figure(cells, out, "fig_factorial_rare_ecir", ("rare",))
-    categories = {s.key: {f"{a}/{b}/{c}/{m}": cell.category for (a, b, c, m), cell in cells[s.key].items()} for s in ALL_SETTINGS}
+    categories = {s.key: {f"{a}/{b}/{c}/{m}": cell.category for (a, b, c, m), cell in cells[s.key].items()} for s in lay.all}
     record = {"plan": "prereg/PREREG_v4_factorial.md", "inputs": inputs, "missing_settings": [k for k, v in results.items() if v is None],
-              "categories": categories, "sentences": sents, "figure_sizes_cm": sizes}
+              "categories": categories, "sentences": sents, "figure_sizes_cm": sizes,
+              "forms": "C45 (1ce7a66, for comparison)" if legacy else "C45 + C46 + C47",
+              "words_abstract_block": int(num["WordsAbstractBlock"]),
+              "interp_budget_note": "" if sents["InterpBudget"] or not any(c.code == "incomplete" for c in (cells[s.key][("w", "Bstar", PRIMARY, "map")] for s in lay.settings))
+              else "empty: no setting is H at W B* and one is incomplete; C46 fixes no sentence for this case"}
+    if lay.v5:
+        record["prereg_v5"] = {"plan": PLAN_V5, "settings": [s.key for s in lay.settings], "instacart_arms": list(lay.ic_arms)}
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return record
 
@@ -723,7 +991,8 @@ MOCK_POINTS = {
     "R5-": (-0.001, -0.002, -0.009, -0.003, -0.004),  # every draw below zero, median within the margin
 }
 MOCK_SE = {"R1": 0.003, "R4": 0.002, "R3": 0.001, "R2": 0.003, "R5": 0.004, "R5+": 0.002, "R5-": 0.002}
-MOCK_SCALE = {"santander_lgbm": 1.0, "santander_xgb": 1.1, "mulan_corel5k": 1.6, "mulan_bibtex": 1.3, "mulan_corel16k": 1.2, "mulan_enron": 1.4, "instacart": 1.8}
+MOCK_SCALE = {"santander_lgbm": 1.0, "santander_xgb": 1.1, "mulan_corel5k": 1.6, "mulan_bibtex": 1.3, "mulan_corel16k": 1.2, "mulan_enron": 1.4, "instacart": 1.8,
+              "mulan_bookmarks": 1.5}
 MOCK_SECONDARY = {"map_at_3": 1.15, "map_at_5": 1.05, "map_at_10": 0.95, "ndcg_at_k": 0.8, "p_at_k": 0.35, "psp_at_k": -0.25}
 MOCK_SELECTION = {  # (cap, trees) per arm and budget
     "w": {"B60": ("2", 60), "Bstar": ("2", 240)},
@@ -762,6 +1031,15 @@ MOCK_CASES: dict[str, dict] = {
         "mulan_corel16k": {"draws": 2},
         "mulan_enron": None,
         "instacart": {"draws": 3},
+    },
+    # PREREG_v5, both extensions present: Santander as in the capsel runs (W R1 at both budgets, W0 R3), the four
+    # benchmarks W R1 and W0 R5 with draws of both signs, bookmarks W0 R3, Instacart W R1 and W0 R2 ("ic_w": the
+    # Instacart analysis holds arm w); the same category on both metrics
+    "hybrid": {
+        **{k: {("w0", b, m): "R3" for b in BUDGETS for m in METRIC_KEYS} for k in ("santander_lgbm", "santander_xgb")},
+        **{k: {("w0", b, m): "R5" for b in BUDGETS for m in METRIC_KEYS} for k in ("mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")},
+        "mulan_bookmarks": {("w0", b, m): "R3" for b in BUDGETS for m in METRIC_KEYS},
+        "instacart": {"ic_w": True, **{("w", FIXED, m): "R1" for m in METRIC_KEYS}, **{("w0", FIXED, m): "R2" for m in METRIC_KEYS}},
     },
 }
 
@@ -866,9 +1144,30 @@ def mock_result(template: dict, s: Setting, spec: dict) -> dict:
     return res
 
 
+def mock_template_ic_w(work: Path) -> dict:
+    """A fixed-mode output with both weighted arms, W and W0, against the twin (PREREG_v5's Instacart analysis)."""
+    sys.path.insert(0, str(CODE))
+    import factorial_analysis as fa  # noqa: PLC0415
+
+    ids = fa.write_synthetic_flat(work / "flat_w", "twin_lead")
+    return fa.analyse_synthetic_fixed(work / "flat_w", ids, arms=("w", "w0", "n"), eps_rare=EPS["rare"])
+
+
 def mock_results(case: str, work: Path, templates: tuple[dict, dict] | None = None) -> dict[str, dict | None]:
+    """{setting: planted output or None}; bookmarks only when the case lists it; Instacart's W when it says "ic_w"."""
     sel_tpl, fix_tpl = templates or mock_templates(work)
-    return {s.key: (None if MOCK_CASES[case].get(s.key) is None else mock_result(fix_tpl if s is INSTACART else sel_tpl, s, MOCK_CASES[case][s.key])) for s in ALL_SETTINGS}
+    spec = MOCK_CASES[case]
+    out: dict[str, dict | None] = {}
+    for s in KNOWN_SETTINGS:
+        if s is BOOKMARKS and s.key not in spec:
+            continue
+        if spec.get(s.key) is None:
+            out[s.key] = None
+        elif s is INSTACART:
+            out[s.key] = mock_result(mock_template_ic_w(work) if spec[s.key].get("ic_w") else fix_tpl, s, spec[s.key])
+        else:
+            out[s.key] = mock_result(sel_tpl, s, spec[s.key])
+    return out
 
 
 def write_inputs(results: dict[str, dict | None], d: Path) -> None:
@@ -888,12 +1187,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--mock", choices=sorted(MOCK_CASES), default=None, help="synthetic inputs (written to <out>/inputs) instead of --in")
     ap.add_argument("--no-figures", action="store_true")
+    ap.add_argument("--with-bookmarks", action="store_true", help="PREREG_v5: show bookmarks even without its analysis file (as incomplete)")
+    ap.add_argument("--with-instacart-w", action="store_true", help="PREREG_v5: show Instacart's W cell even when the analysis lacks it (as incomplete)")
+    ap.add_argument("--legacy-c45", action="store_true", help="the forms of 1ce7a66 (settings one by one; the override lead = the override), for comparison only")
     args = ap.parse_args(argv)
     files = {}
     for f in args.file:
         k, sep, v = f.partition("=")
-        if not sep or k not in {s.key for s in ALL_SETTINGS}:
-            ap.error(f"--file expects setting=path with setting in {[s.key for s in ALL_SETTINGS]}, got {f!r}")
+        if not sep or k not in {s.key for s in KNOWN_SETTINGS}:
+            ap.error(f"--file expects setting=path with setting in {[s.key for s in KNOWN_SETTINGS]}, got {f!r}")
         files[k] = Path(v)
     if args.mock:
         if args.in_dir or files:
@@ -903,11 +1205,15 @@ def main(argv: list[str] | None = None) -> int:
         args.in_dir = args.out / "inputs"
     elif args.in_dir is None and not files:
         ap.error("give --in, --file or --mock")
-    results, inputs = load_results(args.in_dir, files)
-    rec = render(results, inputs, args.out, figures=not args.no_figures)
+    results, inputs = load_results(args.in_dir, files, args.with_bookmarks)
+    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
-    for k in (CLAIM, CLAIM + "Ic", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero"):
-        print(f"  {k}: {rec['sentences'][k]}")
+    keys = (CLAIM, CLAIM + "Ic", CLAIM + "IcW", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
+            "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule")
+    for k in keys:
+        if k in rec["sentences"]:
+            print(f"  {k}: {rec['sentences'][k]}")
+    print(f"  words of the abstract block ({' '.join(ABSTRACT_BLOCK)}): {rec['words_abstract_block']}")
     return 0
 
 
