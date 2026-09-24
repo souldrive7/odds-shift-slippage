@@ -71,8 +71,8 @@ from mulan_dose import FILE_STEM  # noqa: E402
 from run_provenance import MACHINE_CODES, provenance  # noqa: E402
 
 DATASETS = ("bibtex", "corel16k")
-DEFAULT_DATA_DIR = Path(r"C:\dev\msc-thesis\experiments\mulan_factorial\data")
-DEFAULT_OUT_ROOT = Path(r"C:\dev\msc-thesis\experiments\mulan_factorial\outputs")
+PLAN = "prereg/PREREG_v4_factorial.md"  # the registration recorded in every run's provenance
+# the data cache and the output root are given on the command line (no machine path is written into the code)
 
 # SHA-256 and byte count of every MULAN file, as fetched by the earlier runs: the fetch_provenance of
 # artifacts/results/canonical/mulan_dose_response.json (bibtex) and mulan_dose_response_corel16k.json (Corel16k001).
@@ -358,7 +358,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
     arm, cap = cfg["arm"], CAPS[cfg["cap"]]
     mask = draw_mask(cfg["draw"], len(data.x_fit))
     x, y = (data.x_fit, data.y_fit) if mask is None else (data.x_fit[mask], data.y_fit[mask])
-    prov = provenance(machine_code, allow_uncommitted, mask) if machine_code else None
+    prov = provenance(machine_code, allow_uncommitted, mask, plan=PLAN) if machine_code else None
     n, L = y.shape
     n_pos = y.sum(0).astype(int)
     constant = {j: (0.0 if n_pos[j] == 0 else 1.0) for j in range(L) if n_pos[j] in (0, n)}
@@ -651,8 +651,8 @@ def selftest() -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN bibtex and Corel16k")
     ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {DATASETS}")
-    ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="local cache of the MULAN files")
-    ap.add_argument("--out-root", type=Path, default=DEFAULT_OUT_ROOT)
+    ap.add_argument("--data-dir", type=Path, default=None, help="local cache of the MULAN files (required except for --selftest)")
+    ap.add_argument("--out-root", type=Path, default=None, help="output root (required for training)")
     ap.add_argument("--configs", default=None, help="comma list of config names (default: all 108)")
     ap.add_argument("--machine-code", choices=MACHINE_CODES, default=None, help="required for training: recorded in the provenance")
     ap.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
@@ -667,9 +667,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     unknown = [s for s in datasets if s not in DATASETS]
     if unknown:
         ap.error(f"unknown datasets {unknown}; choose from {DATASETS}")
+    if args.data_dir is None:
+        ap.error("--data-dir is required")
     if args.fetch_only:
         fetch(args.data_dir, datasets)
         return 0
+    if args.out_root is None:
+        ap.error("--out-root is required for a training run")
     if args.machine_code is None:
         ap.error("--machine-code is required for a training run")
     if args.n_jobs < 1:
@@ -678,7 +682,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:
         ap.error(f"unknown configs {unknown}")
-    provenance(args.machine_code, args.allow_uncommitted)  # refuse a dirty tree before any data is read
+    provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)  # refuse a dirty tree before any data is read
     run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted)
     return 0
 

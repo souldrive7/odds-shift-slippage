@@ -288,8 +288,14 @@ def _sha256_file(p: Path) -> str:
 # ---- analysis --------------------------------------------------------------------------------------------------
 
 
-def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float, draws: list[str]) -> dict:
-    """The whole analysis of one setting, without the plan guard and provenance (added by main)."""
+def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float | None, draws: list[str], selection_only: bool = False) -> dict:
+    """The whole analysis of one setting, without the plan guard and provenance (added by main).
+
+    ``selection_only`` stops after the selection on the validation rows of the full-data fits and returns, besides
+    the selection, the configurations the draws must train (each arm's own selections and the twin at the weighted
+    arms' configurations): no test row is scored. It lets a slow setting train its draws at the selected
+    configurations only.
+    """
     checkpoints = sorted(int(t) for t in checkpoints)
     if B60_CHECKPOINT not in checkpoints:
         raise SystemExit(f"refused: checkpoint {B60_CHECKPOINT} (budget B60) is not among {checkpoints}")
@@ -352,6 +358,10 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     result["compared_cells"] = {
         b: {a: {cmp: {"weighted": cell_name(pair[0], "{draw}"), "twin": cell_name(pair[1], "{draw}")} for cmp, pair in pairs_plan[b][a].items()} for a in WEIGHTED} for b in BUDGETS
     }
+    if selection_only:
+        result["configs_for_draws"] = sorted({f"fx_{arm}_c{cap}" for arm, cap, _t in cells}, key=lambda c: (ARMS.index(c.split("_")[1]), CAP_TAGS.index(c.split("_c", 1)[1])))
+        result["note"] = "selection only: validation rows of the full-data fits; no test row was scored"
+        return result
 
     # clusters of the test rows with at least one positive
     assert reader.y_te is not None
@@ -623,6 +633,13 @@ def selftest() -> None:
         cases = dict(_guard_cases(tmp))
         assert cases == {"absent": True, "untracked": True, "staged, not committed": True, "committed": False, "committed, then edited": True}, cases
         print("(e) guard refuses an absent or uncommitted plan and accepts a committed one: OK")
+        # (f) selection only: the same selection as the full analysis, the configurations the draws need, no scoring
+        so = analyse(f"synthetic_{(tmp / 'lead').name}", tmp / "lead", tmp / "lead" / config_name(TWIN, "inf", "full") / "run_meta.json",
+                     tmp / "lead_customer_ids" / "customer_ids_te.npz", 7, ckpt, EPS_MAP, None, list(DRAWS_DEFAULT), selection_only=True)
+        assert so["selection"] == res["selection"] and "per_draw" not in so and "full_data_reference" not in so
+        compared = {cell.split("_{draw}")[0] for b in so["compared_cells"].values() for a in b.values() for p in a.values() for cell in p.values()}
+        assert set(so["configs_for_draws"]) == compared, (so["configs_for_draws"], compared)
+        print(f"(f) selection only: same selection, {len(so['configs_for_draws'])} configurations for the draws, no test row scored: OK")
     print("selftest OK")
 
 
@@ -644,11 +661,13 @@ def main() -> None:
     ap.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only; recorded in the provenance")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--selftest", action="store_true", help="synthetic arrays in a temporary directory; no plan needed")
+    ap.add_argument("--selection-only", action="store_true", help="the selection and the configurations the draws need; no test row is scored")
     args = ap.parse_args()
     if args.selftest:
         selftest()
         return
-    absent = [f"--{f.replace('_', '-')}" for f in ("setting", "arrays", "eps_rare", "machine_code", "out") if getattr(args, f) is None]
+    needed = ("setting", "arrays", "machine_code", "out") if args.selection_only else ("setting", "arrays", "eps_rare", "machine_code", "out")
+    absent = [f"--{f.replace('_', '-')}" for f in needed if getattr(args, f) is None]
     if absent:
         ap.error("required: " + ", ".join(absent))
     if args.setting.startswith("santander") and args.customer_ids is None:
@@ -664,12 +683,15 @@ def main() -> None:
     plan = plan_guard()  # before any array is read
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)
     prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
-    result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws)
+    result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only)
     result["plan"] = plan
     result["provenance"] = prov
     result["generated_at"] = now.isoformat()
     atomic_write_json(args.out, result)
-    console_summary(result)
+    if args.selection_only:
+        _log("configurations the draws need: " + ", ".join(result["configs_for_draws"]))
+    else:
+        console_summary(result)
     _log(f"wrote {args.out}")
 
 
