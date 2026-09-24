@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "arxiv" / "main.tex"
 DST = HERE / "main.tex"
-ANON_URL = "https://anonymous.4open.science/r/oddslip-anon-src-6419"  # issued 2026-09-13; set the issued mirror URL
+ANON_URL = "https://anonymous.4open.science/r/wtslip-anon-src-B771"  # issued 2026-09-24 (neutral slug; replaces oddslip-anon-src-6419)
 
 s = SRC.read_text(encoding="utf-8")
 
