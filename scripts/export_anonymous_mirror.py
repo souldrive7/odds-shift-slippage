@@ -330,6 +330,8 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("the arXiv release", "the first release"),
     # prereg/deviations.md records the two workstations by their local names and one local path
     (r"environment `C:\dev\msc-thesis\.venv`", "its virtual environment"),
+    # prereg/deviations.md (C42 (b)) names the conference build script, which the mirror does not ship
+    ("`publications/ecir/make_ecir.sh`", "the build script"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
     ("arXiv version", "first version"),
