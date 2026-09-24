@@ -42,6 +42,7 @@ ALLOW_PREFIXES = (
     "tests/",
     "publications/shared/figures/",
     "artifacts/results/canonical/",
+    "artifacts/results/regpop/",  # R-POP (PREREG_v3_rpop): the result files behind Supp. Table S-R
 )
 ALLOW_FILES = {
     # deviation C36 points a reader at this log; without it the claim cannot be checked
@@ -332,6 +333,9 @@ GLOBAL_MD: list[tuple[str, str]] = [
     (r"environment `C:\dev\msc-thesis\.venv`", "its virtual environment"),
     # prereg/deviations.md (C42 (b)) names the conference build script, which the mirror does not ship
     ("`publications/ecir/make_ecir.sh`", "the build script"),
+    # prereg/PREREG_v3_rpop.md pins its inputs under the local training directories
+    (r"Santander (C:\dev\msc-thesis\experiments\santander_product_proxy\)", "Santander (its training output directory)"),
+    (r"Instacart (C:\dev\msc-thesis\experiments\instacart_product\)", "Instacart (its training output directory)"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
     ("arXiv version", "first version"),
