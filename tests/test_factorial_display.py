@@ -44,7 +44,7 @@ def templates(tmp_path_factory):
 def cases(templates, tmp_path_factory):
     work = tmp_path_factory.mktemp("fxd_cases")
     out = {}
-    for case in ("clean", "mixed", "w0_leads", "incomplete"):
+    for case in ("clean", "mixed", "w0_leads", "incomplete", "r5_signs"):
         results = fd.mock_results(case, work, templates)
         fd.write_inputs(results, work / case / "inputs")
         loaded, inputs = fd.load_results(work / case / "inputs", {})
@@ -93,6 +93,11 @@ def test_clean_outcome_sentences(cases):
         )
         assert s[f"{C}{mt}Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw."
         assert s[f"Override{mt}Wzero"] == "" and s[f"Override{mt}WzeroSettings"] == "none"
+    assert s["OverrideWzeroLead"] == ""
+    assert s[C + "RareLead"] == "On rare-tercile recall@7, from" + s[C + "Rare"][len("From"):]
+    assert s[C + "RareIcLead"] == (
+        "On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm trailed its twin in every draw."
+    )
 
 
 # (b) a mixed outcome: W0 R2 on two settings, R3 on the others, W R1 ------------------------------------------------
@@ -121,6 +126,7 @@ def test_mixed_outcome_sentences(cases):
     assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm stayed within the margin of its twin in every draw."
     assert s["OverrideWzero"] == "On Santander LightGBM and corel5k the weighted arm led its twin when started at its weighted prior."
     assert s["OverrideWzeroSettings"] == "Santander LightGBM and corel5k"
+    assert s["OverrideWzeroLead"] == s["OverrideWzero"]
     assert s[C + "RareWzeroBstar"] == (
         "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel5k, "
         "and stayed within the margin of its twin in every draw on Santander XGBoost, bibtex, corel16k and enron"
@@ -306,3 +312,106 @@ def test_tables_and_macros_compile_and_fit_the_text_width(cases, case, tmp_path)
     # the categories-only variant: narrower, and about two thirds of the height
     assert widths["categories"] < 0.9 * widths["body"] and heights["categories"] < 0.75 * heights["body"], (widths, heights)
     assert "Overfull" not in run.stdout
+
+
+# (C45) R5 by the signs of its draws, and the grouping by the printed sentence ------------------------------------------
+
+
+def _by_rule(points, eps=0.005, se=0.001):
+    """A cell whose category is what the registered categorize() returns for these per-draw points."""
+    ci95 = [[x - 1.96 * se, x + 1.96 * se] for x in points]
+    ci90 = [[x - 1.645 * se, x + 1.645 * se] for x in points]
+    cat = fd._registered_categorize()(points, ci95, ci90, eps)["category"]
+    return fd.Cell(cat, len(points), list(range(len(points))), list(points))
+
+
+R5_UP = [0.001, 0.002, 0.009, 0.003, 0.004]  # every draw above zero, median within the margin
+R5_DOWN = [-x for x in R5_UP]
+R5_MIXED = [-0.008, 0.003, 0.010, -0.002, 0.006]
+R5_ZERO = [0.0, 0.002, 0.009, 0.003, 0.004]  # a draw at exactly 0 counts as mixed
+R3_PTS = [0.001, -0.001, 0.0015, 0.0, -0.0015]
+
+
+def test_r5_sentence_and_predicate_follow_the_signs_of_the_draws():
+    expected = {
+        "up": (R5_UP, "the twin led in every draw, by at most the margin at the median", "trailed its twin in every draw, by at most the margin at the median"),
+        "down": (R5_DOWN, "the weighted arm led in every draw, by at most the margin at the median", "led its twin in every draw, by at most the margin at the median"),
+        "mixed": (R5_MIXED, "the direction depended on the draw", "trailed or led its twin depending on the draw"),
+        "zero": (R5_ZERO, "the direction depended on the draw", "trailed or led its twin depending on the draw"),
+    }
+    for name, (pts, sentence, predicate) in expected.items():
+        c = _by_rule(pts)
+        assert c.code == "R5", (name, c.category)
+        assert fd.comparison_sentence(c) == sentence, name
+        assert fd.PREDICATE[fd.wording(c)] == predicate, name
+    four = _by_rule(R5_UP[:4])
+    assert four.code == "R5" and fd.comparison_sentence(four) == "the twin led in every draw, by at most the margin at the median (n = 4)"
+    # the categories that are not R5 keep their registered words whatever the signs
+    assert fd.comparison_sentence(_by_rule([0.020, 0.022, 0.019, 0.021, 0.023])) == "the twin led in every draw"
+    assert fd.comparison_sentence(_by_rule(R3_PTS)) == "the two stayed within the margin in every draw"
+
+
+def test_grouping_keys_on_the_printed_sentence_so_r5_forms_are_separate_groups():
+    cells = list(zip(fd.SETTINGS, [_by_rule(R5_UP), _by_rule(R5_MIXED), _by_rule(R5_UP), _by_rule(R3_PTS), _by_rule(R3_PTS), _by_rule(R5_DOWN)]))
+    assert [c.code for _, c in cells] == ["R5", "R5", "R5", "R3", "R3", "R5"]
+    assert fd.across_statement(cells) == (
+        "the twin led in every draw, by at most the margin at the median on Santander LightGBM and corel5k; "
+        "the direction depended on the draw on Santander XGBoost; the two stayed within the margin in every draw on bibtex and corel16k; "
+        "the weighted arm led in every draw, by at most the margin at the median on enron"
+    )
+    # a predicate holding a comma: the clauses are joined by semicolons
+    assert fd.predicate_statement(cells) == (
+        "trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and corel5k; "
+        "trailed or led its twin depending on the draw on Santander XGBoost; stayed within the margin of its twin in every draw on bibtex and corel16k; "
+        "and led its twin in every draw, by at most the margin at the median on enron"
+    )
+    # one category (R5) in every setting but two printed sentences: no "in every setting"
+    two = [(s, _by_rule(R5_UP if i % 2 else R5_MIXED)) for i, s in enumerate(fd.SETTINGS)]
+    assert fd.across_statement(two) == (
+        "the direction depended on the draw on Santander LightGBM, corel5k and corel16k; "
+        "the twin led in every draw, by at most the margin at the median on Santander XGBoost, bibtex and enron"
+    )
+    same = [(s, _by_rule(R5_DOWN)) for s in fd.SETTINGS]
+    assert fd.across_statement(same) == "the weighted arm led in every draw, by at most the margin at the median in every setting"
+    assert fd.predicate_statement(same) == "led its twin in every draw, by at most the margin at the median in every setting"
+
+
+def test_r1_and_r4_in_every_setting_print_one_clause_in_the_template_too():
+    assert fd.predicate_statement(_cells(["R1", "R4", "R1", "R1", "R4", "R1"])) == f"trailed its twin in every draw on {SIX}"
+
+
+def test_r5_signs_outcome_end_to_end(cases):
+    c = cases["r5_signs"]
+    s = c["s"]
+    cat = c["results"]["santander_lgbm"]["summaries"]["Bstar"]["w0"]["own"]["map_at_k"]["decision"]["category"]
+    assert cat == "R5 unresolved (twin not worse by more than eps)"
+    assert s["SlgbmWzeroBstarOwnMapSentence"] == "the twin led in every draw, by at most the margin at the median"
+    assert s["SxgbWzeroBstarOwnMapSentence"] == "the weighted arm led in every draw, by at most the margin at the median"
+    assert s["CorelfivekWzeroBstarOwnMapSentence"] == "the direction depended on the draw"
+    assert s["BibtexWzeroBstarOwnMapSentence"] == "the twin led in every draw, by at most the margin at the median (n = 4)"
+    assert s["AcrossWzeroBstarOwnMap"] == (
+        "the twin led in every draw, by at most the margin at the median on Santander LightGBM and bibtex (n = 4); "
+        "the weighted arm led in every draw, by at most the margin at the median on Santander XGBoost; "
+        "the direction depended on the draw on corel5k; the two stayed within the margin in every draw on corel16k and enron"
+    )
+    assert s[C] == (
+        "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting (n = 4 on bibtex); "
+        "with its cap and budget chosen on validation it trailed its twin in every draw on Santander LightGBM, Santander XGBoost, corel5k, bibtex (n = 4), corel16k and enron. "
+        "Started at its weighted prior it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bibtex (n = 4); "
+        "led its twin in every draw, by at most the margin at the median on Santander XGBoost; trailed or led its twin depending on the draw on corel5k; "
+        "and stayed within the margin of its twin in every draw on corel16k and enron."
+    )
+    assert s[C + "Ic"] == "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw, by at most the margin at the median."
+    assert s[C + "RareIcLead"] == (
+        "On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, "
+        "the weighted arm trailed its twin in every draw, by at most the margin at the median."
+    )
+    assert s[C + "RareLead"] == (
+        "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting (n = 4 on bibtex); "
+        "with its cap and budget chosen on validation it trailed its twin in every draw in every setting (n = 4 on bibtex). "
+        "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM, "
+        "and stayed within the margin of its twin in every draw on Santander XGBoost, corel5k, bibtex (n = 4), corel16k and enron."
+    )
+    assert s["OverrideWzero"] == s["OverrideWzeroLead"] == ""
+    tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+    assert r"\newcommand{\nFxSlgbmWzeroBstarOwnMapCategory}{R5}" in tex and r"\newcommand{\nFxOverrideWzeroLead}{}" in tex

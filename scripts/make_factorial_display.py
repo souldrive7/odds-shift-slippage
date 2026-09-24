@@ -22,11 +22,15 @@ Writes into --out:
   factorial_display.json             the inputs (SHA-256), every category and every assembled sentence
 
 Sentences (plan section 6). The per-comparison sentences, the across-settings grouping ("in every setting" only if
-all six settings share the category, otherwise each category's group of settings is named) and the fixed parts of
-the abstract templates are the plan's words. The templates end in "the weighted arm {sentence}" / "it {sentence}",
-so the slot needs a predicate whose subject is the weighted arm; the plan does not write those predicates.
-PREDICATE below derives them from the registered sentences (an open wording choice for the author, flagged in the
-macro file); the registered sentences themselves are emitted verbatim.
+all six settings share the category, otherwise each group of settings is named) and the fixed parts of the abstract
+templates are the plan's words. Proposed as deviation C45 (awaiting the author's approval) and implemented here:
+  - the predicates for the templates' slot ("the weighted arm {p}" / "it {p}"), which the plan does not write;
+  - R5 split by the signs of its draws: mixed signs (or a draw at exactly 0) keep the registered "the direction
+    depended on the draw"; every draw above zero, or every draw below zero, get their own sentence (an R5 whose draws
+    share one sign has its median within the margin, so "the direction depended on the draw" would be false);
+  - the grouping key is the printed sentence (R1 and R4 share theirs; the three R5 forms do not), and "in every
+    setting" needs one category and one sentence in all six settings;
+  - the rare-label abstract sentence "in the same form beside it": ...RareLead = "On rare-tercile recall@7, " + it.
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -87,13 +91,16 @@ METRIC_TAG = {"map": "Map", "rare": "Rare"}
 START_WORDS = {"w": "default start", "w0": "weighted-prior start"}
 BUDGET_TEX = {"B60": "B60", "Bstar": r"B$^{*}$", FIXED: "fixed"}
 
-# section 6, per comparison (setting, arm, budget, metric): verbatim
+# section 6, per comparison (setting, arm, budget, metric): verbatim; "R5+" / "R5-" (every draw above / below zero)
+# are the C45 forms, keyed by wording()
 SENTENCE = {
     "R1": "the twin led in every draw",
     "R4": "the twin led in every draw",
     "R3": "the two stayed within the margin in every draw",
     "R2": "the weighted arm led in every draw",
     "R5": "the direction depended on the draw",
+    "R5+": "the twin led in every draw, by at most the margin at the median",
+    "R5-": "the weighted arm led in every draw, by at most the margin at the median",
     "incomplete": "too few draws were analysed",
 }
 EVERY_SETTING = "in every setting"
@@ -105,16 +112,20 @@ PART_TEMPLATE = {
 }
 INSTACART_TEMPLATE = "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm {sentence}"
 OVERRIDE = "the weighted arm led its twin when started at its weighted prior"  # if W0 is R2 in any setting
-# NOT the plan's words: the predicates the templates' slot needs (subject: the weighted arm), derived from SENTENCE.
-# R2 follows the plan's own override wording ("led its twin"). An author's ruling is needed before they are printed.
+# NOT the plan's words (deviation C45, proposed, awaiting the author's approval): the predicates the templates' slot
+# needs (subject: the weighted arm), derived from SENTENCE; R2 follows the plan's own override wording ("led its twin").
 PREDICATE = {
     "R1": "trailed its twin in every draw",
     "R4": "trailed its twin in every draw",
     "R3": "stayed within the margin of its twin in every draw",
     "R2": "led its twin in every draw",
     "R5": "trailed or led its twin depending on the draw",
+    "R5+": "trailed its twin in every draw, by at most the margin at the median",
+    "R5-": "led its twin in every draw, by at most the margin at the median",
     "incomplete": "was analysed in too few draws",
 }
+RARE_LEAD = "On rare-tercile recall@7, "  # C45: the rare-label abstract sentence "in the same form beside it"
+RARE_IC_LEAD = "On rare-tercile recall@7 "  # + "on Instacart, started at ..." (the template, first letter lower-cased)
 CLAIM = "Thesis"  # macro stem of the plan's abstract/conclusion sentence (section 6)
 FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", "replication", "at least one setting",
                    "significant", "confirmed", "equivalent")  # section 6 and, for R3, section 5
@@ -253,21 +264,33 @@ def n_note(c: Cell) -> str:
     return f" (n = {c.n})" if c.reduced else ""
 
 
+def wording(c: Cell) -> str:
+    """The key of the printed words: the category code, and for R5 the signs of its draws (C45): "R5+" every draw
+    above zero, "R5-" every draw below zero, "R5" otherwise (mixed signs, a draw at exactly 0, or no draw values)."""
+    if c.code != "R5" or not c.points:
+        return c.code
+    if all(x > 0 for x in c.points):
+        return "R5+"
+    if all(x < 0 for x in c.points):
+        return "R5-"
+    return "R5"
+
+
 def comparison_sentence(c: Cell) -> str:
-    """The registered sentence of one comparison, with "(n = k)" below five draws."""
-    return SENTENCE[c.code] + n_note(c)
+    """The sentence of one comparison (registered; R5 by sign, C45), with "(n = k)" below five draws."""
+    return SENTENCE[wording(c)] + n_note(c)
 
 
 def grouped(cells: list[tuple[Setting, Cell]], words: dict[str, str]) -> list[tuple[str, list[tuple[Setting, Cell]]]] | None:
-    """None when every setting shares the category; otherwise [(words, members)]: the settings grouped by category,
-    each group in the plan's setting order and the groups in the order of their first setting (the primary setting,
-    Santander LightGBM, leads); categories with the same registered words (R1 and R4) print as one clause naming all
-    their settings."""
-    if len({c.code for _, c in cells}) == 1:
+    """None when every setting shares the category and its printed sentence; otherwise [(words, members)]: the
+    settings grouped by the printed sentence (C45), each group in the plan's setting order and the groups in the order
+    of their first setting (the primary setting, Santander LightGBM, leads). R1 and R4 share their registered words and
+    print as one clause naming all their settings; the three R5 forms are three groups."""
+    if len({wording(c) for _, c in cells}) == 1:
         return None
     clauses: dict[str, list[tuple[Setting, Cell]]] = {}
     for s, c in cells:  # cells come in the plan's setting order
-        clauses.setdefault(words[c.code], []).append((s, c))
+        clauses.setdefault(words[wording(c)], []).append((s, c))
     return list(clauses.items())
 
 
@@ -276,9 +299,9 @@ def names(members: list[tuple[Setting, Cell]]) -> str:
 
 
 def every_setting(cells: list[tuple[Setting, Cell]], words: dict[str, str]) -> str:
-    code = cells[0][1].code
+    key = wording(cells[0][1])
     notes = [f"n = {c.n} on {s.name}" for s, c in cells if c.reduced]
-    return f"{words[code]} {EVERY_SETTING}" + (f" ({', '.join(notes)})" if notes else "")
+    return f"{words[key]} {EVERY_SETTING}" + (f" ({', '.join(notes)})" if notes else "")
 
 
 def across_statement(cells: list[tuple[Setting, Cell]]) -> str:
@@ -291,12 +314,20 @@ def across_statement(cells: list[tuple[Setting, Cell]]) -> str:
 
 
 def predicate_statement(cells: list[tuple[Setting, Cell]]) -> str:
-    """The same grouping with PREDICATE, for the templates' slot; clauses joined by commas, the last by ", and"."""
+    """The same grouping with PREDICATE, for the templates' slot; clauses joined by commas, the last by ", and"; by
+    semicolons ("; and" before the last) when a predicate itself holds a comma (the C45 R5 forms "R5+" / "R5-")."""
     groups = grouped(cells, PREDICATE)
     if groups is None:
         return every_setting(cells, PREDICATE)
     parts = [f"{w} on {names(m)}" for w, m in groups]
-    return ", ".join(parts[:-1]) + ", and " + parts[-1]
+    if len(parts) == 1:  # one clause naming every setting (R1 and R4 mixed)
+        return parts[0]
+    sep = "; " if any("," in w for w, _ in groups) else ", "
+    return sep.join(parts[:-1]) + sep + "and " + parts[-1]
+
+
+def lower_first(s: str) -> str:
+    return s[:1].lower() + s[1:]
 
 
 def sentences(cells: dict) -> dict[str, str]:
@@ -318,7 +349,10 @@ def sentences(cells: dict) -> dict[str, str]:
             out[f"{CLAIM}{mt}{ARM_TAG[a]}{BUDGET_TAG[b]}"] = parts[(a, b)]
         out[f"{CLAIM}{mt}"] = f"{parts[('w', 'B60')]}; {parts[('w', 'Bstar')]}. {parts[('w0', 'Bstar')]}."
         ic = cells[INSTACART.key][("w0", FIXED, PRIMARY, m)]
-        out[f"{CLAIM}{mt}Ic"] = INSTACART_TEMPLATE.format(sentence=PREDICATE[ic.code] + n_note(ic)) + "."
+        out[f"{CLAIM}{mt}Ic"] = INSTACART_TEMPLATE.format(sentence=PREDICATE[wording(ic)] + n_note(ic)) + "."
+        if m == "rare":  # C45: "in the same form beside it"
+            out[f"{CLAIM}RareLead"] = RARE_LEAD + lower_first(out[f"{CLAIM}Rare"])
+            out[f"{CLAIM}RareIcLead"] = RARE_IC_LEAD + lower_first(out[f"{CLAIM}RareIc"])
         # the override: W0's primary comparison is R2 at any budget of the setting (Instacart: its fixed cell)
         hits = []
         for s in ALL_SETTINGS:
@@ -328,6 +362,7 @@ def sentences(cells: dict) -> dict[str, str]:
                 hits.append((s, min(r2, key=lambda c: c.n)))
         out[f"Override{mt}Wzero"] = f"On {names(hits)} {OVERRIDE}." if hits else ""
         out[f"Override{mt}WzeroSettings"] = join_and([s.name for s, _ in hits]) if hits else "none"
+    out["OverrideWzeroLead"] = out["OverrideWzero"]  # C45: the abstract's lead, the same sentence (or empty)
     return out
 
 
@@ -384,9 +419,11 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
     head = [
         "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit",
         "% PREREG_v4_factorial. Sentence macros: ...Sentence and \\nFxAcross... are the plan's section-6 words; the abstract",
-        "% templates \\nFxThesis... put a PREDICATE (the weighted arm as subject) into the plan's slot: those predicate",
-        "% forms are not written in the plan and await the author's ruling. CategoryWords holds the registered category",
-        "% name, which for R3 contains a word section 5 bars from the prose: print Category, not CategoryWords, there.",
+        "% templates \\nFxThesis... put a PREDICATE (the weighted arm as subject) into the plan's slot. Deviation C45",
+        "% (proposed, awaiting the author's approval): those predicates, the R5 sentences of draws that share one sign",
+        "% (\"..., by at most the margin at the median\"), grouping by the printed sentence, \\nFxThesisRareLead /",
+        "% \\nFxThesisRareIcLead and \\nFxOverrideWzeroLead. CategoryWords holds the registered category name, which for",
+        "% R3 contains a word section 5 bars from the prose: print Category, not CategoryWords, there.",
         "% Signed numbers follow numbers.tex: +0.0223 / -0.0040 (put them in $...$).",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()]
@@ -682,8 +719,10 @@ MOCK_POINTS = {
     "R3": (0.001, -0.001, 0.0015, 0.0, -0.0015),
     "R2": (-0.012, -0.010, -0.013, -0.011, -0.014),
     "R5": (-0.008, 0.003, 0.010, -0.002, 0.006),
+    "R5+": (0.001, 0.002, 0.009, 0.003, 0.004),  # every draw above zero, median within the margin
+    "R5-": (-0.001, -0.002, -0.009, -0.003, -0.004),  # every draw below zero, median within the margin
 }
-MOCK_SE = {"R1": 0.003, "R4": 0.002, "R3": 0.001, "R2": 0.003, "R5": 0.004}
+MOCK_SE = {"R1": 0.003, "R4": 0.002, "R3": 0.001, "R2": 0.003, "R5": 0.004, "R5+": 0.002, "R5-": 0.002}
 MOCK_SCALE = {"santander_lgbm": 1.0, "santander_xgb": 1.1, "mulan_corel5k": 1.6, "mulan_bibtex": 1.3, "mulan_corel16k": 1.2, "mulan_enron": 1.4, "instacart": 1.8}
 MOCK_SECONDARY = {"map_at_3": 1.15, "map_at_5": 1.05, "map_at_10": 0.95, "ndcg_at_k": 0.8, "p_at_k": 0.35, "psp_at_k": -0.25}
 MOCK_SELECTION = {  # (cap, trees) per arm and budget
@@ -705,6 +744,15 @@ MOCK_CASES: dict[str, dict] = {
         "mulan_enron": {("w", "Bstar", "map"): "R3", ("w", "Bstar", "rare"): "R3", ("w0", "B60", "map"): "R3", ("w0", "B60", "rare"): "R3",
                         ("w0", "Bstar", "map"): "R3", ("w0", "Bstar", "rare"): "R5"},
         "instacart": {("w0", FIXED, "map"): "R2", ("w0", FIXED, "rare"): "R5"},
+    },
+    "r5_signs": {  # the three R5 forms side by side (C45); W at B*: R1 with one R4
+        "santander_lgbm": {("w", "Bstar", "map"): "R4", ("w0", "Bstar", "map"): "R5+", ("w0", "Bstar", "rare"): "R5"},
+        "santander_xgb": {("w0", "Bstar", "map"): "R5-", ("w0", "Bstar", "rare"): "R3"},
+        "mulan_corel5k": {("w0", "Bstar", "map"): "R5", ("w0", "Bstar", "rare"): "R3"},
+        "mulan_bibtex": {"draws": 4, ("w0", "Bstar", "map"): "R5+", ("w0", "Bstar", "rare"): "R3"},
+        "mulan_corel16k": {("w0", "Bstar", "map"): "R3", ("w0", "Bstar", "rare"): "R3"},
+        "mulan_enron": {("w0", "Bstar", "map"): "R3", ("w0", "Bstar", "rare"): "R3"},
+        "instacart": {("w0", FIXED, "map"): "R5-", ("w0", FIXED, "rare"): "R5+"},
     },
     "incomplete": {
         "santander_lgbm": {},
@@ -799,7 +847,7 @@ def mock_result(template: dict, s: Setting, spec: dict) -> dict:
                 for c, blk in by_cmp.items():
                     for m, (_, dkey) in METRIC_KEYS.items():
                         cat = spec.get((a, b, m), "R1")
-                        f = (scale if cat in ("R1", "R2", "R5") else 1.0) * (4.0 if m == "rare" else 1.0)  # R3/R4 unscaled
+                        f = (scale if cat in ("R1", "R2", "R5") else 1.0) * (4.0 if m == "rare" else 1.0)  # R3/R4/R5+/R5- unscaled
                         p = MOCK_POINTS[cat][di] * f
                         blk[dkey] = {**_interval(p, MOCK_SE[cat] * (4.0 if m == "rare" else 1.0)), **({"n_undefined_replicates": 0} if m == "rare" else {})}
                     mp = blk["delta_map"]["point"]
@@ -811,7 +859,7 @@ def mock_result(template: dict, s: Setting, spec: dict) -> dict:
     for b, by_arm in res["summaries"].items():
         for a, by_cmp in by_arm.items():
             for m, (mkey, _) in METRIC_KEYS.items():
-                want = spec.get((a, b, m), "R1") if n_draws >= 3 else "incomplete"
+                want = spec.get((a, b, m), "R1").rstrip("+-") if n_draws >= 3 else "incomplete"
                 got = by_cmp[PRIMARY][mkey]["decision"]["category"].split(" ", 1)[0]
                 if got != want:
                     raise SystemExit(f"mock {s.key} {b}/{a}/{m}: planted {want}, categorize gives {got}")
@@ -858,7 +906,7 @@ def main(argv: list[str] | None = None) -> int:
     results, inputs = load_results(args.in_dir, files)
     rec = render(results, inputs, args.out, figures=not args.no_figures)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
-    for k in (CLAIM, CLAIM + "Ic", "OverrideWzero", CLAIM + "Rare", CLAIM + "RareIc", "OverrideRareWzero"):
+    for k in (CLAIM, CLAIM + "Ic", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero"):
         print(f"  {k}: {rec['sentences'][k]}")
     return 0
 
