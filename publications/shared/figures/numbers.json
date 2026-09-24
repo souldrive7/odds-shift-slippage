@@ -2847,5 +2847,13 @@
  "DrawSlipIcNPos": 5,
  "DrawSlipIcCapsN": 1,
  "DrawSlipIcCapsAllNeg": 0,
- "DrawSlipIcFullData": "-0.0016"
+ "DrawSlipIcFullData": "-0.0016",
+ "RpopSCategory": "P1",
+ "RpopSArpGainPct": "1.7",
+ "RpopSApltNPct": "0.06",
+ "RpopIArpGainPct": "85",
+ "RpopIApltInvPct": "0.01",
+ "RpopIApltNPct": "6.0",
+ "RpopINLabels": 4000,
+ "RpopIInvExposed": 1859
 }

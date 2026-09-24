@@ -238,7 +238,7 @@ against the arXiv macros, both documents, the 12-page check on the body, the ano
 and the PDF text, and writes the submission copies with their SHA-256.
 
 The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv
-version); sections S1–S9, Tables S1–S39 and the lettered Tables S-L (the repair ladder), S-D (the replication) and S-P (the plans), Figs. S1–S3 (ECIR version, which inlines the S8 results and the S9 proofs).
+version); sections S1–S9, Tables S1–S39 and the lettered Tables S-L (the repair ladder), S-D (the replication), S-P (the plans) and S-R (the popularity check), Figs. S1–S3 (ECIR version, which inlines the S8 results and the S9 proofs).
 
 ## Fixed choices
 

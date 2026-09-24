@@ -239,6 +239,28 @@ def instacart_started_right_does_not_saturate():
     return None
 
 
+@claim("popularity-bias-confirmed-on-santander")
+def popularity_bias_confirmed_on_santander():
+    """The Conclusion's registered popularity check is confirmed on Santander, and only claimed there.
+
+    PREREG_v3_rpop (R-POP): the body may say that a registered check confirms the over-correction toward prevalence
+    as popularity bias on Santander only while the Santander result is category P1 with both conditions strict; the
+    Instacart probe is out of the theorem's domain and must not be named as a confirmation.
+    """
+    body = _body()
+    if "registered check confirms" not in body:
+        return None  # the sentence is not in the body
+    if "registered check confirms on Santander" not in body:
+        return "the body names the registered popularity check without scoping it to Santander"
+    f = ROOT / "artifacts" / "results" / "regpop" / "rpop_santander_mds2.json"
+    if not f.exists():
+        return "the body cites the registered popularity check, but rpop_santander_mds2.json is missing"
+    v = json.loads(f.read_text(encoding="utf-8"))["verdict"]
+    if v.get("category") != "P1" or not (v["cond1_ARP_INV_gt_N"] and v["cond2_APLT_INV_lt_N"]) or any(v["ties"].values()):
+        return f"the Santander R-POP verdict is {v}, not a strict P1"
+    return None
+
+
 @claim("registered-counts-sum")
 def registered_counts_sum():
     """The capped twin inventory adds up to the number of settings it is drawn from."""
