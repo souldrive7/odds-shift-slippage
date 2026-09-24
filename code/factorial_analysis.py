@@ -27,36 +27,53 @@ Comparisons, for each budget in {B60, B*} and weighted arm a in {w, w0}:
 Decisions: capsel_draws.summary / categorize, unchanged, per (budget, arm, comparison, metric) over the draws, with
   eps = --eps-map for MAP@K and --eps-rare for the rare-tercile recall; the per-draw sign agreement of the two
   metrics is reported beside them.
+Secondary metrics (descriptive; no decision), on the same calibrated arms and test rows: MAP@3/5/10 (k capped at L),
+  NDCG@K, P@K and PSP@K (tail_utility.propensity / row_prec_psp); per-draw point differences twin - weighted, their
+  min / median / max, positive / negative counts and sign agreement with the draw's MAP@K difference. No intervals.
+Fixed-cell mode (--fixed, a setting without selection such as Instacart): arm=config templates with {draw}; no
+  selection, no full-data requirement, one budget "fixed", every weighted arm given against the twin ("own"); the
+  full-data reference only with --fixed-reference (per arm a config name under --arrays or a directory path, recorded
+  as parent/name); --flat-layout reads <arrays>/<config>/predictions.npz, otherwise
+  <arrays>/<config>/T<--fixed-checkpoint>/predictions.npz; --prior-meta is required. Everything else as above.
 
 Usage:
   python code/factorial_analysis.py --selftest
   python code/factorial_analysis.py --setting santander_lgbm --arrays <root> --customer-ids <customer_ids_te.npz>
       --eps-rare <eps> --machine-code A --out <dir>/santander_lgbm_factorial.json
   (Santander XGBoost: --checkpoints 60,120,180,240,300; MULAN: no --customer-ids, rows are the clusters)
+  python code/factorial_analysis.py --setting instacart --arrays <draws root> --prior-meta <I>/outputs_matched_pair/unweighted/run_meta.json
+      --fixed "w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}" --flat-layout
+      --fixed-reference "w0=<I>/outputs_capsel_draws/weighted_bfa0,n=<I>/outputs_matched_pair/unweighted"
+      --eps-rare <eps> --machine-code A --out <dir>/instacart_factorial.json
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as _datetime_module
 import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 import zlib
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 
 UTC = timezone.utc  # datetime.UTC needs 3.11; CI also runs 3.10
+if not hasattr(_datetime_module, "UTC"):  # tail_utility imports datetime.UTC (3.11+); give 3.10 the same object
+    _datetime_module.UTC = timezone.utc  # type: ignore[attr-defined]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import capsel_draws  # noqa: E402
 from capsel_draws import calibrate, categorize, load, summary  # noqa: E402
 from nonseparable_repair import B_BOOT, cluster_boot  # noqa: E402
-from run_experiment import atomic_write_json, map_at_k  # noqa: E402
+from run_experiment import _row_ap, atomic_write_json, map_at_k  # noqa: E402
 from run_provenance import provenance  # noqa: E402
+from tail_utility import A_PROP, B_PROP, propensity, row_prec_psp  # noqa: E402
 
 ROOT = HERE.parent
 SPEC_VERSION = "FACTORIAL_SPEC 2026-09-24"
@@ -74,6 +91,9 @@ METRICS = {"map_at_k": "delta_map", "rare_tercile_recall_at_k": "delta_rare"}
 DRAWS_DEFAULT = ("h0", "h1", "h2", "h3", "h4")
 EPS_MAP = 0.005
 BOOT_SEED = 42
+SECONDARY_MAP_KS = (3, 5, 10)
+SECONDARY = ("map_at_3", "map_at_5", "map_at_10", "ndcg_at_k", "p_at_k", "psp_at_k")
+FIXED_BUDGET = "fixed"
 
 RULES = {
     "selection": "full-data fits only; validation rows (p_va, Y_va) with at least one positive; raw scores; MAP@K "
@@ -90,7 +110,16 @@ RULES = {
     "positive; the rare-tercile interval is the ratio of the resampled numerator and denominator sums",
     "decision": "capsel_draws.summary / categorize unchanged, over the draws, eps per metric",
     "sign_agreement": "np.sign(delta_map.point) == np.sign(delta_rare.point), per draw",
+    "secondary_metrics": "descriptive; no decision. MAP@k for k in {3, 5, 10} (k capped at L), NDCG@K, P@K and PSP@K "
+    "(the normalized propensity-scored precision of Jain et al. 2016: tail_utility.propensity and row_prec_psp, "
+    "propensities from n_pos and n_train of the prior meta), K = the effective K, on the same calibrated arms and "
+    "test rows (at least one positive) as the primary metrics. Per draw the point difference twin minus weighted; "
+    "over the draws min / median / max, the numbers of positive and negative draws and of draws whose sign "
+    "(np.sign) agrees with that draw's MAP@K difference. No bootstrap, interval, category or margin.",
 }
+RULE_FIXED = ("fixed cells, no selection: every weighted arm given against the twin arm given ('own' only), budget "
+              "'fixed'; config templates with {draw} replaced by h0..h4; the full-data reference only from "
+              "--fixed-reference")
 
 
 def _log(msg: str) -> None:
@@ -159,17 +188,21 @@ def rare_tercile_mask(prior: np.ndarray) -> np.ndarray:
 
 
 def _row_metrics_general(y: np.ndarray, s: np.ndarray, rare: np.ndarray, k: int) -> dict[str, np.ndarray]:
-    """capsel_draws.row_metrics (AP@K, rare-tercile hits and positives) at any K."""
+    """capsel_draws.row_metrics (AP@K, rare-tercile hits and positives, NDCG@K, P@K) at any K."""
     keep = y.sum(1) > 0
     y, s = y[keep], s[keep]
     idx = np.argsort(-s, axis=1, kind="stable")[:, :k]
     rel = np.take_along_axis(y, idx, 1).astype(np.float64)
     npos = y.sum(1).astype(np.float64)
     prec = np.cumsum(rel, 1) / np.arange(1, k + 1)
+    disc = 1.0 / np.log2(np.arange(2, k + 2))
+    idcg = np.cumsum(disc)[np.minimum(npos, k).astype(int) - 1]
     return {
         "ap": (prec * rel).sum(1) / np.minimum(npos, k),
         "rare_hit": (rel * rare[idx]).sum(1),
         "rare_pos": (y * rare[None, :]).sum(1).astype(np.float64),
+        "ndcg": (rel * disc).sum(1) / idcg,
+        "p": rel.sum(1) / k,
     }
 
 
@@ -177,8 +210,44 @@ def row_metrics_k(y: np.ndarray, s: np.ndarray, rare: np.ndarray, k: int) -> dic
     """At K = 7 the registered capsel_draws.row_metrics itself; otherwise the same definition at K."""
     if k == capsel_draws.K:
         m = capsel_draws.row_metrics(y, s, rare)
-        return {key: m[key] for key in ("ap", "rare_hit", "rare_pos")}
+        return {key: m[key] for key in ("ap", "rare_hit", "rare_pos", "ndcg", "p")}
     return _row_metrics_general(y, s, rare, k)
+
+
+def secondary_row_metrics(y: np.ndarray, s: np.ndarray, inv_prop: np.ndarray, k: int, prim: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Per-row descriptive metrics on the rows with at least one positive: AP@k (run_experiment._row_ap) for k in
+    SECONDARY_MAP_KS capped at L, NDCG@K (from row_metrics_k, passed as prim), and P@K and normalized PSP@K
+    (tail_utility.row_prec_psp)."""
+    L = y.shape[1]
+    out = {f"map_at_{kk}": _row_ap(y, s, min(kk, L)) for kk in SECONDARY_MAP_KS}
+    out["ndcg_at_k"] = prim["ndcg"]
+    out["p_at_k"], out["psp_at_k"] = row_prec_psp(y, s, inv_prop, np.flatnonzero(y.sum(1) > 0), k)
+    return out
+
+
+def secondary_k(k: int, L: int) -> dict[str, int]:
+    return {**{f"map_at_{kk}": min(kk, L) for kk in SECONDARY_MAP_KS}, "ndcg_at_k": k, "p_at_k": k, "psp_at_k": k}
+
+
+def secondary_summary(blocks_by_draw: dict[str, dict]) -> dict:
+    """Over the draws, per descriptive metric: the point differences (twin minus weighted), min / median / max, the
+    numbers of positive and negative draws and of draws whose sign agrees with the draw's MAP@K difference."""
+    out: dict = {}
+    for m in SECONDARY:
+        per = {d: b["secondary_metrics"][m]["delta"] for d, b in blocks_by_draw.items() if "secondary_metrics" in b}
+        v = np.array(list(per.values()), dtype=np.float64)
+        agree = sum(int(np.sign(x)) == int(np.sign(blocks_by_draw[d]["delta_map"]["point"])) for d, x in per.items())
+        out[m] = {
+            "per_draw": per,
+            "n_draws": len(per),
+            "min": float(v.min()) if len(v) else None,
+            "median": float(np.median(v)) if len(v) else None,
+            "max": float(v.max()) if len(v) else None,
+            "n_positive": int((v > 0).sum()),
+            "n_negative": int((v < 0).sum()),
+            "n_sign_agrees_with_map": int(agree),
+        }
+    return out
 
 
 def arm_summary(m: dict[str, np.ndarray]) -> dict:
@@ -191,10 +260,14 @@ def interval(point: float, boot: np.ndarray) -> dict:
     return {"point": float(point), "boot_se": float(boot.std(ddof=1)), "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))], "ci90": [float(np.quantile(boot, 0.05)), float(np.quantile(boot, 0.95))]}
 
 
-def evaluate_cell(arm: dict, prior: np.ndarray, rare: np.ndarray, k: int) -> dict:
-    """Deployment protocol of capsel_draws.compare for one arm: calibrate on the validation rows, score the test rows."""
+def evaluate_cell(arm: dict, prior: np.ndarray, rare: np.ndarray, k: int, inv_prop: np.ndarray | None = None) -> dict:
+    """Deployment protocol of capsel_draws.compare for one arm: calibrate on the validation rows, score the test rows.
+    With inv_prop, also the descriptive secondary metrics of the calibrated scores ("sec")."""
     cal, n_dead = calibrate(arm["p_va"], arm["Y_va"], arm["p_te"], prior)
-    return {"cal": row_metrics_k(arm["Y_te"], cal, rare, k), "raw": row_metrics_k(arm["Y_te"], arm["p_te"], rare, k), "n_dead": n_dead}
+    out = {"cal": row_metrics_k(arm["Y_te"], cal, rare, k), "raw": row_metrics_k(arm["Y_te"], arm["p_te"], rare, k), "n_dead": n_dead}
+    if inv_prop is not None:
+        out["sec"] = secondary_row_metrics(arm["Y_te"], cal, inv_prop, k, out["cal"])
+    return out
 
 
 def compare_pairs(rows: dict, pairs: dict[str, tuple], clusters_keep: np.ndarray, seed: int = BOOT_SEED) -> dict[str, dict]:
@@ -227,6 +300,8 @@ def compare_pairs(rows: dict, pairs: dict[str, tuple], clusters_keep: np.ndarray
             blk["delta_rare"] = None
         raw_rare = None if arms["W_raw"]["rare_tercile_recall_at_k"] is None else arms["N_raw"]["rare_tercile_recall_at_k"] - arms["W_raw"]["rare_tercile_recall_at_k"]
         blk["delta_raw"] = {"map_at_k": float((n["raw"]["ap"] - w["raw"]["ap"]).mean()), "rare_tercile_recall_at_k": raw_rare}
+        if "sec" in w and "sec" in n:  # descriptive; no decision
+            blk["secondary_metrics"] = {m: {"weighted": float(w["sec"][m].mean()), "twin": float(n["sec"][m].mean()), "delta": float((n["sec"][m] - w["sec"][m]).mean())} for m in SECONDARY}
         out[pid] = blk
     return out
 
@@ -249,8 +324,10 @@ class ArrayReader:
         self.y_va: np.ndarray | None = None
 
     def get(self, arm: str, cap: str, draw: str, t: int) -> dict:
-        name = cell_name((arm, cap, t), draw)
-        d = self.root / config_name(arm, cap, draw) / f"T{t}"
+        return self.get_dir(cell_name((arm, cap, t), draw), self.root / config_name(arm, cap, draw) / f"T{t}")
+
+    def get_dir(self, name: str, d: Path) -> dict:
+        """The arrays of directory d (holding predictions.npz), recorded under name."""
         if not (d / "predictions.npz").is_file():
             raise MissingCell(name)
         a = load(d)
@@ -279,6 +356,13 @@ def check_run_meta(root: Path, config: str, checkpoints: list[int]) -> None:
 def load_prior(meta_path: Path) -> np.ndarray:
     pm = json.loads(meta_path.read_text(encoding="utf-8"))
     return np.array([d["n_pos"] for d in pm["per_label"]], dtype=np.float64) / float(pm["n_train"])
+
+
+def load_inv_propensity(meta_path: Path) -> tuple[np.ndarray, int]:
+    """1 / propensity (tail_utility.propensity) from n_pos and n_train of the prior meta, and n_train."""
+    pm = json.loads(meta_path.read_text(encoding="utf-8"))
+    n_pos = np.array([d["n_pos"] for d in pm["per_label"]], dtype=np.float64)
+    return 1.0 / propensity(n_pos, int(pm["n_train"])), int(pm["n_train"])
 
 
 def _sha256_file(p: Path) -> str:
@@ -363,63 +447,88 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
         result["note"] = "selection only: validation rows of the full-data fits; no test row was scored"
         return result
 
-    # clusters of the test rows with at least one positive
-    assert reader.y_te is not None
-    n_te = len(reader.y_te)
-    keep = reader.y_te.sum(1) > 0
+    def resolve(c: tuple, draw: str) -> tuple[str, Path]:
+        return cell_name(c, draw), arrays / config_name(c[0], c[1], draw) / f"T{c[2]}"
+
+    return _score(result, reader, pairs_plan, pid_of, cells, resolve, draws, True, prior, rare, k_eff, prior_meta, customer_ids, eps_map, eps_rare)
+
+
+def _clusters(y_te: np.ndarray, customer_ids: Path | None) -> tuple[np.ndarray, str]:
+    """Cluster ids of the test rows with at least one positive: customers from te_ncodpers, otherwise rows."""
+    n_te = len(y_te)
+    keep = y_te.sum(1) > 0
     if customer_ids is not None:
         cl = np.load(customer_ids)["te_ncodpers"]
         if len(cl) != n_te:
             raise SystemExit(f"refused: {len(cl)} customer ids for {n_te} test rows")
-        unit = "customer (te_ncodpers)"
-    else:
-        cl = np.arange(n_te)
-        unit = "row"
-    clusters_keep = cl[keep]
+        return cl[keep], "customer (te_ncodpers)"
+    return np.arange(n_te)[keep], "row"
+
+
+def _score(result: dict, reader: ArrayReader, pairs_plan: dict, pid_of: dict, cells: list, resolve: Callable[[tuple, str], tuple[str, Path]], draws: list[str], with_reference: bool, prior: np.ndarray, rare: np.ndarray, k_eff: int, prior_meta: Path, customer_ids: Path | None, eps_map: float, eps_rare: float | None) -> dict:
+    """Scoring shared by the selection and fixed modes: every draw (and the full-data reference when given) with
+    the primary metrics, their bootstrap and decisions, and the descriptive secondary metrics.
+
+    pairs_plan: {budget: {weighted arm: {comparison: (weighted cell, twin cell)}}}; resolve(cell, draw) gives the
+    cell's recorded name and the directory holding its predictions.npz (draw "full" = the full-data reference)."""
+    inv_prop, n_train = load_inv_propensity(prior_meta)
+    unique_pairs = {pid: pair for pair, pid in pid_of.items()}
+    clusters_keep: np.ndarray | None = None
+    unit = None
 
     # every draw and the full-data reference
     per_draw: dict[str, dict] = {}
     missing: list[str] = []
-    for draw in ["full", *draws]:
+    for draw in (["full"] if with_reference else []) + list(draws):
         rows: dict = {}
         for c in cells:
+            name, d = resolve(c, draw)
             try:
-                a = reader.get(c[0], c[1], draw, c[2])
+                a = reader.get_dir(name, d)
             except MissingCell as e:
                 if draw == "full":
                     raise SystemExit(f"refused: full-data cell {e} is missing") from e
                 missing.append(str(e))
                 _log(f"{draw}: {e} missing")
                 continue
-            rows[c] = evaluate_cell(a, prior, rare, k_eff)
+            rows[c] = evaluate_cell(a, prior, rare, k_eff, inv_prop)
             del a
+        if rows and clusters_keep is None:
+            clusters_keep, unit = _clusters(reader.y_te, customer_ids)  # type: ignore[arg-type]
         pairs_here = {pid: pair for pid, pair in unique_pairs.items() if pair[0] in rows and pair[1] in rows}
-        blocks = compare_pairs(rows, pairs_here, clusters_keep)
+        blocks = compare_pairs(rows, pairs_here, clusters_keep)  # type: ignore[arg-type]
         out: dict = {}
-        for budget in BUDGETS:
-            for arm in WEIGHTED:
-                for cmp, pair in pairs_plan[budget][arm].items():
+        for budget, by_arm in pairs_plan.items():
+            for arm, by_cmp in by_arm.items():
+                for cmp, pair in by_cmp.items():
                     pid = pid_of[pair]
                     if pid in blocks:
-                        blk = dict(blocks[pid], weighted=cell_name(pair[0], draw), twin=cell_name(pair[1], draw))
+                        blk = dict(blocks[pid], weighted=resolve(pair[0], draw)[0], twin=resolve(pair[1], draw)[0])
                         out.setdefault(budget, {}).setdefault(arm, {})[cmp] = blk
         per_draw[draw] = out
         pts = [f"{b}/{a}/{c} {out[b][a][c]['delta_map']['point']:+.5f}" for b in out for a in out[b] for c in out[b][a]]
         _log(f"{draw}: delta MAP@{k_eff} " + "; ".join(pts))
         del rows
+    if clusters_keep is None:
+        raise SystemExit("refused: no prediction arrays were found for any draw")
 
-    result["full_data_reference"] = {"note": "full-data fits: a reference, not a draw; not part of any decision", **per_draw.pop("full")}
+    if with_reference:
+        result["full_data_reference"] = {"note": "full-data fits: a reference, not a draw; not part of any decision", **per_draw.pop("full")}
+    else:
+        result["full_data_reference"] = {"note": "not computed: no full-data reference was given"}
     result["per_draw"] = per_draw
     result["missing_cells"] = missing
 
-    # decisions over the draws
+    # decisions over the draws; descriptive secondary metrics beside them
     summaries: dict = {}
     agreement: dict = {}
     decisions: list[dict] = []
-    for budget in BUDGETS:
-        for arm in WEIGHTED:
-            for cmp in COMPARISONS:
+    secondary: dict = {}
+    for budget, by_arm in pairs_plan.items():
+        for arm, by_cmp in by_arm.items():
+            for cmp in by_cmp:
                 blocks_by_draw = {d: per_draw[d][budget][arm][cmp] for d in draws if cmp in per_draw.get(d, {}).get(budget, {}).get(arm, {})}
+                secondary.setdefault(budget, {}).setdefault(arm, {})[cmp] = secondary_summary(blocks_by_draw)
                 sm: dict = {}
                 for metric, key in METRICS.items():
                     eps = eps_map if metric == "map_at_k" else eps_rare
@@ -437,6 +546,12 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     result["summaries"] = summaries
     result["sign_agreement"] = agreement
     result["decisions"] = decisions
+    result["secondary_metrics"] = {
+        "label": "descriptive; no decision",
+        "k": secondary_k(k_eff, len(prior)),
+        "propensity": {"source": "tail_utility.propensity / row_prec_psp", "A": A_PROP, "B": B_PROP, "n_train": n_train},
+        "by_comparison": secondary,
+    }
 
     y_hash = hashlib.sha256(reader.y_te.tobytes() + reader.y_va.tobytes()).hexdigest()  # type: ignore[union-attr]
     result["inputs"] = {
@@ -449,15 +564,94 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     return result
 
 
+def is_path_ref(ref: str) -> bool:
+    """A --fixed-reference value is a directory path (absolute, or containing a path separator) or a config name."""
+    return Path(ref).is_absolute() or "/" in ref or "\\" in ref
+
+
+def ref_label(ref: str) -> str:
+    """The recorded name of a reference: the config name, or parent/name of a directory path (no machine path)."""
+    if not is_path_ref(ref):
+        return ref
+    p = Path(ref)
+    return f"{p.parent.name}/{p.name}"
+
+
+def check_fixed(fixed: dict[str, str], reference: dict[str, str] | None, flat: bool, checkpoint: int | None) -> list[str]:
+    """Validates the fixed-cell arguments; returns the weighted arms given, in the order of WEIGHTED."""
+    unknown = sorted(set(fixed) - set(ARMS))
+    if unknown:
+        raise SystemExit(f"refused: --fixed names unknown arms {unknown} (arms: {', '.join(ARMS)})")
+    weighted = [a for a in WEIGHTED if a in fixed]
+    if TWIN not in fixed or not weighted:
+        raise SystemExit(f"refused: --fixed needs the twin arm {TWIN} and at least one weighted arm ({', '.join(WEIGHTED)})")
+    no_draw = [t for t in fixed.values() if "{draw}" not in t]
+    if no_draw:
+        raise SystemExit(f"refused: --fixed templates without {{draw}}: {no_draw}")
+    if reference is not None and set(reference) != set(fixed):
+        raise SystemExit(f"refused: --fixed-reference arms {sorted(reference)} differ from --fixed arms {sorted(fixed)}")
+    if reference is not None and len({ref_label(r) for r in reference.values()}) != len(reference):
+        raise SystemExit(f"refused: two --fixed-reference values record the same name: {sorted(ref_label(r) for r in reference.values())}")
+    if not flat and checkpoint is None:
+        raise SystemExit("refused: --fixed without --flat-layout needs --fixed-checkpoint")
+    if flat and checkpoint is not None:
+        raise SystemExit("refused: --flat-layout has no T<k> directory; drop --fixed-checkpoint")
+    return weighted
+
+
+def analyse_fixed(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, eps_map: float, eps_rare: float, draws: list[str], fixed: dict[str, str], reference: dict[str, str] | None = None, flat: bool = False, checkpoint: int | None = None) -> dict:
+    """Fixed-cell mode for a setting without selection (Instacart): no selection and no full-data requirement; the
+    only budget is "fixed" and the comparisons are every weighted arm given against the twin given ("own" only).
+
+    fixed: {arm: config template with {draw}}, e.g. {"w0": "fx_w0_cinf_{draw}", "n": "fx_n_cinf_{draw}"};
+    reference: {arm: config name under arrays, or a directory path (absolute, or containing a path separator) used as
+    the config directory itself} of the full-data reference (skipped when None); a path is recorded as parent/name.
+    flat: <config dir>/predictions.npz; otherwise <config dir>/T<checkpoint>/predictions.npz. Scoring, bootstrap,
+    decisions and secondary metrics are those of the selection mode (_score)."""
+    weighted = check_fixed(fixed, reference, flat, checkpoint)
+    prior = load_prior(prior_meta)
+    L = len(prior)
+    rare = rare_tercile_mask(prior)
+    k_eff = min(k, L)
+    result: dict = {
+        "setting": setting,
+        "spec_version": SPEC_VERSION,
+        "mode": "fixed",
+        "rules": {**{key: v for key, v in RULES.items() if key not in ("selection", "tie")}, "fixed": RULE_FIXED},
+        "k": {"requested": k, "effective": k_eff, "n_labels": L},
+        "eps": {"map_at_k": eps_map, "rare_tercile_recall_at_k": eps_rare},
+        "arms": {"weighted": weighted, "twin": TWIN},
+        "fixed_cells": dict(fixed),
+        "fixed_reference": None if reference is None else {a: ref_label(r) for a, r in reference.items()},
+        "layout": "flat" if flat else f"T{checkpoint}",
+        "draws": list(draws),
+        "rare_tercile_labels": [int(j) for j in np.flatnonzero(rare)],
+    }
+
+    def resolve(c: tuple, draw: str) -> tuple[str, Path]:
+        if draw == "full" and reference is not None:
+            ref = reference[c[0]]
+            config, base = (ref_label(ref), Path(ref)) if is_path_ref(ref) else (ref, arrays / ref)
+        else:
+            config = c[1].replace("{draw}", draw)
+            base = arrays / config
+        return (config, base) if flat else (f"{config}/T{checkpoint}", base / f"T{checkpoint}")
+
+    twin_cell = (TWIN, fixed[TWIN])
+    pairs_plan = {FIXED_BUDGET: {a: {"own": ((a, fixed[a]), twin_cell)} for a in weighted}}
+    pid_of = {pair: f"{pair[0][0]}={pair[0][1]}|{pair[1][0]}={pair[1][1]}" for by in pairs_plan[FIXED_BUDGET].values() for pair in by.values()}
+    cells = [(a, fixed[a]) for a in weighted] + [twin_cell]
+    result["compared_cells"] = {FIXED_BUDGET: {a: {"own": {"weighted": resolve(p[0], "{draw}")[0], "twin": resolve(p[1], "{draw}")[0]}} for a, by in pairs_plan[FIXED_BUDGET].items() for p in by.values()}}
+    return _score(result, ArrayReader(arrays), pairs_plan, pid_of, cells, resolve, draws, reference is not None, prior, rare, k_eff, prior_meta, customer_ids, eps_map, eps_rare)
+
+
 def console_summary(result: dict) -> None:
-    for arm in ARMS:
-        s = result["selection"][arm]
+    for arm, s in result.get("selection", {}).items():
         _log(f"{arm}: B60 = cap {s['B60']['cap']} T{s['B60']['checkpoint']} (val {s['B60']['validation_raw_map_at_k']:.4f}); "
              f"Bstar = cap {s['Bstar']['cap']} T{s['Bstar']['checkpoint']} (val {s['Bstar']['validation_raw_map_at_k']:.4f})")
-    for budget in BUDGETS:
-        for arm in WEIGHTED:
-            for cmp in COMPARISONS:
-                sm = result["summaries"][budget][arm][cmp]
+    for budget, by_arm in result["summaries"].items():
+        for arm, by_cmp in by_arm.items():
+            for cmp, sm in by_cmp.items():
                 ag = result["sign_agreement"][budget][arm][cmp]
                 _log(f"{budget:5s} {arm:2s} {cmp:11s} MAP: {sm['map_at_k']['decision']['category']} | rare: "
                      f"{sm['rare_tercile_recall_at_k']['decision']['category']} | signs agree {ag['n_agree']}/{ag['n_draws']}")
@@ -484,14 +678,9 @@ def write_synthetic(root: Path, scenario: str, checkpoints: list[int], draws: tu
     per-label logit shift (ln w_j, plus 0.5 for w0), which the per-label calibrator undoes; 'noisy_null': the same
     quality in every arm, each arm with its own noise. Returns the customer-id file (clusters of about two rows) or
     None."""
-    rng = np.random.default_rng(seed)
-    pi = rng.permutation(np.geomspace(0.03, 0.35, L))
-    y_va = (rng.random((n_va, L)) < pi).astype(np.int8)
-    y_te = (rng.random((n_te, L)) < pi).astype(np.int8)
-    lpi = np.log(pi) - np.log1p(-pi)
-    ln_w = -lpi  # scale_pos_weight = n_neg / n_pos
+    rng, pi, y_va, y_te = _synthetic_labels(seed, n_va, n_te, L)
     n_full = 10_000
-    per_label = [{"label": f"y{j}", "n_pos": int(round(pi[j] * n_full)), "scale_pos_weight": float(np.exp(ln_w[j])), "fit_sec": 0.0} for j in range(L)]
+    per_label = _synthetic_per_label(pi, n_full)
     for arm in ARMS:
         pl = _plant(scenario, arm)
         for cap in CAP_TAGS:
@@ -502,21 +691,72 @@ def write_synthetic(root: Path, scenario: str, checkpoints: list[int], draws: tu
                     src = pl["alias"].get((cap, t), (cap, t))
                     q = pl["best"].get(src, pl["base"])
                     noise_arm = TWIN if scenario == "null" else arm  # "noisy_null": own noise, same quality
-                    r = np.random.default_rng(zlib.crc32(f"{noise_arm}|{src[0]}|{src[1]}|{draw}".encode()))
-                    shift = 0.0 if arm == TWIN else ln_w + (0.5 if arm == "w0" else 0.0)
-                    z_va = lpi + q * (2 * y_va - 1) + r.normal(0, 1, (n_va, L)) + shift
-                    z_te = lpi + q * (2 * y_te - 1) + r.normal(0, 1, (n_te, L)) + shift
                     d = cfg / f"T{t}"
-                    d.mkdir(parents=True, exist_ok=True)
-                    np.savez(d / "predictions.npz", p_te=(1 / (1 + np.exp(-z_te))).astype(np.float32), p_va=(1 / (1 + np.exp(-z_va))).astype(np.float32), Y_te=y_te, Y_va=y_va)
+                    _synthetic_npz(d, y_va, y_te, pi, q, arm, f"{noise_arm}|{src[0]}|{src[1]}|{draw}")
                     (d / "run_meta.json").write_text(json.dumps({**meta, "checkpoint": t}), encoding="utf-8", newline="\n")
                 (cfg / "run_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
-    if not with_customer_ids:
-        return None
+    return _synthetic_customer_ids(rng, root, n_te) if with_customer_ids else None
+
+
+def _synthetic_labels(seed: int, n_va: int, n_te: int, L: int) -> tuple[np.random.Generator, np.ndarray, np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    pi = rng.permutation(np.geomspace(0.03, 0.35, L))
+    y_va = (rng.random((n_va, L)) < pi).astype(np.int8)
+    y_te = (rng.random((n_te, L)) < pi).astype(np.int8)
+    return rng, pi, y_va, y_te
+
+
+def _synthetic_per_label(pi: np.ndarray, n_full: int) -> list[dict]:
+    ln_w = -(np.log(pi) - np.log1p(-pi))  # scale_pos_weight = n_neg / n_pos
+    return [{"label": f"y{j}", "n_pos": int(round(pi[j] * n_full)), "scale_pos_weight": float(np.exp(ln_w[j])), "fit_sec": 0.0} for j in range(len(pi))]
+
+
+def _synthetic_npz(d: Path, y_va: np.ndarray, y_te: np.ndarray, pi: np.ndarray, q: float, arm: str, noise_key: str) -> None:
+    """Scores logit(pi_j) + q (2y - 1) + N(0, 1) noise seeded by noise_key; the weighted arms add ln w_j (w0: + 0.5)."""
+    lpi = np.log(pi) - np.log1p(-pi)
+    ln_w = -lpi  # scale_pos_weight = n_neg / n_pos
+    r = np.random.default_rng(zlib.crc32(noise_key.encode()))
+    shift = 0.0 if arm == TWIN else ln_w + (0.5 if arm == "w0" else 0.0)
+    z_va = lpi + q * (2 * y_va - 1) + r.normal(0, 1, y_va.shape) + shift
+    z_te = lpi + q * (2 * y_te - 1) + r.normal(0, 1, y_te.shape) + shift
+    d.mkdir(parents=True, exist_ok=True)
+    np.savez(d / "predictions.npz", p_te=(1 / (1 + np.exp(-z_te))).astype(np.float32), p_va=(1 / (1 + np.exp(-z_va))).astype(np.float32), Y_te=y_te, Y_va=y_va)
+
+
+def _synthetic_customer_ids(rng: np.random.Generator, root: Path, n_te: int) -> Path:
     ids = root.parent / f"{root.name}_customer_ids" / "customer_ids_te.npz"
     ids.parent.mkdir(parents=True, exist_ok=True)
     np.savez(ids, te_ncodpers=rng.integers(0, n_te // 2, n_te).astype(np.int64))
     return ids
+
+
+FLAT_TEMPLATES = {arm: f"fx_{arm}_cinf_{{draw}}" for arm in ARMS}
+FLAT_REFERENCE = {"w": "weighted", "w0": "weighted_bfa0", "n": "unweighted"}
+
+
+def write_synthetic_flat(root: Path, scenario: str = "twin_lead", draws: tuple[str, ...] = DRAWS_DEFAULT, n_va: int = 500, n_te: int = 700, L: int = 12, seed: int = 0, with_customer_ids: bool = True) -> Path | None:
+    """Synthetic arrays in the flat layout of the fixed mode: <root>/fx_{arm}_cinf_{draw}/predictions.npz for the
+    draws and <root>/{weighted, weighted_bfa0, unweighted}/predictions.npz for the full-data reference, each with a
+    run_meta.json (the prior meta is unweighted/run_meta.json). 'twin_lead': the twin ranks better than both weighted
+    arms; 'null': shared noise, the weighted arms differ from the twin by the per-label logit shift only."""
+    rng, pi, y_va, y_te = _synthetic_labels(seed, n_va, n_te, L)
+    n_full = 10_000
+    per_label = _synthetic_per_label(pi, n_full)
+    for arm in ARMS:
+        q = 2.3 if (scenario == "twin_lead" and arm == TWIN) else 0.8
+        noise_arm = TWIN if scenario == "null" else arm
+        for draw in ("full", *draws):
+            config = FLAT_REFERENCE[arm] if draw == "full" else FLAT_TEMPLATES[arm].replace("{draw}", draw)
+            _synthetic_npz(root / config, y_va, y_te, pi, q, arm, f"flat|{noise_arm}|{draw}")
+            meta = {"config": config, "arm": arm, "draw": draw, "n_train": n_full if draw == "full" else n_full // 2, "n_train_full": n_full, "per_label": per_label, "synthetic": True}
+            (root / config / "run_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
+    return _synthetic_customer_ids(rng, root, n_te) if with_customer_ids else None
+
+
+def analyse_synthetic_fixed(root: Path, ids: Path | None, arms: tuple[str, ...] = ("w0", "n"), with_reference: bool = True, eps_rare: float = 0.01) -> dict:
+    fixed = {a: FLAT_TEMPLATES[a] for a in arms}
+    reference = {a: FLAT_REFERENCE[a] for a in arms} if with_reference else None
+    return analyse_fixed(f"synthetic_fixed_{root.name}", root, root / FLAT_REFERENCE[TWIN] / "run_meta.json", ids, 7, EPS_MAP, eps_rare, list(DRAWS_DEFAULT), fixed, reference, flat=True)
 
 
 def analyse_synthetic(root: Path, ids: Path | None, checkpoints: list[int], eps_rare: float = 0.01) -> dict:
@@ -544,6 +784,25 @@ def hand_example() -> tuple[np.ndarray, np.ndarray, np.ndarray, int, float, floa
     y = np.array([[1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 1], [0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 0, 0]], dtype=np.int8)
     s = np.array([[0.9, 0.8, 0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.2, 0.9, 0.8], [0.1, 0.9, 0.1, 0.9, 0.1, 0.1], [0.5, 0.5, 0.9, 0.5, 0.1, 0.1]], dtype=np.float32)
     return y, s, prior, 2, 1.75 / 3, 0.25
+
+
+def hand_example_secondary() -> tuple[np.ndarray, np.ndarray, np.ndarray, int, dict[str, float]]:
+    """(Y, scores, 1/propensity, K, expected) for the rows of hand_example at K = 3 with 1/propensity (1, 2, 1, 4, 1, 3).
+    Stable orders: row 0 (0, 1, 2, ...), row 1 (4, 5, 3, 0, 1, 2), row 3 (2, 0, 1, 3, 4, 5); row 2 has no positive.
+    AP@3: 1, 7/12, 5/9. AP@5 (and AP@10, capped at L = 6): 1, 7/12, 29/36. P@3: 2/3 each.
+    NDCG@3: 1, (1/log2 3 + 1/2) / (1 + 1/log2 3), (1 + 1/2) / (1 + 1/log2 3 + 1/2).
+    PSP@3: row 0 (1 + 2) / 3, row 1 (3 + 4) / 7, row 3 (1 + 2) / (4 + 2 + 1) = 3/7."""
+    y, s, _, _, _, _ = hand_example()
+    g = 1.0 / np.log2(3.0)
+    expected = {
+        "map_at_3": (1 + 7 / 12 + 5 / 9) / 3,
+        "map_at_5": (1 + 7 / 12 + 29 / 36) / 3,
+        "map_at_10": (1 + 7 / 12 + 29 / 36) / 3,
+        "ndcg_at_k": (1 + (g + 0.5) / (1 + g) + 1.5 / (1 + g + 0.5)) / 3,
+        "p_at_k": 2 / 3,
+        "psp_at_k": (1 + 1 + 3 / 7) / 3,
+    }
+    return y, s, np.array([1.0, 2.0, 1.0, 4.0, 1.0, 3.0]), 3, expected
 
 
 def _guard_cases(tmp: Path) -> list[tuple[str, bool]]:
@@ -579,7 +838,8 @@ def _guard_cases(tmp: Path) -> list[tuple[str, bool]]:
 
 def selftest() -> None:
     """Synthetic arrays only, in a temporary directory: (a) selection and tie rule, (b) twin lead -> R1 and null ->
-    R3/R5 as categorize gives, (c) the rare-tercile recall by hand, (d) bootstrap determinism, (e) the plan guard."""
+    R3/R5 as categorize gives, (c) the rare-tercile recall by hand, (d) bootstrap determinism, (e) the plan guard,
+    (f) selection only, (g) the secondary metrics by hand and their sign-agreement counts, (h) the fixed mode."""
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         # (a) tie rule on a constructed table
@@ -640,10 +900,42 @@ def selftest() -> None:
         compared = {cell.split("_{draw}")[0] for b in so["compared_cells"].values() for a in b.values() for p in a.values() for cell in p.values()}
         assert set(so["configs_for_draws"]) == compared, (so["configs_for_draws"], compared)
         print(f"(f) selection only: same selection, {len(so['configs_for_draws'])} configurations for the draws, no test row scored: OK")
+        # (g) descriptive secondary metrics: by hand, and their sign-agreement counts in the twin-lead run
+        y, sc, inv_prop, k, exp = hand_example_secondary()
+        got = {m: float(v.mean()) for m, v in secondary_row_metrics(y, sc, inv_prop, k, row_metrics_k(y, sc, np.zeros(y.shape[1]), k)).items()}
+        assert all(abs(got[m] - exp[m]) < 1e-12 for m in SECONDARY), (got, exp)
+        for budget in BUDGETS:
+            for arm in WEIGHTED:
+                for cmp in COMPARISONS:
+                    sec = res["secondary_metrics"]["by_comparison"][budget][arm][cmp]
+                    for m in SECONDARY:
+                        per = sec[m]["per_draw"]
+                        n_agree = sum(np.sign(per[d]) == np.sign(res["per_draw"][d][budget][arm][cmp]["delta_map"]["point"]) for d in per)
+                        assert sec[m]["n_draws"] == 5 and sec[m]["n_sign_agrees_with_map"] == n_agree, (budget, arm, cmp, m)
+        print("(g) secondary metrics match the hand computation; sign-agreement counts consistent: OK")
+        # (h) fixed-cell mode on the flat layout (no selection): the planted twin lead is R1
+        fx_ids = write_synthetic_flat(tmp / "flat", "twin_lead")
+        fx = analyse_synthetic_fixed(tmp / "flat", fx_ids)
+        assert list(fx["summaries"]) == [FIXED_BUDGET] and list(fx["summaries"][FIXED_BUDGET]) == ["w0"] and "selection" not in fx
+        cat = fx["summaries"][FIXED_BUDGET]["w0"]["own"]["map_at_k"]["decision"]["category"]
+        assert cat.startswith("R1"), cat
+        assert "fixed" in fx["full_data_reference"] and analyse_synthetic_fixed(tmp / "flat", fx_ids, with_reference=False)["full_data_reference"].keys() == {"note"}
+        print(f"(h) fixed mode, flat layout: planted twin lead -> {cat}: OK")
     print("selftest OK")
 
 
 # ---- command line ----------------------------------------------------------------------------------------------
+
+
+def parse_arm_map(ap: argparse.ArgumentParser, opt: str, text: str) -> dict[str, str]:
+    """'a=x,b=y' -> {'a': 'x', 'b': 'y'}; every pair needs both sides and each arm appears once."""
+    out: dict[str, str] = {}
+    for part in text.split(","):
+        arm, sep, cfg = (x.strip() for x in part.partition("="))
+        if not sep or not arm or not cfg or arm in out:
+            ap.error(f"{opt}: expected arm=config pairs separated by commas, got {text!r}")
+        out[arm] = cfg
+    return out
 
 
 def main() -> None:
@@ -662,6 +954,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--selftest", action="store_true", help="synthetic arrays in a temporary directory; no plan needed")
     ap.add_argument("--selection-only", action="store_true", help="the selection and the configurations the draws need; no test row is scored")
+    ap.add_argument("--fixed", default=None, help='fixed-cell mode, no selection: arm=config template pairs, e.g. "w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}"')
+    ap.add_argument("--flat-layout", action="store_true", help="fixed mode: arrays are <arrays>/<config>/predictions.npz (no T<k> directory)")
+    ap.add_argument("--fixed-checkpoint", type=int, default=None, help="fixed mode without --flat-layout: read <arrays>/<config>/T<k>/predictions.npz")
+    ap.add_argument("--fixed-reference", default=None, help='fixed mode: full-data reference per arm, a config name under --arrays or a directory path '
+                    '(absolute or with a separator), e.g. "w0=weighted_bfa0,n=unweighted" (skipped when absent)')
     args = ap.parse_args()
     if args.selftest:
         selftest()
@@ -670,6 +967,18 @@ def main() -> None:
     absent = [f"--{f.replace('_', '-')}" for f in needed if getattr(args, f) is None]
     if absent:
         ap.error("required: " + ", ".join(absent))
+    fixed = reference = None
+    if args.fixed is None:
+        if args.flat_layout or args.fixed_reference is not None or args.fixed_checkpoint is not None:
+            ap.error("--flat-layout, --fixed-checkpoint and --fixed-reference need --fixed")
+    else:
+        if args.selection_only:
+            ap.error("--selection-only has no meaning with --fixed (the fixed mode has no selection)")
+        if args.prior_meta is None:
+            ap.error("--fixed needs --prior-meta (the full-data unweighted run_meta.json)")
+        fixed = parse_arm_map(ap, "--fixed", args.fixed)
+        reference = parse_arm_map(ap, "--fixed-reference", args.fixed_reference) if args.fixed_reference is not None else None
+        check_fixed(fixed, reference, args.flat_layout, args.fixed_checkpoint)
     if args.setting.startswith("santander") and args.customer_ids is None:
         ap.error("Santander settings are resampled by customer: pass --customer-ids")
     draws = [d.strip() for d in args.draws.split(",") if d.strip()]
@@ -679,11 +988,16 @@ def main() -> None:
     now = datetime.now(UTC)
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8", newline="\n") as f:
-        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}\n")
+        ref_note = None if reference is None else ",".join(f"{a}={ref_label(r)}" for a, r in reference.items())  # no machine path
+        fixed_note = "" if fixed is None else f" fixed={args.fixed} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
+        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}\n")
     plan = plan_guard()  # before any array is read
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=PLAN)
     prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
-    result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only)
+    if fixed is not None:
+        result = analyse_fixed(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, args.eps_map, args.eps_rare, draws, fixed, reference, args.flat_layout, args.fixed_checkpoint)
+    else:
+        result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only)
     result["plan"] = plan
     result["provenance"] = prov
     result["generated_at"] = now.isoformat()
