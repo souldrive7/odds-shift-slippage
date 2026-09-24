@@ -3239,6 +3239,93 @@ for _setting, _tag in CAPSEL.items():
             _put_new(f"Capsel{_tag}SelectedCapsAgree", sum(1 for c in _caps if c == _r["fixed_cap_A"]))
             _put_new(f"Capsel{_tag}SelectedCapsN", len(_caps))
 
+# ---- PREREG_v2_capsel, the outputs plan section 10 computes "with the same rules" and labels descriptive (hand
+# wording section 4), and the two per-draw readings fixed before T_a (runbook 2c, 2d; deviation C42 (j), (k)).
+# From the new result files only; every macro is new (2026-09-24). The registered categorize/summary functions are
+# taken from code/capsel_draws.py unchanged, without importing that module (its imports need scikit-learn).
+import ast as _ast
+
+_capsel_ns: dict = {"np": np}
+for _node in _ast.parse((ROOT / "code" / "capsel_draws.py").read_text(encoding="utf-8")).body:
+    _keep = isinstance(_node, _ast.FunctionDef) and _node.name in ("categorize", "summary")
+    _keep = _keep or (isinstance(_node, _ast.Assign) and [getattr(t, "id", None) for t in _node.targets] == ["EPS"])
+    if _keep:
+        exec(compile(_ast.Module(body=[_node], type_ignores=[]), "capsel_draws.py", "exec"), _capsel_ns)
+_tie_spread = []
+for _setting, _tag in CAPSEL.items():
+    _f = RES / f"{_setting}_capsel_draws.json"
+    if not _f.exists():
+        continue
+    _r = json.loads(_f.read_text(encoding="utf-8"))
+    _dep = _r["summary_A"]["deployment"]
+    _put_new(f"Capsel{_tag}NBelowEps", _dep["n_below_minus_eps"])
+    _put_new(f"Capsel{_tag}SdDraws", f"{_dep['sd_draws']:.4f}")
+    _put_new(f"Capsel{_tag}MeanSe", f"{_dep['mean_within_draw_se']:.4f}")
+    for _d in _r["draws"]["deployment"].values():
+        _tp = _d.get("delta_tie_permutations")
+        if _tp:
+            _tie_spread.append(max(_tp) - min(_tp))
+    if "summary_A_eps_sensitivity" in _r:
+        _put_new(f"Capsel{_tag}EpsSensCategory", _r["summary_A_eps_sensitivity"]["deployment"]["decision"]["category"].split(" ", 1)[0])
+        _put_new(f"Capsel{_tag}EpsSens", f"{_r['summary_A_eps_sensitivity']['eps']:g}")
+    _w0ts = _r.get("summary_W0", {}).get("test_split", {})
+    if _w0ts:
+        _put_new(f"Capsel{_tag}WzeroTsCategory", _w0ts["N_minus_W0"]["decision"]["category"].split(" ", 1)[0])
+    _sel = _r.get("experiment_B_and_own_cap", {})
+    _own = {int(s): d["own_cap_deployment"] for s, d in _sel.items() if "own_cap_deployment" in d}
+    if _own:
+        _tcaps = {d["selected_cap_twin"] for d in _sel.values() if "own_cap_deployment" in d}
+        assert len(_tcaps) == 1, f"{_setting}: the twins chose different caps {_tcaps}; the sentence names one"
+        _os = _capsel_ns["summary"](_own, "delta", _capsel_ns["EPS"])
+        _put_new(f"Capsel{_tag}OwnTwinCap", f"{_tcaps.pop():g}")
+        _put_new(f"Capsel{_tag}OwnCapCategory", _os["decision"]["category"].split(" ", 1)[0])
+        _put_new(f"Capsel{_tag}OwnCapMin", f"{_os['min']:+.4f}")
+        _put_new(f"Capsel{_tag}OwnCapMax", f"{_os['max']:+.4f}")
+        _put_new(f"Capsel{_tag}OwnCapN", len(_own))
+if _tie_spread:
+    _put_new("CapselTieSpreadMax", f"{max(_tie_spread):.5f}")
+
+_sec_agree = _sec_n = _sec_neg = 0
+for _setting, _tag in CAPSEL.items():
+    _f = RES / f"{_setting}_draw_secondary_metrics.json"
+    if not _f.exists():
+        continue
+    for _proto in json.loads(_f.read_text(encoding="utf-8"))["protocols"].values():
+        for _m in ("p7", "r7", "ndcg7", "rare_tercile_recall7"):
+            _sec_agree += _proto[_m]["n_sign_agrees_with_map7"]
+            _sec_n += _proto[_m]["n"]
+            _sec_neg += _proto[_m]["n_negative"]
+if _sec_n:
+    _put_new("CapselSecAgree", _sec_agree)
+    _put_new("CapselSecN", _sec_n)
+    _put_new("CapselSecNeg", _sec_neg)
+
+for _setting, _tag in CAPSEL.items():
+    _f = RES / f"{_setting}_draw_slippage.json"
+    if not _f.exists():
+        continue
+    _ds = json.loads(_f.read_text(encoding="utf-8"))
+    _sc = f"{_ds['_meta']['selected_cap']:g}"
+    _sl = _ds["over_draws_by_cap"][_sc]["slippage"]
+    _put_new(f"DrawSlip{_tag}Min", f"{_sl['min']:+.4f}")
+    _put_new(f"DrawSlip{_tag}Max", f"{_sl['max']:+.4f}")
+    _put_new(f"DrawSlip{_tag}N", _sl["n"])
+    _put_new(f"DrawSlip{_tag}NNeg", _sl["n_negative"])
+    _put_new(f"DrawSlip{_tag}NPos", _sl["n_positive"])
+    _caps_all = _ds["over_draws_by_cap"]
+    _put_new(f"DrawSlip{_tag}CapsN", len(_caps_all))
+    _put_new(f"DrawSlip{_tag}CapsAllNeg", sum(1 for v in _caps_all.values() if v["slippage"]["n_negative"] == v["slippage"]["n"]))
+    _w0s = _caps_all[_sc].get("slippage_weighted_prior_start")
+    if _w0s:
+        _put_new(f"DrawSlip{_tag}WzeroMin", f"{_w0s['min']:+.4f}")
+        _put_new(f"DrawSlip{_tag}WzeroMax", f"{_w0s['max']:+.4f}")
+# the full-data Instacart slippage at its selected cap, at the precision of the per-draw range (the released macro
+# rounds it to three decimals); the same two published values the descriptive script's self-test reproduces
+_fi, _ft = RES / "instacart_capsweep.json", RES / "instacart_capsweep_twins.json"
+if (RES / "instacart_draw_slippage.json").exists() and _fi.exists() and _ft.exists():
+    _m5 = json.loads(_ft.read_text(encoding="utf-8"))["models"]["S_weighted_mds5"]["unweighted_twin"]["map_whatif_N_plus_lnw"]["map7_te"]
+    _put_new("DrawSlipIcFullData", f"{_m5 - json.loads(_fi.read_text(encoding='utf-8'))['models']['S_weighted_mds5']['map_raw']['map7_te']:+.4f}")
+
 # ---------------------------------------------------------------- emit macros
 macros = ["% AUTO-GENERATED by make_tables.py -- do not edit"]
 assert all(k.isalpha() for k in NUM), (
