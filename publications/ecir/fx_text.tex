@@ -13,6 +13,10 @@
 \newcommand{\FxInterpUtility}{\nFxInterpUtility}
 \newcommand{\FxRecipeRule}{\nFxRecipeRule}
 \newcommand{\FxRareShort}{\nFxRareShort}
+\newcommand{\FxAbstractInterp}{\nFxAbstractInterp}
+\newcommand{\FxAbstractOverride}{\nFxAbstractOverride}
+\newcommand{\FxKeepVerdict}{\nFxKeepVerdict}
+\newcommand{\FxKeepVerdictShort}{\nFxKeepVerdictShort}
 \else
 \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
 \newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
@@ -22,5 +26,9 @@
 \newcommand{\FxInterpStart}{[FX] From its weighted prior the weight led its twin on Instacart. Whether a class weight pays therefore depends on where the booster starts.}
 \newcommand{\FxInterpUtility}{[FX] On both Santander learners, from its weighted prior, the weight trailed its twin by more than the margin at the median on rare-tercile recall@7 but not on MAP@7.}
 \newcommand{\FxRareShort}{[FX] On rare-tercile recall@7 the same held, except that from its weighted prior the weight trailed its twin in every draw on both Santander learners.}
+\newcommand{\FxAbstractInterp}{[FX] On MAP@7, choosing each arm's cap and training budget on validation did not remove the default-start weight's cost, and from its weighted prior the weight led its twin on Instacart.}
+\newcommand{\FxAbstractOverride}{}
+\newcommand{\FxKeepVerdict}{[FX] Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), the weight is kept from the default start in no setting and from its weighted prior on Instacart.}
+\newcommand{\FxKeepVerdictShort}{[FX] Under the registered rule the weight is kept from the default start in no setting and from its weighted prior on Instacart.}
 \newcommand{\FxRecipeRule}{[FX] keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
 \fi

@@ -19,7 +19,7 @@
 \usetikzlibrary{arrows.meta,patterns}
 \usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Does a Class Weight Pay? Start Rule, Step Budget and the Textbook Inverse in Boosted One-vs-Rest Top-K Ranking}}
+\hypersetup{pdftitle={Does a Class Weight Pay? A Matched-Twin Audit of Start Rule and Step Budget in Boosted One-vs-Rest Top-K Ranking}}
 \usepackage[capitalise,noabbrev]{cleveref}
 \definecolor{figblue}{HTML}{0072B2}
 \definecolor{figorange}{HTML}{D55E00}
@@ -57,7 +57,7 @@
 
 \begin{document}
 
-\title{Does a Class Weight Pay? Start Rule, Step Budget, and the Textbook Inverse in Boosted One-vs-Rest Top-$K$ Ranking}
+\title{Does a Class Weight Pay? A Matched-Twin Audit of Start Rule and Step Budget in Boosted One-vs-Rest Top-$K$ Ranking}
 \titlerunning{Does a Class Weight Pay?}
 \author{Anonymous Author(s)}
 \authorrunning{Anonymous}
@@ -65,7 +65,7 @@
 \maketitle
 
 \begin{abstract}
-Per-label class weights come with a textbook inverse: a weight $w_j$ shifts label $j$'s log-odds by $\ln w_j$, which serving subtracts. We audit this in boosted one-vs-rest top-$K$ rankers against a \emph{shifted twin}, an unweighted model with the same configuration plus $\ln w_j$. The shift is realized only as far as the start and step budget allow: from LightGBM's default start the weighted arm saturates uncapped, and capped, the inverse imposes prevalence order. A registered weight\,$\times$\,start\,$\times$\,budget factorial over seven settings, each arm tuned on validation and calibrated identically over five training-row draws, found: \FxThesis{} \FxInstacart{} Rare-label recall is reported in the same form in the paper.
+Class weights $w_j$ are a common remedy for label imbalance in one-vs-rest top-$K$ rankers; subtracting $\ln w_j$ at serving is assumed to undo them. Does the weight pay? A booster realizes the promised shift only as far as its start and step budget allow: from LightGBM's default start the weighted arm can saturate without a cap, and under a cap its inverse favours prevalent labels. In LightGBM the API fixes the start: a weight passed as \texttt{scale\_pos\_weight} starts at the training prevalence, the same weight passed as sample weights at its weighted prior. We compare each weighted arm with its twin, the same learner without the weight, calibrated alike, in a registered factorial crossing weight, start (default or weighted prior) and budget, over five draws on Santander (LightGBM, XGBoost) and five multi-label benchmarks with cap and budget tuned on validation, and at one fixed Instacart configuration, on $\mapseven$ and rare-label recall. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} Every primary factorial comparison is tabulated in the paper.
 \keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
 \end{abstract}
 
@@ -228,7 +228,7 @@ PREREG\_v5 & 09-25 & bookmarks; Instacart from the default start & as for PREREG
 
 \IfFileExists{../shared/figures/tab_factorial_categories_body.tex}{%
 \begin{table}[t]
-\caption{The registered factorial: category (R1--R5, \cref{sec:decision}) of every comparison, each arm tuned on its own, $\mapseven$\,/\,rare-tercile recall@7. B60: 60 trees, cap selected; B$^*$: cap and trees selected.}
+\caption{The registered factorial: category (R1--R5, \cref{sec:decision}) of every comparison, each arm tuned on its own, $\mapseven$\,/\,rare-tercile recall@7. B60: 60 trees, cap selected; B$^*$: cap and trees selected; kept: the arm the registered keep-weight rule keeps at B$^*$.}
 \label{tab:factorial}
 \centering
 \inputbody{figures/tab_factorial_categories_body.tex}
@@ -269,7 +269,7 @@ Instacart (fixed cell) & R1 & R1 & -- & -- & R2 & R5 \\
 \label{fig:factorial}
 \end{figure}}
 
-\paragraph{The factorial: result.} \FxInterpBudget{} \FxInterpStart{} \FxInterpUtility{} \FxInstacart{} \Cref{tab:factorial} gives every category and \cref{fig:factorial} every draw.
+\paragraph{The factorial: result.} \FxThesis{} \FxInstacart{} \FxRare{} \FxKeepVerdict{} \Cref{tab:factorial} gives every category and \cref{fig:factorial} every draw.
 
 \paragraph{Rare labels and popularity.} In PREREG\_v2's Santander draws (descriptive) the twin's calibrated rare-tercile recall@7 (\nCapselSlgbmRareTwinMin{} to \nCapselSlgbmRareTwinMax) exceeded both W0's and W's in every draw, by \Unsigned{\nCapselSlgbmRareGapWzeroMin} to \Unsigned{\nCapselSlgbmRareGapWzeroMax} and \Unsigned{\nCapselSlgbmRareGapMin} to \Unsigned{\nCapselSlgbmRareGapMax}; across draws the two starts' $\mapseven$ gaps do not overlap and their rare-label gaps do. The factorial registered this utility as co-primary after these values had been seen (\cref{tab:reg}). The earlier registered tail test (G3a) was different: on the uncapped full-data pair it reranked the calibrated twin by $\alpha\ln w_j$ (it selected $\alpha=\nTailAlphaStar$) against the calibrated weighted arm on PSP@7~\cite{Jain2016XMLLoss}; the twin led by $\nTailDpspCi$, and by that test's registered margin rule ($\nTailDpspMargin$), not by its interval, the outcome was indeterminate. Subtracting $\ln w_j$ moves the lists toward popular labels, as \cref{thm:correction}(c) implies: a registered check (PREREG\_v3) measured the mean training prevalence of the inverse's listed labels \nRpopSArpGainPct\% above the twin's on Santander at $c=\nScapSelected$, with no slot left for the rarest third, a small effect, since the twin gives that third only \nRpopSApltNPct\% of its slots.
 
@@ -296,12 +296,12 @@ Ranking labels by separately fitted scores is result merging, met by normalizati
 
 \emph{Strength of the evidence.} Outside the registered analyses each capped setting and each full-data W0 lead is one run. The factorial's draws are row subsamples of one period, not independent windows; each configuration was computed once; every bootstrap holds the trained models fixed within a draw; and at the registered margins R3 is rarely reachable on the four smaller benchmarks. Santander's customer-months are not independent (\nScustOverlapPct\% of evaluation rows share a customer with a calibration row; a customer split moves the calibrated weighted score by $\nScustDiff$), which the registered analyses address by resampling customers.
 
-\emph{Registration.} Each plan was committed before the results it governs (\cref{tab:reg}), with three exceptions: the registered share over the six uncapped draws was written after three of them had been seen, the start control's reading was fixed after its full-data runs and before its draws, and the counts over capped settings in \cref{sec:rq1} were chosen after the results. Deviations are listed with the released code.
+\emph{Registration.} Each plan was committed before the results it governs (\cref{tab:reg}), with three exceptions: the registered share over the six uncapped draws was written after three of them had been seen, the start control's reading was fixed after its full-data runs and before its draws, and the counts over capped settings in \cref{sec:rq1} were chosen after the results. The abstract's composition was fixed before the primary results (deviations C47--C50); the registered statements it omits are printed in \cref{sec:decision} and the Conclusion. Deviations are listed with the released code.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-From the default start a booster does not realize the shift its weight promises: uncapped, its scores saturate into ties no per-label map can order; capped, the inverse over-corrects toward prevalence (\cref{thm:correction}(c)), a popularity effect a registered check measured. From its weighted prior, which LightGBM reaches when the weight is passed as sample weights, it nearly realizes the shift on Santander. Whether the weight pays is decided per configuration, against a twin tuned and calibrated on its own. \FxThesis{} \FxInstacart{} \FxRare{} \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
+From the default start a booster does not realize the shift its weight promises: uncapped, its scores saturate into ties no per-label map can order; capped, the inverse over-corrects toward prevalence (\cref{thm:correction}(c)), a popularity effect a registered check measured. From its weighted prior, which LightGBM reaches when the weight is passed as sample weights, it nearly realizes the shift on Santander. Whether the weight pays is decided per configuration, against a twin tuned and calibrated on its own. \FxKeepVerdictShort{} \FxInterpStart{} \FxThesis{} \FxInstacart{} \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
 
 \clearpage
 \bibliographystyle{splncs04}
