@@ -5,6 +5,8 @@
 % Anonymity: no author block, no acknowledgments, no non-anonymous URL; do not cite the arXiv version.
 % Track W (2026-09-25): restructured around the registered weight x start x budget factorial (PREREG_v4); the
 % factorial's sentences come from fx_text.tex (placeholders) or the generated factorial_numbers.tex.
+% Display variant (2026-09-25, branch displays, a prototype): the verdict matrix fig_factorial_verdicts_ecir (Fig. 1,
+% page 2) replaces the category table (old Table 3, whose content Supp. Table S-F carries); captions verdict-first.
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \graphicspath{{../shared/}}
@@ -76,9 +78,16 @@ A one-vs-rest top-$K$ recommender ranks labels by scores fitted label by label, 
 
 Per-label positive-class weights are a common remedy for label imbalance in these rankers, and they come with a textbook inverse: the weight moves label $j$'s population log-odds by $\ln w_j$~\cite{Elkan2001,Saerens2002}, so serving can subtract it again~\cite{King2001RareEvents,He2014FacebookCTR}. XGBoost and LightGBM expose the weight as \texttt{scale\_pos\_weight}~\cite{Chen2016XGBoost,Ke2017LightGBM}; the XGBoost documentation sets it to $n_-/n_+$ when only a ranking metric matters and advises a finite \texttt{max\_delta\_step} when probabilities matter~\cite{XGBoostDocs}, while a cross-label top-$K$ list needs both.
 
+\begin{figure}[t]
+\centering
+\IfFileExists{../shared/figures/fig_factorial_verdicts_ecir.pdf}{\includegraphics[width=\textwidth]{figures/fig_factorial_verdicts_ecir.pdf}}{\fbox{\parbox[c][5.4cm][c]{0.96\textwidth}{\centering [FX placeholder: the verdict matrix, generated from the factorial's analysis files.]}}}
+\caption{\textbf{The registered factorial at a glance.} Each half-cell gives the registered category (\cref{sec:decision}) of a weighted arm against its twin, each tuned on its own and calibrated alike, over five 50\% training-row draws, on $\mapseven$ or rare-tercile recall@7 (margins $0.005$, $0.02$); the last columns, what the registered keep-weight rule keeps at B$^*$ (Instacart: its cell). Numbers: \Supp{Table~S-F}.}
+\label{fig:verdicts}
+\end{figure}
+
 The inverse assumes that training moved every label by exactly $\ln w_j$. A booster moves a label's score away from its start by at most its step budget, the number of trees times the learning rate times the leaf-step cap. So whether the shift is realized, and whether subtracting it undoes the weight, depends on where the booster starts and how far it may go, and the API fixes the start rule: LightGBM starts a weight passed as \texttt{scale\_pos\_weight} at the training prevalence, $\ln w_j$ short of the best constant of its weighted loss (its \emph{weighted prior}), and the same weight passed as sample weights at that prior. The inverse is thus a promise that a finite booster keeps only as far as its start and step budget allow, and whether a class weight pays cannot be read off the weight: it has to be decided per configuration, against a twin tuned and calibrated the same way. Like audits that test common practice against a reference~\cite{Krichene2020Sampled,Li2023NBRRealityCheck}, we test a shortcut; unlike Caplin et al.~\cite{Caplin2022ClassWeights}, who repair a binary classifier's probabilities by modelling the learner, and Byrd and Lipton~\cite{Byrd2019}, whose importance weights fade as a network trains, we bound a booster's shortfall by its start and step budget, on a list ranked across labels.
 
-We separate three questions: what ranking the textbook shift predicts for a finite scorer (\cref{sec:setup}), whether a trained weighted ranker realizes it (\cref{sec:rq1,sec:inversion}), and whether, calibrated the same way, the weighted configuration beats its unweighted twin on the shipped utilities (\cref{sec:repair,sec:decision}). For the first, the logits of an unweighted twin with the same configuration plus $\ln w_j$ give the \emph{shifted-twin prediction}, and its signed top-$K$ gap to the trained weighted ranker is \emph{class-weight slippage}, an audit residual (\cref{def:slippage}). From the default start our boosted pairs miss that prediction: uncapped, their scores saturate and the weighted arm loses more than predicted; capped, the shift is only partly realized, and subtracting the full $\ln w_j$ over-corrects toward prevalence (\cref{thm:correction}). Started at its weighted prior, the same booster keeps every probability below $1.0$ and on Santander nearly realizes the shift (single runs). A registered factorial answers the third question (\cref{sec:decision}). \FxInterpBudget{} \FxInterpStart{} \FxInterpUtility{}
+We separate three questions: what ranking the textbook shift predicts for a finite scorer (\cref{sec:setup}), whether a trained weighted ranker realizes it (\cref{sec:rq1,sec:inversion}), and whether, calibrated the same way, the weighted configuration beats its unweighted twin on the shipped utilities (\cref{sec:repair,sec:decision}). For the first, the logits of an unweighted twin with the same configuration plus $\ln w_j$ give the \emph{shifted-twin prediction}, and its signed top-$K$ gap to the trained weighted ranker is \emph{class-weight slippage}, an audit residual (\cref{def:slippage}). From the default start our boosted pairs miss that prediction: uncapped, their scores saturate and the weighted arm loses more than predicted; capped, the shift is only partly realized, and subtracting the full $\ln w_j$ over-corrects toward prevalence (\cref{thm:correction}). Started at its weighted prior, the same booster keeps every probability below $1.0$ and on Santander nearly realizes the shift (single runs). A registered factorial answers the third question (\cref{sec:decision}, \cref{fig:verdicts}). \FxInterpBudget{} \FxInterpStart{} \FxInterpUtility{}
 
 \par\vspace{0pt plus 3\baselineskip}\penalty-200\vspace{0pt plus -3\baselineskip}\medskip\noindent\textbf{Contributions.}\par\penalty10000
 \begin{enumerate}[leftmargin=*,nosep]
@@ -118,7 +127,7 @@ The identity is trivial; its reference point is not: $\Msh$, the shifted-twin pr
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1a_decomposition_ecir.pdf}
-\caption{\textbf{Without a leaf-step cap a default-start weighted LightGBM ranker loses far more raw $\mapseven$ against its raw twin than the promised shift predicts, and subtracting $\ln w_j$ returns little.} Santander, single full-data runs, all test rows (calibrated rows: test-split protocol). Rows 2 and 3 subtract the two terms of \cref{eq:decomp} from the twin's score; over six 90\% training-row draws slippage ranges from $\nOddsShareDrawSlipMin$ to $\nOddsShareDrawSlipMax$. Last row: both arms calibrated the same way (test-split protocol); the open marker is the calibrated twin, which still leads.}
+\caption{\textbf{Uncapped, a default-start weighted LightGBM ranker loses far more raw $\mapseven$ against its raw twin than the promised shift predicts, and subtracting $\ln w_j$ returns little.} Reference: the raw twin (top row); rows 2 and 3 subtract the terms of \cref{eq:decomp}. Santander, single full-data runs on all test rows, no test; over six 90\% training-row draws slippage ranges from $\nOddsShareDrawSlipMin$ to $\nOddsShareDrawSlipMax$. Last row: both arms calibrated alike (test-split protocol); the open marker, the calibrated twin, still leads.}
 \label{fig:one}
 \end{figure}
 
@@ -167,7 +176,7 @@ Fix a row $x$; let $F^{w}_j$ and $F^{0}_j$ be the logits of the weighted model a
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_configmap_ecir.pdf}
-\caption{\textbf{From the default start no boosted configuration realizes $1\pm0.1$ of $\ln w_j$; from the weighted prior the four Santander ones do.} One marker per released boosted configuration, one run each: median over labels of the realized share of $\ln w_j$ (arm against its same-cap twin); bars: 25th to 75th percentile over labels, a spread, not uncertainty. x: step budget $T\eta c$ over the median $\ln w_j$, uncapped at right. Filled: default start; open: weighted prior; dashed: \cref{thm:correction}(b); band: $1\pm0.1$.}
+\caption{\textbf{From the default start no boosted configuration realizes $1\pm0.1$ of $\ln w_j$; from the weighted prior the four Santander ones do.} Reference: the same-cap twin; one run each, no test. y: median over labels of the realized share of $\ln w_j$, over test cells not stored at 0 or 1 in either arm; bars: 25th to 75th percentiles, a spread, not uncertainty. x: step budget $T\eta c$ over the median $\ln w_j$, uncapped at right. Filled: default start; open: weighted prior; dashed: \cref{thm:correction}(b).}
 \label{fig:mechanism}
 \end{figure}}{%
 \begin{figure}[t]
@@ -224,40 +233,11 @@ PREREG\_v6 & 09-25 & the weight $\sqrt{n_-/n_+}$; Instacart's twin from W0's sta
 
 \paragraph{The factorial (PREREG\_v4--v6): design.} Arms W, W0 and N; caps $c\in\{0.3,0.7,1,2,5,\infty\}$; every fit runs to 600 trees (XGBoost 300), storing its scores every 60 trees, so one fit yields both budgets: B60, 60 trees at the cap chosen on validation, and B$^*$, cap and trees chosen together on validation (in 60-tree steps). Each arm is tuned on its own on the full training rows, then retrained on five 50\% row draws (any two share a quarter of the rows), calibrated under the deployment protocol and compared with the twin at the twin's own selection. Settings: Santander with LightGBM and XGBoost; four MULAN benchmarks~\cite{Tsoumakas2011MULAN} with LightGBM, chosen by a rule fixed in the plan (the most labels among those an earlier run finished in under 20 minutes: corel5k, bibtex, corel16k, enron), and bookmarks, a tag-suggestion set added before any result by a size rule (at least 100 labels and 10,000 test rows); on Instacart W and W0 against the twin at one fixed cell, uncapped at 60 trees. PREREG\_v6 adds the milder weight $\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four smaller benchmarks, and on Instacart N0, the twin started where W0 starts. Margins: $0.005$ $\mapseven$ and $0.02$ recall@7 on the rarest third of labels by training prevalence (rare-tercile recall@7; about three Santander test positives).
 
-\IfFileExists{../shared/figures/tab_factorial_categories_body.tex}{%
-\begin{table}[t]
-\caption{The registered factorial: category (R1--R5, \cref{sec:decision}) of each primary comparison, each arm tuned on its own, $\mapseven$\,/\,rare-tercile recall@7. B60: 60 trees, cap selected; B$^*$: cap and trees selected; kept against N, per start, at B$^*$ or Instacart's cell: W or W0 the weight, N the twin, ? undecided; mild: $\sqrt{n_-/n_+}$ (\Supp{Table~S-H}). On corel5k the calibrated twin, W and W0 recalled no rare positive in any draw.}
-\label{tab:factorial}
-\centering
-\inputbody{figures/tab_factorial_categories_body.tex}
-\end{table}}{%
-\begin{table}[t]
-\caption{[FX placeholder: the category table of the factorial.]}
-\label{tab:factorial}
-\centering
-\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
- & \multicolumn{2}{c}{W, B60} & \multicolumn{2}{c}{W, B$^*$} & \multicolumn{2}{c}{W0, B$^*$} \\
- & MAP & rare & MAP & rare & MAP & rare \\
-\midrule
-Santander LightGBM & R1 & R1 & R1 & R1 & R3 & R5 \\
-Santander XGBoost & R1 & R1 & R1 & R1 & R3 & R5 \\
-corel5k & R1 & R5 & R5 & R5 & R5 & R5 \\
-bibtex & R1 & R5 & R4 & R5 & R5 & R5 \\
-corel16k & R1 & R5 & R5 & R5 & R5 & R5 \\
-enron & R4 & R5 & R5 & R5 & R5 & R5 \\
-bookmarks & R1 & R1 & R1 & R1 & R3 & R4 \\
-Instacart (fixed cell) & R1 & R1 & -- & -- & R2 & R5 \\
-\bottomrule
-\end{tabular}
-\end{table}}
-
 \IfFileExists{../shared/figures/fig_factorial_map_ecir.pdf}{%
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_factorial_map_ecir.pdf}
-\caption{\textbf{The registered factorial, per draw.} Twin minus weighted arm, $\mapseven$, both calibrated (deployment protocol), per 50\% training-row draw with its paired cluster bootstrap interval; B60, B$^*$ and Instacart's 60-tree cell: \cref{tab:factorial}. Band: the registered margin of $0.005$; label: registered category (rare-tercile recall@7: \cref{tab:factorial}).}
+\caption{\textbf{Right of the grey band the twin led by more than the margin in that draw; left of it the weighted arm did.} d: twin minus weighted arm, calibrated $\mapseven$, per 50\% draw with its 95\% paired cluster bootstrap interval; band: the margin of $0.005$. Boxes and verdicts as in \cref{fig:verdicts} (rare-label draws: \Supp{S8}).}
 \label{fig:factorial}
 \end{figure}}{%
 \begin{figure}[t]
@@ -267,10 +247,7 @@ Instacart (fixed cell) & R1 & R1 & -- & -- & R2 & R5 \\
 \label{fig:factorial}
 \end{figure}}
 
-\paragraph{The factorial: result.} The sentences below fill registered templates (every category: \cref{tab:factorial}; every $\mapseven$ draw: \cref{fig:factorial}). \FxThesis{} \FxInstacart{}
-\par \FxRare{} \FxRareIc{}
-\par \FxNzero{} \FxNzeroRare{}
-\par \FxKeepVerdict{} \FxMild{} \FxMildLeads{} These verdicts are about configurations, a weight with its start; only Instacart has a twin at the weighted prior (N0).
+\paragraph{The factorial: result.} The sentences below fill registered templates (categories and verdicts: \cref{fig:verdicts}; every $\mapseven$ draw: \cref{fig:factorial}; every number: \Supp{Table~S-F}). \FxThesis{} \FxInstacart{} \FxRare{} \FxRareIc{} On corel5k the calibrated twin, W and W0 recalled no rare positive in any draw. \FxNzero{} \FxNzeroRare{} \FxKeepVerdict{} \FxMild{} \FxMildLeads{} These verdicts are about configurations, a weight with its start; only Instacart has a twin at the weighted prior (N0).
 
 \paragraph{Rare labels and popularity.} \emph{Descriptive}, in PREREG\_v2's Santander draws: the twin's calibrated rare-tercile recall@7 (\nCapselSlgbmRareTwinMin{} to \nCapselSlgbmRareTwinMax) exceeded W0's by \Unsigned{\nCapselSlgbmRareGapWzeroMin} to \Unsigned{\nCapselSlgbmRareGapWzeroMax} and W's by \Unsigned{\nCapselSlgbmRareGapMin} to \Unsigned{\nCapselSlgbmRareGapMax} in every draw; across draws W's and W0's $\mapseven$ gaps do not overlap, but their rare-label gaps do. The factorial registered this utility as co-primary after these values had been seen (\cref{tab:reg}). \emph{Registered} in PREREG\_v1, a different tail test compared, on the uncapped full-data pair, the calibrated twin reranked by $\alpha\ln w_j$ ($\alpha=\nTailAlphaStar$ selected) with the calibrated weighted arm on propensity-scored precision (PSP@7~\cite{Jain2016XMLLoss}): the twin led by $\nTailDpspCi$, indeterminate under its margin of $\nTailDpspMargin$. Subtracting $\ln w_j$ moves the lists toward popular labels, as \cref{thm:correction}(c) implies: a registered check (PREREG\_v3) measured the mean training prevalence of the inverse's listed labels \nRpopSArpGainPct\% above the twin's on Santander at $c=\nScapSelected$, with no slot left for the rarest third, a small effect, since the twin gives that third only \nRpopSApltNPct\% of its slots.
 
