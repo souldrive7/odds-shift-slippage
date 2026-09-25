@@ -1,5 +1,5 @@
-% PREREG_v4/v5 factorial: the sentences the plans (PREREG_v4 section 6 with the printed forms of deviations C45 and
-% C46, PREREG_v5 section 6) fix for each outcome. When ../shared/figures/factorial_numbers.tex exists (written by
+% PREREG_v4/v5 factorial: the sentences the plans (PREREG_v4 section 6 with the printed forms of deviations C45,
+% C46, C49 and C51, PREREG_v5 section 6) fix for each outcome. When ../shared/figures/factorial_numbers.tex exists (written by
 % scripts/make_factorial_display.py from the analysis files), these names point at its macros. Otherwise they are
 % PLACEHOLDERS of the length of a hybrid outcome, for page fit only, marked [FX]; a build with a placeholder is never
 % submitted.
@@ -7,6 +7,7 @@
 \newcommand{\FxThesis}{\nFxThesis}
 \newcommand{\FxInstacart}{\nFxThesisIc}
 \newcommand{\FxRare}{\nFxThesisRareLead}
+\newcommand{\FxRareIc}{\nFxThesisRareIcLead}
 \newcommand{\FxOverride}{\nFxOverrideWzeroLead}
 \newcommand{\FxInterpBudget}{\nFxInterpBudget}
 \newcommand{\FxInterpStart}{\nFxInterpStart}
@@ -21,6 +22,7 @@
 \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
 \newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
 \newcommand{\FxRare}{[FX] On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
+\newcommand{\FxRareIc}{[FX] On rare-tercile recall@7 on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
 \newcommand{\FxOverride}{[FX] On Instacart the weighted arm led its twin when started at its weighted prior.}
 \newcommand{\FxInterpBudget}{[FX] With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and bookmarks, and not on the four benchmarks.}
 \newcommand{\FxInterpStart}{[FX] From its weighted prior the weight led its twin on Instacart. Whether a class weight pays therefore depends on where the booster starts.}
