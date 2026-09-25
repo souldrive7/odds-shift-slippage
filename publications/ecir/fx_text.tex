@@ -3,6 +3,8 @@
 % scripts/make_factorial_display.py from the analysis files), these names point at its macros. Otherwise they are
 % PLACEHOLDERS of the length of a hybrid outcome, for page fit only, marked [FX]; a build with a placeholder is never
 % submitted.
+% a sentence that is empty for an outcome removes the space before it (no double space in the PDF)
+\newcommand{\FxOpt}[1]{\if\relax\detokenize\expandafter{#1}\relax\unskip\else#1\fi}
 \ifdefined\nFxThesis
 \newcommand{\FxThesis}{\nFxThesis}
 \newcommand{\FxInstacart}{\nFxThesisIc}
@@ -11,23 +13,23 @@
 \newcommand{\FxOverride}{\nFxOverrideWzeroLead}
 \newcommand{\FxInterpBudget}{\nFxInterpBudget}
 \newcommand{\FxInterpStart}{\nFxInterpStart}
-\newcommand{\FxInterpUtility}{\nFxInterpUtility}
+\newcommand{\FxInterpUtility}{\FxOpt{\nFxInterpUtility}}
 \newcommand{\FxRecipeRule}{\nFxRecipeRule}
 \newcommand{\FxRareShort}{\nFxRareShort}
 \newcommand{\FxAbstractInterp}{\nFxAbstractInterp}
-\newcommand{\FxAbstractOverride}{\nFxAbstractOverride}
+\newcommand{\FxAbstractOverride}{\FxOpt{\nFxAbstractOverride}}
 \newcommand{\FxKeepVerdict}{\nFxKeepVerdict}
 \newcommand{\FxKeepVerdictShort}{\nFxKeepVerdictShort}
 % PREREG_v6: empty until its analysis files exist
 \providecommand{\nFxMildKeepVerdict}{}\providecommand{\nFxMildLeads}{}\providecommand{\nFxIcNzero}{}
 \providecommand{\nFxIcNzeroRare}{}\providecommand{\nFxAbstractMild}{}
 \providecommand{\nFxAbstractPointer}{Every primary factorial comparison is tabulated in the paper.}
-\newcommand{\FxMild}{\nFxMildKeepVerdict}
-\newcommand{\FxMildLeads}{\nFxMildLeads}
-\newcommand{\FxNzero}{\nFxIcNzero}
-\newcommand{\FxNzeroRare}{\nFxIcNzeroRare}
-\newcommand{\FxAbstractMild}{\nFxAbstractMild}
-\newcommand{\FxAbstractPointer}{\nFxAbstractPointer}
+\newcommand{\FxMild}{\FxOpt{\nFxMildKeepVerdict}}
+\newcommand{\FxMildLeads}{\FxOpt{\nFxMildLeads}}
+\newcommand{\FxNzero}{\FxOpt{\nFxIcNzero}}
+\newcommand{\FxNzeroRare}{\FxOpt{\nFxIcNzeroRare}}
+\newcommand{\FxAbstractMild}{\FxOpt{\nFxAbstractMild}}
+\newcommand{\FxAbstractPointer}{\FxOpt{\nFxAbstractPointer}}
 \else
 \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
 \newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
@@ -43,10 +45,10 @@
 \newcommand{\FxKeepVerdict}{[FX] Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), the weight is kept from the default start in no setting and from its weighted prior on Instacart.}
 \newcommand{\FxKeepVerdictShort}{[FX] Under the registered rule the weight is kept from the default start in no setting and from its weighted prior on Instacart.}
 \newcommand{\FxMild}{[FX] With the milder weight $\sqrt{n_-/n_+}$ (Santander LightGBM and the four benchmarks), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the twin in every setting.}
-\newcommand{\FxMildLeads}{}
+\newcommand{\FxMildLeads}{\unskip}
 \newcommand{\FxNzero}{[FX] On Instacart, with both arms started at the weighted arm's prior, the weighted arm led its twin in every draw.}
 \newcommand{\FxNzeroRare}{[FX] On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm led its twin in every draw.}
 \newcommand{\FxAbstractMild}{[FX] The milder weight $\sqrt{n_-/n_+}$, run on five of these settings, gave the same verdicts there.}
-\newcommand{\FxAbstractPointer}{}
+\newcommand{\FxAbstractPointer}{\unskip}
 \newcommand{\FxRecipeRule}{[FX] keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
 \fi
