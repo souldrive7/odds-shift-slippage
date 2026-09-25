@@ -64,9 +64,22 @@ C50 (proposed 2026-09-25), the abstract: \\nFxAbstractInterp ("On MAP@7, " + the
 for the settings where W0 is R2 at B60 but not at B*; never Instacart) and \\nFxWordsAbstractCFifty (the words of
 those two, \\nFxKeepVerdict and "Every primary factorial comparison is tabulated in the paper."; a LaTeX macro name
 holds letters only, hence CFifty).
+C51 (2026-09-25): the verdict in two clauses, one per start, with C53's forms for every outcome ("the rule keeps the
+twin in every setting", "... the weight in every setting", "... the weight on {K} and the twin elsewhere", "... the
+weight on {K} and the twin on {T}, and it is undecided on {U}", "... is undecided in every setting"); the kept marks
+W / W0 / N; Instacart's W cell counts as its default-start comparison in the verdict and in C46 (4)'s second start
+sentence. Consistency audit of 2026-09-25: Instacart's W0 cell is drawn in the weighted-prior B60 panel (both of its
+cells are 60-tree cells); C46 (3)'s mean within-draw bootstrap SEs in tab_factorial_se_supp.tex and the macros
+\\nFx<Tag>SeMapBstarMax, \\nFxIcSeMapFixedMax, \\nFxSeMapRange.
+PREREG_v6 (draft of 2026-09-25), only when its analysis outputs exist (load_v6): the milder weight on five settings
+(<setting>_mild_factorial.json: \\nFxMildKeepVerdict, \\nFxMildLeads, \\nFxMildThesis, \\nFxMildThesisRare,
+\\nFxMildThesisRareLead, \\nFxAbstractMild, a "mild" kept column in the category table and
+tab_factorial_mild_categories_supp.tex) and Instacart's W0 against N0 (instacart_n0_factorial.json: \\nFxIcNzero,
+\\nFxIcNzeroRare, a row in the category table, and section 6 (c)'s clause at the end of the start sentence's first
+sentence); \\nFxAbstractPointer is C50 (d)'s fixed sentence, empty when \\nFxAbstractMild prints.
 --legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override; no C49
-column or sentence), for comparison only; with it and without PREREG_v5 inputs, every earlier output is unchanged
-(tests pin them).
+column or sentence, nothing of PREREG_v6), for comparison only; with it and without PREREG_v5 inputs, every earlier
+sentence, macro and table is unchanged (tests pin them); the figure differs in Instacart's panel (the audit's fix).
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -119,6 +132,14 @@ BOOKMARKS = Setting("mulan_bookmarks", "bookmarks", "Bookmarks", "lgbm")
 KNOWN_SETTINGS = (*SETTINGS, BOOKMARKS, INSTACART)  # every file load_results looks for, in the plan's order
 PLAN_V5 = "prereg/PREREG_v5_factorial.md"
 SANTANDER_KEYS = ("santander_lgbm", "santander_xgb")
+# PREREG_v6, read only when their files exist: (a) the milder weight sqrt(n_neg/n_pos), arms Wh / W0h playing W / W0
+# against PREREG_v4's twin on five settings (<setting>_mild_factorial.json, factorial_analysis.py --arms wh,w0h), and
+# (b) Instacart's W0 against N0, the twin started at the same point (instacart_n0_factorial.json, fixed mode)
+PLAN_V6 = "prereg/PREREG_v6_factorial.md"
+MILD_SETTINGS = ("santander_lgbm", "mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")
+MILD_SUFFIX = "_mild"
+N0_SETTING = "instacart_n0"
+MILD_KEY, N0_KEY = "_mild", "_instacart_n0"  # their cells, beside the settings' in collect()'s dict
 
 
 @dataclass(frozen=True)
@@ -244,16 +265,41 @@ ABSTRACT_BLOCK = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead")  # C47:
 # the parenthesis as corrected by C50 (proposed 2026-09-25; C49's gloss "beat the twin on MAP@7 or rare-label recall,
 # stay within the margin on the other" wrongly excluded a lead on the other utility, which the rule keeps)
 KEEP_RULE = "(lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other)"
-KEEP_VERDICT = "Under the registered rule {rule}, the weight is kept from the default start {w} and from its weighted prior {w0}{undecided}."
-KEEP_VERDICT_SHORT = "Under the registered rule, the weight is kept from the default start {w} and from its weighted prior {w0}{undecided}."
-KEEP_NONE = "in no setting"
+# C51 (4): the sentence in two clauses, one per start; each clause's predicate in C53's forms (keep_clauses), subject
+# "the rule" in the first clause and "it" in the second
+KEEP_VERDICT = "Under the registered rule {rule}, from the default start the rule {w}; from the weighted prior it {w0}."
+KEEP_VERDICT_SHORT = "Under the registered rule, from the default start the rule {w}; from the weighted prior it {w0}."
+# C53: K kept, T twin, U undecided, over the settings that have a comparison from that start (Instacart from both)
+KEEP_TWIN_ALL = "keeps the twin in every setting"  # U empty, K empty
+KEEP_WEIGHT_ALL = "keeps the weight in every setting"  # U empty, T empty
+KEEP_SOME = "keeps the weight on {k} and the twin elsewhere"  # U empty, otherwise
+KEEP_UNDECIDED_ALL = "is undecided in every setting"  # K and T empty
+KEEP_UNDECIDED = ", and it is undecided on {u}"  # U not empty: "keeps the weight on {K} and the twin on {T}" + this
 KEEP_BUDGET = "Bstar"  # the budget the recipe prescribes (cap and trees chosen on validation)
-# the "kept" column: one cell "a/b", a for the default start and b for the weighted-prior start, each W (the weight is
-# kept), N (the twin is kept), ? (undecided) or an en dash (no such comparison: Instacart's default start under
-# PREREG_v4); body table: B* rows and Instacart's row only. The cell is set in \scriptsize so that both tables keep
-# their width (the body table is within 3% of the LNCS text width without it).
-KEEP_MARK = {"kept": "W", "twin": "N", "undecided": "?"}
+# the "kept" column: one cell "a/b", a for the default start and b for the weighted-prior start: the kept arm's name
+# (C51 (4): W in the default-start slot, W0 in the weighted-prior slot), N (the twin is kept), ? (undecided) or an en
+# dash (no such comparison: Instacart's default start under PREREG_v4); body table: B* rows and Instacart's row only.
+# The cell is set in \scriptsize so that both tables keep their width (the body table is within 3% of the LNCS text
+# width without it).
+KEEP_MARK = {"twin": "N", "undecided": "?"}
+KEEP_ARM_MARK = {"w": "W", "w0": "W0"}
+MILD_ARM_MARK = KEEP_ARM_MARK  # PREREG_v6 (a): the milder weight's kept column prints C51 (4)'s marks (W, W0, N)
 NO_COMPARISON = r"\mbox{--}"
+
+# ---- PREREG_v6 section 6 (draft of 2026-09-25) --------------------------------------------------------------------------
+MILD_WEIGHT_TEX = r"$\sqrt{n_-/n_+}$"
+_MW = MILD_WEIGHT_TEX.replace("{", "{{").replace("}", "}}")  # inside str.format templates
+MILD_KEEP = ("With the milder weight " + _MW + " (Santander LightGBM and the four benchmarks), from the default start "
+             "the rule {w}; from the weighted prior it {w0}.")  # (a), Section 6, after the sentence for W and W0; C53's forms
+MILD_LEAD_HEAD = "With the milder weight the weighted arm led its twin in every draw "  # (a), printed once before the R2 groups
+MILD_LEAD = "on {utility} {start} at {budget} on {s}"  # (a), each R2 group; groups joined by "; "
+MILD_UTILITY = {"map": "MAP@7", "rare": "rare-tercile recall@7"}
+MILD_START = {"w": "from the default start", "w0": "from its weighted prior"}
+ABSTRACT_MILD_SAME = "The milder weight " + MILD_WEIGHT_TEX + ", run on five of these settings, gave the same verdicts there."  # (d)
+ABSTRACT_MILD_DIFF = "With the milder weight " + _MW + " (five settings), from the default start the rule {w}; from the weighted prior it {w0}."
+IC_N0_TEMPLATE = "On Instacart, with both arms started at the weighted arm's prior, the weighted arm {p}."  # (b)
+IC_N0_RARE_TEMPLATE = "On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm {p}."
+IC_N0_START = "; on Instacart, with both arms started there, the weight {p}"  # (c): ends the start sentence's first sentence
 
 # ---- C50 (proposed 2026-09-25): the abstract's interpretive sentence, its override, and its word count -----------------
 ABSTRACT_INTERP_LEAD = "On MAP@7, "  # + the C46 (4) budget sentence (first letter lower-cased) + ", and " + the start sentence
@@ -271,8 +317,8 @@ ROW_PITCH_PT = 7.5  # one setting row
 DRAW_OFFSETS = (0.32, 0.16, 0.0, -0.16, -0.32)  # h0 on top, in row units
 INSTACART_GAP = 0.5  # extra rows between the six settings and Instacart
 PANELS = (("w", "B60"), ("w", "Bstar"), ("w0", "B60"), ("w0", "Bstar"))
-INSTACART_PANEL = ("w0", "Bstar")  # its fixed cell is drawn in the weighted-prior B* panel only
-IC_PANEL = {"w0": INSTACART_PANEL, "w": ("w", "B60")}  # PREREG_v5: W's cell (default start, 60 trees) in the B60 panel
+INSTACART_PANEL = ("w0", "B60")  # its fixed cell (60 trees) in the weighted-prior B60 panel (consistency audit 2026-09-25, fix 7)
+IC_PANEL = {"w0": INSTACART_PANEL, "w": ("w", "B60")}  # PREREG_v5: W's cell (default start, 60 trees) in the default-start B60 panel
 
 
 # ---- reading the analysis outputs ---------------------------------------------------------------------------------
@@ -291,10 +337,16 @@ class Cell:
     median: float | None = None
     max: float | None = None
     n_positive: int = 0
+    ses: list[float] = field(default_factory=list)  # each draw's bootstrap SE of the difference (C46 (3))
 
     @property
     def code(self) -> str:
         return self.category.split(" ", 1)[0]
+
+    @property
+    def mean_se(self) -> float | None:
+        """The mean within-draw bootstrap SE over the analysed draws (C46 (3)); None without a draw."""
+        return sum(self.ses) / len(self.ses) if self.ses else None
 
     @property
     def reduced(self) -> bool:
@@ -334,7 +386,10 @@ def read_cell(res: dict | None, budget: str, arm: str, cmp: str, metric: str) ->
     again = _registered_categorize()(pts, ci95, ci90, eps)["category"]
     if again != cat:
         raise SystemExit(f"refused: {res['setting']} {budget}/{arm}/{cmp}/{mkey}: category {cat!r} in the file, categorize() gives {again!r}")
-    return Cell(cat, len(pts), idx, pts, ci95, sm.get("min"), sm.get("median"), sm.get("max"), int(sm.get("n_positive", 0)))
+    missing_se = [i for i in idx if blocks[i].get("boot_se") is None]
+    if missing_se:
+        raise SystemExit(f"refused: {res['setting']} {budget}/{arm}/{cmp}/{dkey}: no boot_se in draws {missing_se}")
+    return Cell(cat, len(pts), idx, pts, ci95, sm.get("min"), sm.get("median"), sm.get("max"), int(sm.get("n_positive", 0)), [float(blocks[i]["boot_se"]) for i in idx])
 
 
 def load_results(in_dir: Path | None, files: dict[str, Path], with_bookmarks: bool = False) -> tuple[dict[str, dict | None], dict[str, dict]]:
@@ -362,6 +417,52 @@ def load_results(in_dir: Path | None, files: dict[str, Path], with_bookmarks: bo
         out[s.key] = res
         inputs[s.key] = {"file": p.name, "sha256": hashlib.sha256(raw).hexdigest()}
     return out, inputs
+
+
+def load_v6(in_dir: Path | None, files: dict[str, Path]) -> tuple[dict, dict[str, dict]]:
+    """PREREG_v6's analysis outputs: {"mild": {setting: output or None} (all five when any file exists, else None),
+    "n0": output or None}, and {name: {file, sha256}}. Each file is checked: its setting name, its mode, the margins,
+    and who played the roles (the milder weight: fx_wh / fx_w0h against fx_n; N0: fx_w0 against fx_n0)."""
+    def read(name: str) -> tuple[dict | None, dict | None]:
+        p = files.get(name) or (in_dir / f"{name}_factorial.json" if in_dir else None)
+        if p is None or not p.is_file():
+            return None, None
+        raw = p.read_bytes()
+        res = json.loads(raw.decode("utf-8"))
+        if res.get("setting") != name or "summaries" not in res:
+            raise SystemExit(f"refused: {p.name} holds setting {res.get('setting')!r} (expected {name!r}) or has no summaries")
+        if {"map": res["eps"]["map_at_k"], "rare": res["eps"]["rare_tercile_recall_at_k"]} != EPS:
+            raise SystemExit(f"refused: {p.name} was not analysed with the registered margins {EPS}")
+        return res, {"file": p.name, "sha256": hashlib.sha256(raw).hexdigest()}
+
+    inputs: dict[str, dict] = {}
+    mild: dict[str, dict | None] = {}
+    for key in MILD_SETTINGS:
+        res, rec = read(key + MILD_SUFFIX)
+        if res is not None:
+            roles = res.get("arm_configs", {})
+            if res.get("mode") == "fixed" or roles.get("w") != "fx_wh_c{cap}_{draw}" or roles.get("w0") != "fx_w0h_c{cap}_{draw}" or roles.get("n") != "fx_n_c{cap}_{draw}":
+                raise SystemExit(f"refused: {rec['file']}: the milder weight is analysed in the selection mode with --arms wh,w0h against fx_n")
+            inputs[key + MILD_SUFFIX] = rec
+        mild[key] = res
+    n0, rec = read(N0_SETTING)
+    if n0 is not None:
+        cc = n0.get("compared_cells", {}).get(FIXED, {})
+        if n0.get("mode") != "fixed" or list(cc) != ["w0"] or cc["w0"]["own"] != {"weighted": "fx_w0_cinf_{draw}", "twin": "fx_n0_cinf_{draw}"}:
+            raise SystemExit(f"refused: {rec['file']}: N0 is analysed in the fixed mode, W0 (fx_w0_cinf) against N0 (fx_n0_cinf)")
+        inputs[N0_SETTING] = rec
+    return {"mild": mild if any(r is not None for r in mild.values()) else None, "n0": n0}, inputs
+
+
+def collect_v6(v6: dict | None) -> dict:
+    """The cells of PREREG_v6's outputs under MILD_KEY ({setting: cells, W / W0 meaning Wh / W0h}) and N0_KEY (W0
+    against N0 at the fixed cell), each only when its outputs exist."""
+    out: dict = {}
+    if v6 and v6.get("mild") is not None:
+        out[MILD_KEY] = {k: {(a, b, c, m): read_cell(r, b, a, c, m) for a in ARMS for b in BUDGETS for c in CMPS for m in METRIC_KEYS} for k, r in v6["mild"].items()}
+    if v6 and v6.get("n0") is not None:
+        out[N0_KEY] = {("w0", FIXED, PRIMARY, m): read_cell(v6["n0"], FIXED, "w0", PRIMARY, m) for m in METRIC_KEYS}
+    return out
 
 
 def comparisons(s: Setting, lay: Layout | None = None) -> list[tuple[str, str, str]]:
@@ -525,7 +626,10 @@ def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
     """C46 (4), on MAP@7, the primary comparison, over the factorial settings (six; seven with bookmarks), with the
     clarifications of C47 (5). Budget: W at B*; settings analysed in too few draws are named in their own clause and
     never among "the others". Start: W0 at B*, and Instacart's W0 cell for P only; "any"/"every setting" mean the
-    factorial settings. Utilities: W0 at B*, MAP@7 against rare-tercile recall@7."""
+    factorial settings; the second sentence's condition counts Instacart's W cell (PREREG_v5) as its default-start
+    comparison (C51 (2)), and, when W0 against N0 was analysed (PREREG_v6), only if that comparison is R2; with that
+    analysis the first sentence ends with PREREG_v6 (c)'s clause on W0 against N0 whenever it names Instacart.
+    Utilities: W0 at B*, MAP@7 against rare-tercile recall@7."""
     def cell(s: Setting, a: str, b: str, m: str = "map") -> Cell:
         return cells[s.key][(a, b, PRIMARY, m)]
 
@@ -545,9 +649,17 @@ def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
                                + (INTERP_TOO_FEW.format(settings=namer(inc)) if inc else "") + ".")
     w0 = [(s, cell(s, "w0", "Bstar")) for s in lay.settings]
     p = [(s, c) for s, c in [*w0, (INSTACART, cells[INSTACART.key][("w0", FIXED, PRIMARY, "map")])] if c46_class(c) == "P"]
+    n0 = cells.get(N0_KEY, {}).get(("w0", FIXED, PRIMARY, "map"))  # PREREG_v6: W0 against N0, when analysed
     if p:
-        out["InterpStart"] = INTERP_START_P.format(p=namer(p))
-        if any(s is not INSTACART and c46_class(cell(s, "w", "Bstar")) == "H" for s, _ in p):
+        ic_in_p = any(s is INSTACART for s, _ in p)
+        # PREREG_v6 (c): Instacart's lead read beside a twin with the same start, whatever that comparison's category
+        beside = IC_N0_START.format(p=printed(n0)) if ic_in_p and n0 is not None else ""
+        out["InterpStart"] = INTERP_START_P.format(p=namer(p))[:-1] + beside + "."
+        # the second sentence: a P setting whose default-start comparison (W at B*; Instacart's W cell under PREREG_v5,
+        # C51 (2)) is H; Instacart counts only if W0 against N0 is R2 when that comparison exists (PREREG_v6 (c))
+        ic_w = cells[INSTACART.key].get(("w", FIXED, PRIMARY, "map"))
+        ic_counts = ic_in_p and ic_w is not None and c46_class(ic_w) == "H" and (n0 is None or n0.code == "R2")
+        if ic_counts or any(s is not INSTACART and c46_class(cell(s, "w", "Bstar")) == "H" for s, _ in p):
             out["InterpStart"] += " " + INTERP_START_DEPENDS
     elif all(c46_class(c) == "E" for _, c in w0):
         out["InterpStart"] = INTERP_START_ALL_E
@@ -653,6 +765,67 @@ def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
         out.update(keep_sentences(cells, lay, namer))
         out["AbstractInterp"] = abstract_interp(out["InterpBudget"], out["InterpStart"])
         out["AbstractOverride"] = abstract_override(cells, lay, namer)
+        out.update(v6_sentences(cells))  # PREREG_v6, only when its outputs exist
+        # C50 (d)'s fixed sentence, not printed when PREREG_v6 (d)'s sentence prints
+        out["AbstractPointer"] = "" if out.get("AbstractMild") else ABSTRACT_TAIL
+    return out
+
+
+MILD_LAYOUT = Layout(tuple(s for s in SETTINGS if s.key in MILD_SETTINGS), ())  # the five settings of the milder weight
+
+
+def mild_comparisons(mc: dict) -> list[tuple[Setting, str, Cell, Cell]]:
+    return [(s, a, mc[s.key][(a, KEEP_BUDGET, PRIMARY, "map")], mc[s.key][(a, KEEP_BUDGET, PRIMARY, "rare")]) for s in MILD_LAYOUT.settings for a in ARMS]
+
+
+def mild_verdicts(cells: dict) -> dict[str, dict[str, str]]:
+    """{setting: {start: verdict}} of the milder weight (C49's rule on Wh / W0h at B*)."""
+    out: dict[str, dict[str, str]] = {}
+    for s, a, cm, cr in mild_comparisons(cells[MILD_KEY]):
+        out.setdefault(s.key, {})[a] = keep_verdict(cm, cr)
+    return out
+
+
+def v6_sentences(cells: dict) -> dict[str, str]:
+    """PREREG_v6 section 6 (draft of 2026-09-25). (a) The milder weight over its five settings (C46 group names over
+    those five: "the four benchmarks", "in every setting" = the five): the keep-weight sentence in C51 (4)'s clauses
+    without the gloss (MildKeepVerdict), the headline and rare-label statements in C45's forms for the supplement
+    (MildThesis, MildThesisRare, MildThesisRareLead) and the abstract's sentence (AbstractMild: "... gave the same
+    verdicts." when from each start the rule keeps for Wh / W0h what it keeps for W / W0 on the five settings,
+    undecided counting as a verdict). (b) W0 against N0 on Instacart (IcNzero, IcNzeroRare), C45's predicates."""
+    out: dict[str, str] = {}
+    if MILD_KEY in cells:
+        mc = cells[MILD_KEY]
+
+        def mnamer(ms: Members) -> str:
+            return group_names(ms, MILD_LAYOUT)
+
+        x = keep_clauses(mild_comparisons(mc), mnamer)
+        out["MildKeepVerdict"] = MILD_KEEP.format(**x)
+        for m in METRIC_KEYS:
+            mt = "" if m == "map" else "Rare"
+            parts = {(a, b): tpl.format(sentence=predicate_statement([(s, mc[s.key][(a, b, PRIMARY, m)]) for s in MILD_LAYOUT.settings], mnamer))
+                     for (a, b), tpl in PART_TEMPLATE.items()}
+            out[f"Mild{CLAIM}{mt}"] = f"{parts[('w', 'B60')]}; {parts[('w', 'Bstar')]}. {parts[('w0', 'Bstar')]}."
+        out[f"Mild{CLAIM}RareLead"] = RARE_LEAD + lower_first(out[f"Mild{CLAIM}Rare"])
+        # every R2 of Wh or W0h (the primary comparison), one clause per (utility, start, budget) group
+        leads = []
+        for m in METRIC_KEYS:
+            for a in ARMS:
+                for b in BUDGETS:
+                    r2 = [(s, mc[s.key][(a, b, PRIMARY, m)]) for s in MILD_LAYOUT.settings if mc[s.key][(a, b, PRIMARY, m)].code == "R2"]
+                    if r2:
+                        leads.append(MILD_LEAD.format(s=mnamer(r2), utility=MILD_UTILITY[m], start=MILD_START[a], budget=BUDGET_TEX[b]))
+        out["MildLeads"] = MILD_LEAD_HEAD + "; ".join(leads) + "." if leads else ""
+        # (d): the same verdicts iff every Wh / W0h verdict is decided and equals W / W0's on the five settings
+        v4 = {s.key: {a: keep_verdict(cells[s.key][(a, KEEP_BUDGET, PRIMARY, "map")], cells[s.key][(a, KEEP_BUDGET, PRIMARY, "rare")]) for a in ARMS} for s in MILD_LAYOUT.settings}
+        mv = mild_verdicts(cells)
+        same = mv == v4 and all(v != "undecided" for by in mv.values() for v in by.values())
+        out["AbstractMild"] = ABSTRACT_MILD_SAME if same else ABSTRACT_MILD_DIFF.format(**x)
+    if N0_KEY in cells:
+        nc = cells[N0_KEY]
+        out["IcNzero"] = IC_N0_TEMPLATE.format(p=printed(nc[("w0", FIXED, PRIMARY, "map")]))
+        out["IcNzeroRare"] = IC_N0_RARE_TEMPLATE.format(p=printed(nc[("w0", FIXED, PRIMARY, "rare")]))
     return out
 
 
@@ -706,43 +879,42 @@ def keep_verdicts(cells: dict, lay: Layout) -> dict[str, dict[str, str]]:
     return out
 
 
+def keep_clauses(comparisons: list[tuple[Setting, str, Cell, Cell]], namer: Namer) -> dict[str, str]:
+    """{start: the predicate of its clause}, C53's forms over the settings with a comparison from that start (K kept, T
+    twin, U undecided). U empty: "keeps the twin in every setting" (K empty), "keeps the weight in every setting" (T
+    empty), otherwise "keeps the weight on {K} and the twin elsewhere". U not empty: "keeps the weight on {K} and the
+    twin on {T}, and it is undecided on {U}" without an empty part, and "is undecided in every setting" when K and T
+    are empty. Group names as C46 (1) and C47 (5); a setting's "(n = k)" follows its name; Instacart is named like a
+    setting."""
+    out: dict[str, str] = {}
+    for a in ARMS:
+        comps = [(s, cm, cr) for s, arm, cm, cr in comparisons if arm == a]
+        by = {v: [(s, min((cm, cr), key=lambda c: c.n)) for s, cm, cr in comps if keep_verdict(cm, cr) == v] for v in ("kept", "twin", "undecided")}
+        k, t, u = by["kept"], by["twin"], [(s, Cell()) for s, _ in by["undecided"]]
+        if not u:
+            out[a] = KEEP_TWIN_ALL if not k else KEEP_WEIGHT_ALL if not t else KEEP_SOME.format(k=namer(k))
+        elif not k and not t:
+            out[a] = KEEP_UNDECIDED_ALL
+        else:
+            parts = [p for p in (f"the weight on {namer(k)}" if k else "", f"the twin on {namer(t)}" if t else "") if p]
+            out[a] = "keeps " + " and ".join(parts) + KEEP_UNDECIDED.format(u=namer(u))
+    return out
+
+
 def keep_sentences(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
-    """C49's sentence, with C46's group names (Instacart named like a setting here only), "in no setting" for an
-    empty list, and ", and it is undecided on {S}" when a comparison is undecided; when the undecided settings differ
-    between the starts the clause names each start ("from the default start on ... and from its weighted prior on
-    ..."). A setting's "(n = k)" follows its name as in every assembled statement."""
-    kept: dict[str, list[tuple[Setting, Cell]]] = {a: [] for a in ARMS}
-    undecided: dict[str, list[tuple[Setting, Cell]]] = {a: [] for a in ARMS}
-    for s, a, cm, cr in keep_cells(cells, lay):
-        v = keep_verdict(cm, cr)
-        if v == "kept":
-            kept[a].append((s, min((cm, cr), key=lambda c: c.n)))
-        elif v == "undecided":
-            undecided[a].append((s, Cell()))
-
-    def where(ms: list[tuple[Setting, Cell]]) -> str:
-        return f"on {namer(ms)}" if ms else KEEP_NONE
-
-    uw, uw0 = undecided["w"], undecided["w0"]
-    if not uw and not uw0:
-        und = ""
-    elif [s.key for s, _ in uw] == [s.key for s, _ in uw0]:
-        und = f", and it is undecided on {namer(uw0)}"
-    else:
-        und = ", and it is undecided " + " and ".join(p for p in (f"from the default start on {namer(uw)}" if uw else "",
-                                                                  f"from its weighted prior on {namer(uw0)}" if uw0 else "") if p)
-    fields = {"w": where(kept["w"]), "w0": where(kept["w0"]), "undecided": und}
-    return {"KeepVerdict": KEEP_VERDICT.format(rule=KEEP_RULE, **fields), "KeepVerdictShort": KEEP_VERDICT_SHORT.format(**fields)}
+    """C49's rule in C51 (4)'s sentence: two clauses, one per start (keep_clauses), the gloss corrected by C50."""
+    x = keep_clauses(keep_cells(cells, lay), namer)
+    return {"KeepVerdict": KEEP_VERDICT.format(rule=KEEP_RULE, **x), "KeepVerdictShort": KEEP_VERDICT_SHORT.format(**x)}
 
 
-def keep_mark(verdicts: dict[str, dict[str, str]], key: str, a: str) -> str:
+def keep_mark(verdicts: dict[str, dict[str, str]], key: str, a: str, arm_mark: dict[str, str] = KEEP_ARM_MARK) -> str:
     v = verdicts.get(key, {}).get(a)
-    return NO_COMPARISON if v is None else KEEP_MARK[v]
+    return NO_COMPARISON if v is None else arm_mark[a] if v == "kept" else KEEP_MARK[v]
 
 
-def keep_cell(verdicts: dict[str, dict[str, str]], key: str) -> str:
-    """The "kept" cell of a table row: the default-start mark / the weighted-prior mark, e.g. {\\scriptsize N/W}."""
-    return r"{\scriptsize " + f"{keep_mark(verdicts, key, 'w')}/{keep_mark(verdicts, key, 'w0')}" + "}"
+def keep_cell(verdicts: dict[str, dict[str, str]], key: str, arm_mark: dict[str, str] = KEEP_ARM_MARK) -> str:
+    """The "kept" cell of a table row: the default-start mark / the weighted-prior mark, e.g. {\\scriptsize N/W0}."""
+    return r"{\scriptsize " + f"{keep_mark(verdicts, key, 'w', arm_mark)}/{keep_mark(verdicts, key, 'w0', arm_mark)}" + "}"
 
 
 def check_words(text: str) -> None:
@@ -792,7 +964,33 @@ def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
     num["WordsAbstractBlock"] = str(count_words(abstract_block(sents)))  # C47
     if "KeepVerdict" in sents:  # C50 (not in --legacy-c45)
         num["WordsAbstractCFifty"] = str(count_words(abstract_c50(sents)))
+        if sents.get("AbstractMild"):  # PREREG_v6 (d): the milder weight's sentence after the verdict, in place of C50 (d)'s
+            num["WordsAbstractCFiftyMild"] = str(count_words(" ".join(sents[k] for k in (*ABSTRACT_C50, "AbstractMild") if sents[k])))
+    num.update(se_macros(cells, lay))  # C46 (3)
     return num
+
+
+SE_DECIMALS = 4
+
+
+def se_macros(cells: dict, lay: Layout) -> dict[str, str]:
+    """C46 (3): the mean within-draw bootstrap SE of the MAP@7 difference, per setting the larger of W and W0 at B*
+    ({Tag}SeMapBstarMax; Instacart: its fixed cells, IcSeMapFixedMax), and SeMapRange, the smallest to the largest over
+    the factorial settings and both starts at B*. An en dash where no draw was analysed."""
+    def fmt(x: float | None) -> str:
+        return r"\mbox{--}" if x is None else f"{x:.{SE_DECIMALS}f}"
+
+    out: dict[str, str] = {}
+    every: list[float] = []
+    for s in lay.all:
+        keys = [(a, FIXED) for a in lay.ic_arms] if s is INSTACART else [(a, KEEP_BUDGET) for a in ARMS]
+        ses = [cells[s.key][(a, b, PRIMARY, "map")].mean_se for a, b in keys]
+        ses = [x for x in ses if x is not None]
+        out[f"{s.tag}SeMap{BUDGET_TAG['fixed' if s is INSTACART else KEEP_BUDGET]}Max"] = fmt(max(ses) if ses else None)
+        if s is not INSTACART:
+            every += ses
+    out["SeMapRange"] = r"\mbox{--}" if not every else f"{fmt(min(every))}--{fmt(max(every))}"
+    return out
 
 
 def write_macros(path: Path, num: dict[str, str]) -> None:
@@ -819,6 +1017,12 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
         "% by C50). C50 (proposed): \\nFxAbstractInterp, \\nFxAbstractOverride (W0 R2 at B60 but not at B*; never Instacart) and",
         "% \\nFxWordsAbstractCFifty (the words of \\nFxAbstractInterp \\nFxAbstractOverride \\nFxKeepVerdict and \"Every primary",
         "% factorial comparison is tabulated in the paper.\" as printed). None of these in --legacy-c45.",
+        "% C51: \\nFxKeepVerdict in two clauses, one per start. C46 (3): \\nFx<Tag>SeMapBstarMax, \\nFxIcSeMapFixedMax and",
+        "% \\nFxSeMapRange (mean within-draw bootstrap SE of the MAP@7 difference, 4 decimals; tab_factorial_se_supp.tex).",
+        "% C53: the verdict clauses for every outcome. \\nFxAbstractPointer = C50 (d)'s fixed sentence, empty when \\nFxAbstractMild prints.",
+        "% PREREG_v6 (when its outputs exist): \\nFxMildKeepVerdict, \\nFxMildLeads (every R2 of Wh / W0h), \\nFxMildThesis,",
+        "% \\nFxMildThesisRare, \\nFxMildThesisRareLead, \\nFxAbstractMild, \\nFxWordsAbstractCFiftyMild, \\nFxIcNzero, \\nFxIcNzeroRare; with",
+        "% the N0 analysis \\nFxInterpStart / \\nFxAbstractInterp end their first sentence with PREREG_v6 (c)'s clause when they name Instacart.",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -847,8 +1051,8 @@ TABLE_HEAD = "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not ed
 
 
 KEPT_BODY_SEP = "1.5pt"  # the body table's \tabcolsep with the C49 "kept" column (2.5pt without it)
-KEPT_COMMENT = ("% Kept (C49): at B* (Instacart: its fixed cell), default start / weighted-prior start: W the weight is kept, N the twin is "
-                "kept, ? undecided, -- no such comparison. The caption must say so.")
+KEPT_COMMENT = ("% Kept (C49, C51 (4)): at B* (Instacart: its fixed cell), default start / weighted-prior start: W or W0 the weighted arm "
+                "is kept, N the twin, ? undecided, -- no such comparison. The caption must say so.")
 
 
 def write_body_table(path: Path, cells: dict, results: dict, kept: dict[str, dict[str, str]] | None = None) -> None:
@@ -898,34 +1102,44 @@ def write_body_table(path: Path, cells: dict, results: dict, kept: dict[str, dic
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
-def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, str]] | None = None) -> None:
+def pair_cell(cm: Cell, cr: Cell) -> str:
+    return "incomplete" if cm.code == cr.code == "incomplete" else f"{table_cell(cm)} / {table_cell(cr)}"
+
+
+def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, str]] | None = None, mild_kept: dict[str, dict[str, str]] | None = None,
+                           n0: dict | None = None) -> None:
     """One row per setting: for each (start, budget) the MAP@7 / rare-tercile recall@7 categories.
-    kept (C49): a last column "kept at B*, W/W0" in every row (keep_cell)."""
-
-    def pair(cm: Cell, cr: Cell) -> str:
-        return "incomplete" if cm.code == cr.code == "incomplete" else f"{table_cell(cm)} / {table_cell(cr)}"
-
+    kept (C49): a last column "kept at B*, W/W0" in every row (keep_cell). PREREG_v6, only when its outputs exist:
+    mild_kept, a second kept column for the milder weight (marks Wh / W0h / N / ?) in the rows of its five settings;
+    n0 (the cells of W0 against N0), a row after Instacart's with W0's column only."""
+    pair = pair_cell
     k_head = ("", "", "") if kept is None else (r" & ", r" & ", r" & kept")
+    m_head = ("", "", "") if mild_kept is None else (r" & ", r" & ", r" & mild")
     L = [
         TABLE_HEAD + " (each arm at its own",
         "% selection). Cell: MAP@7 category / rare-tercile recall@7 category; R1$_4$: four draws. No caption here.",
     ]
     if kept is not None:
         L.append(KEPT_COMMENT)
+    if mild_kept is not None or n0 is not None:
+        L.append(MILD_COMMENT)
     L += [
         r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
-        r"\begin{tabular}{@{}lcccc" + ("" if kept is None else "c") + "@{}}",
+        r"\begin{tabular}{@{}lcccc" + ("" if kept is None else "c") + ("" if mild_kept is None else "c") + "@{}}",
         r"\toprule",
-        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior}" + k_head[0] + r" \\",
-        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)}" + k_head[1] + r" \\",
+        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior}" + k_head[0] + m_head[0] + r" \\",
+        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)}" + k_head[1] + m_head[1] + r" \\",
         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
-        r" & B60 & B$^{*}$ & B60 & B$^{*}$" + k_head[2] + r" \\",
+        r" & B60 & B$^{*}$ & B60 & B$^{*}$" + k_head[2] + m_head[2] + r" \\",
         r"\midrule",
     ]
     lay = layout_of_cells(cells)
 
     def k(key: str) -> str:
-        return "" if kept is None else " & " + keep_cell(kept, key)
+        out = "" if kept is None else " & " + keep_cell(kept, key)
+        if mild_kept is not None:
+            out += " & " + (keep_cell(mild_kept, key, MILD_ARM_MARK) if key in mild_kept else NO_COMPARISON)
+        return out
 
     for s in lay.settings:
         cs = cells[s.key]
@@ -935,6 +1149,76 @@ def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, st
     L.append(r"\midrule")
     ic = {a: r"\multicolumn{2}{c}{fixed cell: " + pair(cs[(a, FIXED, PRIMARY, "map")], cs[(a, FIXED, PRIMARY, "rare")]) + "}" for a in lay.ic_arms}
     L.append("Instacart & " + ic.get("w", r"\mbox{--} & \mbox{--}") + " & " + ic["w0"] + k(INSTACART.key) + r" \\")
+    if n0 is not None:  # PREREG_v6 (b): W0 against N0, the twin started at the same point; an en dash in both kept columns
+        dashes = ("" if kept is None else " & " + NO_COMPARISON) + ("" if mild_kept is None else " & " + NO_COMPARISON)
+        L.append(N0_ROW_LABEL + r" & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: " + pair(n0[("w0", FIXED, PRIMARY, "map")], n0[("w0", FIXED, PRIMARY, "rare")]) + "}" + dashes + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
+    path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+
+
+N0_ROW_LABEL = r"Instacart, twin N0"
+MILD_COMMENT = ("% PREREG_v6: \"mild\" = the kept column of the milder weight sqrt(n_neg/n_pos), Wh / W0h (marks W / W0 / N / ?; -- where it "
+                "was not run); \"Instacart, twin N0\" = W0 against the unweighted twin started at the same point.")
+
+
+def write_mild_table(path: Path, cells: dict, mild_kept: dict[str, dict[str, str]]) -> None:
+    """PREREG_v6 (a), for the supplement: every category of the milder weight (Wh from the default start, W0h from the
+    weighted prior, against PREREG_v4's twin) over its five settings, laid out as the category table, with its kept
+    column."""
+    mc = cells[MILD_KEY]
+    L = [
+        "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. PREREG_v6 (a), the milder weight sqrt(n_neg/n_pos):",
+        "% Wh from the default start, W0h from the weighted prior, each at its own selection against PREREG_v4's twin.",
+        "% Cell: MAP@7 category / rare-tercile recall@7 category. Kept at B*: default / weighted-prior start (W, W0: the weighted arm Wh, W0h; N: the twin; ?: undecided).",
+        r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
+        r"\begin{tabular}{@{}lccccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} &  \\",
+        r" & \multicolumn{2}{c}{start (Wh)} & \multicolumn{2}{c}{start (W0h)} &  \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        r" & B60 & B$^{*}$ & B60 & B$^{*}$ & kept \\",
+        r"\midrule",
+    ]
+    for s in MILD_LAYOUT.settings:
+        cs = mc[s.key]
+        four = [pair_cell(cs[(a, b, PRIMARY, "map")], cs[(a, b, PRIMARY, "rare")]) for a in ARMS for b in BUDGETS]
+        L.append(f"{s.name} & " + (r"\multicolumn{4}{c}{incomplete}" if set(four) == {"incomplete"} else " & ".join(four)) + " & " + keep_cell(mild_kept, s.key, MILD_ARM_MARK) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
+    path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+
+
+def write_se_table(path: Path, cells: dict) -> None:
+    """C46 (3), for the supplement: the mean within-draw bootstrap SE of the difference (twin minus weighted), MAP@7 /
+    rare-tercile recall@7, 4 decimals (leading zero dropped), laid out as the category table."""
+    def se(c: Cell) -> str:
+        x = c.mean_se
+        return r"\mbox{--}" if x is None else f"{x:.{SE_DECIMALS}f}".replace("0.", ".", 1)
+
+    def pair(cm: Cell, cr: Cell) -> str:
+        return "incomplete" if cm.mean_se is None and cr.mean_se is None else f"{se(cm)} / {se(cr)}"
+
+    lay = layout_of_cells(cells)
+    L = [
+        "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. C46 (3): mean within-draw bootstrap SE of the",
+        "% difference twin - weighted over the analysed draws, MAP@7 / rare-tercile recall@7, the primary comparison (each arm at",
+        "% its own selection); leading zeros dropped. No caption here.",
+        r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
+        r"\begin{tabular}{@{}lcccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} \\",
+        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        r" & B60 & B$^{*}$ & B60 & B$^{*}$ \\",
+        r"\midrule",
+    ]
+    for s in lay.settings:
+        cs = cells[s.key]
+        four = [pair(cs[(a, b, PRIMARY, "map")], cs[(a, b, PRIMARY, "rare")]) for a in ARMS for b in BUDGETS]
+        L.append(f"{s.name} & " + (r"\multicolumn{4}{c}{incomplete}" if set(four) == {"incomplete"} else " & ".join(four)) + r" \\")
+    cs = cells[INSTACART.key]
+    L.append(r"\midrule")
+    ic = {a: r"\multicolumn{2}{c}{fixed cell: " + pair(cs[(a, FIXED, PRIMARY, "map")], cs[(a, FIXED, PRIMARY, "rare")]) + "}" for a in lay.ic_arms}
+    L.append("Instacart & " + ic.get("w", r"\mbox{--} & \mbox{--}") + " & " + ic["w0"] + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
@@ -1118,9 +1402,12 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
 # ---- all outputs --------------------------------------------------------------------------------------------------
 
 
-def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False) -> dict:
+def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False, v6: dict | None = None) -> dict:
+    """Every output. v6: load_v6's outputs of PREREG_v6 (their parts only when their files exist; never in legacy)."""
     cells = collect(results, instacart_w)
     lay = layout_of_cells(cells)
+    if not legacy:
+        cells.update(collect_v6(v6))
     sents = sentences(cells, legacy)
     for v in sents.values():
         check_words(v)
@@ -1128,9 +1415,13 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
     num = macros(cells, results, sents)
     write_macros(out / "factorial_numbers.tex", num)
     kept = None if legacy else keep_verdicts(cells, lay)  # C49 (not part of the 1ce7a66 forms)
+    mild_kept = mild_verdicts(cells) if MILD_KEY in cells else None
     write_body_table(out / "tab_factorial_body.tex", cells, results, kept)
-    write_categories_table(out / "tab_factorial_categories_body.tex", cells, kept)
+    write_categories_table(out / "tab_factorial_categories_body.tex", cells, kept, mild_kept, cells.get(N0_KEY))
     write_secondary_table(out / "tab_factorial_secondary_body.tex", results, instacart_w)
+    write_se_table(out / "tab_factorial_se_supp.tex", cells)  # C46 (3)
+    if mild_kept is not None:
+        write_mild_table(out / "tab_factorial_mild_categories_supp.tex", cells, mild_kept)
     sizes = {}
     if figures:
         sizes["fig_factorial_ecir"] = draw_figure(cells, out, "fig_factorial_ecir", ("map", "rare"))
@@ -1148,6 +1439,15 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
                                   "other R2 or R3; undecided if either utility is incomplete; otherwise the twin is kept",
                                   "verdicts": kept, "sentence": sents["KeepVerdict"], "sentence_short": sents["KeepVerdictShort"]}
         record["words_abstract_c50"] = int(num["WordsAbstractCFifty"])
+        record["mean_within_draw_se"] = {s.key: {f"{a}/{b}/{m}": cell.mean_se for (a, b, _c, m), cell in cells[s.key].items() if _c == PRIMARY} for s in lay.all}  # C46 (3)
+    if MILD_KEY in cells or N0_KEY in cells:  # PREREG_v6
+        record["prereg_v6"] = {"plan": PLAN_V6}
+        if mild_kept is not None:
+            record["prereg_v6"]["mild"] = {"verdicts": mild_kept, "categories": {k: {f"{a}/{b}/{c}/{m}": cell.category for (a, b, c, m), cell in v.items()} for k, v in cells[MILD_KEY].items()},
+                                           "same_verdicts_as_n_neg_over_n_pos": sents["AbstractMild"] == ABSTRACT_MILD_SAME}
+            record["words_abstract_c50_mild"] = int(num["WordsAbstractCFiftyMild"])
+        if N0_KEY in cells:
+            record["prereg_v6"]["n0"] = {f"w0/fixed/own/{m}": cells[N0_KEY][("w0", FIXED, PRIMARY, m)].category for m in METRIC_KEYS}
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return record
 
@@ -1215,6 +1515,15 @@ MOCK_CASES: dict[str, dict] = {
         "mulan_bookmarks": {("w0", b, m): "R3" for b in BUDGETS for m in METRIC_KEYS},
         "instacart": {"ic_w": True, **{("w", FIXED, m): "R1" for m in METRIC_KEYS}, **{("w0", FIXED, m): "R2" for m in METRIC_KEYS}},
     },
+}
+# PREREG_v6 on top of the hybrid case: MILD_KEY {setting: spec} (Wh / W0h; unlisted cells R1), N0_KEY (W0 against N0)
+MOCK_CASES["v6_same"] = {  # the milder weight keeps what n_neg/n_pos keeps (the twin everywhere); W0 leads N0 (R2)
+    **MOCK_CASES["hybrid"], MILD_KEY: {k: {} for k in MILD_SETTINGS}, N0_KEY: {("w0", FIXED, m): "R2" for m in METRIC_KEYS},
+}
+MOCK_CASES["v6_diff"] = {  # W0h kept on corel5k and bibtex (R2 / R3); W0 trails N0 (R1)
+    **MOCK_CASES["hybrid"],
+    MILD_KEY: {**{k: {} for k in MILD_SETTINGS}, **{k: {("w0", "Bstar", "map"): "R2", ("w0", "Bstar", "rare"): "R3"} for k in ("mulan_corel5k", "mulan_bibtex")}},
+    N0_KEY: {("w0", FIXED, m): "R1" for m in METRIC_KEYS},
 }
 
 
@@ -1341,6 +1650,16 @@ def mock_results(case: str, work: Path, templates: tuple[dict, dict] | None = No
             out[s.key] = mock_result(mock_template_ic_w(work) if spec[s.key].get("ic_w") else fix_tpl, s, spec[s.key])
         else:
             out[s.key] = mock_result(sel_tpl, s, spec[s.key])
+    for key, sp in spec.get(MILD_KEY, {}).items():  # PREREG_v6 (a): factorial_analysis.py --arms wh,w0h
+        r = mock_result(sel_tpl, next(s for s in SETTINGS if s.key == key), sp)
+        r["setting"] = key + MILD_SUFFIX
+        r["arm_configs"] = {"w": "fx_wh_c{cap}_{draw}", "w0": "fx_w0h_c{cap}_{draw}", "n": "fx_n_c{cap}_{draw}"}
+        out[key + MILD_SUFFIX] = r
+    if N0_KEY in spec:  # PREREG_v6 (b): the fixed mode, W0 against N0
+        r = mock_result(fix_tpl, INSTACART, spec[N0_KEY])
+        r["setting"] = N0_SETTING
+        r["compared_cells"] = {FIXED: {"w0": {"own": {"weighted": "fx_w0_cinf_{draw}", "twin": "fx_n0_cinf_{draw}"}}}}
+        out[N0_SETTING] = r
     return out
 
 
@@ -1366,10 +1685,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--legacy-c45", action="store_true", help="the forms of 1ce7a66 (settings one by one; the override lead = the override), for comparison only")
     args = ap.parse_args(argv)
     files = {}
+    known = [s.key for s in KNOWN_SETTINGS] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING]
     for f in args.file:
         k, sep, v = f.partition("=")
-        if not sep or k not in {s.key for s in KNOWN_SETTINGS}:
-            ap.error(f"--file expects setting=path with setting in {[s.key for s in KNOWN_SETTINGS]}, got {f!r}")
+        if not sep or k not in known:
+            ap.error(f"--file expects setting=path with setting in {known}, got {f!r}")
         files[k] = Path(v)
     if args.mock:
         if args.in_dir or files:
@@ -1380,10 +1700,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.in_dir is None and not files:
         ap.error("give --in, --file or --mock")
     results, inputs = load_results(args.in_dir, files, args.with_bookmarks)
-    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w)
+    v6, v6_inputs = load_v6(args.in_dir, files)
+    inputs.update(v6_inputs)
+    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w, v6=v6)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
     keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
-            "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride")
+            "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride",
+            "MildKeepVerdict", "AbstractMild", "IcNzero", "IcNzeroRare")
     for k in keys:
         if k in rec["sentences"]:
             print(f"  {k}: {rec['sentences'][k]}")

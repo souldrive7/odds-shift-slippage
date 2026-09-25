@@ -49,6 +49,13 @@ Usage:
   MULAN setting (--setting mulan_bookmarks), and Instacart with both weighted arms,
       --fixed "w=fx_w_cinf_{draw},w0=fx_w0_cinf_{draw},n=fx_n_cinf_{draw}" --flat-layout
       --fixed-reference "w=<I>/outputs_matched_pair/weighted,w0=<I>/outputs_capsel_draws/weighted_bfa0,n=<I>/outputs_matched_pair/unweighted"
+  PREREG_v6 (--plan prereg/PREREG_v6_factorial.md): the milder weight, fx_wh_* and fx_w0h_* in their own root playing
+  W and W0 against PREREG_v4's twin fx_n_* in PREREG_v4's root (recorded as arm_configs / arrays_roots),
+      --setting santander_lgbm_mild --arrays <v6 root> --twin-arrays <v4 root> --arms wh,w0h --customer-ids <ids> ...
+      --setting mulan_corel5k_mild --arrays <v6 root>/corel5k --twin-arrays <v4 root>/corel5k --arms wh,w0h ...
+  and Instacart's W0 against N0, the twin started at the same point (fixed mode, one root, no full-data reference),
+      --setting instacart_n0 --arrays <draws root> --prior-meta <I>/outputs_matched_pair/unweighted/run_meta.json
+      --fixed "w0=fx_w0_cinf_{draw},n=fx_n0_cinf_{draw}" --flat-layout
 """
 
 from __future__ import annotations
@@ -83,7 +90,9 @@ ROOT = HERE.parent
 SPEC_VERSION = "FACTORIAL_SPEC 2026-09-24"
 PLAN = "prereg/PREREG_v4_factorial.md"
 PLAN_V5 = "prereg/PREREG_v5_factorial.md"  # the extensions (bookmarks; Instacart's W): --plan, recorded instead of PLAN
-PLANS = (PLAN, PLAN_V5)
+PLAN_V6 = "prereg/PREREG_v6_factorial.md"  # the milder weight (--arms wh,w0h --twin-arrays) and Instacart's N0 (fixed mode)
+PLANS = (PLAN, PLAN_V5, PLAN_V6)
+V6_ARMS = ("wh", "w0h")  # --arms: the configuration arms that play the roles w and w0 under PREREG_v6
 LOG =ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
 ARMS = ("w", "w0", "n")
 WEIGHTED = ("w", "w0")
@@ -360,6 +369,34 @@ def check_run_meta(root: Path, config: str, checkpoints: list[int]) -> None:
         raise SystemExit(f"refused: {config}/run_meta.json lists checkpoints {got}, the analysis was given {list(checkpoints)} (see --checkpoints)")
 
 
+RUN_SETTINGS = ("versions", "omp_num_threads", "machine_code", "lgbm_num_threads", "n_jobs")
+
+
+def _run_settings(meta: dict) -> dict:
+    """The library versions and thread settings a run_meta.json records (None where it records nothing)."""
+    prov = meta.get("provenance") or {}
+    timings = meta.get("timings") or {}
+    return {"versions": prov.get("versions"), "omp_num_threads": prov.get("omp_num_threads"), "machine_code": prov.get("machine_code"),
+            "lgbm_num_threads": timings.get("lgbm_num_threads"), "n_jobs": timings.get("n_jobs")}
+
+
+def run_meta_check(roots: dict[str, Path], names: dict[str, str]) -> dict:
+    """PREREG_v6 section 2 (a): the weighted arms must use the twin's library versions and thread settings. Compares
+    each weighted role's full-data run_meta.json (every cap) with the twin's fx_n_cinf_full and reports every
+    difference; nothing is refused (the plan says a mismatch is reported)."""
+    twin_cfg = config_name(names[TWIN], "inf", "full")
+    twin = _run_settings(json.loads((roots[TWIN] / twin_cfg / "run_meta.json").read_text(encoding="utf-8")))
+    mismatches = []
+    for arm in WEIGHTED:
+        for cap in CAP_TAGS:
+            cfg = config_name(names[arm], cap, "full")
+            got = _run_settings(json.loads((roots[arm] / cfg / "run_meta.json").read_text(encoding="utf-8")))
+            mismatches += [{"config": cfg, "field": f, "weighted": got[f], "twin": twin[f]} for f in RUN_SETTINGS if got[f] != twin[f]]
+    for m in mismatches:
+        _log(f"run_meta check: {m['config']} {m['field']} {m['weighted']} differs from the twin's {m['twin']}")
+    return {"fields": list(RUN_SETTINGS), "twin_reference": twin_cfg, "n_compared": len(WEIGHTED) * len(CAP_TAGS), "mismatches": mismatches}
+
+
 def load_prior(meta_path: Path) -> np.ndarray:
     pm = json.loads(meta_path.read_text(encoding="utf-8"))
     return np.array([d["n_pos"] for d in pm["per_label"]], dtype=np.float64) / float(pm["n_train"])
@@ -379,14 +416,31 @@ def _sha256_file(p: Path) -> str:
 # ---- analysis --------------------------------------------------------------------------------------------------
 
 
-def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float | None, draws: list[str], selection_only: bool = False) -> dict:
+def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float | None, draws: list[str], selection_only: bool = False,
+            arm_names: dict[str, str] | None = None, twin_arrays: Path | None = None) -> dict:
     """The whole analysis of one setting, without the plan guard and provenance (added by main).
 
     ``selection_only`` stops after the selection on the validation rows of the full-data fits and returns, besides
     the selection, the configurations the draws must train (each arm's own selections and the twin at the weighted
     arms' configurations): no test row is scored. It lets a slow setting train its draws at the selected
     configurations only.
+
+    PREREG_v6: ``arm_names`` maps a role (w, w0, n) to the arm of the configuration names that plays it (e.g.
+    {"w": "wh", "w0": "w0h"}: fx_wh_c2_h0 plays W), and ``twin_arrays`` is the root the twin's configurations are read
+    from (PREREG_v4's output root) while the weighted arms come from ``arrays``. Both are recorded in the output
+    (roots as parent/name); every result stays keyed by role. Without them the analysis is PREREG_v4's, unchanged.
     """
+    names = {**{a: a for a in ARMS}, **(arm_names or {})}
+    roots = {a: arrays for a in ARMS}
+    if twin_arrays is not None:
+        roots[TWIN] = twin_arrays
+
+    def cfg_of(role: str, cap: str, draw: str) -> str:
+        return config_name(names[role], cap, draw)
+
+    def label(c: tuple[str, str, int], draw: str) -> str:
+        return cell_name((names[c[0]], c[1], c[2]), draw)
+
     checkpoints = sorted(int(t) for t in checkpoints)
     if B60_CHECKPOINT not in checkpoints:
         raise SystemExit(f"refused: checkpoint {B60_CHECKPOINT} (budget B60) is not among {checkpoints}")
@@ -407,6 +461,10 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
         "draws": list(draws),
         "rare_tercile_labels": [int(j) for j in np.flatnonzero(rare)],
     }
+    if arm_names or twin_arrays is not None:  # PREREG_v6: who plays each role, and where each role's arrays are
+        result["arm_configs"] = {a: f"fx_{names[a]}_c{{cap}}_{{draw}}" for a in ARMS}
+        result["arrays_roots"] = {a: ref_label(str(roots[a])) for a in ARMS}
+        result["run_meta_check"] = run_meta_check(roots, names)
 
     # selection on the full-data fits
     sel: dict[str, dict] = {}
@@ -414,10 +472,10 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
         vals: dict[tuple[str, int], float] = {}
         n_va = None
         for cap in CAP_TAGS:
-            check_run_meta(arrays, config_name(arm, cap, "full"), checkpoints)
+            check_run_meta(roots[arm], cfg_of(arm, cap, "full"), checkpoints)
             for t in checkpoints:
                 try:
-                    a = reader.get(arm, cap, "full", t)
+                    a = reader.get_dir(label((arm, cap, t), "full"), roots[arm] / cfg_of(arm, cap, "full") / f"T{t}")
                 except MissingCell as e:
                     raise SystemExit(f"refused: full-data cell {e} is missing; the selection needs every cell") from e
                 vals[(cap, t)] = map_at_k(a["Y_va"], a["p_va"], k_eff)
@@ -447,15 +505,16 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     unique_pairs = {pid: pair for pair, pid in pid_of.items()}
     cells = sorted({c for pair in unique_pairs.values() for c in pair}, key=lambda c: (ARMS.index(c[0]), CAP_TAGS.index(c[1]), c[2]))
     result["compared_cells"] = {
-        b: {a: {cmp: {"weighted": cell_name(pair[0], "{draw}"), "twin": cell_name(pair[1], "{draw}")} for cmp, pair in pairs_plan[b][a].items()} for a in WEIGHTED} for b in BUDGETS
+        b: {a: {cmp: {"weighted": label(pair[0], "{draw}"), "twin": label(pair[1], "{draw}")} for cmp, pair in pairs_plan[b][a].items()} for a in WEIGHTED} for b in BUDGETS
     }
     if selection_only:
-        result["configs_for_draws"] = sorted({f"fx_{arm}_c{cap}" for arm, cap, _t in cells}, key=lambda c: (ARMS.index(c.split("_")[1]), CAP_TAGS.index(c.split("_c", 1)[1])))
+        role_caps = sorted({(arm, cap) for arm, cap, _t in cells}, key=lambda rc: (ARMS.index(rc[0]), CAP_TAGS.index(rc[1])))
+        result["configs_for_draws"] = [f"fx_{names[arm]}_c{cap}" for arm, cap in role_caps]
         result["note"] = "selection only: validation rows of the full-data fits; no test row was scored"
         return result
 
     def resolve(c: tuple, draw: str) -> tuple[str, Path]:
-        return cell_name(c, draw), arrays / config_name(c[0], c[1], draw) / f"T{c[2]}"
+        return label(c, draw), roots[c[0]] / cfg_of(c[0], c[1], draw) / f"T{c[2]}"
 
     return _score(result, reader, pairs_plan, pid_of, cells, resolve, draws, True, prior, rare, k_eff, prior_meta, customer_ids, eps_map, eps_rare)
 
@@ -971,7 +1030,12 @@ def main() -> None:
     ap.add_argument("--fixed-reference", default=None, help='fixed mode: full-data reference per arm, a config name under --arrays or a directory path '
                     '(absolute or with a separator), e.g. "w0=weighted_bfa0,n=unweighted" (skipped when absent)')
     ap.add_argument("--plan", choices=PLANS, default=PLAN, help="the registration: guarded (committed, unchanged), recorded in the output and the "
-                    f"provenance, and logged when not the default; {PLAN_V5} for its extensions (bookmarks, Instacart's W)")
+                    f"provenance, and logged when not the default; {PLAN_V5} for its extensions (bookmarks, Instacart's W); {PLAN_V6} for the "
+                    "milder weight (with --arms) and Instacart's N0 (fixed mode)")
+    ap.add_argument("--arms", default=None, help=f"PREREG_v6, selection mode: the configuration arms that play W and W0, e.g. {','.join(V6_ARMS)} "
+                    "(fx_wh_* plays w, fx_w0h_* plays w0); the twin stays fx_n_*")
+    ap.add_argument("--twin-arrays", type=Path, default=None, help="PREREG_v6, with --arms: the root holding the twin's fx_n_* configurations "
+                    "(PREREG_v4's output root); --arrays then holds the weighted arms")
     args = ap.parse_args()
     if args.selftest:
         selftest()
@@ -996,6 +1060,18 @@ def main() -> None:
         ap.error("Santander settings are resampled by customer: pass --customer-ids")
     if "bookmarks" in args.setting and args.plan != PLAN_V5:
         ap.error(f"bookmarks is registered in {PLAN_V5}: pass --plan {PLAN_V5}")
+    arm_names = None
+    if args.arms is not None or args.twin_arrays is not None:  # PREREG_v6, selection mode
+        if fixed is not None or args.arms is None:
+            ap.error("--twin-arrays needs --arms; --arms is for the selection mode (not --fixed)")
+        got = tuple(a.strip() for a in args.arms.split(","))
+        if got != V6_ARMS:
+            ap.error(f"--arms: the arms registered to play w and w0 are {','.join(V6_ARMS)}, got {args.arms!r}")
+        arm_names = dict(zip(WEIGHTED, got, strict=True))
+        if args.plan != PLAN_V6:
+            ap.error(f"--arms {args.arms} is registered in {PLAN_V6}: pass --plan {PLAN_V6}")
+    elif args.plan == PLAN_V6 and fixed is None:
+        ap.error(f"{PLAN_V6} in the selection mode analyses the milder weight: pass --arms {','.join(V6_ARMS)} (and --twin-arrays <PREREG_v4 root>)")
     draws = [d.strip() for d in args.draws.split(",") if d.strip()]
     if not draws or any(not (d.startswith("h") and d[1:].isdigit()) for d in draws):
         ap.error(f"--draws must be h<int> names, got {args.draws}")
@@ -1006,14 +1082,16 @@ def main() -> None:
         ref_note = None if reference is None else ",".join(f"{a}={ref_label(r)}" for a, r in reference.items())  # no machine path
         fixed_note = "" if fixed is None else f" fixed={args.fixed} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
         plan_note = "" if args.plan == PLAN else f" plan={args.plan}"  # a PREREG_v4 line stays as it was
-        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}{plan_note}\n")
+        arms_note = "" if arm_names is None else f" arms={args.arms} twin_arrays={None if args.twin_arrays is None else ref_label(str(args.twin_arrays))}"
+        f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}{plan_note}{arms_note}\n")
     plan = plan_guard(plan=args.plan)  # before any array is read
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)
-    prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
+    prior_meta = args.prior_meta or (args.twin_arrays or args.arrays) / config_name(TWIN, "inf", "full") / "run_meta.json"
     if fixed is not None:
         result = analyse_fixed(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, args.eps_map, args.eps_rare, draws, fixed, reference, args.flat_layout, args.fixed_checkpoint)
     else:
-        result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only)
+        result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only,
+                         arm_names=arm_names, twin_arrays=args.twin_arrays)
     result["plan"] = plan
     result["provenance"] = prov
     result["generated_at"] = now.isoformat()

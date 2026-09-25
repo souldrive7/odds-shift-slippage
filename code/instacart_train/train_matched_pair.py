@@ -94,6 +94,13 @@ CONFIGS.update(FACTORIAL_CONFIGS)
 PLAN_V5 = "prereg/PREREG_v5_factorial.md"
 FACTORIAL_V5_CONFIGS: dict[str, dict] = {f"fx_w_cinf_h{s}": _cfg(True, 0.0, 0.5, 10 + s) for s in range(5)}
 CONFIGS.update(FACTORIAL_V5_CONFIGS)
+# PREREG_v6 (code written 2026-09-25, before prereg/PREREG_v6_factorial.md is registered): N0, the unweighted twin
+# started at W0's start (boost_from_average off; for w = n_neg/n_pos the weighted prior's logit is 0), uncapped, 60 trees,
+# on the same five 50% draws; compared with PREREG_v4's fx_w0_cinf_h*. Runs record PLAN_V6 (--plan).
+PLAN_V6 = "prereg/PREREG_v6_factorial.md"
+FACTORIAL_V6_CONFIGS: dict[str, dict] = {f"fx_n0_cinf_h{s}": _cfg(False, 0.0, 0.5, 10 + s, bfa=False) for s in range(5)}
+CONFIGS.update(FACTORIAL_V6_CONFIGS)
+PLAN_OF = {**{c: PLAN_V5 for c in FACTORIAL_V5_CONFIGS}, **{c: PLAN_V6 for c in FACTORIAL_V6_CONFIGS}}  # configurations of later plans
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c and c not in CAPSEL_CONFIGS)
 TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds") and c not in CAPSEL_CONFIGS)
@@ -296,11 +303,14 @@ def main() -> None:
         sys.exit(f"unknown configs: {unknown}; choose from {list(CONFIGS)}")
     if args.save_margins and any("checkpoints" in CONFIGS[c] for c in configs):
         sys.exit("--save-margins stores the final model's margins only; it is not available for checkpoint configs")
-    v5 = [c for c in configs if c in FACTORIAL_V5_CONFIGS]
-    if v5 and len(v5) != len(configs):
-        sys.exit(f"{v5} belong to PREREG_v5: run them in their own invocation, with --plan {PLAN_V5}")
-    if v5 and args.machine_code and args.plan != PLAN_V5:
-        sys.exit(f"{v5} belong to PREREG_v5: pass --plan {PLAN_V5} (configurations of other plans run in separate invocations)")
+    later = [c for c in configs if c in PLAN_OF]  # PREREG_v5 / v6 configurations: alone, under their own plan
+    if later:
+        plans = sorted({PLAN_OF[c] for c in later})
+        names = ", ".join(Path(p).stem.split("_")[0] for p in plans)
+        if len(later) != len(configs) or len(plans) != 1:
+            sys.exit(f"{later} belong to {names}: run them in their own invocation, with --plan {plans[0]}")
+        if args.machine_code and args.plan != plans[0]:
+            sys.exit(f"{later} belong to {names}: pass --plan {plans[0]} (configurations of other plans run in separate invocations)")
     features_path = args.processed_dir / "features.npz"
     labels_path = args.processed_dir / "labels_topN.npz"
     label_meta = json.loads((args.processed_dir / "label_meta.json").read_text(encoding="utf-8"))
@@ -321,7 +331,7 @@ def main() -> None:
         done = all((args.output_dir / oname / "predictions.npz").exists() for oname, _k in outs)
         if done and args.save_margins:
             done = all((args.output_dir / oname / "margins.npz").exists() for oname, _k in outs)
-        if done and (cname in FACTORIAL_CONFIGS or cname in FACTORIAL_V5_CONFIGS):  # PREREG_v4/v5: run_meta.json, written last, is the completion record
+        if done and (cname in FACTORIAL_CONFIGS or cname in PLAN_OF):  # PREREG_v4/v5/v6: run_meta.json, written last, is the completion record
             done = all((args.output_dir / oname / "run_meta.json").exists() for oname, _k in outs)
         if done:
             log(f"[{cname}] already done, skipping")
