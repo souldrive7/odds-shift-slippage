@@ -53,8 +53,20 @@ six settings and Instacart's W0 cell do not change when neither exists:
     with --with-instacart-w): one row with both cells in the tables, drawn in the default-start B60 panel, and
     \\nFxThesisIc becomes PREREG_v5's one sentence "On Instacart, uncapped with 60 trees, from the default start the
     weighted arm {p}; started at its weighted prior it {p}." (the rare-label form likewise).
---legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override), for
-comparison only; with it and without PREREG_v5 inputs, every earlier output is unchanged (tests pin them).
+Deviation C49 (2026-09-25): the registered keep-weight rule of C46 (5) applied to the primary categories, per setting
+and start at B* and at Instacart's fixed cell (kept: one utility R2 and the other R2 or R3; undecided: either
+utility incomplete; otherwise the twin): a "kept" column (W/W0 marks: W or W0 the weight, N the twin, ? undecided,
+an en dash where there is no such comparison) in both category tables, the verdicts in factorial_display.json, and
+\\nFxKeepVerdict / \\nFxKeepVerdictShort (the same sentence without the parenthesis stating the rule; the parenthesis
+as corrected by C50: "(lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other)").
+C50 (proposed 2026-09-25), the abstract: \\nFxAbstractInterp ("On MAP@7, " + the C46 (4) budget sentence, lower-cased,
++ ", and " + the start sentence; its conditional second sentence kept), \\nFxAbstractOverride (PREREG_v4's override
+for the settings where W0 is R2 at B60 but not at B*; never Instacart) and \\nFxWordsAbstractCFifty (the words of
+those two, \\nFxKeepVerdict and "Every primary factorial comparison is tabulated in the paper."; a LaTeX macro name
+holds letters only, hence CFifty).
+--legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override; no C49
+column or sentence), for comparison only; with it and without PREREG_v5 inputs, every earlier output is unchanged
+(tests pin them).
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -225,6 +237,28 @@ RARE_SHORT_PART = {  # the headline's parts (PART_TEMPLATE), lower-cased at the 
 }  # "from the default start with a fixed 60-tree budget the weighted arm", "with its cap ...", "started at its weighted prior it"
 LED = "led its twin"  # a W0-at-B* predicate that starts with it meets the override (R2, and R5 with every draw below 0)
 ABSTRACT_BLOCK = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead")  # C47: the macros the abstract prints
+
+# ---- C49 (2026-09-25): the registered keep-weight rule (C46 (5)) applied to the primary categories ----------------------
+# per setting and start at B* (Instacart: its fixed cell, W0, and W under PREREG_v5): "kept" if one utility is R2 and
+# the other R2 or R3; "undecided" if either utility is incomplete; otherwise the twin is kept ("twin")
+# the parenthesis as corrected by C50 (proposed 2026-09-25; C49's gloss "beat the twin on MAP@7 or rare-label recall,
+# stay within the margin on the other" wrongly excluded a lead on the other utility, which the rule keeps)
+KEEP_RULE = "(lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other)"
+KEEP_VERDICT = "Under the registered rule {rule}, the weight is kept from the default start {w} and from its weighted prior {w0}{undecided}."
+KEEP_VERDICT_SHORT = "Under the registered rule, the weight is kept from the default start {w} and from its weighted prior {w0}{undecided}."
+KEEP_NONE = "in no setting"
+KEEP_BUDGET = "Bstar"  # the budget the recipe prescribes (cap and trees chosen on validation)
+# the "kept" column: one cell "a/b", a for the default start and b for the weighted-prior start, each W (the weight is
+# kept), N (the twin is kept), ? (undecided) or an en dash (no such comparison: Instacart's default start under
+# PREREG_v4); body table: B* rows and Instacart's row only. The cell is set in \scriptsize so that both tables keep
+# their width (the body table is within 3% of the LNCS text width without it).
+KEEP_MARK = {"kept": "W", "twin": "N", "undecided": "?"}
+NO_COMPARISON = r"\mbox{--}"
+
+# ---- C50 (proposed 2026-09-25): the abstract's interpretive sentence, its override, and its word count -----------------
+ABSTRACT_INTERP_LEAD = "On MAP@7, "  # + the C46 (4) budget sentence (first letter lower-cased) + ", and " + the start sentence
+ABSTRACT_TAIL = "Every primary factorial comparison is tabulated in the paper."  # the fixed sentence C50's word count ends with
+ABSTRACT_C50 = ("AbstractInterp", "AbstractOverride", "KeepVerdict")  # + ABSTRACT_TAIL
 FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", "replication", "at least one setting",
                    "significant", "confirmed", "equivalent")  # section 6 and, for R3, section 5
 
@@ -615,7 +649,100 @@ def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
     out["OverrideWzeroLead"] = out["OverrideWzero"] if legacy else override_lead(cells, lay, namer)
     out.update(interpretive(cells, lay, namer))  # C46 (4), (5)
     out["RareShort"] = rare_short(cells, lay, namer)  # C47 (2)
+    if not legacy:  # C49 and C50 (not part of the 1ce7a66 forms)
+        out.update(keep_sentences(cells, lay, namer))
+        out["AbstractInterp"] = abstract_interp(out["InterpBudget"], out["InterpStart"])
+        out["AbstractOverride"] = abstract_override(cells, lay, namer)
     return out
+
+
+def abstract_interp(budget: str, start: str) -> str:
+    """C50: the C46 (4) budget and start sentences as one sentence introduced by "On MAP@7," (the budget sentence's
+    first letter lower-cased, the start sentence joined with ", and"); the conditional "Whether a class weight pays
+    therefore depends on where the booster starts." stays its own sentence; no utilities sentence."""
+    depends = start.endswith(" " + INTERP_START_DEPENDS)
+    first = start[: -len(INTERP_START_DEPENDS) - 1] if depends else start
+    assert budget.endswith(".") and first.endswith("."), (budget, first)
+    return ABSTRACT_INTERP_LEAD + lower_first(budget[:-1]) + ", and " + lower_first(first) + (" " + INTERP_START_DEPENDS if depends else "")
+
+
+def abstract_override(cells: dict, lay: Layout, namer: Namer) -> str:
+    """C50: PREREG_v4's override in C45's form only for the settings where W0 is R2 at B60 but not at B* (MAP@7, the
+    primary comparison); empty otherwise; never Instacart (its own sentence prints its cell)."""
+    hits = [(s, cells[s.key][("w0", "B60", PRIMARY, "map")]) for s in lay.settings
+            if cells[s.key][("w0", "B60", PRIMARY, "map")].code == "R2" and cells[s.key][("w0", "Bstar", PRIMARY, "map")].code != "R2"]
+    return f"On {namer(hits)} {OVERRIDE}." if hits else ""
+
+
+def abstract_c50(sents: dict[str, str]) -> str:
+    """The text C50's word count is taken of: AbstractInterp, AbstractOverride (when printed), KeepVerdict and the
+    fixed closing sentence."""
+    return " ".join([*(sents[k] for k in ABSTRACT_C50 if sents[k]), ABSTRACT_TAIL])
+
+
+def keep_verdict(cm: Cell, cr: Cell) -> str:
+    """C49: the recipe of C46 (5) on the two registered utilities of one comparison (MAP@7 cell, rare-label cell)."""
+    if "incomplete" in (cm.code, cr.code):
+        return "undecided"
+    if (cm.code == "R2" and cr.code in ("R2", "R3")) or (cr.code == "R2" and cm.code in ("R2", "R3")):
+        return "kept"
+    return "twin"
+
+
+def keep_cells(cells: dict, lay: Layout) -> list[tuple[Setting, str, Cell, Cell]]:
+    """(setting, start, MAP@7 cell, rare-label cell) of every comparison the rule decides, in the plan's order: the
+    factorial settings at B* (W and W0), then Instacart's fixed cell (W0; W under PREREG_v5)."""
+    out = [(s, a, cells[s.key][(a, KEEP_BUDGET, PRIMARY, "map")], cells[s.key][(a, KEEP_BUDGET, PRIMARY, "rare")]) for s in lay.settings for a in ARMS]
+    ic = cells[INSTACART.key]
+    out += [(INSTACART, a, ic[(a, FIXED, PRIMARY, "map")], ic[(a, FIXED, PRIMARY, "rare")]) for a in ARMS if a in lay.ic_arms]
+    return out
+
+
+def keep_verdicts(cells: dict, lay: Layout) -> dict[str, dict[str, str]]:
+    """{setting: {start: "kept" | "twin" | "undecided"}}; Instacart holds only the starts it has."""
+    out: dict[str, dict[str, str]] = {}
+    for s, a, cm, cr in keep_cells(cells, lay):
+        out.setdefault(s.key, {})[a] = keep_verdict(cm, cr)
+    return out
+
+
+def keep_sentences(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
+    """C49's sentence, with C46's group names (Instacart named like a setting here only), "in no setting" for an
+    empty list, and ", and it is undecided on {S}" when a comparison is undecided; when the undecided settings differ
+    between the starts the clause names each start ("from the default start on ... and from its weighted prior on
+    ..."). A setting's "(n = k)" follows its name as in every assembled statement."""
+    kept: dict[str, list[tuple[Setting, Cell]]] = {a: [] for a in ARMS}
+    undecided: dict[str, list[tuple[Setting, Cell]]] = {a: [] for a in ARMS}
+    for s, a, cm, cr in keep_cells(cells, lay):
+        v = keep_verdict(cm, cr)
+        if v == "kept":
+            kept[a].append((s, min((cm, cr), key=lambda c: c.n)))
+        elif v == "undecided":
+            undecided[a].append((s, Cell()))
+
+    def where(ms: list[tuple[Setting, Cell]]) -> str:
+        return f"on {namer(ms)}" if ms else KEEP_NONE
+
+    uw, uw0 = undecided["w"], undecided["w0"]
+    if not uw and not uw0:
+        und = ""
+    elif [s.key for s, _ in uw] == [s.key for s, _ in uw0]:
+        und = f", and it is undecided on {namer(uw0)}"
+    else:
+        und = ", and it is undecided " + " and ".join(p for p in (f"from the default start on {namer(uw)}" if uw else "",
+                                                                  f"from its weighted prior on {namer(uw0)}" if uw0 else "") if p)
+    fields = {"w": where(kept["w"]), "w0": where(kept["w0"]), "undecided": und}
+    return {"KeepVerdict": KEEP_VERDICT.format(rule=KEEP_RULE, **fields), "KeepVerdictShort": KEEP_VERDICT_SHORT.format(**fields)}
+
+
+def keep_mark(verdicts: dict[str, dict[str, str]], key: str, a: str) -> str:
+    v = verdicts.get(key, {}).get(a)
+    return NO_COMPARISON if v is None else KEEP_MARK[v]
+
+
+def keep_cell(verdicts: dict[str, dict[str, str]], key: str) -> str:
+    """The "kept" cell of a table row: the default-start mark / the weighted-prior mark, e.g. {\\scriptsize N/W}."""
+    return r"{\scriptsize " + f"{keep_mark(verdicts, key, 'w')}/{keep_mark(verdicts, key, 'w0')}" + "}"
 
 
 def check_words(text: str) -> None:
@@ -663,6 +790,8 @@ def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
             num[k + "Trees"] = r"\mbox{--}" if sel is None else str(sel[1])
     num.update(sents)
     num["WordsAbstractBlock"] = str(count_words(abstract_block(sents)))  # C47
+    if "KeepVerdict" in sents:  # C50 (not in --legacy-c45)
+        num["WordsAbstractCFifty"] = str(count_words(abstract_c50(sents)))
     return num
 
 
@@ -686,6 +815,10 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
         "% where W0 is R2 at B60 but its B* part does not print a sentence beginning \"led its twin\", and",
         "% \\nFxWordsAbstractBlock (the words of \\nFxThesis \\nFxThesisIc \\nFxRareShort \\nFxOverrideWzeroLead as printed).",
         "% PREREG_v5 (when present): bookmarks (tag Bookmarks); with Instacart's W cell \\nFxThesisIc is one sentence for both starts.",
+        "% C49: \\nFxKeepVerdict and \\nFxKeepVerdictShort (without the parenthesis stating the rule; the parenthesis as corrected",
+        "% by C50). C50 (proposed): \\nFxAbstractInterp, \\nFxAbstractOverride (W0 R2 at B60 but not at B*; never Instacart) and",
+        "% \\nFxWordsAbstractCFifty (the words of \\nFxAbstractInterp \\nFxAbstractOverride \\nFxKeepVerdict and \"Every primary",
+        "% factorial comparison is tabulated in the paper.\" as printed). None of these in --legacy-c45.",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -713,24 +846,36 @@ MEDIAN_DECIMALS = {"map": 3, "rare": 2}  # the tables; the macros carry 4 and 3
 TABLE_HEAD = "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. PREREG_v4_factorial, the primary comparison"
 
 
-def write_body_table(path: Path, cells: dict, results: dict) -> None:
+KEPT_BODY_SEP = "1.5pt"  # the body table's \tabcolsep with the C49 "kept" column (2.5pt without it)
+KEPT_COMMENT = ("% Kept (C49): at B* (Instacart: its fixed cell), default start / weighted-prior start: W the weight is kept, N the twin is "
+                "kept, ? undecided, -- no such comparison. The caption must say so.")
+
+
+def write_body_table(path: Path, cells: dict, results: dict, kept: dict[str, dict[str, str]] | None = None) -> None:
     """Two rows per setting (B60, B*): for each start the MAP@7 category with the median of twin minus weighted over
     the draws (3 decimals) and the rare-tercile recall@7 category with its median (2 decimals); then the (cap/trees)
     that each arm selected on the full data for that budget. Instacart: its fixed cell (W0; W beside it under
-    PREREG_v5, in the same row). bookmarks (PREREG_v5): two rows after enron."""
+    PREREG_v5, in the same row). bookmarks (PREREG_v5): two rows after enron.
+    kept (C49): a last column "kept at B*, W/W0" in the B* rows and Instacart's row (keep_cell); the B60 rows end as
+    before."""
     lay = layout_of_cells(cells)
+    k_head = ("", "", "") if kept is None else (r" & ", r" & kept", r" & ")  # the marks stand in the B* rows
     L = [
         TABLE_HEAD + " (each arm at its own",
         "% selection). Category code and median twin - weighted over the draws (leading zero dropped); R1$_4$: four draws.",
         "% Selected c/T: the cap and"
         " trees each arm selected on the validation rows of the full-data fits. No caption here; the paper supplies it.",
-        r"\begingroup\setlength{\tabcolsep}{2.5pt}\footnotesize",
-        r"\begin{tabular}{@{}llccccccc@{}}",
+    ]
+    if kept is not None:
+        L.append(KEPT_COMMENT)
+    L += [
+        r"\begingroup\setlength{\tabcolsep}{" + ("2.5pt" if kept is None else KEPT_BODY_SEP) + r"}\footnotesize",
+        r"\begin{tabular}{@{}llccccccc" + ("" if kept is None else "c") + "@{}}",
         r"\toprule",
-        r" & & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} & \multicolumn{3}{c}{selected} \\",
-        r" & & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} & \multicolumn{3}{c}{$c$/$T$} \\",
-        r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}",
-        r" & & MAP@7 & rare & MAP@7 & rare & W & W0 & N \\",
+        r" & & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} & \multicolumn{3}{c}{selected}" + k_head[0] + r" \\",
+        r" & & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} & \multicolumn{3}{c}{$c$/$T$}" + k_head[1] + r" \\",
+        r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}" + ("" if kept is None else r"\cmidrule(l){10-10}"),
+        r" & & MAP@7 & rare & MAP@7 & rare & W & W0 & N" + k_head[2] + r" \\",
         r"\midrule",
     ]
     for s in lay.settings:
@@ -741,43 +886,55 @@ def write_body_table(path: Path, cells: dict, results: dict) -> None:
             four = [table_cell(cs[(a, b, PRIMARY, m)], MEDIAN_DECIMALS[m]) for a in ARMS for m in ("map", "rare")]
             row += [r"\multicolumn{4}{c}{incomplete}"] if set(four) == {"incomplete"} else four
             row += [sel_cell(sel[(a, b)]) for a in (*ARMS, TWIN)]
+            if kept is not None and b == KEEP_BUDGET:
+                row.append(keep_cell(kept, s.key))
             L.append(" & ".join(row) + r" \\")
     cs, sel = cells[INSTACART.key], selection(results.get(INSTACART.key), INSTACART, lay)
     ic = {a: [table_cell(cs[(a, FIXED, PRIMARY, m)], MEDIAN_DECIMALS[m]) for m in ("map", "rare")] if a in lay.ic_arms else [r"\mbox{--}", r"\mbox{--}"] for a in ARMS}
     L.append(r"\midrule")
     L.append(" & ".join(["Instacart", "fixed", *ic["w"], *ic["w0"], sel_cell(sel[("w", FIXED)]) if "w" in lay.ic_arms else r"\mbox{--}",
-                         sel_cell(sel[("w0", FIXED)]), sel_cell(sel[(TWIN, FIXED)])]) + r" \\")
+                         sel_cell(sel[("w0", FIXED)]), sel_cell(sel[(TWIN, FIXED)]), *([] if kept is None else [keep_cell(kept, INSTACART.key)])]) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
-def write_categories_table(path: Path, cells: dict) -> None:
-    """One row per setting: for each (start, budget) the MAP@7 / rare-tercile recall@7 categories."""
+def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, str]] | None = None) -> None:
+    """One row per setting: for each (start, budget) the MAP@7 / rare-tercile recall@7 categories.
+    kept (C49): a last column "kept at B*, W/W0" in every row (keep_cell)."""
 
     def pair(cm: Cell, cr: Cell) -> str:
         return "incomplete" if cm.code == cr.code == "incomplete" else f"{table_cell(cm)} / {table_cell(cr)}"
 
+    k_head = ("", "", "") if kept is None else (r" & ", r" & ", r" & kept")
     L = [
         TABLE_HEAD + " (each arm at its own",
         "% selection). Cell: MAP@7 category / rare-tercile recall@7 category; R1$_4$: four draws. No caption here.",
+    ]
+    if kept is not None:
+        L.append(KEPT_COMMENT)
+    L += [
         r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
-        r"\begin{tabular}{@{}lcccc@{}}",
+        r"\begin{tabular}{@{}lcccc" + ("" if kept is None else "c") + "@{}}",
         r"\toprule",
-        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} \\",
-        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} \\",
+        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior}" + k_head[0] + r" \\",
+        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)}" + k_head[1] + r" \\",
         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
-        r" & B60 & B$^{*}$ & B60 & B$^{*}$ \\",
+        r" & B60 & B$^{*}$ & B60 & B$^{*}$" + k_head[2] + r" \\",
         r"\midrule",
     ]
     lay = layout_of_cells(cells)
+
+    def k(key: str) -> str:
+        return "" if kept is None else " & " + keep_cell(kept, key)
+
     for s in lay.settings:
         cs = cells[s.key]
         four = [pair(cs[(a, b, PRIMARY, "map")], cs[(a, b, PRIMARY, "rare")]) for a in ARMS for b in BUDGETS]
-        L.append(f"{s.name} & " + (r"\multicolumn{4}{c}{incomplete}" if set(four) == {"incomplete"} else " & ".join(four)) + r" \\")
+        L.append(f"{s.name} & " + (r"\multicolumn{4}{c}{incomplete}" if set(four) == {"incomplete"} else " & ".join(four)) + k(s.key) + r" \\")
     cs = cells[INSTACART.key]
     L.append(r"\midrule")
     ic = {a: r"\multicolumn{2}{c}{fixed cell: " + pair(cs[(a, FIXED, PRIMARY, "map")], cs[(a, FIXED, PRIMARY, "rare")]) + "}" for a in lay.ic_arms}
-    L.append("Instacart & " + ic.get("w", r"\mbox{--} & \mbox{--}") + " & " + ic["w0"] + r" \\")
+    L.append("Instacart & " + ic.get("w", r"\mbox{--} & \mbox{--}") + " & " + ic["w0"] + k(INSTACART.key) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
@@ -970,8 +1127,9 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
     out.mkdir(parents=True, exist_ok=True)
     num = macros(cells, results, sents)
     write_macros(out / "factorial_numbers.tex", num)
-    write_body_table(out / "tab_factorial_body.tex", cells, results)
-    write_categories_table(out / "tab_factorial_categories_body.tex", cells)
+    kept = None if legacy else keep_verdicts(cells, lay)  # C49 (not part of the 1ce7a66 forms)
+    write_body_table(out / "tab_factorial_body.tex", cells, results, kept)
+    write_categories_table(out / "tab_factorial_categories_body.tex", cells, kept)
     write_secondary_table(out / "tab_factorial_secondary_body.tex", results, instacart_w)
     sizes = {}
     if figures:
@@ -981,10 +1139,15 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
     categories = {s.key: {f"{a}/{b}/{c}/{m}": cell.category for (a, b, c, m), cell in cells[s.key].items()} for s in lay.all}
     record = {"plan": "prereg/PREREG_v4_factorial.md", "inputs": inputs, "missing_settings": [k for k, v in results.items() if v is None],
               "categories": categories, "sentences": sents, "figure_sizes_cm": sizes,
-              "forms": "C45 (1ce7a66, for comparison)" if legacy else "C45 + C46 + C47",
+              "forms": "C45 (1ce7a66, for comparison)" if legacy else "C45 + C46 + C47 + C49",
               "words_abstract_block": int(num["WordsAbstractBlock"])}
     if lay.v5:
         record["prereg_v5"] = {"plan": PLAN_V5, "settings": [s.key for s in lay.settings], "instacart_arms": list(lay.ic_arms)}
+    if kept is not None:  # C49
+        record["keep_verdict"] = {"rule": "C49 / C46 (5), primary comparison at B* (Instacart: its fixed cell): kept if one utility is R2 and the "
+                                  "other R2 or R3; undecided if either utility is incomplete; otherwise the twin is kept",
+                                  "verdicts": kept, "sentence": sents["KeepVerdict"], "sentence_short": sents["KeepVerdictShort"]}
+        record["words_abstract_c50"] = int(num["WordsAbstractCFifty"])
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return record
 
@@ -1220,11 +1383,13 @@ def main(argv: list[str] | None = None) -> int:
     rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
     keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
-            "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule")
+            "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride")
     for k in keys:
         if k in rec["sentences"]:
             print(f"  {k}: {rec['sentences'][k]}")
     print(f"  words of the abstract block ({' '.join(ABSTRACT_BLOCK)}): {rec['words_abstract_block']}")
+    if "words_abstract_c50" in rec:
+        print(f"  words of the C50 abstract block ({' '.join(ABSTRACT_C50)} + closing sentence): {rec['words_abstract_c50']}")
     return 0
 
 

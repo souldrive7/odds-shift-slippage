@@ -36,6 +36,23 @@ SIX = "Santander LightGBM, Santander XGBoost, corel5k, bibtex, corel16k and enro
 V4_CASES = ("clean", "mixed", "w0_leads", "incomplete", "r5_signs")  # the cases of 1ce7a66; "hybrid" adds PREREG_v5
 
 
+def strip_kept(text: str) -> str:
+    """A table without the C49 "kept" column: its comment line, header cells, rule, the body's narrower column
+    separation and the {\\scriptsize a/b} cells taken out. A table without that column is returned unchanged."""
+    if fd.KEPT_COMMENT not in text:
+        return text
+    out = []
+    for ln in text.split("\n"):
+        if ln == fd.KEPT_COMMENT:
+            continue
+        ln = ln.replace(r"\setlength{\tabcolsep}{" + fd.KEPT_BODY_SEP + "}", r"\setlength{\tabcolsep}{2.5pt}")
+        ln = re.sub(r"^(\\begin\{tabular\}\{@\{\}l+c+)c(@\{\}\})$", r"\1\2", ln)
+        ln = ln.replace(r"\cmidrule(l){10-10}", "")
+        ln = re.sub(r" & (?:kept|\{\\scriptsize (?:[^{}]|\{[^{}]*\})*\})? \\\\$", lambda _m: " \\\\", ln)
+        out.append(ln)
+    return "\n".join(out)
+
+
 @pytest.fixture(scope="module")
 def templates(tmp_path_factory):
     return fd.mock_templates(tmp_path_factory.mktemp("fxd_templates"))
@@ -216,7 +233,7 @@ def test_incomplete_settings_and_fewer_draws(cases):
     assert r"enron & B60 & \multicolumn{4}{c}{incomplete} & \mbox{--} & \mbox{--} & \mbox{--} \\" in body
     assert r"bibtex & B60 & R1$_{4}$ +.027 & R1$_{4}$ +.11 &" in body
     assert r"Instacart & fixed & \mbox{--} & \mbox{--} & R1$_{3}$ " in body
-    cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
+    cat = strip_kept((c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8"))  # C49's column taken out
     assert r"corel16k & \multicolumn{4}{c}{incomplete} \\" in cat and r"enron & \multicolumn{4}{c}{incomplete} \\" in cat
 
 
@@ -470,8 +487,10 @@ def test_legacy_forms_reproduce_1ce7a66_and_nothing_of_prereg_v5_appears_without
     old = {k: v for k, v in legacy.items() if k not in NEW_KEYS}
     s_hash, t_hash, m_hash, m_len = PINNED_1CE7A66[case]
     assert _h(json.dumps(old, sort_keys=True, ensure_ascii=False).encode()) == s_hash
-    for d in (c["legacy_dir"], c["dir"]):  # the tables hold no assembled statement: identical in both forms
-        assert _h(b"".join((d / t).read_bytes() for t in TABLES)) == t_hash, d
+    # the tables hold no assembled statement: the legacy form is 1ce7a66's, and the default form is the same once the
+    # C49 "kept" column is taken out (strip_kept)
+    assert _h(b"".join((c["legacy_dir"] / t).read_bytes() for t in TABLES)) == t_hash
+    assert _h("".join(strip_kept((c["dir"] / t).read_text(encoding="utf-8")) for t in TABLES).encode()) == t_hash
     tex = (c["legacy_dir"] / "factorial_numbers.tex").read_bytes()
     assert _h(tex[:m_len]) == m_hash  # the earlier file, then the new macros appended
     assert b"\\newcommand" not in tex[:m_len].split(b"\n")[-1] and b"nFxInterpBudget" in tex[m_len:]
@@ -715,10 +734,10 @@ def test_hybrid_case_with_bookmarks_and_instacart_w(cases):
         assert line in tex, line
     body = (c["dir"] / "tab_factorial_body.tex").read_text(encoding="utf-8")
     assert body.index("enron & B60") < body.index("bookmarks & B60") < body.index("Instacart & fixed")
-    ic_row = next(ln for ln in body.splitlines() if ln.startswith("Instacart & fixed"))
+    ic_row = next(ln for ln in strip_kept(body).splitlines() if ln.startswith("Instacart & fixed"))  # C49's column taken out
     assert ic_row.startswith("Instacart & fixed & R1 +") and ic_row.endswith(r"& $\infty$/60 & $\infty$/60 & $\infty$/60 \\") and ic_row.count("R2 $-$") == 2
     cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
-    assert r"Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} \\" in cat
+    assert r"Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} \\" in strip_kept(cat)
     assert cat.index("enron &") < cat.index("bookmarks &")
     sec = (c["dir"] / "tab_factorial_secondary_body.tex").read_text(encoding="utf-8")
     assert sec.index(r"\emph{enron}") < sec.index(r"\emph{bookmarks}") < sec.index(r"\emph{Instacart}") and "W, fixed &" in sec and "W0, fixed &" in sec
@@ -744,3 +763,186 @@ def test_prereg_v5_parts_can_be_forced_and_then_print_incomplete(cases, tmp_path
     bm = cases["hybrid"]["dir"] / "inputs" / "mulan_bookmarks_factorial.json"
     assert fd.main(["--in", str(src), "--file", f"mulan_bookmarks={bm}", "--out", str(out), "--no-figures"]) == 0
     assert json.loads((out / "factorial_display.json").read_text(encoding="utf-8"))["prereg_v5"]["settings"][-1] == "mulan_bookmarks"
+
+
+# C49: the registered keep-weight rule applied to the primary categories ----------------------------------------------
+
+KEEP_HEAD = "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), the weight is kept "  # C50's gloss
+NO_KEEP = "from the default start in no setting and from its weighted prior in no setting"
+
+
+def _keep(spec, **kw):
+    s = _interp(spec, **kw)
+    assert s["KeepVerdict"].startswith(KEEP_HEAD)
+    assert s["KeepVerdictShort"] == "Under the registered rule, the weight is kept " + s["KeepVerdict"][len(KEEP_HEAD):]
+    return s["KeepVerdict"][len(KEEP_HEAD):]
+
+
+def test_keep_verdict_is_the_recipe_of_c46_on_the_two_categories():
+    kept = [("R2", "R2"), ("R2", "R3"), ("R3", "R2")]
+    twin = [("R2", "R1"), ("R2", "R4"), ("R2", "R5"), ("R5", "R2"), ("R1", "R2"), ("R3", "R3"), ("R1", "R1"), ("R4", "R3"), ("R5", "R5"), ("R3", "R5")]
+    undecided = [("incomplete", "R2"), ("R2", "incomplete"), ("incomplete", "incomplete"), ("R1", "incomplete")]
+    for pairs, want in ((kept, "kept"), (twin, "twin"), (undecided, "undecided")):
+        for cm, cr in pairs:
+            assert fd.keep_verdict(_c(cm), _c(cr)) == want, (cm, cr)
+    # R5 by any sign pattern is not R2/R3; fewer draws than five do not change the rule
+    assert fd.keep_verdict(_c("R2"), _c("R5-")) == "twin" and fd.keep_verdict(_c("R2", 4), _c("R3", 4)) == "kept"
+
+
+def test_keep_sentence_branches():
+    w0 = lambda keys, cm="R2", cr="R3": {**{(k, "w0", "Bstar", "map"): cm for k in keys}, **{(k, "w0", "Bstar", "rare"): cr for k in keys}}  # noqa: E731
+    allk = [s.key for s in fd.SETTINGS]
+    # none: every comparison the twin keeps
+    assert _keep({}) == NO_KEEP + "."
+    # some, with group names; only B* decides (an R2 at B60 does not keep the weight)
+    assert _keep({**w0(fd.SANTANDER_KEYS), **{(k, "w", "B60", "*"): "R2" for k in allk}}) == (
+        "from the default start in no setting and from its weighted prior on both Santander learners.")
+    assert _keep(w0(BENCH4[:3], cm="R3", cr="R2")) == (
+        "from the default start in no setting and from its weighted prior on three of the four benchmarks (corel5k, bibtex and corel16k).")
+    # all, Instacart named like a setting (its W0 cell under PREREG_v4)
+    ic = {("instacart", "w0", "fixed", "map"): "R2", ("instacart", "w0", "fixed", "rare"): "R2"}
+    assert _keep({**w0(allk), **ic}) == "from the default start in no setting and from its weighted prior on both Santander learners, the four benchmarks and Instacart."
+    assert _keep({**w0(allk)}) == "from the default start in no setting and from its weighted prior on both Santander learners and the four benchmarks."
+    # both starts; the default start at B*
+    wb = {(k, "w", "Bstar", "map"): "R2" for k in ("santander_xgb", "mulan_enron")} | {(k, "w", "Bstar", "rare"): "R3" for k in ("santander_xgb", "mulan_enron")}
+    assert _keep({**wb, **ic}) == "from the default start on Santander XGBoost and enron and from its weighted prior on Instacart."
+    # Instacart kept or not
+    assert _keep({("instacart", "w0", "fixed", "map"): "R2", ("instacart", "w0", "fixed", "rare"): "R5"}) == NO_KEEP + "."
+    assert _keep({**ic, ("instacart", "w", "fixed", "map"): "R3", ("instacart", "w", "fixed", "rare"): "R2"}, ic_w=True) == (
+        "from the default start on Instacart and from its weighted prior on Instacart.")
+    # bookmarks is a benchmark: the five benchmarks
+    assert _keep(w0([*BENCH4, "mulan_bookmarks"]), bookmarks=True) == "from the default start in no setting and from its weighted prior on the five benchmarks."
+
+
+def test_keep_sentence_undecided_clause():
+    inc = lambda keys, starts=("w", "w0"), metric="*": {(k, a, "Bstar", metric): "incomplete" for k in keys for a in starts}  # noqa: E731
+    # the same settings undecided from both starts: one clause
+    assert _keep(inc(["mulan_enron"])) == NO_KEEP + ", and it is undecided on enron."
+    assert _keep(inc(["mulan_corel16k", "mulan_enron"])) == NO_KEEP + ", and it is undecided on two of the four benchmarks (corel16k and enron)."
+    # one utility incomplete is enough
+    assert _keep(inc(["mulan_enron"], metric="rare")) == NO_KEEP + ", and it is undecided on enron."
+    # different settings per start: the clause names each start
+    assert _keep(inc(["mulan_enron"], starts=("w",))) == NO_KEEP + ", and it is undecided from the default start on enron."
+    assert _keep({**inc(["mulan_enron"]), ("instacart", "w0", "fixed", "map"): "incomplete"}) == (
+        NO_KEEP + ", and it is undecided from the default start on enron and from its weighted prior on enron and Instacart.")
+    # with Instacart's W cell, the same settings from both starts again
+    ic_both = {("instacart", a, "fixed", "rare"): "incomplete" for a in ("w", "w0")}
+    assert _keep({**inc(["mulan_enron"]), **ic_both}, ic_w=True) == NO_KEEP + ", and it is undecided on enron and Instacart."
+    # kept somewhere and undecided elsewhere
+    kept = {("santander_lgbm", "w0", "Bstar", "map"): "R2", ("santander_lgbm", "w0", "Bstar", "rare"): "R2"}
+    assert _keep({**kept, **inc(["mulan_enron"])}) == (
+        "from the default start in no setting and from its weighted prior on Santander LightGBM, and it is undecided on enron.")
+
+
+def test_keep_sentence_names_fewer_draws_like_every_assembled_statement():
+    cells = _grid({})
+    for m, code in (("map", "R2"), ("rare", "R3")):
+        cells["mulan_bibtex"][("w0", "Bstar", "own", m)] = _c(code, 4)
+    s = fd.sentences(cells)
+    assert s["KeepVerdict"] == KEEP_HEAD + "from the default start in no setting and from its weighted prior on bibtex (n = 4)."
+    assert fd.keep_verdicts(cells, fd.layout_of_cells(cells))["mulan_bibtex"] == {"w": "twin", "w0": "kept"}
+
+
+def test_keep_verdicts_of_the_mock_cases(cases):
+    want = {
+        "clean": NO_KEEP + ".",
+        "mixed": NO_KEEP + ".",  # W0 is R2 on MAP@7 but R5 on rare-label recall at B*
+        "w0_leads": "from the default start in no setting and from its weighted prior on both Santander learners and three of the four benchmarks (corel5k, bibtex and corel16k).",
+        "incomplete": NO_KEEP + ", and it is undecided on two of the four benchmarks (corel16k and enron).",
+        "r5_signs": NO_KEEP + ".",
+        "hybrid": "from the default start in no setting and from its weighted prior on Instacart.",
+    }
+    for case, tail in want.items():
+        c = cases[case]
+        s, rec = c["s"], c["record"]
+        assert s["KeepVerdict"] == KEEP_HEAD + tail, case
+        assert s["KeepVerdictShort"] == "Under the registered rule, the weight is kept " + tail, case
+        kv = rec["keep_verdict"]
+        assert kv["sentence"] == s["KeepVerdict"] and kv["sentence_short"] == s["KeepVerdictShort"]
+        assert list(kv["verdicts"]) == list(rec["categories"]), case  # every setting, Instacart last
+        tex = (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
+        assert f"\\newcommand{{\\nFxKeepVerdict}}{{{s['KeepVerdict']}}}" in tex and "\\newcommand{\\nFxKeepVerdictShort}{" in tex
+        # the legacy (1ce7a66) forms carry neither the sentence nor the column
+        assert "KeepVerdict" not in c["legacy"]["sentences"] and "keep_verdict" not in c["legacy"]
+        assert fd.KEPT_COMMENT not in (c["legacy_dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
+    assert cases["w0_leads"]["record"]["keep_verdict"]["verdicts"]["mulan_enron"] == {"w": "twin", "w0": "twin"}
+    assert cases["hybrid"]["record"]["keep_verdict"]["verdicts"]["instacart"] == {"w": "twin", "w0": "kept"}
+    assert cases["clean"]["record"]["keep_verdict"]["verdicts"]["instacart"] == {"w0": "twin"}
+
+
+def test_kept_column_in_both_tables(cases):
+    def rows(case, table):
+        return (cases[case]["dir"] / table).read_text(encoding="utf-8").splitlines()
+
+    body, cat = "tab_factorial_body.tex", "tab_factorial_categories_body.tex"
+    # w0_leads: the weight kept from its weighted prior on five settings; enron and Instacart keep the twin
+    assert r"corel5k & R1 / R1 & R4 / R5 & R3 / R3 & R2 / R2 & {\scriptsize N/W} \\" in rows("w0_leads", cat)
+    assert r"enron & R1 / R1 & R3 / R3 & R3 / R3 & R3 / R5 & {\scriptsize N/N} \\" in rows("w0_leads", cat)
+    assert rows("w0_leads", cat)[-4].endswith(r"& {\scriptsize \mbox{--}/N} \\")  # Instacart: no default-start comparison under PREREG_v4
+    # the body table: the mark in the B* rows and Instacart's row only; the B60 rows as before
+    b = rows("w0_leads", body)
+    assert sum(ln.endswith(r"{\scriptsize N/W} \\") for ln in b) == 5 and all(r"\scriptsize" not in ln for ln in b if " & B60 & " in ln)
+    assert next(ln for ln in b if ln.startswith("Instacart & fixed")).endswith(r"& {\scriptsize \mbox{--}/N} \\")
+    # incomplete: undecided; hybrid: Instacart W and W0
+    assert r"corel16k & \multicolumn{4}{c}{incomplete} & {\scriptsize ?/?} \\" in rows("incomplete", cat)
+    assert r" & B$^{*}$ & \multicolumn{4}{c}{incomplete} & \mbox{--} & \mbox{--} & \mbox{--} & {\scriptsize ?/?} \\" in rows("incomplete", body)
+    assert r"Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} & {\scriptsize N/W} \\" in rows("hybrid", cat)
+    assert r"bookmarks & R1 / R1 & R1 / R1 & R3 / R3 & R3 / R3 & {\scriptsize N/N} \\" in rows("hybrid", cat)
+    for case in cases:  # header and comment in both tables of every case; taking the column out gives the legacy tables
+        for t in (body, cat):
+            text = (cases[case]["dir"] / t).read_text(encoding="utf-8")
+            assert fd.KEPT_COMMENT in text and " & kept \\\\" in text, (case, t)
+            assert strip_kept(text) == (cases[case]["legacy_dir"] / t).read_text(encoding="utf-8"), (case, t)
+
+
+# C50 (proposed): the abstract's interpretive sentence, its override and its word count ---------------------------------
+
+
+def test_abstract_interp_joins_the_budget_and_start_sentences():
+    # the budget sentence lower-cased after "On MAP@7,", the start sentence joined with ", and"
+    assert _interp({})["AbstractInterp"] == (
+        "On MAP@7, choosing each arm's cap and training budget on validation did not remove the default-start weight's cost, "
+        "and even from its weighted prior the weight trailed its twin by more than the margin at the median in every setting.")
+    # the conditional second start sentence stays its own sentence; no utilities sentence
+    dep = _interp({("santander_lgbm", "w0", "Bstar", "map"): "R2", ("mulan_bibtex", "w0", "Bstar", "rare"): "R1", ("mulan_bibtex", "w0", "Bstar", "map"): "R3"})
+    assert dep["InterpUtility"] != "" and dep["AbstractInterp"] == (
+        "On MAP@7, choosing each arm's cap and training budget on validation did not remove the default-start weight's cost, "
+        "and from its weighted prior the weight led its twin on Santander LightGBM. Whether a class weight pays therefore depends on where the booster starts.")
+    # P where W at B* is not H: one sentence
+    one = _interp({("santander_lgbm", "w0", "Bstar", "map"): "R2", ("santander_lgbm", "w", "Bstar", "map"): "R3"})
+    assert one["AbstractInterp"] == (
+        "On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin "
+        "at the median on Santander XGBoost and the four benchmarks, and not on Santander LightGBM, and from its weighted prior the weight led its twin on Santander LightGBM.")
+    for s in (dep, one):
+        assert s["AbstractInterp"].startswith("On MAP@7, ") and "rare-tercile" not in s["AbstractInterp"]
+
+
+def test_abstract_override_only_where_w0_is_r2_at_b60_but_not_at_bstar():
+    def ov(spec):
+        return _interp(spec)["AbstractOverride"]
+
+    r2_60 = {(k, "w0", "B60", "map"): "R2" for k in fd.SANTANDER_KEYS}
+    assert ov({}) == "" and ov({**r2_60, **{(k, "w0", "Bstar", "map"): "R2" for k in fd.SANTANDER_KEYS}}) == ""
+    assert ov({**r2_60, **{(k, "w0", "Bstar", "map"): "R3" for k in fd.SANTANDER_KEYS}}) == (
+        "On both Santander learners the weighted arm led its twin when started at its weighted prior.")
+    # not R2 at B* is enough, whatever B* prints (unlike C47's lead, an R5 with every draw below 0 counts)
+    assert ov({**r2_60, **{(k, "w0", "Bstar", "map"): "R5-" for k in fd.SANTANDER_KEYS}}) == (
+        "On both Santander learners the weighted arm led its twin when started at its weighted prior.")
+    assert ov({**r2_60, ("santander_lgbm", "w0", "Bstar", "map"): "R2", ("santander_xgb", "w0", "Bstar", "map"): "R1"}) == (
+        "On Santander XGBoost the weighted arm led its twin when started at its weighted prior.")
+    # never Instacart; the rare-label R2 does not count
+    assert ov({("instacart", "w0", "fixed", "map"): "R2"}) == ""
+    assert ov({(k, "w0", "B60", "rare"): "R2" for k in fd.SANTANDER_KEYS}) == ""
+
+
+def test_words_of_the_c50_abstract_block(cases):
+    for case, c in cases.items():
+        s = c["s"]
+        text = " ".join([*(s[k] for k in ("AbstractInterp", "AbstractOverride", "KeepVerdict") if s[k]), "Every primary factorial comparison is tabulated in the paper."])
+        n = fd.count_words(text)
+        assert c["record"]["words_abstract_c50"] == n, case
+        assert f"\\newcommand{{\\nFxWordsAbstractCFifty}}{{{n}}}" in (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8"), case
+        assert "AbstractInterp" not in c["legacy"]["sentences"] and "words_abstract_c50" not in c["legacy"]
+    assert {case: c["record"]["words_abstract_c50"] for case, c in cases.items() if case != "r5_signs"} == {
+        "clean": 88, "mixed": 93, "w0_leads": 140, "incomplete": 139, "hybrid": 77}
+    assert all(c["s"]["AbstractOverride"] == "" for c in cases.values())
