@@ -1062,7 +1062,7 @@ def test_v6_mocks_differing_verdicts_and_n0_r1(v6_cases):
     y = "keeps the weight on two of the four benchmarks (corel5k and bibtex) and the twin elsewhere"
     assert s["MildKeepVerdict"] == MILD_HEAD + DEF + x + PRI + y + "."
     assert s["AbstractMild"] == r"With the milder weight $\sqrt{n_-/n_+}$ (five settings), " + DEF + x + PRI + y + "."
-    assert s["MildLeads"] == "With the milder weight the weighted arm led its twin in every draw on two of the four benchmarks (corel5k and bibtex) (MAP@7, weighted-prior start, B$^{*}$)."
+    assert s["MildLeads"] == "With the milder weight the weighted arm led its twin in every draw on MAP@7 from its weighted prior at B$^{*}$ on two of the four benchmarks (corel5k and bibtex)."
     assert s["IcNzero"].endswith("the weighted arm trailed its twin in every draw.")
     # (c) for every category: the clause prints; R1, so no second sentence (Instacart does not count)
     assert s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart; on Instacart, with both arms started there, the weight trailed its twin in every draw."
@@ -1140,8 +1140,8 @@ def test_mild_leads_one_clause_per_group():
     mild = {("santander_lgbm", "w", "B60", "rare"): "R2", ("mulan_bibtex", "w", "B60", "rare"): "R2", ("mulan_enron", "w0", "Bstar", "map"): "R2",
             ("mulan_corel5k", "w0", "Bstar", "map"): "R2", ("mulan_corel16k", "w0", "Bstar", "map"): "R2", ("mulan_bibtex", "w0", "Bstar", "map"): "R2"}
     s = fd.sentences(_v6_cells(mild=mild))
-    assert s["MildLeads"] == ("With the milder weight the weighted arm led its twin in every draw on the four benchmarks (MAP@7, weighted-prior start, B$^{*}$); "
-                              "With the milder weight the weighted arm led its twin in every draw on Santander LightGBM and bibtex (rare-tercile recall@7, default start, B60).")
+    assert s["MildLeads"] == ("With the milder weight the weighted arm led its twin in every draw on MAP@7 from its weighted prior at B$^{*}$ on the four benchmarks; "
+                              "on rare-tercile recall@7 from the default start at B60 on Santander LightGBM and bibtex.")
     assert fd.sentences(_v6_cells(mild={}))["MildLeads"] == ""
     # group names over the five settings: never "both Santander learners"; the benchmarks counted as four
     assert fd.group_names([(s, _c("R1")) for s in fd.MILD_LAYOUT.settings], fd.MILD_LAYOUT) == "Santander LightGBM and the four benchmarks"

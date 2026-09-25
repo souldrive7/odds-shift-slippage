@@ -291,9 +291,10 @@ MILD_WEIGHT_TEX = r"$\sqrt{n_-/n_+}$"
 _MW = MILD_WEIGHT_TEX.replace("{", "{{").replace("}", "}}")  # inside str.format templates
 MILD_KEEP = ("With the milder weight " + _MW + " (Santander LightGBM and the four benchmarks), from the default start "
              "the rule {w}; from the weighted prior it {w0}.")  # (a), Section 6, after the sentence for W and W0; C53's forms
-MILD_LEAD = "With the milder weight the weighted arm led its twin in every draw on {s} ({utility}, {start}, {budget})"  # (a), each R2 group
+MILD_LEAD_HEAD = "With the milder weight the weighted arm led its twin in every draw "  # (a), printed once before the R2 groups
+MILD_LEAD = "on {utility} {start} at {budget} on {s}"  # (a), each R2 group; groups joined by "; "
 MILD_UTILITY = {"map": "MAP@7", "rare": "rare-tercile recall@7"}
-MILD_START = {"w": "default start", "w0": "weighted-prior start"}
+MILD_START = {"w": "from the default start", "w0": "from its weighted prior"}
 ABSTRACT_MILD_SAME = "The milder weight " + MILD_WEIGHT_TEX + ", run on five of these settings, gave the same verdicts there."  # (d)
 ABSTRACT_MILD_DIFF = "With the milder weight " + _MW + " (five settings), from the default start the rule {w}; from the weighted prior it {w0}."
 IC_N0_TEMPLATE = "On Instacart, with both arms started at the weighted arm's prior, the weighted arm {p}."  # (b)
@@ -815,7 +816,7 @@ def v6_sentences(cells: dict) -> dict[str, str]:
                     r2 = [(s, mc[s.key][(a, b, PRIMARY, m)]) for s in MILD_LAYOUT.settings if mc[s.key][(a, b, PRIMARY, m)].code == "R2"]
                     if r2:
                         leads.append(MILD_LEAD.format(s=mnamer(r2), utility=MILD_UTILITY[m], start=MILD_START[a], budget=BUDGET_TEX[b]))
-        out["MildLeads"] = "; ".join(leads) + "." if leads else ""
+        out["MildLeads"] = MILD_LEAD_HEAD + "; ".join(leads) + "." if leads else ""
         # (d): the same verdicts iff every Wh / W0h verdict is decided and equals W / W0's on the five settings
         v4 = {s.key: {a: keep_verdict(cells[s.key][(a, KEEP_BUDGET, PRIMARY, "map")], cells[s.key][(a, KEEP_BUDGET, PRIMARY, "rare")]) for a in ARMS} for s in MILD_LAYOUT.settings}
         mv = mild_verdicts(cells)
