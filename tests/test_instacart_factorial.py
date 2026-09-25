@@ -92,3 +92,81 @@ def test_draw_pair_fits_what_it_says(tmp_path: Path) -> None:
     # a second invocation finds both configurations complete and fits nothing
     r2 = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     assert r2.returncode == 0 and r2.stdout.count("already done") + r2.stderr.count("already done") == 2
+
+
+# PREREG_v5 (written before that plan is registered): the weighted arm from the default start on the same draws ------
+
+
+def test_factorial_v5_configs() -> None:
+    v5 = tmp.FACTORIAL_V5_CONFIGS
+    assert sorted(v5) == sorted(f"fx_w_cinf_h{s}" for s in range(5))
+    for s in range(5):
+        w = v5[f"fx_w_cinf_h{s}"]
+        # weighted, default start (boost_from_average), uncapped, the same 50% draw of seed 10 + s as W0 and N
+        assert w == {"weighted": True, "max_delta_step": 0.0, "train_subsample": 0.5, "subsample_seed": 10 + s, "boost_from_average": True}
+        assert tmp.CONFIGS[f"fx_w_cinf_h{s}"] is w
+        for other in (f"fx_w0_cinf_h{s}", f"fx_n_cinf_h{s}"):
+            np.testing.assert_array_equal(tmp.row_mask_for(w, 1000), tmp.row_mask_for(tmp.FACTORIAL_CONFIGS[other], 1000))
+        params = tmp.label_params({"objective": "binary"}, w, 7.5)
+        assert params == {"objective": "binary", "scale_pos_weight": 7.5}  # no cap, no boost_from_average override
+    # the PREREG_v4 configurations and the released ones are untouched; the v5 ones are not among them
+    assert len(tmp.FACTORIAL_CONFIGS) == 10 and not set(v5) & set(tmp.FACTORIAL_CONFIGS)
+    assert tmp.CONFIGS["weighted"] == tmp._cfg(True) and tmp.CONFIGS["weighted_bfa0"] == tmp._cfg(True, bfa=False)
+    assert not any(c in tmp.SUBSAMPLE_CONFIGS or c in tmp.TWIN_CONFIGS or c in tmp.TUNED_CONFIGS for c in v5)
+
+
+def _run(proc: Path, out: Path, configs: str, plan: str, *extra: str) -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(ROOT / "code" / "instacart_train" / "train_matched_pair.py"), "--processed-dir", str(proc), "--output-dir", str(out),
+           "--configs", configs, "--n-jobs", "1", "--num-threads", "1", "--block-size", "4", "--machine-code", "A", "--allow-uncommitted", "--plan", plan, *extra]
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+
+
+def test_v5_draw_fits_what_it_says_and_run_meta_is_the_completion_record(tmp_path: Path) -> None:
+    proc, out = tmp_path / "processed", tmp_path / "out"
+    proc.mkdir()
+    _processed(proc)
+    r = _run(proc, out, "fx_w_cinf_h2", tmp.PLAN_V5)
+    assert r.returncode == 0, r.stderr[-2000:]
+    r0 = _run(proc, out, "fx_w0_cinf_h2", "prereg/PREREG_v4_factorial.md")
+    assert r0.returncode == 0, r0.stderr[-2000:]
+
+    from build_features import load_csr_bundle
+
+    f = load_csr_bundle(proc / "features.npz")
+    lab = load_csr_bundle(proc / "labels_topN.npz")
+    mask = np.random.default_rng(12).random(600) < 0.5
+    Xtr, Ytr = f["X_tr"][mask], np.asarray(lab["Y_tr"][mask].todense())
+    meta = json.loads((out / "fx_w_cinf_h2" / "run_meta.json").read_text(encoding="utf-8"))
+    meta0 = json.loads((out / "fx_w0_cinf_h2" / "run_meta.json").read_text(encoding="utf-8"))
+    assert meta["provenance"]["plan"] == "prereg/PREREG_v5_factorial.md" and meta0["provenance"]["plan"] == "prereg/PREREG_v4_factorial.md"
+    # the same rows as W0 on this draw
+    assert meta["provenance"]["train_mask_sha256"] == meta0["provenance"]["train_mask_sha256"] is not None
+    assert meta["n_train"] == int(mask.sum()) and meta["train_subsample"] == 0.5 and meta["subsample_seed"] == 12
+    assert meta["boost_from_average"] is True and meta["weighted"] is True and meta["max_delta_step"] == 0.0 and meta["n_trees"] == 60
+    with np.load(out / "fx_w_cinf_h2" / "predictions.npz") as z:
+        p_te = z["p_te"]
+    base = {"objective": "binary", "num_leaves": 31, "learning_rate": 0.05, "seed": 42, "verbose": -1, "force_row_wise": True, "num_threads": 1}
+    ds = lgb.Dataset(Xtr, label=np.zeros(Xtr.shape[0], np.float32), params=dict(base), free_raw_data=False).construct()
+    for j in range(Ytr.shape[1]):
+        y = Ytr[:, j].astype(np.float32)
+        npos = int(y.sum())
+        ds.set_label(y)
+        bst = lgb.train({**base, "scale_pos_weight": (len(y) - npos) / max(npos, 1)}, ds, num_boost_round=60)
+        np.testing.assert_allclose(p_te[:, j], bst.predict(f["X_te"], num_threads=1).astype(np.float32), rtol=0, atol=1e-6)
+    # complete: nothing is fitted again; without run_meta.json (written last) the configuration is not complete
+    r2 = _run(proc, out, "fx_w_cinf_h2", tmp.PLAN_V5)
+    assert r2.returncode == 0 and (r2.stdout + r2.stderr).count("already done") == 1
+    (out / "fx_w_cinf_h2" / "run_meta.json").unlink()
+    r3 = _run(proc, out, "fx_w_cinf_h2", tmp.PLAN_V5)
+    assert r3.returncode == 0 and "already done, skipping" not in r3.stdout + r3.stderr and "block 0-4 done" in r3.stdout + r3.stderr
+    assert (out / "fx_w_cinf_h2" / "run_meta.json").is_file()
+
+
+def test_v5_configs_record_only_their_own_plan(tmp_path: Path) -> None:
+    proc, out = tmp_path / "processed", tmp_path / "out"
+    proc.mkdir()
+    _processed(proc)
+    for configs, plan in (("fx_w_cinf_h0", "prereg/PREREG_v4_factorial.md"), ("fx_w_cinf_h0", "prereg/PREREG_v2_capsel.md"), ("fx_w_cinf_h0,fx_w0_cinf_h0", tmp.PLAN_V5)):
+        r = _run(proc, out, configs, plan)
+        assert r.returncode != 0 and "PREREG_v5" in r.stderr, (configs, plan)
+    assert not out.exists() or not any(out.rglob("predictions.npz"))

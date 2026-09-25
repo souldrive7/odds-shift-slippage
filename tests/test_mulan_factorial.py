@@ -106,3 +106,67 @@ def test_many_labels_some_never_positive_run_end_to_end(tmp_path: Path, name: st
     n_constant = mf.check_like(tmp_path, name)
     shape = mf.LIKE_SHAPES[name]
     assert min(n_constant.values()) >= shape["n_empty"] + shape["n_val_only"]
+
+
+# PREREG_v5: bookmarks, one file without a train/test split, outside the v4 default ----------------------------------
+
+
+def test_bookmarks_is_pinned_outside_the_v4_default_under_its_own_plan() -> None:
+    assert "bookmarks" not in mf.DATASETS and mf.V5_DATASETS == ("bookmarks",)
+    assert mf.DATASET_PLAN["bookmarks"] == "prereg/PREREG_v5_factorial.md" and mf.PLAN == "prereg/PREREG_v4_factorial.md"
+    # pinned from the first fetch (no earlier MULAN run fetched bookmarks)
+    assert mf.PINNED["bookmarks/bookmarks.xml"] == ("710acecc1aa359f357df8766e9359190e2788c05e4927bc73dc280d3b80c9d97", 7547)
+    assert mf.PINNED["bookmarks/bookmarks.arff"] == ("5ce6788f4ed7704bb9b0f474b504c840055c68380f94f2889bc1e2a36bf5efd8", 73273832)
+
+
+def test_single_file_split_rule() -> None:
+    mf.selftest_single_file_split()
+
+
+def test_fetch_records_the_pin_of_a_one_file_dataset_without_the_network(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pins, _, _ = mf.synthetic_single_file(tmp_path)
+    for rel, pin in pins.items():
+        monkeypatch.setitem(mf.PINNED, rel, pin)
+    monkeypatch.setattr(mf.urllib.request, "urlopen", lambda *a, **k: pytest.fail("the cache is complete: no download"))
+    prov = mf.fetch(tmp_path, ["bookmarks"])
+    assert set(prov) == set(mf.dataset_files("bookmarks"))
+    for rel, rec in prov.items():
+        assert rec["matches_pin"] is True and "no earlier MULAN run" in rec["pin"] and "matches_earlier_fetch" not in rec
+        assert (rec["sha256"], rec["bytes"]) == pins[rel]
+
+
+def test_cache_refuses_other_bytes_and_missing_files_for_bookmarks(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="missing"):
+        mf.read_cached(tmp_path, "bookmarks")
+    for rel in mf.dataset_files("bookmarks"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(b"not the MULAN file")
+    with pytest.raises(SystemExit, match="differs from the earlier fetch"):
+        mf.read_cached(tmp_path, "bookmarks")
+
+
+def test_command_line_runs_each_dataset_under_its_own_committed_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[list[str], str]] = []
+    monkeypatch.setattr(mf, "run", lambda datasets, *a, **k: calls.append((list(datasets), k["plan"])))
+    monkeypatch.setattr(mf, "provenance", lambda *a, **k: {"prereg_commit": "0" * 40})
+    base = ["--machine-code", "A", "--data-dir", str(tmp_path), "--out-root", str(tmp_path / "out")]
+    assert mf.main(base) == 0  # the default: the four datasets of PREREG_v4, under its plan
+    assert mf.main([*base, "--datasets", "bookmarks", "--plan", mf.PLAN_V5]) == 0
+    assert calls == [(list(mf.DATASETS), mf.PLAN), (["bookmarks"], mf.PLAN_V5)]
+    for bad in (["--datasets", "bookmarks"], ["--datasets", "enron,bookmarks", "--plan", mf.PLAN_V5], ["--datasets", "enron", "--plan", mf.PLAN_V5], ["--datasets", "delicious"]):
+        with pytest.raises(SystemExit):
+            mf.main([*base, *bad])
+    # a plan without a commit: refused, except for smoke runs
+    monkeypatch.setattr(mf, "provenance", lambda *a, **k: {"prereg_commit": ""})
+    with pytest.raises(SystemExit):
+        mf.main([*base, "--datasets", "bookmarks", "--plan", mf.PLAN_V5])
+    assert mf.main([*base, "--datasets", "bookmarks", "--plan", mf.PLAN_V5, "--allow-uncommitted"]) == 0
+    assert len(calls) == 3
+
+
+@needs_lgbm
+def test_bookmarks_from_a_one_file_cache_end_to_end(tmp_path: Path) -> None:
+    """Parsed from one sparse ARFF, split by the fixed rule, trained with the spec's layout; the label never positive
+    is constant in every config."""
+    n_constant = mf.check_single_file_end_to_end(tmp_path)
+    assert set(n_constant) == set(mf.LIKE_CONFIGS) and min(n_constant.values()) >= 1
