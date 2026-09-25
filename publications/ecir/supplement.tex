@@ -68,7 +68,7 @@
 \newcommand{\Supp}[1]{#1}
 \AtBeginDocument{\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}}
 \begin{document}
-\title{Online Supplement for: When Weighted Odds Fail: Class Weights, Start Rule, and Textbook Inverse in Boosted One-vs-Rest Top-$K$ Ranking}
+\title{Online Supplement for: Does a Class Weight Pay? A Matched-Twin Audit of Start Rule and Step Budget in Boosted One-vs-Rest Top-$K$ Ranking}
 
 \author{Anonymous Author(s)}
 \affiliation{\institution{Anonymous Institution}\country{}}
@@ -327,7 +327,7 @@ $c$ & $T\eta c$ & $\max_j|b_j|$ & med.\,$\ln w_j{-}b_j$ & at $1.0$ (\%) & raw & 
 \section{Additional results: other metrics, a repeat-purchase baseline, the raw-margin arm, seed replications, longer training, Corel16k, and the pre-registered checks}
 \label{app:ecir}
 
-\paragraph{Where things are in this section.} The main text points here often, so in order: the repair ladder of the released pairs (Table~S-L) and the other ranking metrics; the Instacart repeat-purchase baseline; the raw-margin arm with the single-precision statement, and the twins' paired intervals (Table~\ref{tab:twins_ci}); the public-benchmark cells under four metrics and the wide grid; the XGBoost pair; the capped Instacart twins; seed replications of the MLP pairs; the shared initial score, the collapse threshold and Corel16k; longer training on Instacart; the dose on Santander and the retrained square-root weight; dead-label takeover; the start control (the initial score and the step budget, W0 against the what-if, other caps and the round budget, Instacart); intervals for the capped slippage and the capped twin comparisons with customers resampled; the decompositions the main text quotes without a table; classical score normalizations of metasearch; the twin decision and the dose response on the public benchmarks; the within-label order and the gap calibration leaves; and last the registered checks: how to read them, the registered replication (Table~S-D), the checks T1 to T6, G1a, G3a, XGB-default and P4, and their ledger (Table~S-P). Names: the main text writes W and N for a weighted arm and its twin in any configuration; for the uncapped LightGBM pairs at the default start these are the models that the main text's paragraph on data and models and this supplement call \Sm{} and \Nm{} (capped arms are named by their cap; the XGBoost and MLP pairs are named in their tables), and W0 and N0, the arms started at the weighted prior, appear within this supplement in this section only. In Sections~S1--S8 the \emph{what-if} is the shifted twin of the main text (the twin's logits plus $\ln w_j$); the twin's raw score minus the what-if's score is the \emph{promised shift} (the predicted cost of Table~\ref{tab:slippage_ci}), and the what-if's score minus the weighted arm's raw score is class-weight slippage; \emph{inversion}, \emph{the inverse} and the main text's \emph{analytic correction} all mean subtracting $\ln w_j$ from a weighted arm's logits (Section~S9 speaks of an inverted pair in the ordinary sense). Labels: \emph{registered}, \emph{not registered (dated)} and \emph{chosen after the results} are defined in the paragraph ``How to read this section''; \emph{descriptive} and \emph{exploratory} mark results that carry no decision rule and decide nothing, whether a plan names them (P4, the secondary analyses of the replication) or not.
+\paragraph{Where things are in this section.} The main text points here often, so in order: the repair ladder of the released pairs (Table~S-L) and the other ranking metrics; the Instacart repeat-purchase baseline; the raw-margin arm with the single-precision statement, and the twins' paired intervals (Table~\ref{tab:twins_ci}); the public-benchmark cells under four metrics and the wide grid; the XGBoost pair; the capped Instacart twins; seed replications of the MLP pairs; the shared initial score, the collapse threshold and Corel16k; longer training on Instacart; the dose on Santander and the retrained square-root weight; dead-label takeover; the start control (the initial score and the step budget, W0 against the what-if, other caps and the round budget, Instacart); intervals for the capped slippage and the capped twin comparisons with customers resampled; the decompositions the main text quotes without a table; classical score normalizations of metasearch; the twin decision and the dose response on the public benchmarks; the within-label order and the gap calibration leaves; and last the registered checks: how to read them, the registered replication (Table~S-D), the checks T1 to T6, G1a, G3a, XGB-default and P4, R-POP (Table~S-R), the registered factorial (PREREG\_v4 to v6; Tables~S-F to S-I), and their ledger (Table~S-P). Names: the main text writes W and N for a weighted arm and its twin in any configuration; for the uncapped LightGBM pairs at the default start these are the models that the main text's paragraph on data and models and this supplement call \Sm{} and \Nm{} (capped arms are named by their cap; the XGBoost and MLP pairs are named in their tables), and W0 and N0, the arms started at the weighted prior, appear within this supplement in this section only. In Sections~S1--S8 the \emph{what-if} is the shifted twin of the main text (the twin's logits plus $\ln w_j$); the twin's raw score minus the what-if's score is the \emph{promised shift} (the predicted cost of Table~\ref{tab:slippage_ci}), and the what-if's score minus the weighted arm's raw score is class-weight slippage; \emph{inversion}, \emph{the inverse} and the main text's \emph{analytic correction} all mean subtracting $\ln w_j$ from a weighted arm's logits (Section~S9 speaks of an inverted pair in the ordinary sense). Labels: \emph{registered}, \emph{not registered (dated)} and \emph{chosen after the results} are defined in the paragraph ``How to read this section''; \emph{descriptive} and \emph{exploratory} mark results that carry no decision rule and decide nothing, whether a plan names them (P4, the secondary analyses of the replication) or not.
 
 
 {\renewcommand{\thetable}{S-L}%
@@ -804,6 +804,52 @@ arm & $\mapseven$ \\
 \end{tabular}
 \end{table*}\addtocounter{table}{-1}}
 
+\paragraph{The registered factorial (PREREG\_v4 to v6).} Registered in three plans before any of their configurations was trained (Table~\ref{tab:prereg}, P41 to P52): PREREG\_v4, weight $\times$ start $\times$ budget on Santander (LightGBM, XGBoost), four MULAN benchmarks (corel5k, bibtex, corel16k, enron) and one Instacart cell; PREREG\_v5, bookmarks and Instacart's weighted arm from the default start; PREREG\_v6, the milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four benchmarks (arms Wh and W0h, W0h trained with the weight as per-row sample weights), and on Instacart N0, the twin started where W0 starts. Deviations C45 to C53 fixed the printed sentences, the application of the keep-weight rule and the abstract's composition: C45 to C47 before any factorial result was read, C48 to C53 after the four benchmarks' results and before any other. Each arm is tuned on its own on the full training rows (the cap, and for B$^*$ the number of trees, by validation $\mapseven$), retrained on five 50\% row draws, calibrated under the deployment protocol and compared with the twin at the twin's own selection by a paired cluster bootstrap in each draw; the categories R1 to R5 and the margins ($0.005$ $\mapseven$, $0.02$ rare-tercile recall@7) are those of the main text's Section~6. Table~S-F gives every primary comparison with its category, the median difference over the draws, the selected caps and budgets and the kept arm; Table~S-G the registered secondary metrics, descriptive; Table~S-H the milder weight; Table~S-I the mean within-draw bootstrap standard error of each difference, which shows where a margin could be resolved (deviation C46 (3): R3 needs every draw's 90\% interval inside the margin)\IfFileExists{../shared/figures/factorial_numbers.tex}{; and Figure~\ref{fig:fx_rare} rare-tercile recall@7 per draw}{}. On corel5k no calibrated arm of PREREG\_v4 recalled any rare-tercile test positive in any draw of the primary comparisons, so its rare-label categories are R3 without information.
+\IfFileExists{../shared/figures/factorial_numbers.tex}{\input{../shared/figures/factorial_numbers.tex}%
+\providecommand{\nFxMildThesis}{}\providecommand{\nFxMildThesisRareLead}{}%
+The milder weight's registered statements, which the main text does not print (PREREG\_v6 section 6 (a)): \nFxMildThesis{} \nFxMildThesisRareLead{}
+
+{\renewcommand{\thetable}{S-F}%
+\begin{table*}[t]
+\caption{The registered factorial, every primary comparison (each arm at its own selection against the twin at its own): category and median twin minus weighted arm over the draws ($\mapseven$ and rare-tercile recall@7; a subscript gives the number of draws analysed when fewer than five), the cap $c$ and number of trees $T$ each arm selected on the validation rows of the full-data fits, and the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its fixed cell) from the default and from the weighted-prior start (W or W0 the weighted arm, N the twin, ? undecided, -- no such comparison).}
+\label{tab:fx_full}
+\centering
+\inputbody{figures/tab_factorial_body.tex}
+\end{table*}\addtocounter{table}{-1}}
+
+{\renewcommand{\thetable}{S-G}%
+\begin{table*}[t]
+\caption{Registered secondary metrics of the factorial (PREREG\_v4 section 4), descriptive: no interval, category, margin or decision. Twin minus weighted arm over the draws: median, in parentheses the number of draws whose sign agrees with the $\mapseven$ difference, below it the range.}
+\label{tab:fx_secondary}
+\centering
+\inputbody{figures/tab_factorial_secondary_body.tex}
+\end{table*}\addtocounter{table}{-1}}
+
+\IfFileExists{../shared/figures/tab_factorial_mild_categories_supp.tex}{%
+{\renewcommand{\thetable}{S-H}%
+\begin{table}[t]
+\caption{The milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ (PREREG\_v6 (a)): Wh from the default start, W0h from its weighted prior, each at its own selection against PREREG\_v4's twin; cell: $\mapseven$ category / rare-tercile recall@7 category; kept at B$^*$ from the default / weighted-prior start (W, W0: the weighted arm Wh, W0h; N: the twin; ?: undecided).}
+\label{tab:fx_mild}
+\centering
+\inputbody{figures/tab_factorial_mild_categories_supp.tex}
+\end{table}\addtocounter{table}{-1}}}{}
+
+{\renewcommand{\thetable}{S-I}%
+\begin{table}[t]
+\caption{Mean within-draw bootstrap standard error of the difference twin minus weighted arm over the analysed draws, $\mapseven$ / rare-tercile recall@7, the primary comparison (deviation C46 (3)). Against the margins of $0.005$ and $0.02$: where the standard error is a large fraction of the margin, a draw's 90\% interval cannot fit inside it and R3 is out of reach.}
+\label{tab:fx_se}
+\centering
+\inputbody{figures/tab_factorial_se_supp.tex}
+\end{table}\addtocounter{table}{-1}}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_factorial_rare_ecir.pdf}
+\caption{The registered factorial, per draw: twin minus weighted arm on rare-tercile recall@7, both calibrated under the deployment protocol, with the paired cluster bootstrap interval of each 50\% training-row draw; band: the registered margin of $0.02$; label: the registered category.}
+\label{fig:fx_rare}
+\end{figure*}
+}{The factorial's tables are generated from its analysis files once every setting is analysed.}
+
 {\renewcommand{\thetable}{S-P}%
 \begin{table*}[t]
 \caption{Register of the analysis plans and of the unregistered comparisons the text relies on, in commit order (development repository; times in UTC; the dates given in the paragraph headings, captions and text of this section are the calendar dates on which the computations were made; the commits themselves are listed in the repository released on de-anonymization). SHA-256: the first 16 hexadecimal digits of the plan file as committed. Each plan's commit precedes the result commits it governs. Three categories: registered (a plan with a decision rule precedes the result); not registered (computed without such a plan, dated here); chosen after the results (selected, split or pooled after the numbers were seen). Deviations and clarifications are stated in Section~S8 and listed in \texttt{prereg/deviations.md} in that repository, which is released with it on de-anonymization.}
@@ -868,6 +914,31 @@ P37 & 2026-09-23 07:54 & -- & -- & result R-POP on Santander (category P1) \\
 P38 & 2026-09-23 08:15 & prereg/PREREG\_v3\_rpop\_ADDENDUM\_instacart.md & 5a3dd655be16f8a3 & the reading of the Instacart probe, fixed before it was measured; at 08:24 the plan's filing record was corrected (a summary of the uncapped Santander tail utility had been seen before filing; no rule changed) \\
 P39 & 2026-09-24 05:23 & -- & -- & results of PREREG\_v2\_capsel: the replication at the selected caps and its start control (Table~S-D), with deviation C43 \\
 P40 & 2026-09-24 10:04 & -- & -- & result R-POP on Instacart (case A of the addendum); deviation C44: the R-POP report placed in this supplement, with one clause in the main text's Conclusion \\
+\bottomrule
+\end{tabular}
+\end{table*}\addtocounter{table}{-1}}
+
+{\renewcommand{\thetable}{S-P}%
+\begin{table*}[t]
+\caption{Register of the analysis plans, continued (rows P41 onward; columns, categories and time convention as in the first part).}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllp{7.2cm}@{}}
+\toprule
+\# & time (UTC) & plan file & SHA-256 & content \\
+\midrule
+P41 & 2026-09-24 13:59 & prereg/PREREG\_v4\_factorial.md & b8d81adc46bc86f5 & plan: the weight $\times$ start $\times$ budget factorial (each arm tuned on its own, B60 and B$^*$, five 50\% draws, $\mapseven$ and rare-tercile recall@7 co-primary, the keep-weight rule), committed and pushed before its first training run \\
+P42 & 2026-09-24 14:55 & prereg/deviations.md & f81d2ea0dc6917da & deviation C45: the printed forms of the plan's sentences, written while its runs trained and before any result \\
+P43 & 2026-09-24 15:20 & prereg/deviations.md & 1a41fe32565cc0a0 & deviation C46: group names, the meaning of led and trailed, reachability of the margins, interpretive sentences, the recipe's rule \\
+P44 & 2026-09-24 21:53 & prereg/deviations.md & 31c41687be272181 & deviation C47: the composition of the abstract, before any factorial result \\
+P45 & 2026-09-24 21:55 & prereg/PREREG\_v5\_factorial.md & fe408c48e81b3f27 & plan: bookmarks, and Instacart's weighted arm from the default start, before any PREREG\_v4 result \\
+P46 & 2026-09-24 22:00 & -- & -- & results of PREREG\_v4 on the four benchmarks (corel5k, bibtex, corel16k, enron) opened \\
+P47 & 2026-09-25 00:14 & prereg/deviations.md & 6373695d74b80853 & deviation C48: the composition of the abstract, changed for length \\
+P48 & 2026-09-25 00:53 & prereg/deviations.md & 2cc321b492d07154 & deviation C49: the registered keep-weight rule applied to the categories \\
+P49 & 2026-09-25 01:15 & prereg/deviations.md & 9de24027c9e9b363 & deviation C50: the composition of the abstract after blind reader tests with invented outcomes \\
+P50 & 2026-09-25 02:13 & prereg/deviations.md & 4cc06c260c7c617b & deviation C51: corrections and presentation after a blind full-paper panel with an invented outcome \\
+P51 & 2026-09-25 03:55 & prereg/deviations.md & e34b70a8df562cf0 & deviations C52 (the thread counts as executed; how bookmarks was run) and C53 (the forms of the keep-weight verdict) \\
+P52 & 2026-09-25 03:56 & prereg/PREREG\_v6\_factorial.md & 6afb702f30db257e & plan: the milder weight from both starts, and Instacart's twin started where W0 starts, before any Santander, bookmarks or Instacart result \\
 \bottomrule
 \end{tabular}
 \end{table*}\addtocounter{table}{-1}}

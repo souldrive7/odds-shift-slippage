@@ -109,6 +109,9 @@ LATEX_N = {
     "noalign",
     "nolinkurl",
 }
+# a source may provide a generated macro itself (\providecommand), e.g. the factorial display's sentences in the
+# supplement, which factorial_numbers.tex defines once the analysis files exist
+defined |= set(re.findall(r"\\providecommand\{\\(n[A-Za-z0-9]+)\}", tex))
 used = {u for u in re.findall(r"\\(n[A-Za-z0-9]+)", tex) if u not in LATEX_N}
 missing = sorted(u for u in used if u not in defined)
 if missing:
