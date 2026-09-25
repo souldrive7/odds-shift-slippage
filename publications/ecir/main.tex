@@ -65,7 +65,7 @@
 \maketitle
 
 \begin{abstract}
-Class weights $w_j$ commonly counter label imbalance in one-vs-rest top-$K$ rankers; subtracting $\ln w_j$ at serving is assumed to undo them. A booster realizes the promised shift only as far as its start and step budget allow: from LightGBM's default start the weighted arm can saturate uncapped, and capped its inverse favours prevalent labels. LightGBM starts a weight passed as \texttt{scale\_pos\_weight} at the training prevalence, and as sample weights at its weighted prior, the best constant of its weighted loss. We compare each weighted arm with its twin, the same learner without the weight, calibrated alike, in a registered factorial crossing the weighted arm's start and budget, over five draws on Santander (LightGBM, XGBoost) and five multi-label benchmarks, and one Instacart cell whose full-data result was known, on $\mapseven$ and rare-label recall. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}
+Class weights $w_j$ commonly counter label imbalance in one-vs-rest top-$K$ rankers; subtracting $\ln w_j$ at serving is assumed to undo them. A booster realizes the promised shift only as far as its start and step budget allow: from LightGBM's default start it can saturate uncapped, and capped its inverse favours prevalent labels. LightGBM starts a weight passed as \texttt{scale\_pos\_weight} at the training prevalence, and as sample weights at its weighted prior, the best constant of its weighted loss. We compare each weighted arm with its twin, the same learner without the weight, calibrated alike, in a registered factorial crossing start and budget, over five draws on Santander (LightGBM, XGBoost), five multi-label benchmarks and, as a stability check of a known full-data result, one Instacart configuration, on $\mapseven$ and rare-label recall. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}
 \keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
 \end{abstract}
 
@@ -227,7 +227,7 @@ PREREG\_v6 & 09-25 & the weight $\sqrt{n_-/n_+}$; Instacart's twin from W0's sta
 
 \IfFileExists{../shared/figures/tab_factorial_categories_body.tex}{%
 \begin{table}[t]
-\caption{The registered factorial: category (R1--R5, \cref{sec:decision}) of every comparison, each arm tuned on its own, $\mapseven$\,/\,rare-tercile recall@7. B60: 60 trees, cap selected; B$^*$: cap and trees selected; kept, per start: the rule's arm at B$^*$ or Instacart's cell. corel5k's rare-label R3 is trivial: no calibrated arm recalled a rare positive in any draw.}
+\caption{The registered factorial: category (R1--R5, \cref{sec:decision}) of every comparison, each arm tuned on its own, $\mapseven$\,/\,rare-tercile recall@7. B60: 60 trees, cap selected; B$^*$: cap and trees selected; kept, per start: the rule's arm at B$^*$ or Instacart's cell. On corel5k the rare-label R3 is trivial: calibrated, neither W, W0 nor the twin recalled a rare positive in any draw.}
 \label{tab:factorial}
 \centering
 \inputbody{figures/tab_factorial_categories_body.tex}
