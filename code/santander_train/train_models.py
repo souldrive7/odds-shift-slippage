@@ -125,6 +125,7 @@ class PerLabelScalePosLGBM:
         weight_multiplier: float = 1.0,
         weight_fixed: float | None = None,
         boost_from_average: bool = True,
+        weight_as_sample_weight: bool = False,
     ) -> None:
         """``weighted=False`` trains the identical configuration without ``scale_pos_weight``
         (the matched unweighted control); ``max_delta_step`` caps the leaf step per round
@@ -132,7 +133,10 @@ class PerLabelScalePosLGBM:
         ``scale_pos_weight = multiplier * (n_neg/n_pos) ** power`` (dose-response: 0.5 -> sqrt(r),
         multiplier 10 -> 10r). ``weight_fixed`` gives every label the same ``scale_pos_weight``
         (the common-weight arm, T5 of the ECIR revision) and overrides power and multiplier.
-        Defaults reproduce the original behaviour.
+        ``weight_as_sample_weight`` (PREREG_v6, arm W0h) passes the same weight as per-row sample weights instead
+        (positives w, negatives 1): the gradients are those of ``scale_pos_weight``, and with ``boost_from_average``
+        LightGBM starts at the weighted prior, logit(pi_j) + ln w_j (its initial score uses sample weights and
+        ignores ``scale_pos_weight``). Defaults reproduce the original behaviour.
         """
         if LGBMClassifier is None:
             raise RuntimeError("lightgbm not installed")
@@ -148,6 +152,7 @@ class PerLabelScalePosLGBM:
         # False starts every tree sequence at margin 0, i.e. at the weighted prior logit(pi_j) + ln w_j when
         # w_j = n_neg/n_pos (the W0 arm of PREREG_v2_capsel); LightGBM's default ignores scale_pos_weight.
         self.boost_from_average = bool(boost_from_average)
+        self.weight_as_sample_weight = bool(weight_as_sample_weight)
         self.models_: list[Any] = []
         self.n_labels_: int = 0
         self.scale_pos_: list[float] = []
@@ -170,7 +175,8 @@ class PerLabelScalePosLGBM:
             else:
                 spw = float(self.weight_multiplier * (n_neg / max(n_pos, 1)) ** self.weight_power)
             extra: dict[str, Any] = {}
-            if self.weighted:
+            as_rows = self.weighted and self.weight_as_sample_weight
+            if self.weighted and not as_rows:
                 extra["scale_pos_weight"] = spw
             if self.max_delta_step > 0.0:
                 extra["max_delta_step"] = self.max_delta_step
@@ -185,7 +191,10 @@ class PerLabelScalePosLGBM:
                 force_row_wise=True,
                 **extra,
             )
-            clf.fit(X, yj)
+            if as_rows:
+                clf.fit(X, yj, sample_weight=np.where(yj == 1, spw, 1.0))
+            else:
+                clf.fit(X, yj)
             self.models_.append(clf)
             self.scale_pos_.append(spw)
         return self

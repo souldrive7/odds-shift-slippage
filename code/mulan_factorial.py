@@ -23,6 +23,12 @@ PREREG_v5 (code written 2026-09-25, before prereg/PREREG_v5_factorial.md is regi
          (tag suggestion, 208 labels, one file). It is kept out of DATASETS (V5_DATASETS), so the default of a run
          is the four datasets of PREREG_v4, unchanged; its runs record PLAN_V5 (--plan, which must name each
          requested dataset's own plan, and whose file must have a commit unless --allow-uncommitted).
+PREREG_v6 (code written 2026-09-25, before prereg/PREREG_v6_factorial.md is registered): arms wh and w0h with the
+         milder weight sqrt(n_neg/n_pos) on the four PREREG_v4 datasets (V6_CONFIGS, 72 per dataset; not bookmarks):
+         wh as scale_pos_weight from the default start, w0h as per-row sample weights (positives w, negatives 1)
+         with boost_from_average, i.e. started at the weighted prior logit(pi) + ln w. They run alone, with
+         --plan prereg/PREREG_v6_factorial.md (then the default --configs), into their own output root; the twin is
+         PREREG_v4's fx_n_*, not retrained.
 Draws    on the fit rows: `full`, and `h0`..`h4` = np.random.default_rng(10 + s).random(n_fit) < 0.5.
 Learner  LGBMClassifier per label: 600 trees, learning_rate 0.05, num_leaves 31, random_state 42,
          force_row_wise=True, verbose=-1, every other parameter at its default.
@@ -152,6 +158,27 @@ def _cfg(arm: str, cap: str, draw: str) -> dict:
 
 
 CONFIGS: dict[str, dict] = {config_name(a, c, d): _cfg(a, c, d) for d in DRAWS for c in CAPS for a in ARMS}
+
+# PREREG_v6 (code written 2026-09-25, before prereg/PREREG_v6_factorial.md is registered): the milder weight
+# w_j = sqrt(n_neg/n_pos) on the fitted rows, on the four PREREG_v4 datasets only (not bookmarks). wh: scale_pos_weight,
+# default start; w0h: the same weight as per-row sample weights with boost_from_average on, so the trees start at the
+# weighted prior logit(pi_j) + ln w_j. Caps, draws and checkpoints as PREREG_v4; the twin is PREREG_v4's fx_n_*.
+PLAN_V6 = "prereg/PREREG_v6_factorial.md"
+V6_ARMS = ("wh", "w0h")
+V6_CONFIG_RE = re.compile(r"^fx_(wh|w0h)_c(0\.3|0\.7|1|2|5|inf)_(full|h[0-4])$")
+
+
+def _cfg_v6(arm: str, cap: str, draw: str) -> dict:
+    return {**_cfg("w", cap, draw), "arm": arm, "weight": "sqrt(n_neg / max(n_pos, 1))",
+            "weight_applied_as": "per-row sample weights (positives w_j, negatives 1)" if arm == "w0h" else "scale_pos_weight"}
+
+
+V6_CONFIGS: dict[str, dict] = {config_name(a, c, d): _cfg_v6(a, c, d) for d in DRAWS for c in CAPS for a in V6_ARMS}
+ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **V6_CONFIGS}
+SCALE_POS_DOC = {  # run_meta's "scale_pos_weight" field of the PREREG_v6 arms (per_label records each label's weight)
+    "wh": "sqrt(n_neg / max(n_pos, 1)) on the rows fitted, per label (per_label)",
+    "w0h": "not set: sqrt(n_neg / max(n_pos, 1)) on the rows fitted enters as per-row sample weights of the positives (per_label)",
+}
 
 
 def _log(msg: str) -> None:
@@ -359,17 +386,23 @@ def lgbm_params(arm: str, cap: float, num_threads: int | None = None) -> dict:
 
 
 def label_weight(arm: str, y: np.ndarray) -> float:
-    """scale_pos_weight of one label: n_neg / max(n_pos, 1) on the rows fitted for w and w0, 1 (not set) for n."""
+    """The weight of one label on the rows fitted: n_neg / max(n_pos, 1) for w and w0, its square root for the
+    PREREG_v6 arms wh and w0h, 1 (not set) for n."""
     if arm == "n":
         return 1.0
     n_pos = int(np.sum(y))
-    return float((len(y) - n_pos) / max(n_pos, 1))
+    r = float((len(y) - n_pos) / max(n_pos, 1))
+    return math.sqrt(r) if arm in V6_ARMS else r
 
 
 def train_label(x: np.ndarray, y: np.ndarray, arm: str, cap: float, num_threads: int | None = None) -> Any:
+    """w, w0, wh: the weight as scale_pos_weight; w0h: as per-row sample weights (positives w, negatives 1), so that
+    boost_from_average starts the trees at the weighted prior logit(pi) + ln w."""
     from lightgbm import LGBMClassifier
 
     params = lgbm_params(arm, cap, num_threads)
+    if arm == "w0h":
+        return LGBMClassifier(**params).fit(x, y, sample_weight=np.where(y == 1, label_weight(arm, y), 1.0))
     if arm != "n":
         params["scale_pos_weight"] = label_weight(arm, y)
     return LGBMClassifier(**params).fit(x, y)
@@ -424,7 +457,7 @@ def config_done(out_dir: Path) -> bool:
 
 def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool, plan: str = PLAN) -> dict:
     """Train every label of one config, then write run_meta.json and the checkpoint directories (T600 last)."""
-    cfg = CONFIGS[cname]
+    cfg = ALL_CONFIGS[cname]
     arm, cap = cfg["arm"], CAPS[cfg["cap"]]
     mask = draw_mask(cfg["draw"], len(data.x_fit))
     x, y = (data.x_fit, data.y_fit) if mask is None else (data.x_fit[mask], data.y_fit[mask])
@@ -475,7 +508,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
         "num_leaves": NUM_LEAVES,
         "random_state": RANDOM_STATE,
         "lgbm_params": lgbm_params(arm, cap, num_threads),
-        "scale_pos_weight": None if arm == "n" else "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)",
+        "scale_pos_weight": None if arm == "n" else SCALE_POS_DOC.get(arm, "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)"),
         "api": "lightgbm.LGBMClassifier per label; probabilities = sigmoid of raw margins accumulated block by block",
         "features": "raw ARFF values (mulan_io.parse_mulan_arff_raw, no z-score)",
         "n_train": int(n),
@@ -628,6 +661,67 @@ def check_config_names() -> None:
     assert len(CONFIGS) == 108 and all(CONFIG_RE.match(c) for c in CONFIGS)
     assert {"fx_w0_cinf_h3", "fx_n_c2_full", "fx_w_c0.3_h0", "fx_w0_c0.7_h4", "fx_n_c1_h2", "fx_w_c5_full"} <= set(CONFIGS)
     assert tuple(CAPS) == ("0.3", "0.7", "1", "2", "5", "inf") and CHECKPOINTS == (60, 120, 180, 240, 300, 360, 420, 480, 540, 600)
+
+
+V6_SELFTEST_CONFIGS = ("fx_wh_c2_full", "fx_w0h_cinf_h3")
+
+
+def check_v6_config_names() -> None:
+    """PREREG_v6: 2 arms x 6 caps x 6 draws, outside the PREREG_v4 grid, each with the cap, draw and default start
+    (boost_from_average) of PREREG_v4's W at the same cell."""
+    assert len(V6_CONFIGS) == 72 and all(V6_CONFIG_RE.match(c) for c in V6_CONFIGS) and not set(V6_CONFIGS) & set(CONFIGS)
+    for name, cfg in V6_CONFIGS.items():
+        w = CONFIGS[name.replace(f"fx_{cfg['arm']}_", "fx_w_", 1)]
+        assert {k: cfg[k] for k in w if k != "arm"} == {k: v for k, v in w.items() if k != "arm"}, name
+        assert cfg["arm"] in V6_ARMS and ALL_CONFIGS[name] is cfg
+
+
+def selftest_v6_start() -> dict:
+    """PREREG_v6: with constant features no split is possible, so with boost_from_average the raw score is the
+    initial score: w0h (sample weights) starts at the weighted prior logit(pi) + ln sqrt(n_neg/n_pos), wh
+    (scale_pos_weight) at LightGBM's default logit(pi)."""
+    x_tr, y_tr, _, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    y = y_tr[fit_idx, 0]
+    xc = np.ones((len(y), 3))
+    pi = float(y.mean())
+    prior, ln_w = math.log(pi / (1 - pi)), 0.5 * math.log((1 - pi) / pi)
+    with _quiet():
+        start = {arm: float(train_label(xc, y, arm, math.inf).predict(xc[:1], raw_score=True)[0]) for arm in V6_ARMS}
+    assert abs(start["w0h"] - (prior + ln_w)) < 2e-7, (start, prior + ln_w)  # the sample weights are float32
+    assert abs(start["wh"] - prior) < 2e-7 and abs(ln_w) > 0.3
+    return {"logit_pi": prior, "ln_w": ln_w, **start}
+
+
+def run_synthetic_v6(out_root: Path, n_jobs: int = 2) -> list[str]:
+    x_tr, y_tr, x_te, y_te, names = synthetic_dataset()
+    return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), "synthetic", V6_SELFTEST_CONFIGS, out_root, files={}, n_jobs=n_jobs)
+
+
+def check_v6_run(out_root: Path) -> None:
+    """The PREREG_v6 arms write the spec's layout, record their arm and weight, and w0h's first label equals a direct
+    LGBMClassifier fit with the sample weights."""
+    check_layout(out_root, "synthetic", V6_SELFTEST_CONFIGS)
+    x_tr, y_tr, x_te, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    for cname in V6_SELFTEST_CONFIGS:
+        d = out_root / "synthetic" / cname
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        cfg = V6_CONFIGS[cname]
+        assert meta["arm"] == cfg["arm"] and meta["weight_applied_as"] == cfg["weight_applied_as"] and meta["boost_from_average"] is True
+        mask = draw_mask(cfg["draw"], len(fit_idx))
+        y = y_tr[fit_idx][:, 0] if mask is None else y_tr[fit_idx][mask][:, 0]
+        n_pos = int(y.sum())
+        assert meta["per_label"][0]["scale_pos_weight"] == math.sqrt((len(y) - n_pos) / n_pos)
+        x = x_tr[fit_idx] if mask is None else x_tr[fit_idx][mask]
+        from lightgbm import LGBMClassifier
+
+        kw = {} if cfg["arm"] == "w0h" else {"scale_pos_weight": math.sqrt((len(y) - n_pos) / n_pos)}
+        cap = CAPS[cfg["cap"]]
+        ref = LGBMClassifier(**lgbm_params(cfg["arm"], cap), **kw)
+        ref = ref.fit(x, y, sample_weight=np.where(y == 1, math.sqrt((len(y) - n_pos) / n_pos), 1.0)) if cfg["arm"] == "w0h" else ref.fit(x, y)
+        with np.load(d / f"T{CHECKPOINTS[-1]}" / "predictions.npz") as z, _quiet():
+            assert np.abs(z["p_te"][:, 0] - ref.predict_proba(x_te)[:, 1]).max() < 1e-6
 
 
 def check_datasets() -> None:
@@ -892,6 +986,12 @@ def selftest() -> int:
             print(f"ok  {name} ({shape['n_labels']} labels): layout, and constant exactly where the fitted rows hold no positive {n_constant}")
         n_constant = check_single_file_end_to_end(Path(tmp) / "single")
         print(f"ok  bookmarks from a synthetic one-file cache: parsed, split by the rule, layout and rows as named {n_constant}")
+        check_v6_config_names()
+        v6 = selftest_v6_start()
+        print(f"ok  PREREG_v6: 72 configs; w0h starts at logit(pi) + ln w = {v6['w0h']:.4f}, wh at logit(pi) = {v6['wh']:.4f}")
+        assert run_synthetic_v6(Path(tmp) / "v6") == list(V6_SELFTEST_CONFIGS)
+        check_v6_run(Path(tmp) / "v6")
+        print("ok  PREREG_v6: wh / w0h layout, recorded weight, and w0h = a direct fit with the sample weights")
     print(f"selftest passed in {time.perf_counter() - t0:.1f}s")
     return 0
 
@@ -900,10 +1000,10 @@ def selftest() -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Factorial (arm x cap x draw x checkpoint) on MULAN corel5k, bibtex, Corel16k001 and enron (PREREG_v4), and bookmarks (PREREG_v5)")
     ap.add_argument("--datasets", default=",".join(DATASETS), help=f"comma list from {KNOWN_DATASETS} (default: the four of PREREG_v4)")
-    ap.add_argument("--plan", default=PLAN, help=f"the registration recorded in the provenance; must be each requested dataset's own plan ({PLAN} for {', '.join(DATASETS)}; {PLAN_V5} for {', '.join(V5_DATASETS)})")
+    ap.add_argument("--plan", default=PLAN, help=f"the registration recorded in the provenance; must be each requested dataset's own plan ({PLAN} for {', '.join(DATASETS)}; {PLAN_V5} for {', '.join(V5_DATASETS)}); {PLAN_V6} for the arms {', '.join(V6_ARMS)} (their 72 configurations by default)")
     ap.add_argument("--data-dir", type=Path, default=None, help="local cache of the MULAN files (required except for --selftest)")
     ap.add_argument("--out-root", type=Path, default=None, help="output root (required for training)")
-    ap.add_argument("--configs", default=None, help="comma list of config names (default: all 108)")
+    ap.add_argument("--configs", default=None, help="comma list of config names (default: all 108 of PREREG_v4, or the 72 of PREREG_v6 under its plan)")
     ap.add_argument("--machine-code", choices=MACHINE_CODES, default=None, help="required for training: recorded in the provenance")
     ap.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only")
     ap.add_argument("--n-jobs", type=int, default=1, help="labels trained in parallel processes (LightGBM then uses one thread each)")
@@ -928,14 +1028,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         ap.error("--machine-code is required for a training run")
     if args.n_jobs < 1:
         ap.error("--n-jobs must be at least 1")
-    configs = list(CONFIGS) if args.configs is None else [c.strip() for c in args.configs.split(",") if c.strip()]
-    unknown = [c for c in configs if c not in CONFIGS]
+    default = V6_CONFIGS if args.plan == PLAN_V6 else CONFIGS  # PREREG_v6: its 72 configurations by default
+    configs = list(default) if args.configs is None else [c.strip() for c in args.configs.split(",") if c.strip()]
+    unknown = [c for c in configs if c not in ALL_CONFIGS]
     if unknown:
         ap.error(f"unknown configs {unknown}")
-    other_plan = [s for s in datasets if DATASET_PLAN[s] != args.plan]
-    if other_plan:
-        ap.error(f"--plan {args.plan} is not the registration of {other_plan}: " + "; ".join(f"{s} runs under {DATASET_PLAN[s]}" for s in other_plan)
-                 + " (datasets of different plans run in separate invocations)")
+    v6 = [c for c in configs if c in V6_CONFIGS]
+    if v6:  # PREREG_v6: its arms alone, on the four PREREG_v4 datasets only, under its own plan
+        if len(v6) != len(configs) or args.plan != PLAN_V6 or any(s not in DATASETS for s in datasets):
+            ap.error(f"the PREREG_v6 arms ({', '.join(V6_ARMS)}) run alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V6}")
+    else:
+        other_plan = [s for s in datasets if DATASET_PLAN[s] != args.plan]
+        if other_plan:
+            ap.error(f"--plan {args.plan} is not the registration of {other_plan}: " + "; ".join(f"{s} runs under {DATASET_PLAN[s]}" for s in other_plan)
+                     + " (datasets of different plans run in separate invocations)")
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)  # refuse a dirty tree before any data is read
     if not prov["prereg_commit"] and not args.allow_uncommitted:
         ap.error(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")

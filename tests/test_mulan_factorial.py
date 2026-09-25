@@ -170,3 +170,46 @@ def test_bookmarks_from_a_one_file_cache_end_to_end(tmp_path: Path) -> None:
     is constant in every config."""
     n_constant = mf.check_single_file_end_to_end(tmp_path)
     assert set(n_constant) == set(mf.LIKE_CONFIGS) and min(n_constant.values()) >= 1
+
+
+# PREREG_v6: the milder weight sqrt(n_neg/n_pos), arms wh and w0h, on the four PREREG_v4 datasets -----------------------
+
+
+def test_v6_config_names_and_the_v4_grid_unchanged() -> None:
+    mf.check_v6_config_names()
+    mf.check_config_names()  # the PREREG_v4 grid is still exactly 108 configurations
+    assert mf.PLAN_V6 == "prereg/PREREG_v6_factorial.md" and mf.V6_ARMS == ("wh", "w0h")
+    import numpy as np
+
+    y = np.array([1] * 5 + [0] * 45)
+    assert mf.label_weight("wh", y) == mf.label_weight("w0h", y) == 3.0 and mf.label_weight("w", y) == 9.0 and mf.label_weight("n", y) == 1.0
+
+
+@needs_lgbm
+def test_v6_arms_start_where_the_plan_says() -> None:
+    r = mf.selftest_v6_start()
+    assert abs(r["w0h"] - r["wh"] - r["ln_w"]) < 4e-7
+
+
+@needs_lgbm
+def test_v6_arms_run_end_to_end(tmp_path: Path) -> None:
+    assert mf.run_synthetic_v6(tmp_path) == list(mf.V6_SELFTEST_CONFIGS)
+    mf.check_v6_run(tmp_path)
+
+
+def test_command_line_runs_the_v6_arms_alone_under_their_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[list[str], list[str], str]] = []
+    monkeypatch.setattr(mf, "run", lambda datasets, configs, *a, **k: calls.append((list(datasets), list(configs), k["plan"])))
+    monkeypatch.setattr(mf, "provenance", lambda *a, **k: {"prereg_commit": "0" * 40})
+    base = ["--machine-code", "A", "--data-dir", str(tmp_path), "--out-root", str(tmp_path / "out")]
+    assert mf.main([*base, "--plan", mf.PLAN_V6]) == 0  # the four datasets, the 72 PREREG_v6 configurations
+    assert mf.main([*base, "--plan", mf.PLAN_V6, "--datasets", "enron", "--configs", "fx_w0h_c2_h1"]) == 0
+    assert calls == [(list(mf.DATASETS), list(mf.V6_CONFIGS), mf.PLAN_V6), (["enron"], ["fx_w0h_c2_h1"], mf.PLAN_V6)]
+    assert mf.main(base) == 0 and calls[-1] == (list(mf.DATASETS), list(mf.CONFIGS), mf.PLAN)  # PREREG_v4's default unchanged
+    for bad in (["--configs", "fx_wh_c2_full"],  # the PREREG_v4 plan
+                ["--plan", mf.PLAN_V6, "--configs", "fx_wh_c2_full,fx_w_c2_full"],  # mixed with PREREG_v4
+                ["--plan", mf.PLAN_V6, "--datasets", "bookmarks"],  # not registered on bookmarks
+                ["--plan", mf.PLAN_V6, "--configs", "fx_w_c2_full"]):  # a PREREG_v4 configuration under PREREG_v6
+        with pytest.raises(SystemExit):
+            mf.main([*base, *bad])
+    assert len(calls) == 3

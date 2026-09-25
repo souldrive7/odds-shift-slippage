@@ -170,3 +170,58 @@ def test_v5_configs_record_only_their_own_plan(tmp_path: Path) -> None:
         r = _run(proc, out, configs, plan)
         assert r.returncode != 0 and "PREREG_v5" in r.stderr, (configs, plan)
     assert not out.exists() or not any(out.rglob("predictions.npz"))
+
+
+# PREREG_v6 (written before that plan is registered): N0, the unweighted twin started at W0's start -------------------
+
+
+def test_factorial_v6_configs() -> None:
+    v6 = tmp.FACTORIAL_V6_CONFIGS
+    assert sorted(v6) == sorted(f"fx_n0_cinf_h{s}" for s in range(5)) and tmp.PLAN_V6 == "prereg/PREREG_v6_factorial.md"
+    for s in range(5):
+        n0 = v6[f"fx_n0_cinf_h{s}"]
+        # unweighted, boost_from_average off (W0's start for w = n_neg/n_pos), uncapped, the draw of seed 10 + s
+        assert n0 == {"weighted": False, "max_delta_step": 0.0, "train_subsample": 0.5, "subsample_seed": 10 + s, "boost_from_average": False}
+        np.testing.assert_array_equal(tmp.row_mask_for(n0, 1000), tmp.row_mask_for(tmp.FACTORIAL_CONFIGS[f"fx_w0_cinf_h{s}"], 1000))
+        assert tmp.label_params({"objective": "binary"}, n0, 7.5) == {"objective": "binary", "boost_from_average": False}
+        assert tmp.CONFIGS[f"fx_n0_cinf_h{s}"] is n0 and tmp.PLAN_OF[f"fx_n0_cinf_h{s}"] == tmp.PLAN_V6
+    assert not set(v6) & (set(tmp.FACTORIAL_CONFIGS) | set(tmp.FACTORIAL_V5_CONFIGS))
+    assert tmp.CONFIGS["unweighted"] == tmp._cfg(False) and len(tmp.FACTORIAL_CONFIGS) == 10 and len(tmp.FACTORIAL_V5_CONFIGS) == 5
+
+
+def test_v6_n0_fits_what_it_says_and_records_its_plan(tmp_path: Path) -> None:
+    proc, out = tmp_path / "processed", tmp_path / "out"
+    proc.mkdir()
+    _processed(proc)
+    r = _run(proc, out, "fx_n0_cinf_h2", tmp.PLAN_V6)
+    assert r.returncode == 0, r.stderr[-2000:]
+    r0 = _run(proc, out, "fx_w0_cinf_h2", "prereg/PREREG_v4_factorial.md")
+    assert r0.returncode == 0, r0.stderr[-2000:]
+
+    from build_features import load_csr_bundle
+
+    f = load_csr_bundle(proc / "features.npz")
+    lab = load_csr_bundle(proc / "labels_topN.npz")
+    mask = np.random.default_rng(12).random(600) < 0.5
+    Xtr, Ytr = f["X_tr"][mask], np.asarray(lab["Y_tr"][mask].todense())
+    meta = json.loads((out / "fx_n0_cinf_h2" / "run_meta.json").read_text(encoding="utf-8"))
+    meta0 = json.loads((out / "fx_w0_cinf_h2" / "run_meta.json").read_text(encoding="utf-8"))
+    assert meta["provenance"]["plan"] == "prereg/PREREG_v6_factorial.md" and meta["provenance"]["train_mask_sha256"] == meta0["provenance"]["train_mask_sha256"]
+    assert meta["boost_from_average"] is False and meta["weighted"] is False and meta["max_delta_step"] == 0.0 and meta["n_trees"] == 60
+    assert all(rec["scale_pos_weight"] == 1.0 for rec in meta["per_label"])
+    with np.load(out / "fx_n0_cinf_h2" / "predictions.npz") as z:
+        p_te = z["p_te"]
+    base = {"objective": "binary", "num_leaves": 31, "learning_rate": 0.05, "seed": 42, "verbose": -1, "force_row_wise": True, "num_threads": 1}
+    ds = lgb.Dataset(Xtr, label=np.zeros(Xtr.shape[0], np.float32), params=dict(base), free_raw_data=False).construct()
+    for j in range(Ytr.shape[1]):
+        ds.set_label(Ytr[:, j].astype(np.float32))
+        bst = lgb.train({**base, "boost_from_average": False}, ds, num_boost_round=60)
+        np.testing.assert_allclose(p_te[:, j], bst.predict(f["X_te"], num_threads=1).astype(np.float32), rtol=0, atol=1e-6)
+    # complete: run_meta.json is the completion record
+    r2 = _run(proc, out, "fx_n0_cinf_h2", tmp.PLAN_V6)
+    assert r2.returncode == 0 and (r2.stdout + r2.stderr).count("already done") == 1
+    for configs, plan in (("fx_n0_cinf_h0", "prereg/PREREG_v4_factorial.md"), ("fx_n0_cinf_h0", tmp.PLAN_V5), ("fx_n0_cinf_h0,fx_w_cinf_h0", tmp.PLAN_V6),
+                          ("fx_n0_cinf_h0,fx_w0_cinf_h0", tmp.PLAN_V6)):
+        r = _run(proc, out, configs, plan)
+        assert r.returncode != 0 and "PREREG_v" in r.stderr, (configs, plan)
+    assert not (out / "fx_n0_cinf_h0").exists()
