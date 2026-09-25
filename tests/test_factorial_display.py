@@ -1045,10 +1045,10 @@ def test_v6_mocks_same_verdicts_and_n0_r2(v6_cases):
     assert s["IcNzero"] == "On Instacart, with both arms started at the weighted arm's prior, the weighted arm led its twin in every draw."
     assert s["IcNzeroRare"] == "On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm led its twin in every draw."
     # (c): the start sentence names Instacart: its first sentence ends with W0 against N0; R2, so the second sentence counts Instacart
-    assert s["InterpStart"] == ("From its weighted prior the weight led its twin on Instacart; on Instacart, with both arms started there, the weight led its twin "
+    assert s["InterpStart"] == ("From its weighted prior the weight led its twin on Instacart; on Instacart it led a twin also started at that prior "
                                 "in every draw. " + fd.INTERP_START_DEPENDS)
-    assert s["AbstractInterp"].endswith("and from its weighted prior the weight led its twin on Instacart; on Instacart, with both arms started there, the weight "
-                                        "led its twin in every draw. " + fd.INTERP_START_DEPENDS)
+    assert s["AbstractInterp"].endswith("and from its weighted prior the weight led its twin on Instacart; on Instacart it led a twin also started at that prior "
+                                        "in every draw. " + fd.INTERP_START_DEPENDS)
     assert rec["prereg_v6"]["mild"]["same_verdicts_as_n_neg_over_n_pos"] is True and rec["prereg_v6"]["n0"] == {"w0/fixed/own/map": "R2 stable weighted advantage", "w0/fixed/own/rare": "R2 stable weighted advantage"}
     words = fd.count_words(" ".join(s[k] for k in ("AbstractInterp", "AbstractOverride", "KeepVerdict", "AbstractMild") if s[k]))
     assert rec["words_abstract_c50_mild"] == words and f"\\newcommand{{\\nFxWordsAbstractCFiftyMild}}{{{words}}}" in (c["dir"] / "factorial_numbers.tex").read_text(encoding="utf-8")
@@ -1065,7 +1065,7 @@ def test_v6_mocks_differing_verdicts_and_n0_r1(v6_cases):
     assert s["MildLeads"] == "With the milder weight the weighted arm led its twin in every draw on MAP@7 from its weighted prior at B$^{*}$ on two of the four benchmarks (corel5k and bibtex)."
     assert s["IcNzero"].endswith("the weighted arm trailed its twin in every draw.")
     # (c) for every category: the clause prints; R1, so no second sentence (Instacart does not count)
-    assert s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart; on Instacart, with both arms started there, the weight trailed its twin in every draw."
+    assert s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart; on Instacart it trailed a twin also started at that prior in every draw."
     cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
     assert r"corel5k & R1 / R1 & R1 / R1 & R5 / R5 & R5 / R5 & {\scriptsize N/N} & {\scriptsize N/W0} \\" in cat
     assert r"Santander XGBoost & R1 / R1 & R1 / R1 & R3 / R3 & R3 / R3 & {\scriptsize N/N} & \mbox{--} \\" in cat
@@ -1080,7 +1080,7 @@ def test_v6_parts_print_only_with_their_files(v6_cases):
         # without the PREREG_v6 files (plain) or in the legacy forms, nothing of PREREG_v6 appears
         for rec in (c["plain"], c["legacy"]):
             assert "prereg_v6" not in rec and not any(k.startswith(("Mild", "IcNzero")) or k == "AbstractMild" for k in rec["sentences"])
-        assert "with both arms started there" not in c["plain"]["sentences"]["InterpStart"]
+        assert "also started at that prior" not in c["plain"]["sentences"]["InterpStart"]
         assert "mild" not in (c["plain_dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8").split("\\midrule")[0]
         assert not (c["plain_dir"] / "tab_factorial_mild_categories_supp.tex").exists()
         assert c["plain"]["sentences"]["AbstractPointer"] == "Every primary factorial comparison is tabulated in the paper."
@@ -1100,23 +1100,25 @@ def _v6_cells(mild: dict | None = None, n0: str | None = None, n0_n: int = 5, **
 def test_start_sentence_with_n0_for_every_category():
     ic = {("instacart", "w0", "fixed", "map"): "R2", ("instacart", "w", "fixed", "map"): "R1"}
     two = {**ic, ("santander_lgbm", "w0", "Bstar", "map"): "R2", ("santander_lgbm", "w", "Bstar", "map"): "R3"}
-    lead = "From its weighted prior the weight led its twin on Instacart; on Instacart, with both arms started there, the weight "
-    for code, pred in (("R2", "led its twin in every draw"), ("R1", "trailed its twin in every draw"), ("R3", "stayed within the margin of its twin in every draw"),
-                       ("R4", "trailed its twin in every draw"), ("R5", "trailed or led its twin depending on the draw"), ("incomplete", "was analysed in too few draws")):
+    lead = "From its weighted prior the weight led its twin on Instacart; on Instacart "
+    tw = "a twin also started at that prior"
+    for code, pred in (("R2", f"it led {tw} in every draw"), ("R1", f"it trailed {tw} in every draw"), ("R3", f"it stayed within the margin of {tw} in every draw"),
+                       ("R4", f"it trailed {tw} in every draw"), ("R5", f"it trailed or led {tw} depending on the draw"),
+                       ("incomplete", f"its comparison with {tw} was analysed in too few draws")):
         s = fd.sentences(_v6_cells(spec=ic, ic_w=True, n0=code))
         # the second sentence counts Instacart (its W cell is H) only when W0 against N0 is R2
         assert s["InterpStart"] == lead + pred + "." + (" " + fd.INTERP_START_DEPENDS if code == "R2" else ""), code
         # with a second P setting whose W at B* is not H: the clause after the whole list
         s2 = fd.sentences(_v6_cells(spec=two, ic_w=True, n0=code))
-        assert s2["InterpStart"].startswith("From its weighted prior the weight led its twin on Santander LightGBM and Instacart; on Instacart, with both arms started there, the weight " + pred)
+        assert s2["InterpStart"].startswith("From its weighted prior the weight led its twin on Santander LightGBM and Instacart; on Instacart " + pred)
     # "(n = k)" follows the predicate; R2 with fewer draws still counts
     s = fd.sentences(_v6_cells(spec=ic, ic_w=True, n0="R2", n0_n=4))
-    assert s["InterpStart"] == lead + "led its twin in every draw (n = 4). " + fd.INTERP_START_DEPENDS
+    assert s["InterpStart"] == lead + "it led " + tw + " in every draw (n = 4). " + fd.INTERP_START_DEPENDS
     # without N0, as before (C51 (2): Instacart's W cell counts); Instacart not in P: no clause
     assert fd.sentences(_v6_cells(spec=ic, ic_w=True))["InterpStart"] == "From its weighted prior the weight led its twin on Instacart. " + fd.INTERP_START_DEPENDS
     assert fd.sentences(_v6_cells(spec={}, n0="R1"))["InterpStart"] == fd.INTERP_START_ALL_H
     # PREREG_v4 (no W cell): Instacart never counts in the condition
-    assert fd.sentences(_v6_cells(spec={("instacart", "w0", "fixed", "map"): "R2"}, n0="R2"))["InterpStart"] == lead + "led its twin in every draw."
+    assert fd.sentences(_v6_cells(spec={("instacart", "w0", "fixed", "map"): "R2"}, n0="R2"))["InterpStart"] == lead + "it led " + tw + " in every draw."
 
 
 def test_mild_abstract_sentence_same_only_when_every_verdict_is_decided_and_equal():
