@@ -296,10 +296,10 @@ def test_figures_build_at_text_width(cases, tmp_path):
     for case in ("mixed", "incomplete", "hybrid"):
         c = cases[case]
         cells = fd.collect(c["results"])
-        extra = 0.55 if case == "hybrid" else 0.0  # PREREG_v5: one more setting row (bookmarks), about 0.26 cm per metric row
+        extra = 0.62 if case == "hybrid" else 0.0  # PREREG_v5: one more setting row (bookmarks), about 0.3 cm per metric row
         for stem, metrics in (("fig_factorial_ecir", ("map", "rare")), ("fig_factorial_map_ecir", ("map",))):
-            w, h = fd.draw_figure(cells, tmp_path / case, stem, metrics)
-            assert abs(w - 12.2) < 0.05 and h <= (6.0 if len(metrics) == 2 else 3.3) + extra, (case, stem, w, h)
+            w, h = fd.draw_figure(cells, tmp_path / case, stem, metrics)  # 7 pt text (display prototype of 2026-09-25)
+            assert abs(w - 12.2) < 0.05 and h <= (7.5 if len(metrics) == 2 else 4.1) + extra, (case, stem, w, h)
             assert (tmp_path / case / f"{stem}.pdf").stat().st_size > 5000 and (tmp_path / case / f"{stem}.png").is_file()
 
 
@@ -1213,42 +1213,50 @@ def _lum(hex_colour: str) -> float:
 
 
 def test_every_category_code_has_its_own_greyscale_safe_glyph():
-    """The word says who led, the fill how the registered rule classed it: R1 and R4 share the word "twin" and differ
-    in fill; the three R5 forms (C45, by the signs of the draws) share the dashed "unresolved" box and differ in the
-    word; R2 is the only "weight" on a solid outline; incomplete is hatched. No glyph says more than its category."""
-    want = {"R1": "twin", "R4": "twin", "R3": "≈", "R2": "weight", "R5+": "(twin)", "R5": "mixed", "R5-": "(weight)", "incomplete": "few"}
+    """The word says who led in every draw, the fill how the registered rule classed it: R1 and R4 share the word
+    "twin" and differ in fill; every R5 form (C45, by the signs of the draws) has the dashed "unresolved" outline, its
+    word "twin" / "mixed" / "weight"; R2 is the only "weight" on a solid outline; incomplete is hatched. No glyph says
+    more than its category, and the key prints each glyph's code."""
+    want = {"R1": "twin", "R4": "twin", "R3": "≈", "R2": "weight", "R5+": "twin", "R5": "mixed", "R5-": "weight", "incomplete": "few"}
     assert set(fd.GLYPH) == set(want) == set(fd.SENTENCE)  # one glyph per printed wording
     for code, word in want.items():
         c = _c(code)
         assert fd.wording(c) == code and fd.glyph(c).label == word, code
     # cells whose category the registered categorize() returns, R5 split by the signs of their draws
-    for pts, word in ((R5_UP, "(twin)"), (R5_DOWN, "(weight)"), (R5_MIXED, "mixed"), (R5_ZERO, "mixed"), (R3_PTS, "≈"), ([0.020, 0.022, 0.019, 0.021, 0.023], "twin")):
-        assert fd.glyph(_by_rule(pts)).label == word, pts
-    assert fd.glyph(fd.Cell()).label == "few"  # an absent setting or comparison
+    for pts, code in ((R5_UP, "R5+"), (R5_DOWN, "R5-"), (R5_MIXED, "R5"), (R5_ZERO, "R5"), (R3_PTS, "R3"), ([0.020, 0.022, 0.019, 0.021, 0.023], "R1")):
+        assert fd.glyph(_by_rule(pts)) is fd.GLYPH[code], pts
+    assert fd.glyph(fd.Cell()) is fd.GLYPH["incomplete"]  # an absent setting or comparison
     # every code's (word, fill, outline, hatch) is distinct
     styles = {k: (g.label, g.face, g.edge, g.lw, str(g.ls), g.hatch) for k, g in fd.GLYPH.items()}
     assert len(set(styles.values())) == len(styles)
-    # greyscale: the solid fills of R1, R4 and R3 differ by at least a quarter of the luminance range and from white;
-    # R2 has the only solid outline; the R5 forms share one dashed outline on white; only incomplete is hatched
+    # greyscale: the solid fills of R1, R4 and R3 differ by at least 0.15 of the luminance range and from white; R2 has
+    # the only solid outline; the R5 forms share one dashed outline on white; only incomplete is hatched
     g = fd.GLYPH
     lum = sorted(_lum(g[k].face) for k in ("R1", "R4", "R3")) + [1.0]
     assert all(b - a >= 0.15 for a, b in zip(lum, lum[1:])), lum
     assert _lum(g["R1"].face) < 0.2 and g["R1"].text == g["R4"].text == "#FFFFFF"
-    assert g["R2"].face == "#FFFFFF" and g["R2"].ls == "solid" and g["R2"].lw >= 1.0 and g["R2"].edge == "#000000"
+    assert g["R2"].face == "#FFFFFF" and g["R2"].ls == "solid" and g["R2"].lw == max(x.lw for x in g.values()) and g["R2"].edge == "#000000"
+    assert [k for k, x in g.items() if x.lw and x.ls == "solid"] == ["R2"]
     assert {(g[k].face, g[k].edge, g[k].lw, str(g[k].ls)) for k in ("R5+", "R5", "R5-")} == {(g["R5"].face, g["R5"].edge, g["R5"].lw, str(g["R5"].ls))}
     assert g["R5"].ls != "solid" and g["R5"].face == "#FFFFFF"
     assert [k for k, x in g.items() if x.hatch] == ["incomplete"]
     # direction words only where every draw has that sign: "twin" for R1, R4 and R5 above zero; "weight" for R2 and R5 below
-    assert {k for k, x in g.items() if "twin" in x.label} == {"R1", "R4", "R5+"} and {k for k, x in g.items() if "weight" in x.label} == {"R2", "R5-"}
-    # the number of draws below five follows the word; the key names the code of every glyph but incomplete
-    assert fd.glyph_word(_c("R1", 4)) == "twin$^{4}$" and fd.glyph_word(_c("R5-", 3)) == "(weight)$^{3}$" and fd.glyph_word(_c("R3")) == "≈"
-    assert all(x.key.startswith(k.rstrip("+-")) for k, x in g.items() if k != "incomplete")
+    assert {k for k, x in g.items() if x.label == "twin"} == {"R1", "R4", "R5+"} and {k for k, x in g.items() if x.label == "weight"} == {"R2", "R5-"}
+    assert {k: x.code for k, x in g.items()} == {"R1": "R1", "R4": "R4", "R3": "R3", "R2": "R2", "R5+": "R5", "R5": "R5", "R5-": "R5", "incomplete": "< 3 draws"}
     # the kept verdict (C49): keep where the rule keeps the weight, drop where it keeps the twin, ? undecided; the
     # fills follow the categories (outlined: the weight; black: the twin; hatched: undecided)
     kg = fd.KEEP_GLYPH
     assert {v: x.label for v, x in kg.items()} == {"kept": "keep", "twin": "drop", "undecided": "?"}
     assert (kg["kept"].face, kg["kept"].edge, kg["kept"].lw) == (g["R2"].face, g["R2"].edge, g["R2"].lw)
     assert kg["twin"].face == g["R1"].face and kg["undecided"].hatch == g["incomplete"].hatch
+    assert fd.FIG_PT >= 7.0 and all(v >= 7.0 for v in fd.FS.values())
+
+
+def _pdf_font_sizes(path: Path) -> list[float]:
+    """The size of every text span in a PDF (PyMuPDF)."""
+    pymupdf = pytest.importorskip("pymupdf")
+    with pymupdf.open(path) as doc:
+        return [span["size"] for page in doc for block in page.get_text("dict")["blocks"] for line in block.get("lines", []) for span in line["spans"] if span["text"].strip()]
 
 
 def _all_cells(inputs: Path) -> dict:
@@ -1276,6 +1284,12 @@ def test_verdict_matrix_rows_verdicts_and_size(cases, v6_cases, case, tmp_path):
     w, h = fd.draw_verdicts(cells, tmp_path, kept, mild)
     assert abs(w - 12.2) < 0.05 and 4.5 <= h <= 6.0, (case, w, h)
     assert (tmp_path / "fig_factorial_verdicts_ecir.pdf").stat().st_size > 5000 and (tmp_path / "fig_factorial_verdicts_ecir.png").is_file()
+    # every text at least 7 pt at the LNCS text width (the figure is drawn at that width)
+    sizes = _pdf_font_sizes(tmp_path / "fig_factorial_verdicts_ecir.pdf")
+    assert len(sizes) > 50 and min(sizes) >= 6.99, (case, min(sizes))
+    fd.draw_figure(cells, tmp_path, "fig_factorial_map_ecir", ("map",))
+    sizes = _pdf_font_sizes(tmp_path / "fig_factorial_map_ecir.pdf")
+    assert len(sizes) > 20 and min(sizes) >= 6.99, (case, min(sizes))
     # without the kept verdicts (the legacy forms) the matrix still builds, narrower columns, no verdict group
     w2, h2 = fd.draw_verdicts(cells, tmp_path / "legacy", None)
     assert abs(w2 - 12.2) < 0.05 and h2 <= h

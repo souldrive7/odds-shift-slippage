@@ -81,7 +81,7 @@ Per-label positive-class weights are a common remedy for label imbalance in thes
 \begin{figure}[t]
 \centering
 \IfFileExists{../shared/figures/fig_factorial_verdicts_ecir.pdf}{\includegraphics[width=\textwidth]{figures/fig_factorial_verdicts_ecir.pdf}}{\fbox{\parbox[c][5.4cm][c]{0.96\textwidth}{\centering [FX placeholder: the verdict matrix, generated from the factorial's analysis files.]}}}
-\caption{\textbf{\FxKeepVerdictShort{}} Reference: each weighted arm's twin, tuned on its own and calibrated alike. A half-cell gives the registered category of five 50\% training-row draws with paired cluster bootstrap intervals, against margins of $0.005$ ($\mapseven$) and $0.02$ (rare-tercile recall@7); key in the figure; draws in \cref{fig:factorial}; numbers in \Supp{Table~S-F}.}
+\caption{\textbf{The registered factorial at a glance.} Each half-cell gives the registered category (\cref{sec:decision}) of a weighted arm against its twin, tuned on its own and calibrated alike, over five 50\% training-row draws with paired cluster bootstrap intervals, on $\mapseven$ or rare-tercile recall@7 (margins $0.005$ and $0.02$). The last columns give what the registered keep-weight rule keeps at B$^*$ (Instacart: its cell). Draws: \cref{fig:factorial}; numbers: \Supp{Table~S-F}.}
 \label{fig:verdicts}
 \end{figure}
 

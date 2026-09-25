@@ -319,10 +319,12 @@ FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", 
 # ---- the verdict glyphs (fig_factorial_verdicts_ecir, and the category boxes of fig_factorial_*_ecir) ----------------
 # Words instead of the codes R1-R5 (readers of the category table could not decode them), each on a fill that stays
 # distinct in greyscale. One glyph per printed wording (wording(): the code, R5 split by the signs of its draws, C45):
-# the word says who led, the fill says how the registered rule classed it. R1 and R4 share the word "twin" (their
-# registered sentences are identical) and differ in fill; the three R5 forms share the dashed "unresolved" box and differ
-# in the word; R2 is the only "weight" on a solid outline. A glyph never says more than its category: R5 with every draw
-# above (below) zero prints "(twin)" ("(weight)"), the parentheses marking a median within the margin.
+# the word says who led in every draw ("twin", "weight"; "≈" within the margin, "mixed" both signs, "few" too few
+# draws), the fill says how the registered rule classed it: R1 black and R4 grey ("twin"), R3 light grey, R2 a solid
+# outline ("weight"), every R5 a dashed outline (its median within the margin when every draw has one sign), incomplete
+# hatched. A glyph never says more than its category. The key prints each code beside its glyph; the definitions are
+# Section 6's. Every text of the display figures is FIG_PT or larger (7 pt at the LNCS text width).
+FIG_PT = 7.0
 
 
 @dataclass(frozen=True)
@@ -335,31 +337,36 @@ class Glyph:
     ls: str = "solid"  # outline style
     hatch: str | None = None  # hatch pattern (drawn in `edge` colour)
     bold: bool = False
-    key: str = ""  # the key's definition (d = twin minus weighted arm in one draw)
+    code: str = ""  # what the key prints beside it
 
 
-_DASHED = {"face": "#FFFFFF", "edge": "#4D4D4D", "lw": 0.5, "ls": (0, (2.0, 1.2))}
+_DASHED = {"face": "#FFFFFF", "edge": "#4D4D4D", "lw": 0.6, "ls": (0, (2.0, 1.2))}
 GLYPH = {
-    "R1": Glyph("twin", "#1A1A1A", "#FFFFFF", bold=True, key="R1: every d beyond the margin, every 95% CI above 0"),
-    "R4": Glyph("twin", "#6E6E6E", "#FFFFFF", key="R4: every d above 0, median beyond the margin"),
-    "R3": Glyph("≈", "#D6D6D6", key="R3: every d and its 90% CI inside the margin"),
-    "R2": Glyph("weight", "#FFFFFF", edge="#000000", lw=1.0, bold=True, key="R2: every d below 0, median beyond the margin"),
-    "R5+": Glyph("(twin)", **_DASHED, key="R5, every d above 0"),
-    "R5": Glyph("mixed", **_DASHED, key="R5, d of both signs"),
-    "R5-": Glyph("(weight)", **_DASHED, key="R5, every d below 0"),
-    "incomplete": Glyph("few", "#FFFFFF", "#595959", edge="#B3B3B3", hatch="//////", key="fewer than 3 draws analysed"),
+    "R1": Glyph("twin", "#1A1A1A", "#FFFFFF", bold=True, code="R1"),
+    "R4": Glyph("twin", "#6E6E6E", "#FFFFFF", code="R4"),
+    "R3": Glyph("≈", "#D6D6D6", code="R3"),
+    "R2": Glyph("weight", "#FFFFFF", edge="#000000", lw=0.9, code="R2"),
+    "R5+": Glyph("twin", **_DASHED, code="R5"),
+    "R5": Glyph("mixed", **_DASHED, code="R5"),
+    "R5-": Glyph("weight", **_DASHED, code="R5"),
+    "incomplete": Glyph("few", "#FFFFFF", "#595959", edge="#B3B3B3", hatch="//////", code="< 3 draws"),
 }
 # the kept verdict (C49 / C51 (4)) as the weight's fate: "keep" where the rule keeps the weight (the marks W / W0),
 # "drop" where it keeps the twin (N), "?" undecided; rounded boxes, so that the verdict column does not read as one more
 # category column; the fills follow the categories' (outlined: the weight; black: the twin)
 KEEP_GLYPH = {
-    "kept": Glyph("keep", "#FFFFFF", edge="#000000", lw=1.0, bold=True),
-    "twin": Glyph("drop", "#1A1A1A", "#FFFFFF", bold=True),
-    "undecided": Glyph("?", "#FFFFFF", "#595959", edge="#B3B3B3", hatch="//////"),
+    "kept": Glyph("keep", "#FFFFFF", edge="#000000", lw=0.9, code="weight kept"),
+    "twin": Glyph("drop", "#1A1A1A", "#FFFFFF", code="twin kept"),
+    "undecided": Glyph("?", "#FFFFFF", "#595959", edge="#B3B3B3", hatch="//////", code="undecided"),
 }
 NO_COMPARISON_TEXT = "–"  # an en dash: no such comparison
-BUDGET_WORDS = {"B60": "60 trees", "Bstar": "tuned"}  # B60: cap tuned, 60 trees; B*: cap and trees tuned on validation
+BUDGET_WORDS = {"B60": "60 trees (B60)", "Bstar": "tuned (B*)"}  # B60: cap tuned, 60 trees; B*: cap and trees tuned (no mathtext:
+# a sub- or superscript would print below FIG_PT)
 START_GROUP = {"w": "default start (W)", "w0": "weighted-prior start (W0)"}
+REDUCED_KEY = "fewer than five draws"  # the corner mark of a cell analysed in 3 or 4 draws (the count: Supp. Table S-F)
+# row labels: a setting named "<group> <member>" is drawn as a group row and an indented member (keeps the label column
+# narrow enough for 7 pt text)
+ROW_GROUPS = {"Santander LightGBM": ("Santander", "LightGBM"), "Santander XGBoost": ("Santander", "XGBoost")}
 
 
 def glyph(c: Cell) -> Glyph:
@@ -367,17 +374,20 @@ def glyph(c: Cell) -> Glyph:
     return GLYPH[wording(c)]
 
 
-def glyph_word(c: Cell) -> str:
-    """The glyph's word with the number of analysed draws as a superscript when it is below the registered five."""
-    return glyph(c).label + (f"$^{{{c.n}}}$" if c.reduced else "")
+def _reduced_mark(ax, x_right: float, y_top: float, g: Glyph, size: float = 3.2) -> None:
+    """A small triangle in a box's upper right corner: the cell was analysed in fewer than five draws."""
+    from matplotlib.patches import Polygon  # noqa: PLC0415
+
+    col = "#FFFFFF" if g.text == "#FFFFFF" else "#000000"
+    ax.add_patch(Polygon([(x_right, y_top), (x_right - size, y_top), (x_right, y_top - size)], closed=True, facecolor=col, edgecolor="none", zorder=6))
 
 
 # ---- figure style: publications/shared/make_fig_capsel.py (Fig. 3) ------------------------------------------------
 ORANGE, BLUE, GRAY = "#D55E00", "#0072B2", "#7F7F7F"
 COLOUR = {"lgbm": ORANGE, "xgb": BLUE}
-FS = {"base": 6.5, "note": 6.0, "small": 5.5}
+FS = {"base": FIG_PT, "note": FIG_PT, "small": FIG_PT}  # every text of the per-draw figures
 FIG_WIDTH_IN = 4.8  # LNCS text width, 12.2 cm
-ROW_PITCH_PT = 7.5  # one setting row
+ROW_PITCH_PT = 8.6  # one setting row (7 pt labels)
 DRAW_OFFSETS = (0.32, 0.16, 0.0, -0.16, -0.32)  # h0 on top, in row units
 INSTACART_GAP = 0.5  # extra rows between the six settings and Instacart
 PANELS = (("w", "B60"), ("w", "Bstar"), ("w0", "B60"), ("w0", "Bstar"))
@@ -1349,26 +1359,54 @@ def _tick(x: float, _pos: int | None = None) -> str:
     return ("−" if x < 0 else "") + s
 
 
-def row_y(i: int, n_settings: int = len(SETTINGS)) -> float:
-    return -i if i < n_settings else -(n_settings + INSTACART_GAP)
-
-
 def ic_arm_in(p: tuple[str, str], lay: Layout) -> str | None:
     """The Instacart arm drawn in panel p: W0 in INSTACART_PANEL; W (PREREG_v5) in the default-start B60 panel."""
     return next((a for a in lay.ic_arms if IC_PANEL[a] == p), None)
 
 
-FIG_PANEL_WORDS = {"B60": "60 trees (B60)", "Bstar": "tuned (B$^{*}$)"}  # panel titles: B60 cap tuned, B* cap and trees tuned
-FIG_FS_BOX = 5.0  # the category and verdict boxes of the per-draw figures
-FIG_BOX_H = 6.0  # their height, pt (a row is ROW_PITCH_PT)
+def _text_measure(fig):
+    """text_w(s, size, bold) in pt for a figure."""
+    rend = fig.canvas.get_renderer()
+
+    def text_w(s: str, size: float = FIG_PT, bold: bool = False) -> float:
+        t = fig.text(0, 0, s, fontsize=size, fontweight="bold" if bold else "normal")
+        w = t.get_window_extent(rend).width * 72 / fig.dpi
+        t.remove()
+        return w
+
+    return text_w
+
+
+def display_rows(labels: list[str], groups: dict[str, tuple[str, str]], gap_before: int | None = None, gap: float = 0.5) -> list[tuple[str, str, int | None, float]]:
+    """The rows as drawn: ("group", name, None, y) before the first member of a group, ("row", label, index, y) for
+    each labels[index] (a grouped label prints its member name). y in row units, 0 at the top, one unit per row;
+    `gap` extra units before labels[gap_before]."""
+    out: list[tuple[str, str, int | None, float]] = []
+    y, seen = 0.0, set()
+    for i, lab in enumerate(labels):
+        if gap_before is not None and i == gap_before:
+            y -= gap
+        g = groups.get(lab)
+        if g and g[0] not in seen:
+            seen.add(g[0])
+            out.append(("group", g[0], None, y))
+            y -= 1
+        out.append(("row", g[1] if g else lab, i, y))
+        y -= 1
+    return out
+
+
+FIG_PANEL_WORDS = BUDGET_WORDS  # panel titles: B60 cap tuned, B* cap and trees tuned
+FIG_BOX_H = 7.8  # the category and verdict boxes of the per-draw figures, pt (a row is ROW_PITCH_PT)
 
 
 def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], panels=PANELS, verdicts: bool = True) -> tuple[float, float]:
     """Panels = (start, budget) of the primary comparison, grouped by start under a title in words; rows = the
-    settings in the verdict matrix's order (Instacart's fixed cell in INSTACART_PANEL only; its W cell under PREREG_v5
-    in the default-start B60 panel); per draw a marker with its 95% cluster interval (h0 on top); a zero line and the
-    registered margin as a shaded band; to the right of each panel the category as the verdict matrix's glyph; at the
-    right margin, with verdicts, the kept verdict per start (C49 at B*, Instacart at its fixed cell) as keep / drop.
+    settings in the verdict matrix's order (the two Santander learners under one group label; Instacart's fixed cell in
+    INSTACART_PANEL only, its W cell under PREREG_v5 in the default-start B60 panel); per draw a marker with its 95%
+    cluster interval (h0 on top); a zero line and the registered margin as a shaded band; to the right of each panel
+    the category as the verdict matrix's glyph (a corner mark: fewer than five draws); at the right margin, with
+    verdicts, the kept verdict per start (C49 at B*, Instacart at its fixed cell) as keep / drop. Every text FIG_PT.
     Returns (width, height) in cm."""
     import matplotlib  # noqa: PLC0415
 
@@ -1376,25 +1414,20 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
     import matplotlib.pyplot as plt  # noqa: PLC0415
     from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: PLC0415
 
-    plt.rcParams.update({"pdf.fonttype": 42, "font.size": FS["base"], "hatch.linewidth": 0.35})
+    plt.rcParams.update({"pdf.fonttype": 42, "font.size": FIG_PT, "hatch.linewidth": 0.35})
     pt = 1 / 72
     lay = layout_of_cells(cells)
     rows = [*lay.settings, INSTACART]
-    ns = len(lay.settings)
     kept = keep_verdicts(cells, lay) if verdicts else None
-    ylo, yhi = row_y(len(rows) - 1, ns) - 0.55, 0.55
+    drows = display_rows([s.name for s in lay.settings] + [INSTACART.name], ROW_GROUPS, gap_before=len(lay.settings), gap=INSTACART_GAP)
+    y_of = {i: y for kind, _, i, y in drows if kind == "row"}
+    ylo, yhi = min(y for *_, y in drows) - 0.55, 0.55
     block_h = (yhi - ylo) * ROW_PITCH_PT
-    title_h, tick_h, xlabel_h, gap_h = 17.0, 8.0, 8.5, 3.0
+    title_h, tick_h, xlabel_h, gap_h = 20.5, 9.5, 9.5, 3.0
     height_pt = title_h + len(metrics) * (block_h + tick_h + xlabel_h) + (len(metrics) - 1) * gap_h + 1.0
     W, H = FIG_WIDTH_IN / pt, height_pt
     fig = plt.figure(figsize=(FIG_WIDTH_IN, H * pt))
-    rend = fig.canvas.get_renderer()
-
-    def text_w(s: str, size: float, bold: bool = False) -> float:
-        t = fig.text(0, 0, s, fontsize=size, fontweight="bold" if bold else "normal")
-        w = t.get_window_extent(rend).width * 72 / fig.dpi
-        t.remove()
-        return w
+    text_w = _text_measure(fig)
 
     def panel_cell(s: Setting, p: tuple[str, str], m: str) -> Cell | None:
         if s is INSTACART:
@@ -1402,17 +1435,18 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
             return None if a is None else cells[s.key][(a, FIXED, PRIMARY, m)]
         return cells[s.key][(p[0], p[1], PRIMARY, m)]
 
-    labels = [s.name if s is not INSTACART else IC_LABEL for s in rows]
-    label_w = max(text_w(x, FS["note"]) for x in labels) + 3.0
+    label_w = max([text_w(lab) + 3.0 for kind, lab, _, _ in drows if kind == "row"] + [text_w(lab) + 1.0 for kind, lab, _, _ in drows if kind == "group"])
     box_pad, box_gap = 3.0, 1.5
     ann_w = {}
     for p in panels:
-        words = [(glyph_word(c), glyph(c).bold) for s in rows for m in metrics if (c := panel_cell(s, p, m)) is not None]
-        ann_w[p] = max(text_w(x, FIG_FS_BOX, b) for x, b in words) + box_pad + box_gap
+        words = [glyph(c) for s in rows for m in metrics if (c := panel_cell(s, p, m)) is not None]
+        ann_w[p] = max(text_w(g.label, FIG_PT, g.bold) for g in words) + box_pad + box_gap
     gap_w, group_gap = 3.0, 3.0
-    vbox = max(text_w(g.label, FIG_FS_BOX, g.bold) for g in KEEP_GLYPH.values()) + box_pad
-    verdict_w = (2 * vbox + 1.2 + 5.0) if kept is not None else 0.0
+    vbox = max(text_w(g.label, FIG_PT, g.bold) for g in KEEP_GLYPH.values()) + box_pad
+    verdict_w = (2 * vbox + 1.2 + 4.0) if kept is not None else 0.0
     panel_w = (W - label_w - sum(ann_w.values()) - gap_w * (len(panels) - 1) - group_gap - verdict_w - 1.0) / len(panels)
+    if panel_w < 24.0:
+        raise SystemExit(f"{stem}: panels of {panel_w:.1f} pt are too narrow for the draws")
 
     # the x range of each metric row, shared by its panels (the band has the same width in every panel)
     xlim = {}
@@ -1426,7 +1460,7 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
         pad = 0.06 * (hi - lo)
         xlim[m] = (lo - pad, hi + pad)
     # as many ticks as fit: a label is at most about "−0.025" wide
-    n_bins = {m: max(1, int(panel_w // (text_w("−0.025", FS["small"]) + 5.0)) - 1) for m in metrics}
+    n_bins = {m: max(1, int(panel_w // (text_w("−0.025") + 5.0)) - 1) for m in metrics}
     ov = fig.add_axes((0, 0, 1, 1), zorder=5)  # boxes and titles, in pt
     ov.set_xlim(0, W)
     ov.set_ylim(0, H)
@@ -1439,6 +1473,9 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
         def ypt(y: float, y0: float = y0) -> float:  # a row coordinate in pt
             return y0 + (y - ylo) / (yhi - ylo) * block_h
 
+        for kind, lab, _, y in drows:  # group labels, left-aligned in the label column
+            if kind == "group":
+                ov.text(0.5, ypt(y), lab, ha="left", va="center", fontsize=FIG_PT)
         x0 = label_w
         spans: dict[str, list[float]] = {}
         for pi, p in enumerate(panels):
@@ -1451,57 +1488,63 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
                 c = panel_cell(s, p, m)
                 if c is None:
                     continue
-                y, col = row_y(i, ns), COLOUR[s.learner]
+                y, col = y_of[i], COLOUR[s.learner]
                 for d, x, ci in zip(c.draws, c.points, c.ci95):
                     yy = y + DRAW_OFFSETS[d] if d < len(DRAW_OFFSETS) else y
                     ax.plot(ci, [yy, yy], color=col, lw=0.45, solid_capstyle="butt", zorder=2)
                     ax.plot([x], [yy], "o", color=col, ms=1.5, mew=0, zorder=3)
                 g = glyph(c)
-                bw = ann_w[p] - box_gap
-                _box(ov, x0 + panel_w + box_gap, ypt(y) - FIG_BOX_H / 2, bw, FIG_BOX_H, g)
-                _word(ov, x0 + panel_w + box_gap + bw / 2, ypt(y), g, FIG_FS_BOX, glyph_word(c))
+                bw, bx = ann_w[p] - box_gap, x0 + panel_w + box_gap
+                _box(ov, bx, ypt(y) - FIG_BOX_H / 2, bw, FIG_BOX_H, g)
+                _word(ov, bx + bw / 2, ypt(y), g, FIG_PT)
+                if c.reduced:
+                    _reduced_mark(ov, bx + bw - 0.3, ypt(y) + FIG_BOX_H / 2 - 0.3, g)
             ax.set_xlim(*xlim[m])
             ax.set_ylim(ylo, yhi)
             ax.xaxis.set_major_locator(MaxNLocator(nbins=n_bins[m], steps=[1, 2, 2.5, 5, 10]))
             ax.xaxis.set_major_formatter(FuncFormatter(_tick))
-            ax.tick_params(axis="x", labelsize=FS["small"], pad=1.0, length=2.0, width=0.5)
+            ax.tick_params(axis="x", labelsize=FIG_PT, pad=1.0, length=2.0, width=0.5)
             ax.spines["bottom"].set_linewidth(0.5)
             for side in ("top", "right", "left"):
                 ax.spines[side].set_visible(False)
-            ax.set_yticks([row_y(i, ns) for i in range(len(rows))])
+            ax.set_yticks([y_of[i] for i in range(len(rows))])
             if pi == 0:
-                ax.set_yticklabels(labels, fontsize=FS["note"])
+                ax.set_yticklabels([lab for kind, lab, _, _ in drows if kind == "row"], fontsize=FIG_PT)
                 ax.tick_params(axis="y", length=0, pad=2.0)
             else:
                 ax.tick_params(axis="y", left=False, labelleft=False)
             if mi == 0:  # the budget in words, centred over the panel and its category boxes
-                ov.text(x0 + (panel_w + ann_w[p]) / 2, y0 + block_h + 1.5, FIG_PANEL_WORDS[p[1]], ha="center", va="bottom", fontsize=FS["small"])
+                ov.text(x0 + (panel_w + ann_w[p]) / 2, y0 + block_h + 1.0, FIG_PANEL_WORDS[p[1]], ha="center", va="bottom", fontsize=FIG_PT)
             spans.setdefault(p[0], [x0, 0.0])[1] = x0 + panel_w + ann_w[p]
             x0 += panel_w + ann_w[p] + gap_w
         if mi == 0:  # the start over its panels, with a rule
             for a, (sx0, sx1) in spans.items():
-                ov.text((sx0 + sx1) / 2, H - 5.0, START_GROUP[a], ha="center", va="center", fontsize=FS["note"])
-                ov.plot([sx0 + 1, sx1 - 1], [H - 8.6, H - 8.6], color="#000000", lw=0.4)
+                ov.text((sx0 + sx1) / 2, H - 5.0, START_GROUP[a], ha="center", va="center", fontsize=FIG_PT)
+                ov.plot([sx0 + 1, sx1 - 1], [H - 9.6, H - 9.6], color="#000000", lw=0.4)
         if kept is not None:  # the verdict per start at the right margin
-            vx0 = W - verdict_w + 5.0
+            vx0 = W - verdict_w + 4.0
             if mi == 0:
-                ov.text(vx0 + vbox + 0.6, H - 5.0, "verdict", ha="center", va="center", fontsize=FS["note"])
-                ov.plot([vx0 + 1, vx0 + 2 * vbox + 0.2], [H - 8.6, H - 8.6], color="#000000", lw=0.4)
+                ov.text(vx0 + vbox + 0.6, H - 5.0, "verdict", ha="center", va="center", fontsize=FIG_PT)
+                ov.plot([vx0 + 1, vx0 + 2 * vbox + 0.2], [H - 9.6, H - 9.6], color="#000000", lw=0.4)
             for k, a in enumerate(ARMS):
                 x = vx0 + k * (vbox + 1.2)
                 if mi == 0:
-                    ov.text(x + vbox / 2, y0 + block_h + 1.5, KEEP_ARM_MARK[a], ha="center", va="bottom", fontsize=FS["small"])
+                    ov.text(x + vbox / 2, y0 + block_h + 1.0, KEEP_ARM_MARK[a], ha="center", va="bottom", fontsize=FIG_PT)
                 for i, s in enumerate(rows):
                     v = kept.get(s.key, {}).get(a)
-                    yc = ypt(row_y(i, ns))
+                    yc = ypt(y_of[i])
                     if v is None:
-                        ov.text(x + vbox / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=FIG_FS_BOX, color="#9A9A9A")
+                        ov.text(x + vbox / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=FIG_PT, color="#9A9A9A")
                         continue
                     _box(ov, x, yc - FIG_BOX_H / 2, vbox, FIG_BOX_H, KEEP_GLYPH[v], rounded=True)
-                    _word(ov, x + vbox / 2, yc, KEEP_GLYPH[v], FIG_FS_BOX)
-        ov.text(label_w + (W - label_w - verdict_w) / 2, y0 - tick_h - xlabel_h + 1.5,
-                f"d = twin − weighted arm, calibrated {METRIC_TEX[m]}; > 0: the twin did better (band: ±margin {EPS[m]:g})",
-                ha="center", va="bottom", fontsize=FS["note"])
+                    _word(ov, x + vbox / 2, yc, KEEP_GLYPH[v], FIG_PT)
+        eps = f"{EPS[m]:g}"
+        room = W - label_w - verdict_w
+        for xl in (f"d = twin − weighted arm, calibrated {METRIC_TEX[m]} (> 0: the twin did better; band: ±{eps})",
+                   f"d = twin − weighted arm, calibrated {METRIC_TEX[m]} (band: ±{eps})", f"twin − weighted arm, {METRIC_TEX[m]} (band: ±{eps})"):
+            if text_w(xl) <= room:
+                break
+        ov.text(label_w + room / 2 if text_w(xl) <= room else W / 2, y0 - tick_h - xlabel_h + 1.5, xl, ha="center", va="bottom", fontsize=FIG_PT)
         y_top = y0 - tick_h - xlabel_h - gap_h
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
@@ -1512,11 +1555,14 @@ def draw_figure(cells: dict, out: Path, stem: str, metrics: tuple[str, ...], pan
 
 # ---- the verdict matrix -------------------------------------------------------------------------------------------
 
-VM_FS = {"label": 5.8, "head": 6.0, "sub": 5.5, "cell": 5.2, "key": 5.5, "digit": 4.0}
-VM_ROW = 8.6  # row pitch, pt
-VM_CELL_H = 7.2  # cell height, pt
+VM_ROW = 9.4  # a row with cells, pt
+VM_GROUP_ROW = 8.4  # a group label's row, pt
+VM_CELL_H = 8.4  # cell height, pt
+VM_HEAD_PITCH = 8.6  # the three header lines, pt
+VM_KEY_PITCH = 9.6  # the key's line pitch, pt
 N0_LABEL = "Instacart, twin N0"
 IC_LABEL = "Instacart, no cap"
+VM_GROUPS = {**ROW_GROUPS, IC_LABEL: ("Instacart", "no cap"), N0_LABEL: ("Instacart", "twin N0")}
 
 
 def _box(ax, x: float, y: float, w: float, h: float, g: Glyph, rounded: bool = False) -> None:
@@ -1536,9 +1582,9 @@ def _box(ax, x: float, y: float, w: float, h: float, g: Glyph, rounded: bool = F
 
 def _word(ax, x: float, y: float, g: Glyph, size: float, text: str | None = None) -> None:
     """The glyph's word centred at (x, y); on a hatch it sits on a white patch."""
-    bbox = {"boxstyle": "square,pad=0.12", "facecolor": "#FFFFFF", "edgecolor": "none"} if g.hatch else None
-    ax.text(x, y, g.label if text is None else text, ha="center", va="center", fontsize=size, color=g.text,
-            fontweight="bold" if g.bold else "normal", bbox=bbox)
+    bbox = {"boxstyle": "square,pad=0.1", "facecolor": "#FFFFFF", "edgecolor": "none"} if g.hatch else None
+    ax.text(x, y, g.label if text is None else text, ha="center", va="center_baseline", fontsize=size, color=g.text,
+            fontweight="bold" if g.bold else "normal", bbox=bbox, zorder=7)
 
 
 def verdict_rows(cells: dict, lay: Layout) -> list[tuple[str, dict]]:
@@ -1557,38 +1603,34 @@ def verdict_rows(cells: dict, lay: Layout) -> list[tuple[str, dict]]:
 def draw_verdicts(cells: dict, out: Path, kept: dict[str, dict[str, str]] | None, mild_kept: dict[str, dict[str, str]] | None = None,
                   stem: str = "fig_factorial_verdicts_ecir") -> tuple[float, float]:
     """The verdict matrix: rows = the factorial settings, Instacart's fixed cell (in the 60-tree columns, as in Fig. 3)
-    and, when analysed, W0 against N0; columns = start x budget, each cell split into MAP@7 (left) and rare-tercile
-    recall@7 (right), each half the glyph of its primary comparison's category; then the arm the registered rule keeps
-    per start (C49 at B*, Instacart at its fixed cell) and, with PREREG_v6 (a), the milder weight's. The key is part of
-    the figure. Returns (width, height) in cm."""
+    and, when analysed, W0 against N0 (the Santander learners and the Instacart rows under a group label); columns =
+    start x budget, each cell split into MAP@7 (left) and rare-tercile recall@7 (right), each half the glyph of its
+    primary comparison's category (a corner mark: fewer than five draws); then the arm the registered rule keeps per
+    start (C49 at B*, Instacart at its fixed cell) and, with PREREG_v6 (a), the milder weight's. A two-line key prints
+    each glyph with its code. Every text FIG_PT. Returns (width, height) in cm."""
     import matplotlib  # noqa: PLC0415
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt  # noqa: PLC0415
 
-    plt.rcParams.update({"pdf.fonttype": 42, "font.size": VM_FS["cell"], "hatch.linewidth": 0.35})
+    plt.rcParams.update({"pdf.fonttype": 42, "font.size": FIG_PT, "hatch.linewidth": 0.35})
     pt = 1 / 72
     lay = layout_of_cells(cells)
     rows = verdict_rows(cells, lay)
     row_keys = [s.key for s in lay.settings] + [INSTACART.key] + ([N0_KEY] if N0_KEY in cells else [])
+    drows = display_rows([r[0] for r in rows], VM_GROUPS, gap_before=len(lay.settings))
     W = FIG_WIDTH_IN / pt
     fig = plt.figure(figsize=(FIG_WIDTH_IN, 3.0))
-    rend = fig.canvas.get_renderer()
-
-    def text_w(s: str, size: float, bold: bool = False) -> float:
-        t = fig.text(0, 0, s, fontsize=size, fontweight="bold" if bold else "normal")
-        w = t.get_window_extent(rend).width * 72 / fig.dpi
-        t.remove()
-        return w
+    text_w = _text_measure(fig)
 
     # ---- columns (pt, from the left) ----
-    label_w = max(text_w(r[0], VM_FS["label"]) for r in rows) + 3.5
-    g_half, g_budget, g_start, g_verdict, g_mild = 0.6, 2.0, 4.5, 5.0, 3.5
-    vw = max(text_w(g.label, VM_FS["cell"], g.bold) for g in KEEP_GLYPH.values()) + 4.0  # one verdict sub-column
+    label_w = max([text_w(lab) + 2.0 for kind, lab, _, _ in drows if kind == "row"] + [text_w(lab) + 1.0 for kind, lab, _, _ in drows if kind == "group"])
+    g_half, g_budget, g_start, g_verdict, g_mild, g_sub = 0.4, 1.8, 3.0, 3.5, 2.5, 0.8
+    vw = max(text_w(g.label, FIG_PT, g.bold) for g in KEEP_GLYPH.values()) + 2.5  # one verdict sub-column
     groups = 1 + (mild_kept is not None) if kept is not None else 0
-    fixed = label_w + 2 * g_budget + g_start + 4 * g_half + groups * (2 * vw + 1.5) + (g_verdict if groups else 0) + (g_mild if groups == 2 else 0)
+    fixed = label_w + 2 * g_budget + g_start + 4 * g_half + groups * (2 * vw + g_sub) + (g_verdict if groups else 0) + (g_mild if groups == 2 else 0)
     hw = (W - fixed - 0.5) / 8  # one half-cell
-    need = max(text_w(g.label, VM_FS["cell"], g.bold) for g in GLYPH.values()) + 1.0
+    need = max(text_w(g.label, FIG_PT, g.bold) + 2 * g.lw + 0.6 for g in GLYPH.values())  # the word inside its outline
     if hw < need:
         raise SystemExit(f"verdict matrix: half-cells of {hw:.1f} pt cannot hold the widest word ({need:.1f} pt)")
     cx: dict[tuple[str, str, str], float] = {}  # left edge of each half-cell
@@ -1605,93 +1647,101 @@ def draw_verdicts(cells: dict, out: Path, kept: dict[str, dict[str, str]] | None
     for grp in ("n", "mild")[:groups]:
         for si, a in enumerate(ARMS):
             vx[(grp, a)] = x
-            x += vw + (1.5 if si == 0 else 0.0)
+            x += vw + (g_sub if si == 0 else 0.0)
         x += g_mild
 
-    # ---- rows (pt, from the top) ----
-    head_h = 3 * 6.8 + 1.5
-    n_fact = len(lay.settings)
-    ys = []  # centre of each row, measured down from the top of the rows
-    for i in range(len(rows)):
-        ys.append(i * VM_ROW + VM_ROW / 2 + (4.0 if i >= n_fact else 0.0))
-    rows_h = ys[-1] + VM_ROW / 2
-    # ---- the key: entries packed into lines of the figure's width ----
-    sw = min(hw, need + 2.0)  # a swatch: a half-cell, at most as wide as the widest word needs
-    key_lines = _pack_key(_verdict_key_blocks(cells, kept is not None), W, sw, lambda t: text_w(t, VM_FS["key"]))
-    key_h = VM_KEY_PITCH * len(key_lines) + 4.0
-    H = head_h + rows_h + 3.0 + key_h
+    # ---- rows (pt, from the top): data rows VM_ROW, group rows VM_GROUP_ROW, 3 pt before the Instacart rows ----
+    head_h = 3 * VM_HEAD_PITCH + 1.5
+    yc_of: list[float] = []  # centre of each drawn row, measured down from the top of the rows
+    k_gap = next(k for k, d in enumerate(drows) if d[2] == len(lay.settings))
+    k_gap -= 1 if drows[k_gap - 1][0] == "group" else 0  # the gap goes before Instacart's group label
+    t = 0.0
+    for k, (kind, _, i, _) in enumerate(drows):
+        if k == k_gap:
+            t += 3.0
+        h = VM_ROW if kind == "row" else VM_GROUP_ROW
+        yc_of.append(t + h / 2)
+        t += h
+    rows_h = t
+    # ---- the key: two lines ----
+    key_lines = _pack_key(_verdict_key_blocks(kept is not None), W, lambda g: max(text_w(g.label, FIG_PT, g.bold) + 3.0, 11.0), text_w)
+    key_h = VM_KEY_PITCH * len(key_lines) + 3.0
+    H = head_h + rows_h + key_h
     fig.set_size_inches(FIG_WIDTH_IN, H * pt)
     ax = fig.add_axes((0, 0, 1, 1))
     ax.set_xlim(0, W)
     ax.set_ylim(0, H)
     ax.axis("off")
 
-    def yrow(i: int) -> float:  # centre of row i in axes coordinates (y up)
-        return H - head_h - ys[i]
-
     # ---- header ----
-    y_a, y_b, y_c = H - 4.4, H - 12.0, H - 18.6
+    y_a, y_b, y_c = H - 4.6, H - 4.6 - VM_HEAD_PITCH, H - 4.6 - 2 * VM_HEAD_PITCH
     for a in ARMS:
         x0, x1 = cx[(a, "B60", "map")], cx[(a, "Bstar", "rare")] + hw
-        ax.text((x0 + x1) / 2, y_a, START_GROUP[a], ha="center", va="center", fontsize=VM_FS["head"])
-        ax.plot([x0 + 1, x1 - 1], [y_a - 3.3, y_a - 3.3], color="#000000", lw=0.4)
+        ax.text((x0 + x1) / 2, y_a, START_GROUP[a], ha="center", va="center", fontsize=FIG_PT)
+        ax.plot([x0 + 1, x1 - 1], [y_a - 4.2, y_a - 4.2], color="#000000", lw=0.4)
         for b in BUDGETS:
             bx0, bx1 = cx[(a, b, "map")], cx[(a, b, "rare")] + hw
-            ax.text((bx0 + bx1) / 2, y_b, BUDGET_WORDS[b], ha="center", va="center", fontsize=VM_FS["sub"])
+            ax.text((bx0 + bx1) / 2, y_b, BUDGET_WORDS[b], ha="center", va="center", fontsize=FIG_PT)
             for m in METRIC_KEYS:
-                ax.text(cx[(a, b, m)] + hw / 2, y_c, "MAP@7" if m == "map" else "rare", ha="center", va="center", fontsize=VM_FS["sub"] - 0.5, color="#333333")
+                ax.text(cx[(a, b, m)] + hw / 2, y_c, "MAP@7" if m == "map" else "rare", ha="center", va="center", fontsize=FIG_PT, color="#333333")
     if groups:
         x0, x1 = vx[("n", "w")], vx[("mild" if groups == 2 else "n", "w0")] + vw
-        ax.text((x0 + x1) / 2, y_a, "verdict on the weight" if groups == 2 else "verdict", ha="center", va="center", fontsize=VM_FS["head"])
-        ax.plot([x0 + 1, x1 - 1], [y_a - 3.3, y_a - 3.3], color="#000000", lw=0.4)
+        ax.text((x0 + x1) / 2, y_a, "verdict", ha="center", va="center", fontsize=FIG_PT)
+        ax.plot([x0 + 1, x1 - 1], [y_a - 4.2, y_a - 4.2], color="#000000", lw=0.4)
         for grp in ("n", "mild")[:groups]:
             gx0, gx1 = vx[(grp, "w")], vx[(grp, "w0")] + vw
             if groups == 2:
-                ax.text((gx0 + gx1) / 2, y_b, r"$n_-/n_+$" if grp == "n" else r"$\sqrt{n_-/n_+}$", ha="center", va="center", fontsize=VM_FS["sub"])
+                ax.text((gx0 + gx1) / 2, y_b, "n−/n+" if grp == "n" else "√(n−/n+)", ha="center", va="center", fontsize=FIG_PT)
             for a in ARMS:
-                ax.text(vx[(grp, a)] + vw / 2, y_c, KEEP_ARM_MARK[a], ha="center", va="center", fontsize=VM_FS["sub"] - 0.5, color="#333333")
+                ax.text(vx[(grp, a)] + vw / 2, y_c, KEEP_ARM_MARK[a], ha="center", va="center", fontsize=FIG_PT, color="#333333")
 
-    # ---- cells ----
-    for i, (label, row) in enumerate(rows):
-        yc = yrow(i)
+    # ---- rows ----
+    for (kind, lab, i, _), ycd in zip(drows, yc_of):
+        yc = H - head_h - ycd
+        if kind == "group":
+            ax.text(0.5, yc, lab, ha="left", va="center", fontsize=FIG_PT)
+            continue
+        row = rows[i][1]
         y0 = yc - VM_CELL_H / 2
-        ax.text(label_w - 3.0, yc, label, ha="right", va="center", fontsize=VM_FS["label"])
+        ax.text(label_w - 2.0, yc, lab, ha="right", va="center", fontsize=FIG_PT)
         for a in ARMS:
             for b in BUDGETS:
                 for m in METRIC_KEYS:
                     x0 = cx[(a, b, m)]
                     c = row.get((a, b, m))
                     if c is None:
-                        ax.text(x0 + hw / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=VM_FS["cell"], color="#9A9A9A")
+                        ax.text(x0 + hw / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=FIG_PT, color="#9A9A9A")
                         continue
                     g = glyph(c)
                     _box(ax, x0, y0, hw, VM_CELL_H, g)
-                    _word(ax, x0 + hw / 2, yc, g, VM_FS["cell"])
-                    if c.reduced:  # the number of analysed draws, below five
-                        ax.text(x0 + hw - 0.8, y0 + 0.6, str(c.n), ha="right", va="bottom", fontsize=VM_FS["digit"],
-                                color=g.text if not g.hatch else "#000000")
-        key = row_keys[i]
+                    _word(ax, x0 + hw / 2, yc, g, FIG_PT)
+                    if c.reduced:
+                        _reduced_mark(ax, x0 + hw - 0.3, y0 + VM_CELL_H - 0.3, g)
         for grp, verdicts in (("n", kept), ("mild", mild_kept))[:groups]:
             for a in ARMS:
-                v = (verdicts or {}).get(key, {}).get(a)
+                v = (verdicts or {}).get(row_keys[i], {}).get(a)
                 x0 = vx[(grp, a)]
                 if v is None:
-                    ax.text(x0 + vw / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=VM_FS["cell"], color="#9A9A9A")
+                    ax.text(x0 + vw / 2, yc, NO_COMPARISON_TEXT, ha="center", va="center", fontsize=FIG_PT, color="#9A9A9A")
                     continue
                 g = KEEP_GLYPH[v]
                 _box(ax, x0, y0, vw, VM_CELL_H, g, rounded=True)
-                _word(ax, x0 + vw / 2, yc, g, VM_FS["cell"])
+                _word(ax, x0 + vw / 2, yc, g, FIG_PT)
 
     # ---- key ----
-    y = yrow(len(rows) - 1) - VM_ROW / 2 - 3.0 - 4.0
+    y = H - head_h - rows_h - 3.0 - VM_KEY_PITCH / 2
     for line in key_lines:
-        for x, kind, payload in line:
+        for x, kind, payload, w in line:
             if kind == "text":
-                ax.text(x, y, payload, ha="left", va="center", fontsize=VM_FS["key"], color="#000000")
+                ax.text(x, y, payload, ha="left", va="center", fontsize=FIG_PT, color="#000000")
+            elif kind == "mark":  # the corner mark on a plain box
+                plain = Glyph("", "#FFFFFF", edge="#8C8C8C", lw=0.5)
+                _box(ax, x, y - VM_CELL_H / 2, w, VM_CELL_H, plain)
+                _reduced_mark(ax, x + w - 0.5, y + VM_CELL_H / 2 - 0.5, plain)
             else:  # a swatch: (glyph, rounded)
                 g, rounded = payload
-                _box(ax, x, y - VM_CELL_H / 2, sw, VM_CELL_H, g, rounded=rounded)
-                _word(ax, x + sw / 2, y, g, VM_FS["cell"])
+                _box(ax, x, y - VM_CELL_H / 2, w, VM_CELL_H, g, rounded=rounded)
+                _word(ax, x + w / 2, y, g, FIG_PT)
         y -= VM_KEY_PITCH
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
@@ -1700,61 +1750,49 @@ def draw_verdicts(cells: dict, out: Path, kept: dict[str, dict[str, str]] | None
     return round(FIG_WIDTH_IN * 2.54, 2), round(H * pt * 2.54, 2)
 
 
-VM_KEY_PITCH = 7.3  # the key's line pitch, pt
-KeyItem = tuple[str, object]  # ("text", str) or ("swatch", (glyph, rounded))
+KeyItem = tuple[str, object]  # ("text", str), ("swatch", (glyph, rounded)) or ("mark", None)
 
 
-def _verdict_key_blocks(cells: dict, with_kept: bool) -> list[tuple[bool, list[list[KeyItem]]]]:
-    """The key of the verdict matrix: blocks (each starts a new line; True: its entries may be reordered to fill the
-    lines) of entries (never split across lines)."""
-    def sw(code: str, rounded: bool = False, table: dict = GLYPH) -> KeyItem:
-        return ("swatch", (table[code], rounded))
+def _verdict_key_blocks(with_kept: bool) -> list[list[list[KeyItem]]]:
+    """The key of the verdict matrix: line 1 each category glyph with its code (the definitions are Section 6's), line 2
+    the verdict glyphs and the corner mark. Blocks start a new line; an entry is never split."""
+    def sw(g: Glyph, rounded: bool = False) -> KeyItem:
+        return ("swatch", (g, rounded))
 
-    reduced = any(c.reduced for k, by in cells.items() if k != MILD_KEY for c in by.values())
-    first = [[("text", "d: twin − weighted arm in a draw, both calibrated (> 0: the twin did better);")],
-             [("text", f"margin: {EPS['map']:g} (MAP@7), {EPS['rare']:g} (rare: rare-tercile recall@7);")],
-             [("text", "tuned: cap and trees chosen on validation;")]]
-    if N0_KEY in cells:
-        first.append([("text", "N0: the twin started where W0 starts;")])
-    if reduced:
-        first.append([("text", "a digit: draws analysed, if fewer than five;")])
-    blocks: list[tuple[bool, list[list[KeyItem]]]] = [
-        (True, first),
-        (False, [[sw("R1"), ("text", GLYPH["R1"].key + ";")], [sw("R4"), ("text", GLYPH["R4"].key + ";")],
-         [sw("R2"), ("text", GLYPH["R2"].key + ";")], [sw("R3"), ("text", GLYPH["R3"].key + ";")],
-         [sw("R5+"), sw("R5"), sw("R5-"), ("text", "R5 otherwise: every d above 0 / of both signs / below 0;")],
-         [sw("incomplete"), ("text", GLYPH["incomplete"].key + ".")]]),
-    ]
-    if with_kept:  # C49's rule with C50's gloss, at tuned (B*) and at Instacart's cell
-        blocks.append((False, [[sw("kept", True, KEEP_GLYPH), ("text", "“weight” on one utility at tuned (Instacart: its cell) and “weight” or ≈ on the other;")],
-                               [sw("twin", True, KEEP_GLYPH), ("text", "otherwise (the registered rule);")],
-                               [sw("undecided", True, KEEP_GLYPH), ("text", "undecided (too few draws);")], [("text", "–: no such comparison.")]]))
-    return blocks
+    g = GLYPH
+    cats = [[sw(g["R1"]), ("text", "R1")], [sw(g["R4"]), ("text", "R4")], [sw(g["R3"]), ("text", "R3")], [sw(g["R2"]), ("text", "R2")],
+            [sw(g["R5+"]), sw(g["R5"]), sw(g["R5-"]), ("text", "R5")], [sw(g["incomplete"]), ("text", g["incomplete"].code)]]
+    second: list[list[KeyItem]] = []
+    if with_kept:
+        second += [[sw(k, True), ("text", k.code)] for k in KEEP_GLYPH.values()]
+        second.append([("text", NO_COMPARISON_TEXT + " none")])
+    second.append([("mark", None), ("text", REDUCED_KEY)])
+    return [cats, second]
 
 
-def _pack_key(blocks: list[tuple[bool, list[list[KeyItem]]]], width: float, swatch_w: float, text_w: Callable[[str], float]) -> list[list[tuple[float, str, object]]]:
-    """Lay the key's entries out: each block starts a new line; within a block each entry goes on the block's last line
-    if it has room, else on a new line, or, in a block that may be reordered, on the first of its lines with room (first
-    fit). Returns the lines as (x, kind, payload)."""
-    lines: list[list[tuple[float, str, object]]] = []
-    for reorder, block in blocks:
-        ends: list[float] = []  # the next free x of each of this block's lines
-        start = len(lines)
+def _pack_key(blocks: list[list[list[KeyItem]]], width: float, swatch_w: Callable[[Glyph], float], text_w: Callable[[str], float]) -> list[list[tuple[float, str, object, float]]]:
+    """Lay the key's entries out left to right: each block starts a new line, and an entry that would pass the
+    figure's width starts another. Returns the lines as (x, kind, payload, width) items."""
+    def w_of(k: str, p: object) -> float:
+        return swatch_w(p[0]) if k == "swatch" else 11.0 if k == "mark" else text_w(p)
+
+    lines: list[list[tuple[float, str, object, float]]] = []
+    for block in blocks:
+        line: list[tuple[float, str, object, float]] = []
+        x = 0.0
         for entry in block:
-            ws = [(swatch_w + 1.2) if k == "swatch" else (text_w(p) + 1.8) for k, p in entry]
-            w = sum(ws) - 1.2
+            ws = [w_of(k, p) for k, p in entry]
+            w = sum(ws) + 1.2 * (len(ws) - 1)
             if w > width:
                 raise SystemExit(f"verdict matrix: a key entry is {w:.0f} pt wide, the figure {width:.0f} pt")
-            li = next((i for i, e in enumerate(ends) if e + w <= width and (reorder or i == len(ends) - 1)), None)
-            if li is None:
-                lines.append([])
-                ends.append(0.0)
-                li = len(ends) - 1
-            x = ends[li]
+            if line and x + w > width:
+                lines.append(line)
+                line, x = [], 0.0
             for (k, p), wi in zip(entry, ws):
-                lines[start + li].append((x, k, p))
-                x += wi
-            ends[li] = x + 2.5
+                line.append((x, k, p, wi))
+                x += wi + 1.2
+            x += 4.0
+        lines.append(line)
     return lines
 
 
