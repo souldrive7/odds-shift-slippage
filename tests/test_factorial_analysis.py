@@ -508,7 +508,16 @@ def test_v6_milder_weight_reads_the_weighted_arms_and_the_twin_from_two_roots(le
     assert direct["arrays_roots"] == {"w": f"{tmp_path.name}/v6_root", "w0": f"{tmp_path.name}/v6_root", "n": f"{root.parent.name}/{root.name}"}
     assert all(name.startswith(("fx_wh_", "fx_w0h_", "fx_n_")) for name in direct["inputs"]["arrays_content_sha256"])
     # PREREG_v4's analysis records neither field
-    assert "arm_configs" not in res and "arrays_roots" not in res
+    assert "arm_configs" not in res and "arrays_roots" not in res and "run_meta_check" not in res
+    # the arms' library versions and thread settings against the twin's (reported, not refused)
+    assert direct["run_meta_check"] == {"fields": list(fa.RUN_SETTINGS), "twin_reference": "fx_n_cinf_full", "n_compared": 12, "mismatches": []}
+    meta_p = v6 / "fx_w0h_c2_full" / "run_meta.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8"))
+    meta_p.write_text(json.dumps({**meta, "provenance": {"versions": {"lightgbm": "9.9"}, "omp_num_threads": "20"}}), encoding="utf-8")
+    check = fa.run_meta_check({"w": v6, "w0": v6, "n": root}, {"w": "wh", "w0": "w0h", "n": "n"})
+    assert check["mismatches"] == [{"config": "fx_w0h_c2_full", "field": "versions", "weighted": {"lightgbm": "9.9"}, "twin": None},
+                                   {"config": "fx_w0h_c2_full", "field": "omp_num_threads", "weighted": "20", "twin": None}]
+    meta_p.write_text(json.dumps(meta), encoding="utf-8")
     # the command line: --plan PREREG_v6 --arms wh,w0h --twin-arrays <PREREG_v4 root>
     out, log = tmp_path / "santander_lgbm_mild_factorial.json", tmp_path / "invocations.log"
     guarded, recorded = [], []

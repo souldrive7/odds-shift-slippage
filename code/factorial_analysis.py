@@ -369,6 +369,34 @@ def check_run_meta(root: Path, config: str, checkpoints: list[int]) -> None:
         raise SystemExit(f"refused: {config}/run_meta.json lists checkpoints {got}, the analysis was given {list(checkpoints)} (see --checkpoints)")
 
 
+RUN_SETTINGS = ("versions", "omp_num_threads", "machine_code", "lgbm_num_threads", "n_jobs")
+
+
+def _run_settings(meta: dict) -> dict:
+    """The library versions and thread settings a run_meta.json records (None where it records nothing)."""
+    prov = meta.get("provenance") or {}
+    timings = meta.get("timings") or {}
+    return {"versions": prov.get("versions"), "omp_num_threads": prov.get("omp_num_threads"), "machine_code": prov.get("machine_code"),
+            "lgbm_num_threads": timings.get("lgbm_num_threads"), "n_jobs": timings.get("n_jobs")}
+
+
+def run_meta_check(roots: dict[str, Path], names: dict[str, str]) -> dict:
+    """PREREG_v6 section 2 (a): the weighted arms must use the twin's library versions and thread settings. Compares
+    each weighted role's full-data run_meta.json (every cap) with the twin's fx_n_cinf_full and reports every
+    difference; nothing is refused (the plan says a mismatch is reported)."""
+    twin_cfg = config_name(names[TWIN], "inf", "full")
+    twin = _run_settings(json.loads((roots[TWIN] / twin_cfg / "run_meta.json").read_text(encoding="utf-8")))
+    mismatches = []
+    for arm in WEIGHTED:
+        for cap in CAP_TAGS:
+            cfg = config_name(names[arm], cap, "full")
+            got = _run_settings(json.loads((roots[arm] / cfg / "run_meta.json").read_text(encoding="utf-8")))
+            mismatches += [{"config": cfg, "field": f, "weighted": got[f], "twin": twin[f]} for f in RUN_SETTINGS if got[f] != twin[f]]
+    for m in mismatches:
+        _log(f"run_meta check: {m['config']} {m['field']} {m['weighted']} differs from the twin's {m['twin']}")
+    return {"fields": list(RUN_SETTINGS), "twin_reference": twin_cfg, "n_compared": len(WEIGHTED) * len(CAP_TAGS), "mismatches": mismatches}
+
+
 def load_prior(meta_path: Path) -> np.ndarray:
     pm = json.loads(meta_path.read_text(encoding="utf-8"))
     return np.array([d["n_pos"] for d in pm["per_label"]], dtype=np.float64) / float(pm["n_train"])
@@ -436,6 +464,7 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     if arm_names or twin_arrays is not None:  # PREREG_v6: who plays each role, and where each role's arrays are
         result["arm_configs"] = {a: f"fx_{names[a]}_c{{cap}}_{{draw}}" for a in ARMS}
         result["arrays_roots"] = {a: ref_label(str(roots[a])) for a in ARMS}
+        result["run_meta_check"] = run_meta_check(roots, names)
 
     # selection on the full-data fits
     sel: dict[str, dict] = {}
