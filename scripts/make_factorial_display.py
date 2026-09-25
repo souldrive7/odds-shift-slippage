@@ -299,7 +299,9 @@ ABSTRACT_MILD_SAME = "The milder weight " + MILD_WEIGHT_TEX + ", run on five of 
 ABSTRACT_MILD_DIFF = "With the milder weight " + _MW + " (five settings), from the default start the rule {w}; from the weighted prior it {w0}."
 IC_N0_TEMPLATE = "On Instacart, with both arms started at the weighted arm's prior, the weighted arm {p}."  # (b)
 IC_N0_RARE_TEMPLATE = "On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm {p}."
-IC_N0_START = "; on Instacart, with both arms started there, the weight {p}"  # (c): ends the start sentence's first sentence
+IC_N0_TWIN = "a twin also started at that prior"  # C54 (1): the twin of the clause, named apart from "its twin"
+IC_N0_START = "; on Instacart it {p}"  # PREREG_v6 (c) as worded by C54 (1): ends the start sentence's first sentence
+IC_N0_INCOMPLETE = "; on Instacart its comparison with " + IC_N0_TWIN + " was analysed in too few draws"
 
 # ---- C50 (proposed 2026-09-25): the abstract's interpretive sentence, its override, and its word count -----------------
 ABSTRACT_INTERP_LEAD = "On MAP@7, "  # + the C46 (4) budget sentence (first letter lower-cased) + ", and " + the start sentence
@@ -612,6 +614,13 @@ def lower_first(s: str) -> str:
     return s[:1].lower() + s[1:]
 
 
+def ic_n0_clause(c: Cell) -> str:
+    """PREREG_v6 (c) with C54 (1): W0 against N0 on MAP@7, C45's predicate with "its twin" replaced by IC_N0_TWIN."""
+    if wording(c) == "incomplete":
+        return IC_N0_INCOMPLETE + n_note(c)
+    return IC_N0_START.format(p=PREDICATE[wording(c)].replace("its twin", IC_N0_TWIN) + n_note(c))
+
+
 def printed(c: Cell) -> str:
     """The predicate a cell prints in the templates' slot, with its "(n = k)"."""
     return PREDICATE[wording(c)] + n_note(c)
@@ -653,7 +662,7 @@ def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
     if p:
         ic_in_p = any(s is INSTACART for s, _ in p)
         # PREREG_v6 (c): Instacart's lead read beside a twin with the same start, whatever that comparison's category
-        beside = IC_N0_START.format(p=printed(n0)) if ic_in_p and n0 is not None else ""
+        beside = ic_n0_clause(n0) if ic_in_p and n0 is not None else ""
         out["InterpStart"] = INTERP_START_P.format(p=namer(p))[:-1] + beside + "."
         # the second sentence: a P setting whose default-start comparison (W at B*; Instacart's W cell under PREREG_v5,
         # C51 (2)) is H; Instacart counts only if W0 against N0 is R2 when that comparison exists (PREREG_v6 (c))
