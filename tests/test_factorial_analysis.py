@@ -184,7 +184,7 @@ def test_guard_refuses_an_absent_or_uncommitted_plan(tmp_path):
 def test_guard_of_prereg_v5_is_not_met_by_prereg_v4(tmp_path):
     """--plan prereg/PREREG_v5_factorial.md: refused while that file is absent (PREREG_v4 committed beside it),
     untracked, staged or edited; accepted once committed."""
-    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5)
+    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5, fa.PLAN_V6)
     assert dict(fa._guard_cases(tmp_path, fa.PLAN_V5)) == {
         "absent": True,
         "untracked": True,
@@ -477,3 +477,106 @@ def test_plan_option_accepts_the_two_registrations_and_bookmarks_needs_prereg_v5
 def test_fixed_mode_refuses_malformed_arguments(fixed, reference, flat_layout, checkpoint):
     with pytest.raises(SystemExit):
         fa.check_fixed(fixed, reference, flat_layout, checkpoint)
+
+
+# PREREG_v6 (written before that plan is registered) ------------------------------------------------------------------
+
+
+def _v6_root(lead_root: Path, base: Path) -> Path:
+    """A PREREG_v6 output root holding only the weighted arms, named fx_wh_* / fx_w0h_*: synthetic copies of the
+    lead fixture's fx_w_* / fx_w0_*, so that the mapped analysis must reproduce PREREG_v4's numbers exactly."""
+    v6 = base / "v6_root"
+    for src in lead_root.iterdir():
+        if src.is_dir() and src.name.startswith(("fx_w_", "fx_w0_")):
+            arm = src.name.split("_")[1]
+            shutil.copytree(src, v6 / src.name.replace(f"fx_{arm}_", "fx_wh_" if arm == "w" else "fx_w0h_", 1))
+    return v6
+
+
+def test_v6_milder_weight_reads_the_weighted_arms_and_the_twin_from_two_roots(lead, tmp_path, monkeypatch):
+    root, ids, res = lead
+    v6 = _v6_root(root, tmp_path)
+    assert not any(p.name.startswith("fx_n_") for p in v6.iterdir())  # the twin is only in PREREG_v4's root
+    direct = fa.analyse("santander_lgbm_mild", v6, root / "fx_n_cinf_full" / "run_meta.json", ids, 7, CKPT, fa.EPS_MAP, 0.01, list(fa.DRAWS_DEFAULT),
+                        arm_names={"w": "wh", "w0": "w0h"}, twin_arrays=root)
+    # the roles keep their keys and every number equals PREREG_v4's analysis of the same arrays
+    for key in ("selection", "per_draw", "summaries", "sign_agreement", "decisions", "full_data_reference"):
+        strip = lambda x: json.loads(json.dumps(x).replace("fx_wh_", "fx_w_").replace("fx_w0h_", "fx_w0_"))  # noqa: E731
+        assert strip(direct[key]) == json.loads(json.dumps(res[key])), key
+    assert direct["compared_cells"]["Bstar"]["w"]["own"] == {"weighted": "fx_wh_c2_{draw}/T120", "twin": "fx_n_c1_{draw}/T240"}
+    assert direct["arm_configs"] == {"w": "fx_wh_c{cap}_{draw}", "w0": "fx_w0h_c{cap}_{draw}", "n": "fx_n_c{cap}_{draw}"}
+    assert direct["arrays_roots"] == {"w": f"{tmp_path.name}/v6_root", "w0": f"{tmp_path.name}/v6_root", "n": f"{root.parent.name}/{root.name}"}
+    assert all(name.startswith(("fx_wh_", "fx_w0h_", "fx_n_")) for name in direct["inputs"]["arrays_content_sha256"])
+    # PREREG_v4's analysis records neither field
+    assert "arm_configs" not in res and "arrays_roots" not in res and "run_meta_check" not in res
+    # the arms' library versions and thread settings against the twin's (reported, not refused)
+    assert direct["run_meta_check"] == {"fields": list(fa.RUN_SETTINGS), "twin_reference": "fx_n_cinf_full", "n_compared": 12, "mismatches": []}
+    meta_p = v6 / "fx_w0h_c2_full" / "run_meta.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8"))
+    meta_p.write_text(json.dumps({**meta, "provenance": {"versions": {"lightgbm": "9.9"}, "omp_num_threads": "20"}}), encoding="utf-8")
+    check = fa.run_meta_check({"w": v6, "w0": v6, "n": root}, {"w": "wh", "w0": "w0h", "n": "n"})
+    assert check["mismatches"] == [{"config": "fx_w0h_c2_full", "field": "versions", "weighted": {"lightgbm": "9.9"}, "twin": None},
+                                   {"config": "fx_w0h_c2_full", "field": "omp_num_threads", "weighted": "20", "twin": None}]
+    meta_p.write_text(json.dumps(meta), encoding="utf-8")
+    # the command line: --plan PREREG_v6 --arms wh,w0h --twin-arrays <PREREG_v4 root>
+    out, log = tmp_path / "santander_lgbm_mild_factorial.json", tmp_path / "invocations.log"
+    guarded, recorded = [], []
+    monkeypatch.setattr(fa, "LOG", log)
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: guarded.append(plan) or {"path": plan, "commit": "stub", "sha256": "stub"})
+    monkeypatch.setattr(fa, "provenance", lambda *a, **k: recorded.append(k["plan"]) or {"stub": True})
+    argv = ["factorial_analysis.py", "--setting", "santander_lgbm_mild", "--arrays", str(v6), "--twin-arrays", str(root), "--arms", "wh,w0h",
+            "--customer-ids", str(ids), "--checkpoints", ",".join(map(str, CKPT)), "--eps-rare", "0.01", "--machine-code", "B", "--out", str(out),
+            "--plan", "prereg/PREREG_v6_factorial.md"]
+    monkeypatch.setattr(sys, "argv", argv)
+    fa.main()
+    got = json.loads(out.read_text(encoding="utf-8"))
+    assert guarded == recorded == [fa.PLAN_V6] and got["plan"]["path"] == fa.PLAN_V6
+    assert got["per_draw"] == json.loads(json.dumps(direct["per_draw"])) and got["arm_configs"] == direct["arm_configs"]
+    assert got["inputs"]["prior_meta"]["file"] == "fx_n_cinf_full/run_meta.json"  # from the twin's root by default
+    line = log.read_text(encoding="utf-8").splitlines()[-1]
+    assert line.endswith(f" plan=prereg/PREREG_v6_factorial.md arms=wh,w0h twin_arrays={root.parent.name}/{root.name}") and str(tmp_path) not in line
+
+
+def test_v6_instacart_w0_against_n0_in_the_fixed_mode(flat, tmp_path, monkeypatch):
+    """W0 (fx_w0_cinf_{draw}) against N0 (fx_n0_cinf_{draw}, the twin role) in one Instacart root, flat layout, no
+    full-data reference (N0 has none): N0's arrays here are copies of the twin's, so the numbers equal PREREG_v4's
+    W0-against-N analysis of the same draws."""
+    root, ids = flat
+    one = tmp_path / "instacart_root"
+    shutil.copytree(root, one)
+    for d in fa.DRAWS_DEFAULT:
+        shutil.copytree(one / f"fx_n_cinf_{d}", one / f"fx_n0_cinf_{d}")
+        shutil.rmtree(one / f"fx_n_cinf_{d}")
+    out, log = tmp_path / "instacart_n0_factorial.json", tmp_path / "invocations.log"
+    guarded = []
+    monkeypatch.setattr(fa, "LOG", log)
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: guarded.append(plan) or {"path": plan, "commit": "stub", "sha256": "stub"})
+    monkeypatch.setattr(fa, "provenance", lambda *a, **k: {"stub": True})
+    argv = ["factorial_analysis.py", "--setting", "instacart_n0", "--arrays", str(one), "--prior-meta", str(one / "unweighted" / "run_meta.json"),
+            "--fixed", "w0=fx_w0_cinf_{draw},n=fx_n0_cinf_{draw}", "--flat-layout", "--customer-ids", str(ids), "--eps-rare", "0.02",
+            "--machine-code", "A", "--out", str(out), "--plan", "prereg/PREREG_v6_factorial.md"]
+    monkeypatch.setattr(sys, "argv", argv)
+    fa.main()
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert guarded == [fa.PLAN_V6] and res["plan"]["path"] == fa.PLAN_V6 and res["mode"] == "fixed"
+    assert res["compared_cells"] == {"fixed": {"w0": {"own": {"weighted": "fx_w0_cinf_{draw}", "twin": "fx_n0_cinf_{draw}"}}}}
+    assert res["full_data_reference"] == {"note": "not computed: no full-data reference was given"}
+    v4 = json.loads(json.dumps(fa.analyse_synthetic_fixed(root, ids, eps_rare=0.02, with_reference=False)))
+    assert json.loads(json.dumps(res["per_draw"]).replace("fx_n0_", "fx_n_")) == v4["per_draw"] and res["summaries"] == v4["summaries"]
+    assert log.read_text(encoding="utf-8").splitlines()[-1].endswith(" plan=prereg/PREREG_v6_factorial.md")
+
+
+def test_v6_arguments_are_refused_outside_their_plan(tmp_path, monkeypatch):
+    monkeypatch.setattr(fa, "LOG", tmp_path / "invocations.log")
+    monkeypatch.setattr(fa, "plan_guard", lambda plan=fa.PLAN: pytest.fail("refused before the guard"))
+    base = ["factorial_analysis.py", "--setting", "mulan_enron_mild", "--arrays", str(tmp_path), "--eps-rare", "0.02", "--machine-code", "A", "--out", str(tmp_path / "o.json")]
+    v6 = ["--plan", fa.PLAN_V6]
+    for extra in (["--arms", "wh,w0h"],  # the PREREG_v4 plan
+                  [*v6],  # PREREG_v6 in the selection mode without --arms
+                  [*v6, "--arms", "w0h,wh"], [*v6, "--arms", "wh"], [*v6, "--arms", "w,w0"],  # not the registered mapping
+                  [*v6, "--twin-arrays", str(tmp_path)],  # --twin-arrays without --arms
+                  [*v6, "--arms", "wh,w0h", "--fixed", "w0=a_{draw},n=b_{draw}", "--flat-layout", "--prior-meta", str(tmp_path / "m.json")]):  # --arms in the fixed mode
+        monkeypatch.setattr(sys, "argv", base + extra)
+        with pytest.raises(SystemExit):
+            fa.main()
+    assert not (tmp_path / "invocations.log").exists()

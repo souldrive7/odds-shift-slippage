@@ -21,6 +21,10 @@ Configs:
   weighted          + scale_pos_weight = n_-/n_+ per label                           -- LGBM-w (re-run)
   weighted_mds0.7   weighted + max_delta_step=0.7
   weighted_mds2     weighted + max_delta_step=2.0
+  fx_{w,w0,n}_c{cap}_{draw}    PREREG_v4 factorial (with --checkpoints)
+  fx_{wh,w0h}_c{cap}_{draw}    PREREG_v6: w = sqrt(n_-/n_+); wh as scale_pos_weight (default start), w0h as per-row
+                               sample weights (start at the weighted prior); run alone, with --checkpoints and
+                               --plan prereg/PREREG_v6_factorial.md
 
 Launch at full scale detached from a console (pythonw.exe or a scheduler); the run takes about 30 min and 17 GB.
 """
@@ -130,8 +134,21 @@ FACTORIAL_CONFIGS: dict[str, dict] = {
     for draw, (sub, seed) in FX_DRAWS.items()
 }
 CONFIGS.update(FACTORIAL_CONFIGS)
+# PREREG_v6 (code written 2026-09-25, before prereg/PREREG_v6_factorial.md is registered): the milder weight
+# w_j = sqrt(n_neg/n_pos) on the fitted rows. wh: scale_pos_weight, default start; w0h: the same weight as per-row sample
+# weights with boost_from_average on, so the trees start at the weighted prior logit(pi_j) + ln w_j. Caps, draws and
+# checkpoints as the PREREG_v4 grid; the twin is PREREG_v4's fx_n_* (not retrained). Runs record PLAN_V6 (--plan).
+PLAN_V6 = "prereg/PREREG_v6_factorial.md"
+FACTORIAL_V6_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_c{tag}_{draw}": {**_cfg(True, mds, power=0.5, sub=sub, sub_seed=seed), **({"weight_as_sample_weight": True} if arm == "w0h" else {})}
+    for arm in ("wh", "w0h")
+    for tag, mds in FX_CAPS.items()
+    for draw, (sub, seed) in FX_DRAWS.items()
+}
+CONFIGS.update(FACTORIAL_V6_CONFIGS)
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
-V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS and c not in FACTORIAL_CONFIGS)
+V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS and c not in FACTORIAL_CONFIGS
+                   and c not in FACTORIAL_V6_CONFIGS)
 
 
 def _log(msg: str) -> None:
@@ -210,6 +227,13 @@ def main() -> None:
     unknown = [c for c in configs if c not in CONFIGS]
     if unknown:
         sys.exit(f"unknown configs: {unknown}; choose from {list(CONFIGS)}")
+    v6 = [c for c in configs if c in FACTORIAL_V6_CONFIGS]
+    if v6 and len(v6) != len(configs):
+        sys.exit(f"{v6[:3]}... belong to PREREG_v6: run them in their own invocation, with --plan {PLAN_V6}")
+    if v6 and args.machine_code and args.plan != PLAN_V6:
+        sys.exit(f"{v6[:3]}... belong to PREREG_v6: pass --plan {PLAN_V6}")
+    if v6 and not ckpts:
+        sys.exit("PREREG_v6 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
 
     if args.features_cache is not None:
         cache = args.features_cache
@@ -304,6 +328,8 @@ def main() -> None:
             mask = None
             X_fit, Y_fit = X_tr_t, Y_tr
         prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
+        if prov is not None and cname in FACTORIAL_V6_CONFIGS and not prov["prereg_commit"] and not args.allow_uncommitted:
+            sys.exit(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")
         y_tr_pos = Y_fit.sum(0).astype(int)
         w_fixed = common_weight(y_tr_pos, len(X_fit)) if cfg["common_weight"] else None
         _log(
@@ -324,6 +350,7 @@ def main() -> None:
             weight_multiplier=cfg["weight_multiplier"],
             weight_fixed=w_fixed,
             boost_from_average=cfg["boost_from_average"],
+            weight_as_sample_weight=cfg.get("weight_as_sample_weight", False),
         )
         # Fit label by label (same loop as PerLabelScalePosLGBM.fit) so that progress is logged.
         t_total = time.time()
@@ -344,6 +371,7 @@ def main() -> None:
                 weight_multiplier=cfg["weight_multiplier"],
                 weight_fixed=w_fixed,
                 boost_from_average=cfg["boost_from_average"],
+                weight_as_sample_weight=cfg.get("weight_as_sample_weight", False),
             )
             sub.fit(X_fit, Y_fit[:, j : j + 1])
             model.models_.append(sub.models_[0])
@@ -431,6 +459,12 @@ def main() -> None:
         }
         if ckpts:
             meta["checkpoints"] = ckpts
+        if cname in FACTORIAL_V6_CONFIGS:  # PREREG_v6: how the milder weight enters, and where the trees start
+            sw = bool(cfg.get("weight_as_sample_weight", False))
+            meta["arm"] = cname.split("_")[1]
+            meta["weight_applied_as"] = "per-row sample weights (positives w_j, negatives 1)" if sw else "scale_pos_weight"
+            meta["initial_score"] = ("the weighted prior logit(pi_j) + ln w_j (boost_from_average with sample weights)" if sw
+                                     else "LightGBM's default, the unweighted prior logit(pi_j) (scale_pos_weight is not used for it)")
         (out_dir / "run_meta.json").write_text(
             json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"
         )
