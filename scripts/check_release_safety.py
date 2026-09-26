@@ -15,7 +15,8 @@ third-party hosts the paper cites.
 --anonymous (the anonymous mirror for double-anonymous review, written by export_anonymous_mirror.py):
 the author's own identifiers are no longer allowlisted, a token list catches the name, affiliation,
 handle, ORCID, DOIs, submission ids, machine names and tool names, a second pattern catches wording
-that names another public version of the paper, and PDF files are scanned through pdftotext.
+that names another public version of the paper, a third catches time-zone abbreviations (UTC excepted;
+deviation C58 (10)), and PDF files are scanned through pdftotext.
 
 Usage:
     python scripts/check_release_safety.py             # scan repo root
@@ -52,6 +53,7 @@ ALLOWLIST: tuple[str, ...] = (
     "orcid.org/0009-0004-8305-6436",
     "github.com/souldrive7",
     "@anonymous.invalid",  # the placeholder committer of the anonymous mirror (reserved TLD, not an address)
+    '"thesis"',  # the quoted macro stem of the factorial's headline sentence (\nFxThesis...) in scripts/make_factorial_display.py; the word alone stays caught
     # third-party public references cited by the paper or used by the code
     "raw.githubusercontent.com/tsoumakas",  # MULAN benchmark mirror
     "github.com/tsoumakas",  # MULAN upstream
@@ -95,6 +97,14 @@ TEXT_EXTS = {
 }
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules", ".mypy_cache"}
 
+# Time-zone abbreviations (UTC excepted): a locale hint in --anonymous mode; export_anonymous_mirror.py replaces them in
+# the shipped copies of the registered files, and scripts/check_build_gates.py bans them from the paper's body.
+TIMEZONE_ABBREVIATIONS: tuple[str, ...] = (
+    "JST", "KST", "HKT", "SGT", "IST", "AEST", "AEDT", "ACST", "AWST", "NZST", "NZDT",
+    "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "AKST", "AKDT", "HST",
+    "GMT", "BST", "WET", "WEST", "CET", "CEST", "EET", "EEST", "MSK",
+)
+
 # --anonymous: tokens that identify the author, the public release or the tools, and wording that names
 # another public version of the paper. Third-party arXiv ids ("arXiv 2411.04276") are not matched; arXiv DOIs
 # (10.48550/arXiv.*) are, because the arXiv version's own DOI has that form and the mirror cites none.
@@ -103,7 +113,7 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "identity",
         re.compile(
             r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900|2609\.13810|10\.48550/arxiv"
-            r"|anthropic|claude|codex|openai|msc-thesis|\bthesis\b|alienware|expertbook|zenodo|github\.com/souldrive7"
+            r"|anthropic|claude|codex|openai|msc-thesis|\"?\bthesis\b\"?|alienware|expertbook|zenodo|github\.com/souldrive7"
             r"|reweighting-induced|slippage in one-vs-rest rankers|oddslip|odds-shift",  # the arXiv title, its running head and the package name
             re.IGNORECASE,
         ),
@@ -117,6 +127,9 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             re.IGNORECASE,
         ),
     ),
+    # deviation C58 (10): a time-zone abbreviation is a locale hint; the mirror's copies of the registered files replace
+    # them (export_anonymous_mirror.py). UTC is the paper's convention and stays. Whole words, case-sensitive.
+    ("timezone", re.compile(r"\b(?:" + "|".join(TIMEZONE_ABBREVIATIONS) + r")\b")),
 ]
 # In --anonymous mode only third-party hosts stay allowlisted.
 ANON_ALLOWLIST: tuple[str, ...] = tuple(a for a in ALLOWLIST if not any(t in a for t in ("shiga", "0009-0004", "souldrive7")))

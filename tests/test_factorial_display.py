@@ -582,8 +582,8 @@ def test_interpretive_budget_sentence_follows_its_three_cases():
     )
     # C47 (5): settings analysed in too few draws have their own clause and are never among "the others"
     lead = "With its cap and training budget chosen on validation, the default-start weight "
-    no_h = _interp({**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
-    assert no_h["InterpBudget"] == lead + "trailed its twin by more than the margin at the median in no analysed setting, and was analysed in too few draws on enron."
+    no_h = _interp({**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"})  # W at B60 is H (R1) here, so C55 (8)'s clause prints
+    assert no_h["InterpBudget"] == lead + "trailed its twin by more than the margin at the median in no analysed setting, so its cost at 60 trees depends on the budget, and was analysed in too few draws on enron."
     some_inc = _interp({("mulan_corel5k", "w", "Bstar", "map"): "R3", ("mulan_bibtex", "w", "Bstar", "map"): "R5",
                         ("mulan_corel16k", "w", "Bstar", "map"): "incomplete", ("mulan_enron", "w", "Bstar", "map"): "incomplete"})
     assert some_inc["InterpBudget"] == (
@@ -595,8 +595,8 @@ def test_interpretive_budget_sentence_follows_its_three_cases():
         lead + "still trailed its twin by more than the margin at the median on Santander LightGBM and the four benchmarks, "
         "and was analysed in too few draws on Santander XGBoost."
     )
-    all_inc = _interp({(s.key, "w", "Bstar", "map"): "incomplete" for s in fd.SETTINGS})
-    assert all_inc["InterpBudget"].endswith("in no analysed setting, and was analysed in too few draws on both Santander learners and the four benchmarks.")
+    all_inc = _interp({(s.key, "w", "Bstar", "map"): "incomplete" for s in fd.SETTINGS})  # W at B60 is H (R1): the clause prints (C55 (8))
+    assert all_inc["InterpBudget"].endswith("in no analysed setting, so its cost at 60 trees depends on the budget, and was analysed in too few draws on both Santander learners and the four benchmarks.")
     # only MAP@7 and W at B* decide it
     assert _interp({**{(k, "w", "Bstar", "rare"): "R3" for k in BENCH4}, **{(k, "w", "B60", "map"): "R3" for k in BENCH4}})["InterpBudget"] == fd.INTERP_BUDGET_ALL_H
 
@@ -711,7 +711,8 @@ def test_words_of_the_abstract_block(cases):
 def test_hybrid_case_with_bookmarks_and_instacart_w(cases):
     c = cases["hybrid"]
     s, rec = c["s"], c["record"]
-    assert rec["prereg_v5"] == {"plan": "prereg/PREREG_v5_factorial.md", "settings": [*(x.key for x in fd.SETTINGS), "mulan_bookmarks"], "instacart_arms": ["w", "w0"]}
+    assert rec["prereg_v5"] == {"plan": "prereg/PREREG_v5_factorial.md", "settings": [*(x.key for x in fd.SETTINGS), "mulan_bookmarks"], "instacart_arms": ["w", "w0"],
+                                "instacart_w": "instacart_factorial.json"}  # W's cell came with Instacart's own analysis file here
     assert list(rec["categories"]) == [*(x.key for x in fd.SETTINGS), "mulan_bookmarks", "instacart"]
     assert s[C] == (
         "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; "
@@ -1304,3 +1305,192 @@ def test_render_draws_the_verdict_matrix_for_a_mock(v6_cases, tmp_path):
     assert set(rec["figure_sizes_cm"]) == {"fig_factorial_ecir", "fig_factorial_map_ecir", "fig_factorial_rare_ecir", "fig_factorial_verdicts_ecir"}
     for stem in rec["figure_sizes_cm"]:
         assert (tmp_path / f"{stem}.pdf").is_file() and (tmp_path / f"{stem}.png").is_file()
+
+
+# Stage 2 code (2026-09-26, before any Santander, bookmarks or Instacart result was opened): PREREG_v5 (b)'s Instacart W
+# file merged into the display, C55 (8)'s budget clause, PREREG_v6 6 (d)'s fallback into the Conclusion -------------------
+
+
+@pytest.fixture(scope="module")
+def split_case(templates, tmp_path_factory):
+    """The hybrid case as the analysis day writes it: Instacart's W cell in instacart_w_factorial.json."""
+    work = tmp_path_factory.mktemp("fxd_split")
+    results = fd.mock_results("hybrid_split", work, templates)
+    fd.write_inputs(results, work / "inputs")
+    loaded, inputs = fd.load_results(work / "inputs", {})
+    rec = fd.render(loaded, inputs, work / "out", figures=False)
+    return {"inputs": work / "inputs", "dir": work / "out", "results": results, "loaded": loaded, "record": rec, "s": rec["sentences"], "file_inputs": inputs}
+
+
+def test_instacart_w_file_is_merged_into_instacart(cases, split_case):
+    c, h = split_case, cases["hybrid"]
+    assert set(c["results"]) == {*(s.key for s in fd.KNOWN_SETTINGS), fd.INSTACART_W}
+    assert (c["inputs"] / "instacart_w_factorial.json").is_file() and c["results"][fd.INSTACART_W]["arms"]["weighted"] == ["w"]
+    assert list(c["results"]["instacart"]["summaries"]["fixed"]) == ["w0"]  # the split leaves W0 alone in Instacart's file
+    # load_results grafts the W file onto Instacart's analysis: no separate setting, one more input recorded
+    assert fd.INSTACART_W not in c["loaded"] and c["file_inputs"][fd.INSTACART_W]["file"] == "instacart_w_factorial.json"
+    ic = c["loaded"]["instacart"]
+    assert set(ic["summaries"]["fixed"]) == {"w0", "w"} and set(ic["per_draw"]["h0"]["fixed"]) == {"w0", "w"}
+    assert ic["merged_from"][fd.INSTACART_W] == {"file": "instacart_w_factorial.json", "twin": "fx_n_cinf_{draw}", "draws": ["h0", "h1", "h2", "h3", "h4"]}
+    assert ic["compared_cells"]["fixed"]["w"]["own"] == {"weighted": "fx_w_cinf_{draw}", "twin": "fx_n_cinf_{draw}"}
+    assert set(ic["secondary_metrics"]["by_comparison"]["fixed"]) == {"w0", "w"} and "w" in ic["arms"]["weighted"]
+    # every sentence, category, verdict, table and macro equals the hybrid case's, whose Instacart file held both arms
+    rec = c["record"]
+    assert rec["sentences"] == h["s"] and rec["categories"] == h["record"]["categories"]
+    assert rec["keep_verdict"]["verdicts"] == h["record"]["keep_verdict"]["verdicts"] and rec["prereg_v5"]["instacart_arms"] == ["w", "w0"]
+    assert rec["prereg_v5"]["instacart_w"] == "instacart_w_factorial.json"
+    for t in (*TABLES, "tab_factorial_se_supp.tex", "factorial_numbers.tex"):
+        assert (c["dir"] / t).read_text(encoding="utf-8") == (h["dir"] / t).read_text(encoding="utf-8"), t
+    assert rec["sentences"][C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; "
+                                          "started at its weighted prior it led its twin in every draw.")
+
+
+def test_instacart_w_merge_refusals_and_the_w_file_alone(split_case, tmp_path):
+    good = json.loads((split_case["inputs"] / "instacart_w_factorial.json").read_text(encoding="utf-8"))
+    base = split_case["inputs"] / "instacart_factorial.json"
+    tampered = {
+        "twin": (lambda r: r["compared_cells"]["fixed"]["w"]["own"].update(twin="fx_n0_cinf_{draw}"), "twin"),
+        "draws": (lambda r: r.update(draws=r["draws"][:4]), "draws"),
+        "mode": (lambda r: r.update(mode="selection"), "fixed mode"),
+        "setting": (lambda r: r.update(setting="instacart"), "setting"),
+        "margin": (lambda r: r["eps"].update(map_at_k=0.01), "margins"),
+        "arrays": (lambda r: r["inputs"]["arrays_content_sha256"].update(fx_n_cinf_h0="0" * 64), "twin arrays"),
+    }
+    for name, (edit, match) in tampered.items():
+        r = copy.deepcopy(good)
+        edit(r)
+        d = tmp_path / name
+        d.mkdir()
+        shutil.copyfile(base, d / "instacart_factorial.json")
+        (d / "instacart_w_factorial.json").write_text(json.dumps(r), encoding="utf-8")
+        with pytest.raises(SystemExit, match=match):
+            fd.load_results(d, {})
+    # the W file alone (no W0 analysis yet): it stands in for Instacart's, its W0 slots incomplete
+    d = tmp_path / "alone"
+    d.mkdir()
+    (d / "instacart_w_factorial.json").write_text(json.dumps(good), encoding="utf-8")
+    loaded, inputs = fd.load_results(d, {})
+    assert loaded["instacart"]["setting"] == "instacart" and list(inputs) == [fd.INSTACART_W]
+    s = fd.render(loaded, inputs, tmp_path / "alone_out", figures=False, instacart_w=True)["sentences"]
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; "
+                           "started at its weighted prior it was analysed in too few draws.")
+    # --file names the W file too
+    out = tmp_path / "cli"
+    w_file = split_case["inputs"] / "instacart_w_factorial.json"
+    assert fd.main(["--in", str(split_case["inputs"]), "--file", f"{fd.INSTACART_W}={w_file}", "--out", str(out), "--no-figures", "--no-abstract"]) == 0
+    assert json.loads((out / "factorial_display.json").read_text(encoding="utf-8"))["inputs"][fd.INSTACART_W]["file"] == "instacart_w_factorial.json"
+
+
+def test_instacart_w_absent_under_prereg_v5_prints_incomplete_never_blank(split_case, tmp_path, capsys):
+    d = tmp_path / "no_w"
+    shutil.copytree(split_case["inputs"], d)
+    (d / "instacart_w_factorial.json").unlink()
+    loaded, inputs = fd.load_results(d, {})
+    assert list(loaded["instacart"]["summaries"]["fixed"]) == ["w0"] and fd.INSTACART_W not in inputs
+    # main(): PREREG_v5 is in force through bookmarks' file, so W's slots are shown, incomplete, with a note on stderr
+    out = tmp_path / "cli"
+    assert fd.main(["--in", str(d), "--out", str(out), "--no-figures", "--no-abstract"]) == 0
+    assert "instacart_w_factorial.json is absent" in capsys.readouterr().err
+    rec = json.loads((out / "factorial_display.json").read_text(encoding="utf-8"))
+    assert rec["prereg_v5"]["instacart_arms"] == ["w", "w0"] and rec["prereg_v5"]["instacart_w"].startswith("absent")
+    s = rec["sentences"]
+    assert s[C + "Ic"] == ("On Instacart, uncapped with 60 trees, from the default start the weighted arm was analysed in too few draws; "
+                           "started at its weighted prior it led its twin in every draw.")
+    assert s["IcWFixedOwnMapSentence"] == "too few draws were analysed" and s["IcWzeroFixedOwnMapSentence"] == "the weighted arm led in every draw"
+    # C51 (2): without the W cell, Instacart cannot bring the second start sentence; the default-start verdict is undecided
+    assert s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart."
+    assert rec["keep_verdict"]["verdicts"]["instacart"] == {"w": "undecided", "w0": "kept"}
+    tex = (out / "factorial_numbers.tex").read_text(encoding="utf-8")
+    for line in (r"\newcommand{\nFxIcWFixedOwnMapCategory}{incomplete}", r"\newcommand{\nFxIcWFixedOwnMapDraws}{0}", r"\newcommand{\nFxIcWFixedOwnMapMedian}{\mbox{--}}",
+                 r"\newcommand{\nFxIcWFixedOwnRareMin}{\mbox{--}}", r"\newcommand{\nFxIcSelWFixedCap}{\mbox{--}}", r"\newcommand{\nFxIcSelWFixedTrees}{\mbox{--}}"):
+        assert line in tex, line
+    body = (out / "tab_factorial_body.tex").read_text(encoding="utf-8")
+    assert next(ln for ln in body.splitlines() if ln.startswith("Instacart & fixed")).startswith(r"Instacart & fixed & incomplete & incomplete & R2 ")
+    # without bookmarks' file and without the flag (PREREG_v4 alone) nothing of PREREG_v5 prints
+    (d / "mulan_bookmarks_factorial.json").unlink()
+    assert fd.main(["--in", str(d), "--out", str(tmp_path / "v4"), "--no-figures", "--no-abstract"]) == 0
+    rec4 = json.loads((tmp_path / "v4" / "factorial_display.json").read_text(encoding="utf-8"))
+    assert "prereg_v5" not in rec4 and rec4["sentences"][C + "Ic"].startswith("On Instacart, started at its weighted prior, uncapped, with 60 trees,")
+
+
+def test_budget_sentence_cost_clause_only_when_w_is_h_at_b60():
+    """C55 (8): "so its cost at 60 trees depends on the budget" only when W at B60 is R1 or R4 on MAP@7 somewhere."""
+    none_h = {(s.key, "w", "Bstar", "map"): c for s, c in zip(fd.SETTINGS, ["R3", "R5", "R2", "R3", "R5+", "R3"])}
+    b60_not_h = {(s.key, "w", "B60", "map"): "R3" for s in fd.SETTINGS}
+    assert fd.INTERP_BUDGET_NONE_H == fd.INTERP_BUDGET_NONE_H_BASE + ", so its cost at 60 trees depends on the budget."
+    # W at B60 H (the grid's default R1) on every setting: C46 (4)'s registered form with the clause
+    assert _interp(none_h)["InterpBudget"] == fd.INTERP_BUDGET_NONE_H
+    # W at B60 not H anywhere: the sentence ends at "in no setting"
+    assert _interp({**none_h, **b60_not_h})["InterpBudget"] == fd.INTERP_BUDGET_NONE_H_BASE + "."
+    # one H at B60 is enough, R4 counts; the rare-label utility and W0 at B60 do not decide it
+    assert _interp({**none_h, **b60_not_h, ("mulan_enron", "w", "B60", "map"): "R4"})["InterpBudget"] == fd.INTERP_BUDGET_NONE_H
+    assert _interp({**none_h, **b60_not_h, ("mulan_enron", "w", "B60", "rare"): "R1", ("santander_lgbm", "w0", "B60", "map"): "R1"})["InterpBudget"] == fd.INTERP_BUDGET_NONE_H_BASE + "."
+    # C47 (5)'s form likewise: the clause after "in no analysed setting", before the too-few-draws clause
+    lead = "With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than the margin at the median in no analysed setting"
+    inc = {**none_h, ("mulan_enron", "w", "Bstar", "map"): "incomplete"}
+    assert _interp(inc)["InterpBudget"] == lead + ", so its cost at 60 trees depends on the budget, and was analysed in too few draws on enron."
+    assert _interp({**inc, **b60_not_h})["InterpBudget"] == lead + ", and was analysed in too few draws on enron."
+    assert fd.INTERP_BUDGET_NONE_ANALYSED == lead + ", and was analysed in too few draws on {settings}."
+    # the other two forms never carry the clause
+    assert "cost at 60 trees" not in _interp({})["InterpBudget"]
+    assert "cost at 60 trees" not in _interp({**b60_not_h, ("mulan_enron", "w", "Bstar", "map"): "R3"})["InterpBudget"]
+
+
+def test_abstract_free_words_counts_the_unregistered_words_only():
+    tex = "\n".join([
+        r"\documentclass{llncs}", r"\begin{document}", r"\begin{abstract}",
+        r"Class weights $w_j$ counter imbalance; subtracting $\ln w_j$ is assumed to undo them. % a comment with words",
+        r"A registered factorial on $\mapseven$ compares \texttt{scale\_pos\_weight} arms~\cite{X}. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}",
+        r"\keywords{top-$K$ recommendation \and class weights}", r"\end{abstract}", r"\end{document}"])
+    # 12 words in the first sentence (w_j twice, \ln dropped), 8 in the second (MAP@7, the \texttt argument; the citation and the slots are not words)
+    assert fd.abstract_free_words(tex) == 20
+    assert fd.tex_words(r"On $\mapseven$, the twin led~\cite{a,b} in every draw (n = 4).") == 10
+    with pytest.raises(SystemExit, match="abstract"):
+        fd.abstract_free_words(r"\documentclass{llncs}\begin{document}x\end{document}")
+    # the real main.tex has an abstract whose free words are counted (a number, not an error)
+    assert fd.abstract_free_words((ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")) > 50
+
+
+def test_mild_sentence_moves_to_the_conclusion_when_the_abstract_would_exceed_the_limit(v6_cases, tmp_path):
+    """PREREG_v6 6 (d) with C54 (2) and C55 (3): over 250 words with 6 (d)'s sentence, it prints in the Conclusion
+    (ConclMild) and C50 (d)'s fixed sentence takes its place in the abstract."""
+    src = v6_cases["v6_same"]["dir"] / "inputs"
+    loaded, inputs = fd.load_results(src, {})
+    v6, v6i = fd.load_v6(src, {})
+    base = v6_cases["v6_same"]["s"]
+    assert base["AbstractOverride"] == "" and base["AbstractMild"]
+    registered = fd.count_words(" ".join([base["AbstractInterp"], base["KeepVerdict"], base["AbstractMild"]]))
+    short = fd.render(loaded, inputs | v6i, tmp_path / "short", figures=False, v6=v6, abstract_free_words=fd.ABSTRACT_WORD_LIMIT - registered)
+    s = short["sentences"]
+    assert s["AbstractMild"] == base["AbstractMild"] and s["ConclMild"] == "" and s["AbstractPointer"] == ""
+    assert short["abstract"] == {"limit": 250, "free_words": 250 - registered, "registered_words": registered, "total_words": 250, "mild_moved_to_conclusion": False}
+    long = fd.render(loaded, inputs | v6i, tmp_path / "long", figures=False, v6=v6, abstract_free_words=fd.ABSTRACT_WORD_LIMIT + 1 - registered)
+    s = long["sentences"]
+    assert s["ConclMild"] == base["AbstractMild"] and s["AbstractMild"] == "" and s["AbstractPointer"] == fd.ABSTRACT_TAIL
+    printed = fd.count_words(" ".join([base["AbstractInterp"], base["KeepVerdict"], fd.ABSTRACT_TAIL]))
+    assert long["abstract"]["mild_moved_to_conclusion"] is True and long["abstract"]["registered_words"] == printed
+    assert long["abstract"]["total_words"] == 251 - registered + printed <= 250
+    tex = (tmp_path / "long" / "factorial_numbers.tex").read_text(encoding="utf-8")
+    for line in (f"\\newcommand{{\\nFxConclMild}}{{{base['AbstractMild']}}}", r"\newcommand{\nFxAbstractMild}{}", f"\\newcommand{{\\nFxAbstractPointer}}{{{fd.ABSTRACT_TAIL}}}",
+                 f"\\newcommand{{\\nFxWordsAbstractCFiftyMild}}{{{registered}}}", f"\\newcommand{{\\nFxWordsAbstractFree}}{{{251 - registered}}}",
+                 f"\\newcommand{{\\nFxWordsAbstractRegistered}}{{{printed}}}", f"\\newcommand{{\\nFxWordsAbstractTotal}}{{{251 - registered + printed}}}"):
+        assert line in tex, line
+    assert (tmp_path / "short" / "factorial_numbers.tex").read_text(encoding="utf-8").count(r"\newcommand{\nFxConclMild}{}") == 1
+    # every other sentence is unchanged by the move
+    moved = ("ConclMild", "AbstractMild", "AbstractPointer")
+    assert {k: v for k, v in long["sentences"].items() if k not in moved} == {k: v for k, v in base.items() if k not in moved}
+    # without the count nothing moves (and an unknown count prints an en dash); without PREREG_v6 there is nothing to move
+    none = fd.render(loaded, inputs | v6i, tmp_path / "none", figures=False, v6=v6)
+    assert none["sentences"]["ConclMild"] == "" and none["sentences"]["AbstractMild"] == base["AbstractMild"] and "abstract" not in none
+    assert r"\newcommand{\nFxWordsAbstractFree}{\mbox{--}}" in (tmp_path / "none" / "factorial_numbers.tex").read_text(encoding="utf-8")
+    plain = fd.render(loaded, inputs, tmp_path / "plain", figures=False, abstract_free_words=400)["sentences"]
+    assert plain["ConclMild"] == "" and plain["AbstractPointer"] == fd.ABSTRACT_TAIL and "AbstractMild" not in plain
+    # the command line counts the words from a main.tex (--abstract-tex) or takes them (--abstract-free-words)
+    (tmp_path / "main.tex").write_text(r"\begin{abstract}" + " ".join(["word"] * (251 - registered)) + r" \FxAbstractInterp{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}"
+                                       + r"\keywords{a \and b}\end{abstract}", encoding="utf-8", newline="\n")
+    assert fd.main(["--in", str(src), "--out", str(tmp_path / "cli"), "--no-figures", "--abstract-tex", str(tmp_path / "main.tex")]) == 0
+    assert json.loads((tmp_path / "cli" / "factorial_display.json").read_text(encoding="utf-8"))["abstract"]["mild_moved_to_conclusion"] is True
+    assert fd.main(["--in", str(src), "--out", str(tmp_path / "cli2"), "--no-figures", "--abstract-free-words", str(250 - registered)]) == 0
+    assert json.loads((tmp_path / "cli2" / "factorial_display.json").read_text(encoding="utf-8"))["abstract"]["mild_moved_to_conclusion"] is False
+    # the legacy forms know nothing of it
+    assert "ConclMild" not in v6_cases["v6_same"]["legacy"]["sentences"]

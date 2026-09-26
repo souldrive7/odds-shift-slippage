@@ -273,7 +273,7 @@ For propensity-scored precision~\cite{Jain2016XMLLoss} and macro-recall at $K$ t
 \section{Conclusion}
 \label{sec:conclusion}
 
-From the default start a booster does not realize the shift its weight promises: uncapped, its scores saturate into ties no per-label map can order; capped, the inverse over-corrects toward prevalence (\cref{thm:correction}(c)), a small popularity effect (PREREG\_v3). From its weighted prior, which LightGBM reaches when the weight is passed as sample weights, it nearly realizes the shift on Santander. Whether the weight pays is decided per configuration, against a twin tuned and calibrated on its own. \FxKeepVerdict{} \FxInterpStart{} \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
+From the default start a booster does not realize the shift its weight promises: uncapped, its scores saturate into ties no per-label map can order; capped, the inverse over-corrects toward prevalence (\cref{thm:correction}(c)), a small popularity effect (PREREG\_v3). From its weighted prior, which LightGBM reaches when the weight is passed as sample weights, it nearly realizes the shift on Santander. Whether the weight pays is decided per configuration, against a twin tuned and calibrated on its own. \FxKeepVerdict{} \FxConclMild{} \FxInterpStart{} \emph{Reproducibility}: \url{\anonurl}.\label{end:body}
 
 \clearpage
 \bibliographystyle{splncs04}

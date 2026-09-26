@@ -3,7 +3,8 @@
 # Usage (Git Bash, from anywhere; MiKTeX's bin dir must be on PATH):
 #   bash publications/ecir/make_ecir.sh              # fails while \anonurl is still the XXXX placeholder
 #   ALLOW_PLACEHOLDER=1 bash publications/ecir/make_ecir.sh
-# Steps: regenerate supplement.tex -> numbers gate -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex until the labels settle for main and
+# Steps: regenerate supplement.tex -> numbers gate -> claims gate -> build gates (scripts/check_build_gates.py: [FX] placeholders,
+# S8 items, abstract length, banned words) -> arXiv macros frozen (v0.4.1 lines unchanged) -> pdflatex/bibtex until the labels settle for main and
 # supplement -> page counts -> the body ends on page 12 (label end:body in main.aux and pdftotext) ->
 # no undefined references -> anonymity grep on the sources and on the PDF text -> PDF metadata and fonts
 # -> the only link is the anonymous URL -> copies to submission/ with SHA-256 -> EasyChair text fields.
@@ -25,6 +26,16 @@ echo "== numbers gate"
 # a macro can be right and the sentence around it still wrong (deviation C39)
 echo "== claims gate"
 "$PY" "$ROOT/scripts/check_claims.py"
+
+# the factorial's build gates (scripts/check_build_gates.py): no [FX] placeholder or placeholder box left in the sources,
+# every labelled S8 item non-empty, the abstract within 250 words (with the 6 (d) decision reported), no banned outcome
+# word in the body or the pre-written Discussion variants. ALLOW_PLACEHOLDER=1 (page-fit builds) turns the placeholder
+# and S8 gates into warnings; BUILD_GATES=warn turns every gate into a warning.
+echo "== build gates (placeholders, S8 items, abstract length, banned words)"
+GATE_FLAGS=""
+if [ "${ALLOW_PLACEHOLDER:-0}" = "1" ]; then GATE_FLAGS="--allow-placeholder"; fi
+if [ "${BUILD_GATES:-fail}" = "warn" ]; then GATE_FLAGS="$GATE_FLAGS --warn-only"; fi
+"$PY" "$ROOT/scripts/check_build_gates.py" --ecir-dir . $GATE_FLAGS || fail "a build gate failed (scripts/check_build_gates.py)"
 
 echo "== arXiv macros frozen (no v0.4.1 macro line removed or changed; no tracked table body or figure modified)"
 git -C "$ROOT" diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex \

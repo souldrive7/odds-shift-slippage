@@ -4,6 +4,7 @@
 The mirror is built as an ALLOWLIST: only the files named below are copied, so nothing that carries the
 author's identity, the public release history or the other paper versions can travel by omission (audit
 round 2, R3/R5). The shipped documents are then rewritten by exact, counted string replacements, the
+registered files' copies are redacted and recorded in prereg_redaction.txt (deviation C58 (10)), the
 compiled ECIR PDFs are added, a manifest is written, and `check_release_safety.py --anonymous` scans the
 whole tree (PDF text included) for identifying tokens. Any leftover fails the export.
 
@@ -72,6 +73,8 @@ ALLOW_FILES = {
     "data/santander/customer_ids/customer_ids_te.npz.report.json",  # the T3 guard report (hashes and counts only)
     "scripts/build_primary_arrays.py",
     "scripts/check_result_provenance.py",
+    # deviation C58 (10): the display the factorial's macros, tables and figures are generated from (Supp. S8, Tables S-F to S-I)
+    "scripts/make_factorial_display.py",
 }
 ALLOW_GLOBS = ("data/*/*/*/run_meta.json",)
 # Paths that must never appear in the mirror, whatever the allowlist says (asserted after the copy).
@@ -344,6 +347,156 @@ GLOBAL_MD: list[tuple[str, str]] = [
 # Written into the mirror as its own .gitignore (the repository's carries version-specific comments).
 GITIGNORE = "*.npz\n*.npy\n__pycache__/\n.venv/\n*.pyc\n"
 
+# ---------------------------------------------------------------- deviation C58 (10): the shipped copies of the registered files
+# The committed registrations are never edited. The mirror ships a redacted copy of each prereg/*.md: the coined phrase
+# of the first version's title (GLOBAL_MD: "promised-shift"), the package name, the workstation names and, here, every
+# time-zone abbreviation (UTC excepted; the scan's pattern) replaced by "local time" ("12:00 JST" -> "12:00 local time",
+# "(JST)" -> "(local time)"). prereg_redaction.txt in the mirror lists, per file, the SHA-256 of the committed original
+# (git show HEAD:<path>, the hash Supp. Table S-P prints) and of the shipped copy, and what was replaced, by the class
+# of the token (the record ships in the mirror, so it never spells a token out) with its replacement and count.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_release_safety import TIMEZONE_ABBREVIATIONS  # noqa: E402
+
+PREREG_PREFIX = "prereg/"
+TIMEZONE_RE = re.compile(r"\b(?:" + "|".join(TIMEZONE_ABBREVIATIONS) + r")\b")
+TIMEZONE_REPLACEMENT = "local time"
+REDACTION_RECORD = "prereg_redaction.txt"
+Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of the token, replacement): count}}
+REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
+
+
+def redact_timezones(text: str) -> tuple[str, int]:
+    """Every time-zone abbreviation of the scan's list replaced by "local time"; the text and the count."""
+    return TIMEZONE_RE.subn(TIMEZONE_REPLACEMENT, text)
+
+
+def rewrite_label(old: str) -> str:
+    """The class of a rewritten token, for the redaction record (never the token itself)."""
+    low = old.lower()
+    if "odds-shift" in low or "odds shift" in low:
+        return "the coined phrase of the first version's title"
+    if "c:\\" in low or "c:/" in low:
+        return "a local path"
+    if "make_ecir" in low:
+        return "the build script's name"
+    return "a version-specific phrase"
+
+
+def record_redaction(redactions: Redactions, rel: str, label: str, new: str, count: int) -> None:
+    if count and rel.startswith(PREREG_PREFIX):
+        by = redactions.setdefault(rel, {})
+        by[(label, new)] = by.get((label, new), 0) + count
+
+
+def committed_sha256(rel: str, root: Path = ROOT) -> str:
+    """SHA-256 of the file as committed at HEAD (git show), the hash deviation C58 (10) and Supp. Table S-P list."""
+    data = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{rel}"], check=True, capture_output=True).stdout
+    return hashlib.sha256(data).hexdigest()
+
+
+def apply_global_rewrites(out: Path, redactions: Redactions) -> None:
+    """Step 3: the GLOBAL_MD phrase rewrites over every shipped text file (whitespace-tolerant), counted."""
+    for old, new in GLOBAL_MD:
+        hits = 0
+        pat = re.compile(r"\s+".join(map(re.escape, old.split())))  # whitespace-tolerant: line-wrapped phrases too
+        for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in REWRITE_EXTS):
+            s = p.read_text(encoding="utf-8")
+            s2, c = pat.subn(new, s)
+            if c:
+                hits += c
+                p.write_text(s2, encoding="utf-8", newline="\n")
+                record_redaction(redactions, p.relative_to(out).as_posix(), rewrite_label(old), new, c)
+        print(f"[export_anonymous_mirror] global rewrite {old!r}: {hits} occurrence(s)")
+
+
+TITLE_PHRASES = (("Odds-Shift Slippage", "Class-Weight Slippage"), ("Odds-shift slippage", "Class-weight slippage"), ("odds-shift slippage", "class-weight slippage"))
+
+
+def apply_package_rewrites(out: Path, redactions: Redactions) -> int:
+    """Step 3b: the package name (searchable; it leads to the named public repository) and the title phrase; the
+    number of files touched."""
+    pkg_hits = 0
+    for p in sorted(out.rglob("*")):
+        if p.is_file() and p.suffix in (".md", ".py", ".toml", ".cfg", ".txt", ".ipynb", ".yml", ".yaml"):
+            rel = p.relative_to(out).as_posix()
+            s_pkg = p.read_text(encoding="utf-8")
+            record_redaction(redactions, rel, "the package name", PKG_ANON, s_pkg.count(PKG) + s_pkg.count(PKG.upper()))
+            s_new = s_pkg.replace(PKG, PKG_ANON).replace(PKG.upper(), PKG_ANON.upper())
+            for phrase, repl in TITLE_PHRASES:
+                record_redaction(redactions, rel, "the coined phrase of the first version's title", repl, s_new.count(phrase))
+                s_new = s_new.replace(phrase, repl)
+            if s_new != s_pkg:
+                pkg_hits += 1
+                p.write_text(s_new, encoding="utf-8", newline="\n")
+    return pkg_hits
+
+
+MACHINE_NAMES = (
+    (r"workstation A \(EB\)", "workstation A"),
+    (r"workstation B \(AW\)", "workstation B"),
+    (r"\bEB\b \(workstation A\)", "workstation A"),
+    (r"\bAW\b \(workstation B\)", "workstation B"),
+    (r"\bEB\b", "workstation A"),
+    (r"\bAW\b", "workstation B"),
+)
+
+
+def neutralise_machine_names(out: Path, redactions: Redactions) -> int:
+    """Step 3c: the local machine names, only in the registration files and only as whole words; files touched."""
+    machine_hits = 0
+    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md"):
+        f = out / rel
+        if f.exists():
+            t = f.read_text(encoding="utf-8")
+            t2 = t
+            for _pat, _rep in MACHINE_NAMES:
+                t2, c = re.subn(_pat, _rep, t2)
+                record_redaction(redactions, rel, "a workstation name", _rep, c)
+            if t2 != t:
+                machine_hits += 1
+                f.write_text(t2, encoding="utf-8", newline="\n")
+    return machine_hits
+
+
+def redact_prereg(out: Path, redactions: Redactions) -> list[str]:
+    """Step 3d (deviation C58 (10)): the time-zone abbreviations in the shipped copies of prereg/*.md; the files touched."""
+    touched = []
+    prereg = out / "prereg"
+    for p in sorted(prereg.glob("*.md")) if prereg.is_dir() else []:
+        rel = p.relative_to(out).as_posix()
+        t2, c = redact_timezones(p.read_text(encoding="utf-8"))
+        if c:
+            p.write_text(t2, encoding="utf-8", newline="\n")
+            touched.append(rel)
+            record_redaction(redactions, rel, "a time-zone abbreviation", TIMEZONE_REPLACEMENT, c)
+    return touched
+
+
+def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT) -> Path:
+    """prereg_redaction.txt at the mirror's root (deviation C58 (10)): per shipped registered file, the SHA-256 of the
+    committed original and of the shipped copy, and the replaced tokens by class with their replacement and count; a
+    copy shipped unchanged says so. Written after every rewrite, before the manifest, so that it is listed and scanned."""
+    lines = [
+        "# The registered files (prereg/) as shipped in this mirror (deviation C58 (10)). The committed originals are never",
+        "# edited; each shipped copy replaces tokens that would identify the authors or another version of the paper. Per",
+        "# file: the SHA-256 of the original as committed (the hash the supplement's Table S-P prints) and of the shipped",
+        "# copy, and what was replaced (the class of the token -> its replacement x count). Every other byte is unchanged.",
+        "",
+    ]
+    prereg = out / "prereg"
+    for p in sorted(prereg.glob("*.md")) if prereg.is_dir() else []:
+        rel = p.relative_to(out).as_posix()
+        lines += [f"file: {rel}", f"  sha256_committed: {committed_sha256(rel, root)}", f"  sha256_shipped: {sha256(p)}"]
+        reps = redactions.get(rel, {})
+        if reps:
+            lines += [f'  replaced: {label} -> "{new}" x {c}' for (label, new), c in sorted(reps.items())]
+        else:
+            lines.append("  replaced: nothing (the shipped copy equals the committed file)")
+        lines.append("")
+    path = out / REDACTION_RECORD
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    return path
+
 
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -422,56 +575,28 @@ def main() -> int:
             sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
             return 1
         p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
-    for old, new in GLOBAL_MD:
-        hits = 0
-        pat = re.compile(r"\s+".join(map(re.escape, old.split())))  # whitespace-tolerant: line-wrapped phrases too
-        for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in
-                        (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")):
-            s = p.read_text(encoding="utf-8")
-            s2, c = pat.subn(new, s)
-            if c:
-                hits += c
-                p.write_text(s2, encoding="utf-8", newline="\n")
-        print(f"[export_anonymous_mirror] global rewrite {old!r}: {hits} occurrence(s)")
+    redactions: Redactions = {}  # what the shipped copies of prereg/*.md changed (deviation C58 (10))
+    apply_global_rewrites(out, redactions)
     # 3b. the package name: it is searchable and leads to the named public repository
-    pkg_hits = 0
-    for p in sorted(out.rglob("*")):
-        if p.is_file() and p.suffix in (".md", ".py", ".toml", ".cfg", ".txt", ".ipynb", ".yml", ".yaml"):
-            s_pkg = p.read_text(encoding="utf-8")
-            s_new = s_pkg.replace(PKG, PKG_ANON).replace(PKG.upper(), PKG_ANON.upper())
-            for phrase, repl in (("Odds-Shift Slippage", "Class-Weight Slippage"), ("Odds-shift slippage", "Class-weight slippage"), ("odds-shift slippage", "class-weight slippage")):
-                s_new = s_new.replace(phrase, repl)
-            if s_new != s_pkg:
-                pkg_hits += 1
-                p.write_text(s_new, encoding="utf-8", newline="\n")
+    pkg_hits = apply_package_rewrites(out, redactions)
     print(f"[export_anonymous_mirror] package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
     # 3c. the local machine names, only in the registration files and only as whole words
-    machine_hits = 0
-    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md"):
-        f = out / rel
-        if f.exists():
-            t = f.read_text(encoding="utf-8")
-            t2 = t
-            for _pat, _rep in (
-                (r"workstation A \(EB\)", "workstation A"),
-                (r"workstation B \(AW\)", "workstation B"),
-                (r"\bEB\b \(workstation A\)", "workstation A"),
-                (r"\bAW\b \(workstation B\)", "workstation B"),
-                (r"\bEB\b", "workstation A"),
-                (r"\bAW\b", "workstation B"),
-            ):
-                t2 = re.sub(_pat, _rep, t2)
-            if t2 != t:
-                machine_hits += 1
-                f.write_text(t2, encoding="utf-8", newline="\n")
+    machine_hits = neutralise_machine_names(out, redactions)
     print(f"[export_anonymous_mirror] machine names neutralised in {machine_hits} registration file(s)")
+    # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
+    touched = redact_prereg(out, redactions)
+    print(f"[export_anonymous_mirror] time-zone abbreviations replaced in {len(touched)} registration file(s)")
 
     if args.anon_url:
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
             s = p.read_text(encoding="utf-8")
             if GITHUB_URL in s:
+                record_redaction(redactions, p.relative_to(out).as_posix(), "the repository URL", args.anon_url, s.count(GITHUB_URL))
                 p.write_text(s.replace(GITHUB_URL, args.anon_url), encoding="utf-8", newline="\n")
     print("[export_anonymous_mirror] rewrites applied")
+    # 3e. the record of the registered files' redaction (after every rewrite, before the manifest and the scan)
+    rec = write_redaction_record(out, redactions)
+    print(f"[export_anonymous_mirror] {rec.name}: {len(redactions)} registration file(s) with replacements")
 
     # 4. the PDFs
     if args.with_pdfs:

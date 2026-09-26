@@ -24,7 +24,11 @@
 \providecommand{\nFxMildKeepVerdict}{}\providecommand{\nFxMildLeads}{}\providecommand{\nFxIcNzero}{}
 \providecommand{\nFxIcNzeroRare}{}\providecommand{\nFxAbstractMild}{}
 \providecommand{\nFxAbstractPointer}{Every primary factorial comparison is tabulated in the paper.}
+% PREREG_v6 6 (d) with C54 (2) and C55 (3): 6 (d)'s sentence when the abstract-length rule moves it out of the abstract
+% (then \nFxAbstractMild is empty and \nFxAbstractPointer prints); empty otherwise. Printed once, in the Conclusion.
+\providecommand{\nFxConclMild}{}
 \newcommand{\FxMild}{\FxOpt{\nFxMildKeepVerdict}}
+\newcommand{\FxConclMild}{\FxOpt{\nFxConclMild}}
 \newcommand{\FxMildLeads}{\FxOpt{\nFxMildLeads}}
 \newcommand{\FxNzero}{\FxOpt{\nFxIcNzero}}
 \newcommand{\FxNzeroRare}{\FxOpt{\nFxIcNzeroRare}}
@@ -50,5 +54,6 @@
 \newcommand{\FxNzeroRare}{[FX] On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm led its twin in every draw.}
 \newcommand{\FxAbstractMild}{[FX] The milder weight $\sqrt{n_-/n_+}$, run on five of these settings, gave the same verdicts there.}
 \newcommand{\FxAbstractPointer}{\unskip}
+\newcommand{\FxConclMild}{\unskip}
 \newcommand{\FxRecipeRule}{[FX] keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
 \fi

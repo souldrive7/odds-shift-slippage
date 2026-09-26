@@ -86,6 +86,16 @@ sentence); \\nFxAbstractPointer is C50 (d)'s fixed sentence, empty when \\nFxAbs
 --legacy-c45 prints the forms of 1ce7a66 (settings named one by one; the override lead equals the override; no C49
 column or sentence, nothing of PREREG_v6), for comparison only; with it and without PREREG_v5 inputs, every earlier
 sentence, macro and table is unchanged (tests pin them); the figure differs in Instacart's panel (the audit's fix).
+Stage 2 code (2026-09-26, before any Santander, bookmarks or Instacart result was opened):
+  - PREREG_v5 (b): Instacart's W cell is read from <in>/instacart_w_factorial.json (the analysis of --setting
+    instacart_w) and merged into Instacart's analysis (merge_instacart_w); when PREREG_v5 is in force (bookmarks' file,
+    the W file or the flags) and the W file is absent, the W slots print as incomplete (macros: an en dash) and
+    PREREG_v5's two-start sentence prints its incomplete form, with a note on stderr;
+  - C55 (8): the budget sentence's clause "so its cost at 60 trees depends on the budget" prints only when W at B60 is
+    H on at least one factorial setting, in C46 (4)'s and C47 (5)'s forms alike;
+  - PREREG_v6 6 (d) with C54 (2) and C55 (3): \\nFxConclMild carries 6 (d)'s sentence when the abstract would exceed
+    250 words with it (the unregistered words counted from --abstract-tex, default publications/ecir/main.tex; then
+    \\nFxAbstractMild is empty and \\nFxAbstractPointer prints); \\nFxWordsAbstractFree / Registered / Total.
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -97,6 +107,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import sys
 import tempfile
 from collections.abc import Callable
@@ -132,6 +143,10 @@ SETTINGS = (  # the six factorial settings, in the plan's order
 )
 INSTACART = Setting("instacart", "Instacart", "Ic", "lgbm")  # the start contrast only (fixed cell)
 INSTACART_CELL = ("inf", 60)  # section 2: W0 against N, uncapped, at the fixed 60 trees
+# PREREG_v5 (b): Instacart's W cell is analysed on its own (factorial_analysis.py --setting instacart_w, fixed mode, arm w
+# against the same twin) and written to <in>/instacart_w_factorial.json; load_results grafts it onto Instacart's
+# analysis as arm "w" (merge_instacart_w), so that C51 (2)'s condition and PREREG_v5's two-start sentence can be filled
+INSTACART_W = "instacart_w"
 ALL_SETTINGS = (*SETTINGS, INSTACART)
 # PREREG_v5: the optional seventh factorial setting, after enron; present only when its analysis file is
 BOOKMARKS = Setting("mulan_bookmarks", "bookmarks", "Bookmarks", "lgbm")
@@ -236,14 +251,19 @@ INSTACART_V5_TEMPLATE = "On Instacart, uncapped with 60 trees, from the default 
 SANTANDER_GROUP = "both Santander learners"
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 INTERP_BUDGET_ALL_H = "Choosing each arm's cap and training budget on validation did not remove the default-start weight's cost."
-INTERP_BUDGET_NONE_H = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than the "
-                        "margin at the median in no setting, so its cost at 60 trees depends on the budget.")
+INTERP_BUDGET_NONE_H_BASE = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than the "
+                             "margin at the median in no setting")
+# C55 (8): the clause presupposes a cost at 60 trees, so it prints only when W at B60 is H (R1 or R4 on MAP@7) on at
+# least one factorial setting; otherwise the sentence ends at "in no setting" (the C47 (5) form likewise)
+INTERP_BUDGET_COST = ", so its cost at 60 trees depends on the budget"
+INTERP_BUDGET_NONE_H = INTERP_BUDGET_NONE_H_BASE + INTERP_BUDGET_COST + "."  # C46 (4)'s registered form, with the clause
 INTERP_BUDGET_SOME_H = ("With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more "
                         "than the margin at the median on {h}")  # + INTERP_NOT_ON (others) + INTERP_TOO_FEW (incomplete) + "."
 INTERP_NOT_ON = ", and not on {others}"
 INTERP_TOO_FEW = ", and was analysed in too few draws on {settings}"  # C47 (5): incomplete settings, never among "the others"
-INTERP_BUDGET_NONE_ANALYSED = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than "
-                               "the margin at the median in no analysed setting, and was analysed in too few draws on {settings}.")  # C47 (5)
+INTERP_BUDGET_NONE_ANALYSED_BASE = ("With its cap and training budget chosen on validation, the default-start weight trailed its twin by more than "
+                                    "the margin at the median in no analysed setting")  # C47 (5): + INTERP_TOO_FEW + "."
+INTERP_BUDGET_NONE_ANALYSED = INTERP_BUDGET_NONE_ANALYSED_BASE + INTERP_TOO_FEW + "."  # C47 (5)'s form without the C55 (8) clause
 INTERP_START_P = "From its weighted prior the weight led its twin on {p}."
 INTERP_START_DEPENDS = "Whether a class weight pays therefore depends on where the booster starts."
 INTERP_START_ALL_E = "From its weighted prior the weight neither led nor trailed its twin by more than the margin in any setting."
@@ -313,6 +333,11 @@ IC_N0_INCOMPLETE = "; on Instacart its comparison with " + IC_N0_TWIN + " was an
 ABSTRACT_INTERP_LEAD = "On MAP@7, "  # + the C46 (4) budget sentence (first letter lower-cased) + ", and " + the start sentence
 ABSTRACT_TAIL = "Every primary factorial comparison is tabulated in the paper."  # the fixed sentence C50's word count ends with
 ABSTRACT_C50 = ("AbstractInterp", "AbstractOverride", "KeepVerdict")  # + ABSTRACT_TAIL
+# PREREG_v6 section 6 (d) with C54 (2) and C55 (3): the abstract stays within 250 words; when it would exceed them with
+# 6 (d)'s sentence, that sentence leaves the abstract (C50 (d)'s fixed sentence prints in its place) and prints in the
+# Conclusion (\nFxConclMild), not again in Section 6. The abstract's unregistered words are counted from the .tex source
+# (abstract_free_words); the registered block is AbstractInterp, AbstractOverride, KeepVerdict and 6 (d)'s sentence.
+ABSTRACT_WORD_LIMIT = 250
 FORBIDDEN_WORDS = ("causes", "explains", "is responsible for", "never", "free", "replication", "at least one setting",
                    "significant", "confirmed", "equivalent")  # section 6 and, for R3, section 5
 
@@ -490,7 +515,97 @@ def load_results(in_dir: Path | None, files: dict[str, Path], with_bookmarks: bo
             raise SystemExit(f"refused: {p.name} was analysed with margins {got}, the plan registers {EPS}")
         out[s.key] = res
         inputs[s.key] = {"file": p.name, "sha256": hashlib.sha256(raw).hexdigest()}
+    # PREREG_v5 (b): Instacart's W cell, analysed on its own, grafted onto Instacart's analysis as arm "w"
+    p = files.get(INSTACART_W) or (in_dir / f"{INSTACART_W}_factorial.json" if in_dir else None)
+    if p is not None and p.is_file():
+        raw = p.read_bytes()
+        w = json.loads(raw.decode("utf-8"))
+        if w.get("setting") != INSTACART_W or "summaries" not in w:
+            raise SystemExit(f"refused: {p.name} holds setting {w.get('setting')!r} (expected {INSTACART_W!r}) or has no summaries")
+        got = {"map": w["eps"]["map_at_k"], "rare": w["eps"]["rare_tercile_recall_at_k"]}
+        if got != EPS:
+            raise SystemExit(f"refused: {p.name} was analysed with margins {got}, the plan registers {EPS}")
+        out[INSTACART.key] = merge_instacart_w(out.get(INSTACART.key), w, p.name)
+        inputs[INSTACART_W] = {"file": p.name, "sha256": hashlib.sha256(raw).hexdigest()}
     return out, inputs
+
+
+def merge_instacart_w(base: dict | None, w: dict, name: str = f"{INSTACART_W}_factorial.json") -> dict:
+    """PREREG_v5 (b): the analysis of Instacart's W cell (fixed mode, arm w alone against the twin) grafted onto
+    Instacart's W0 analysis (PREREG_v4, fixed mode) as its arm "w", so that the display reads both starts from one
+    result: the summaries, per-draw blocks, compared cells, secondary metrics, sign agreement and full-data reference
+    of arm w. Checks: the W file is a fixed-mode analysis of arm w alone, against the same twin template, on the same
+    draws, and where both files record the twin's array hashes they agree. Without a W0 analysis the W file stands in
+    for Instacart's (its W0 slots are then incomplete). The merge is recorded under "merged_from"."""
+    cc = w.get("compared_cells", {}).get(FIXED, {})
+    if w.get("mode") != "fixed" or list(cc) != ["w"] or "own" not in cc["w"]:
+        raise SystemExit(f"refused: {name}: Instacart's W cell is analysed in the fixed mode, arm w alone against the twin")
+    if base is None:
+        out = copy.deepcopy(w)
+        out["setting"] = INSTACART.key
+        out["merged_from"] = {INSTACART_W: {"file": name, "note": "no W0 analysis: the W file stands in for Instacart's; its W0 slots are incomplete"}}
+        return out
+    if base.get("mode") != "fixed" or "w0" not in base.get("compared_cells", {}).get(FIXED, {}):
+        raise SystemExit(f"refused: {name}: Instacart's W0 analysis is not a fixed-mode analysis holding arm w0")
+    twin_b = base["compared_cells"][FIXED]["w0"]["own"]["twin"]
+    twin_w = cc["w"]["own"]["twin"]
+    if twin_w != twin_b:
+        raise SystemExit(f"refused: {name}: its twin {twin_w!r} differs from Instacart's {twin_b!r}")
+    if list(w.get("draws", [])) != list(base.get("draws", [])):
+        raise SystemExit(f"refused: {name}: draws {w.get('draws')} differ from Instacart's {base.get('draws')}")
+    hb, hw = base.get("inputs", {}).get("arrays_content_sha256", {}), w.get("inputs", {}).get("arrays_content_sha256", {})
+    differ = sorted(k for k in hb.keys() & hw.keys() if hb[k] != hw[k])
+    if differ:
+        raise SystemExit(f"refused: {name}: the twin arrays differ from Instacart's ({', '.join(differ)})")
+    out = copy.deepcopy(base)
+    out["summaries"].setdefault(FIXED, {})["w"] = copy.deepcopy(w["summaries"][FIXED]["w"])
+    for d in out["draws"]:
+        blk = w.get("per_draw", {}).get(d, {}).get(FIXED, {}).get("w")
+        if blk is not None:
+            out.setdefault("per_draw", {}).setdefault(d, {}).setdefault(FIXED, {})["w"] = copy.deepcopy(blk)
+    out["compared_cells"][FIXED]["w"] = copy.deepcopy(cc["w"])
+    for key in ("fixed_cells", "fixed_reference"):
+        if isinstance(w.get(key), dict) and "w" in w[key] and isinstance(out.get(key), dict):
+            out[key]["w"] = w[key]["w"]
+    for key in ("secondary_metrics", ):
+        by = w.get(key, {}).get("by_comparison", {}).get(FIXED, {}).get("w")
+        if by is not None:
+            out.setdefault(key, {}).setdefault("by_comparison", {}).setdefault(FIXED, {})["w"] = copy.deepcopy(by)
+    sa = w.get("sign_agreement", {}).get(FIXED, {}).get("w")
+    if sa is not None:
+        out.setdefault("sign_agreement", {}).setdefault(FIXED, {})["w"] = copy.deepcopy(sa)
+    ref = w.get("full_data_reference", {}).get(FIXED, {}).get("w") if isinstance(w.get("full_data_reference"), dict) else None
+    if ref is not None:
+        out.setdefault("full_data_reference", {}).setdefault(FIXED, {})["w"] = copy.deepcopy(ref)
+    if isinstance(out.get("arms"), dict) and "w" not in out["arms"].get("weighted", []):
+        out["arms"]["weighted"] = ["w", *out["arms"].get("weighted", [])]
+    out["missing_cells"] = [*out.get("missing_cells", []), *(f"{INSTACART_W}: {m}" for m in w.get("missing_cells", []))]
+    out["merged_from"] = {INSTACART_W: {"file": name, "twin": twin_w, "draws": list(w["draws"])}}
+    return out
+
+
+def split_instacart_w(res: dict) -> tuple[dict, dict]:
+    """The inverse of merge_instacart_w, for the synthetic mocks: a fixed-mode Instacart analysis holding arms w and
+    w0 split into Instacart's W0 analysis and PREREG_v5 (b)'s W analysis (setting instacart_w)."""
+    def keep(arm: str, setting: str) -> dict:
+        r = copy.deepcopy(res)
+        r["setting"] = setting
+        other = "w0" if arm == "w" else "w"
+        for key in ("summaries", "compared_cells", "sign_agreement"):
+            r[key][FIXED].pop(other, None)
+        for d in r["draws"]:
+            r["per_draw"].get(d, {}).get(FIXED, {}).pop(other, None)
+        for key in ("fixed_cells", "fixed_reference"):
+            if isinstance(r.get(key), dict):
+                r[key].pop(other, None)
+        r["secondary_metrics"]["by_comparison"][FIXED].pop(other, None)
+        if isinstance(r.get("full_data_reference"), dict) and FIXED in r["full_data_reference"]:
+            r["full_data_reference"][FIXED].pop(other, None)
+        r["arms"]["weighted"] = [arm]
+        r["decisions"] = [x for x in r.get("decisions", []) if x.get("arm", arm) == arm]
+        return r
+
+    return keep("w0", INSTACART.key), keep("w", INSTACART_W)
 
 
 def load_v6(in_dir: Path | None, files: dict[str, Path]) -> tuple[dict, dict[str, dict]]:
@@ -719,12 +834,14 @@ def interpretive(cells: dict, lay: Layout, namer: Namer) -> dict[str, str]:
     h = [(s, c) for s, c in ws if c46_class(c) == "H"]
     inc = [(s, c) for s, c in ws if c.code == "incomplete"]
     others = [(s, c) for s, c in ws if c46_class(c) != "H" and c.code != "incomplete"]
+    # C55 (8): the clause "so its cost at 60 trees depends on the budget" only when W at B60 is H somewhere
+    cost = INTERP_BUDGET_COST if any(c46_class(cell(s, "w", "B60")) == "H" for s in lay.settings) else ""
     if len(h) == len(ws):
         out["InterpBudget"] = INTERP_BUDGET_ALL_H
     elif not h and not inc:
-        out["InterpBudget"] = INTERP_BUDGET_NONE_H
+        out["InterpBudget"] = INTERP_BUDGET_NONE_H_BASE + cost + "."
     elif not h:
-        out["InterpBudget"] = INTERP_BUDGET_NONE_ANALYSED.format(settings=namer(inc))
+        out["InterpBudget"] = INTERP_BUDGET_NONE_ANALYSED_BASE + cost + INTERP_TOO_FEW.format(settings=namer(inc)) + "."
     else:
         out["InterpBudget"] = (INTERP_BUDGET_SOME_H.format(h=namer(h)) + (INTERP_NOT_ON.format(others=namer(others)) if others else "")
                                + (INTERP_TOO_FEW.format(settings=namer(inc)) if inc else "") + ".")
@@ -804,9 +921,12 @@ def abstract_block(sents: dict[str, str]) -> str:
     return " ".join(sents[k] for k in ABSTRACT_BLOCK if sents[k])
 
 
-def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
+def sentences(cells: dict, legacy: bool = False, abstract_free_words: int | None = None) -> dict[str, str]:
     """Every assembled sentence, keyed by its macro name (without the \\nFx prefix). legacy: the forms of 1ce7a66
-    (settings one by one, the override lead = the override); the C46/C47 macros are added either way, after them."""
+    (settings one by one, the override lead = the override); the C46/C47 macros are added either way, after them.
+    abstract_free_words: the abstract's unregistered words (abstract_free_words() on the .tex source); with it, PREREG_v6
+    6 (d)'s sentence moves to the Conclusion (ConclMild) when the abstract would exceed ABSTRACT_WORD_LIMIT words with
+    it (C54 (2), C55 (3)); without it (None) nothing moves and ConclMild is empty."""
     lay = layout_of_cells(cells)
     namer: Namer = names if legacy else (lambda ms: group_names(ms, lay))
     out: dict[str, str] = {}
@@ -849,7 +969,76 @@ def sentences(cells: dict, legacy: bool = False) -> dict[str, str]:
         out.update(v6_sentences(cells))  # PREREG_v6, only when its outputs exist
         # C50 (d)'s fixed sentence, not printed when PREREG_v6 (d)'s sentence prints
         out["AbstractPointer"] = "" if out.get("AbstractMild") else ABSTRACT_TAIL
+        # PREREG_v6 6 (d)'s fallback (C54 (2), C55 (3)): over the limit with 6 (d)'s sentence, it moves to the Conclusion
+        out["ConclMild"] = ""
+        if out.get("AbstractMild") and abstract_free_words is not None and abstract_free_words + count_words(abstract_c50_mild(out)) > ABSTRACT_WORD_LIMIT:
+            out["ConclMild"], out["AbstractMild"], out["AbstractPointer"] = out["AbstractMild"], "", ABSTRACT_TAIL
     return out
+
+
+def abstract_c50_mild(sents: dict[str, str]) -> str:
+    """The registered block of the abstract with PREREG_v6 6 (d)'s sentence in place of C50 (d)'s fixed sentence
+    (whichever of AbstractMild / ConclMild holds it)."""
+    mild = sents.get("AbstractMild") or sents.get("ConclMild") or ""
+    return " ".join([*(sents[k] for k in ABSTRACT_C50 if sents[k]), mild])
+
+
+def abstract_printed(sents: dict[str, str]) -> str:
+    """The registered block of the abstract as printed (main.tex: AbstractInterp, AbstractOverride, KeepVerdict,
+    AbstractMild, AbstractPointer)."""
+    return " ".join(sents[k] for k in (*ABSTRACT_C50, "AbstractMild", "AbstractPointer") if sents.get(k))
+
+
+ABSTRACT_SLOT_RE = re.compile(r"\\n?Fx[A-Za-z]+(?:\{\})?")  # the registered block's slots in the .tex source
+ABSTRACT_SIMPLE_MACROS = {r"\mapseven": "MAP@7", r"\mapk": "MAP@K", r"\Msh": "Mshift"}
+
+
+def abstract_body(tex: str) -> str:
+    """The abstract of a main.tex source: the text between \\begin{abstract} and \\end{abstract}, comments and the
+    \\keywords{...} block removed."""
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
+    if m is None:
+        raise SystemExit("refused: no abstract environment in the .tex source")
+    t = re.sub(r"(?<!\\)%[^\n]*", "", m.group(1))  # comments
+    return _drop_balanced(t, r"\keywords")
+
+
+def tex_words(t: str) -> int:
+    """The words of a piece of LaTeX prose as count_words() counts them (tokens holding a letter or a digit): the
+    paper's text macros and one-argument formatting commands reduced to their words, \\cite / \\label arguments dropped,
+    every other command name removed (its braces' words stay), math delimiters and ties removed."""
+    for cmd in (r"\cite", r"\label"):
+        t = _drop_balanced(t, cmd)
+    for k, v in ABSTRACT_SIMPLE_MACROS.items():
+        t = t.replace(k + "{}", v).replace(k, v)
+    for _ in range(3):  # \texttt{x}, \emph{x}, \textbf{x}, \cref{x}, \url{x}: their words stay
+        t = re.sub(r"\\(?:texttt|emph|textbf|textit|textsc|mbox|cref|Cref|url)\{([^{}]*)\}", r"\1", t)
+    t = re.sub(r"\\[A-Za-z]+\*?", " ", t)  # every other command name
+    t = t.replace("~", " ").replace("$", " ")
+    return count_words(t)
+
+
+def abstract_free_words(tex: str) -> int:
+    """The unregistered words of the abstract in a main.tex source: abstract_body() without the \\Fx...{} slots of the
+    registered block, counted by tex_words(), so that the sum with the registered block's count is the abstract's
+    word count (the number the 250-word rule of PREREG_v6 section 6 (d) and C47 (4) is applied to)."""
+    return tex_words(ABSTRACT_SLOT_RE.sub(" ", abstract_body(tex)))
+
+
+def _drop_balanced(text: str, command: str) -> str:
+    """text without every `command{...}` (balanced braces)."""
+    out, i = [], 0
+    while True:
+        j = text.find(command + "{", i)
+        if j < 0:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:j])
+        k, depth = j + len(command) + 1, 1
+        while k < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[k], 0)
+            k += 1
+        i = k
 
 
 MILD_LAYOUT = Layout(tuple(s for s in SETTINGS if s.key in MILD_SETTINGS), ())  # the five settings of the milder weight
@@ -1020,7 +1209,7 @@ def cap_tex(tag: str) -> str:
 MACRO_DECIMALS = {"map": 4, "rare": 3}
 
 
-def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
+def macros(cells: dict, results: dict, sents: dict[str, str], abstract_free: int | None = None) -> dict[str, str]:
     lay = layout_of_cells(cells)
     num: dict[str, str] = {"EpsMap": f"{EPS['map']:g}", "EpsRare": f"{EPS['rare']:g}", "DrawsRegistered": str(REGISTERED_DRAWS)}
     boots = {r["bootstrap"]["B"] for r in results.values() if r is not None and "bootstrap" in r}
@@ -1045,8 +1234,12 @@ def macros(cells: dict, results: dict, sents: dict[str, str]) -> dict[str, str]:
     num["WordsAbstractBlock"] = str(count_words(abstract_block(sents)))  # C47
     if "KeepVerdict" in sents:  # C50 (not in --legacy-c45)
         num["WordsAbstractCFifty"] = str(count_words(abstract_c50(sents)))
-        if sents.get("AbstractMild"):  # PREREG_v6 (d): the milder weight's sentence after the verdict, in place of C50 (d)'s
-            num["WordsAbstractCFiftyMild"] = str(count_words(" ".join(sents[k] for k in (*ABSTRACT_C50, "AbstractMild") if sents[k])))
+        if sents.get("AbstractMild") or sents.get("ConclMild"):  # PREREG_v6 (d): the milder weight's sentence in place of C50 (d)'s
+            num["WordsAbstractCFiftyMild"] = str(count_words(abstract_c50_mild(sents)))
+        num["WordsAbstractRegistered"] = str(count_words(abstract_printed(sents)))  # the registered block as printed
+        # the abstract's unregistered words (abstract_free_words on the .tex source) and its total; an en dash when unknown
+        num["WordsAbstractFree"] = r"\mbox{--}" if abstract_free is None else str(abstract_free)
+        num["WordsAbstractTotal"] = r"\mbox{--}" if abstract_free is None else str(abstract_free + count_words(abstract_printed(sents)))
     num.update(se_macros(cells, lay))  # C46 (3)
     return num
 
@@ -1104,6 +1297,10 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
         "% PREREG_v6 (when its outputs exist): \\nFxMildKeepVerdict, \\nFxMildLeads (every R2 of Wh / W0h), \\nFxMildThesis,",
         "% \\nFxMildThesisRare, \\nFxMildThesisRareLead, \\nFxAbstractMild, \\nFxWordsAbstractCFiftyMild, \\nFxIcNzero, \\nFxIcNzeroRare; with",
         "% the N0 analysis \\nFxInterpStart / \\nFxAbstractInterp end their first sentence with PREREG_v6 (c)'s clause when they name Instacart.",
+        "% C55 (8): the budget sentence's clause \"so its cost at 60 trees depends on the budget\" only when W at B60 is H somewhere.",
+        "% PREREG_v6 6 (d) with C54 (2), C55 (3): \\nFxConclMild carries 6 (d)'s sentence when the abstract would exceed 250 words with it",
+        "% (then \\nFxAbstractMild is empty and \\nFxAbstractPointer prints); \\nFxWordsAbstractFree / Registered / Total: the abstract's words.",
+        "% PREREG_v5 (b): Instacart's W cell read from instacart_w_factorial.json and merged into Instacart's analysis (merge_instacart_w).",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -1799,17 +1996,19 @@ def _pack_key(blocks: list[list[list[KeyItem]]], width: float, swatch_w: Callabl
 # ---- all outputs --------------------------------------------------------------------------------------------------
 
 
-def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False, v6: dict | None = None) -> dict:
-    """Every output. v6: load_v6's outputs of PREREG_v6 (their parts only when their files exist; never in legacy)."""
+def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False, v6: dict | None = None,
+           abstract_free_words: int | None = None) -> dict:
+    """Every output. v6: load_v6's outputs of PREREG_v6 (their parts only when their files exist; never in legacy).
+    abstract_free_words: the abstract's unregistered words, for PREREG_v6 6 (d)'s fallback (sentences())."""
     cells = collect(results, instacart_w)
     lay = layout_of_cells(cells)
     if not legacy:
         cells.update(collect_v6(v6))
-    sents = sentences(cells, legacy)
+    sents = sentences(cells, legacy, abstract_free_words)
     for v in sents.values():
         check_words(v)
     out.mkdir(parents=True, exist_ok=True)
-    num = macros(cells, results, sents)
+    num = macros(cells, results, sents, None if legacy else abstract_free_words)
     write_macros(out / "factorial_numbers.tex", num)
     kept = None if legacy else keep_verdicts(cells, lay)  # C49 (not part of the 1ce7a66 forms)
     mild_kept = mild_verdicts(cells) if MILD_KEY in cells else None
@@ -1832,6 +2031,15 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
               "words_abstract_block": int(num["WordsAbstractBlock"])}
     if lay.v5:
         record["prereg_v5"] = {"plan": PLAN_V5, "settings": [s.key for s in lay.settings], "instacart_arms": list(lay.ic_arms)}
+        if "w" in lay.ic_arms:  # PREREG_v5 (b): the file Instacart's W cell came from (its own file, merged; or Instacart's analysis itself)
+            ic_res = results.get(INSTACART.key) or {}
+            merged = ic_res.get("merged_from", {}).get(INSTACART_W)
+            in_file = "w" in ic_res.get("summaries", {}).get(FIXED, {})
+            record["prereg_v5"]["instacart_w"] = merged["file"] if merged else inputs.get(INSTACART.key, {}).get("file", "the Instacart analysis") if in_file else \
+                "absent: printed as incomplete (its slots an en dash)"
+    if not legacy and abstract_free_words is not None:  # PREREG_v6 6 (d)'s fallback, C54 (2)
+        record["abstract"] = {"limit": ABSTRACT_WORD_LIMIT, "free_words": abstract_free_words, "registered_words": count_words(abstract_printed(sents)),
+                              "total_words": abstract_free_words + count_words(abstract_printed(sents)), "mild_moved_to_conclusion": bool(sents.get("ConclMild"))}
     if kept is not None:  # C49
         record["keep_verdict"] = {"rule": "C49 / C46 (5), primary comparison at B* (Instacart: its fixed cell): kept if one utility is R2 and the "
                                   "other R2 or R3; undecided if either utility is incomplete; otherwise the twin is kept",
@@ -1914,6 +2122,9 @@ MOCK_CASES: dict[str, dict] = {
         "instacart": {"ic_w": True, **{("w", FIXED, m): "R1" for m in METRIC_KEYS}, **{("w0", FIXED, m): "R2" for m in METRIC_KEYS}},
     },
 }
+# the hybrid case as the analysis day writes it: Instacart's W cell in its own file, instacart_w_factorial.json
+# (PREREG_v5 (b), factorial_analysis.py --setting instacart_w), merged by load_results
+MOCK_CASES["hybrid_split"] = {**MOCK_CASES["hybrid"], "instacart": {**MOCK_CASES["hybrid"]["instacart"], "ic_w": "split"}}
 # PREREG_v6 on top of the hybrid case: MILD_KEY {setting: spec} (Wh / W0h; unlisted cells R1), N0_KEY (W0 against N0)
 MOCK_CASES["v6_same"] = {  # the milder weight keeps what n_neg/n_pos keeps (the twin everywhere); W0 leads N0 (R2)
     **MOCK_CASES["hybrid"], MILD_KEY: {k: {} for k in MILD_SETTINGS}, N0_KEY: {("w0", FIXED, m): "R2" for m in METRIC_KEYS},
@@ -2046,6 +2257,8 @@ def mock_results(case: str, work: Path, templates: tuple[dict, dict] | None = No
             out[s.key] = None
         elif s is INSTACART:
             out[s.key] = mock_result(mock_template_ic_w(work) if spec[s.key].get("ic_w") else fix_tpl, s, spec[s.key])
+            if spec[s.key].get("ic_w") == "split":  # PREREG_v5 (b): W in its own file
+                out[s.key], out[INSTACART_W] = split_instacart_w(out[s.key])
         else:
             out[s.key] = mock_result(sel_tpl, s, spec[s.key])
     for key, sp in spec.get(MILD_KEY, {}).items():  # PREREG_v6 (a): factorial_analysis.py --arms wh,w0h
@@ -2081,9 +2294,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--with-bookmarks", action="store_true", help="PREREG_v5: show bookmarks even without its analysis file (as incomplete)")
     ap.add_argument("--with-instacart-w", action="store_true", help="PREREG_v5: show Instacart's W cell even when the analysis lacks it (as incomplete)")
     ap.add_argument("--legacy-c45", action="store_true", help="the forms of 1ce7a66 (settings one by one; the override lead = the override), for comparison only")
+    ap.add_argument("--abstract-tex", type=Path, default=None,
+                    help="the main.tex whose abstract's unregistered words decide PREREG_v6 6 (d)'s fallback (default: publications/ecir/main.tex when it exists)")
+    ap.add_argument("--abstract-free-words", type=int, default=None, help="the abstract's unregistered words, in place of --abstract-tex")
+    ap.add_argument("--no-abstract", action="store_true", help="decide no fallback (PREREG_v6 6 (d)'s sentence stays in the abstract)")
     args = ap.parse_args(argv)
     files = {}
-    known = [s.key for s in KNOWN_SETTINGS] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING]
+    known = [s.key for s in KNOWN_SETTINGS] + [INSTACART_W] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING]
     for f in args.file:
         k, sep, v = f.partition("=")
         if not sep or k not in known:
@@ -2100,15 +2317,34 @@ def main(argv: list[str] | None = None) -> int:
     results, inputs = load_results(args.in_dir, files, args.with_bookmarks)
     v6, v6_inputs = load_v6(args.in_dir, files)
     inputs.update(v6_inputs)
-    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=args.with_instacart_w, v6=v6)
+    # PREREG_v5 is in force when either of its analyses is there (bookmarks; Instacart's W file) or is asked for: then
+    # Instacart's W cell has its slots, incomplete (an en dash in the macros) when its file is absent, never a silent blank
+    instacart_w = args.with_instacart_w or BOOKMARKS.key in results
+    if instacart_w and INSTACART_W not in inputs:
+        print(f"note: {INSTACART_W}_factorial.json is absent: PREREG_v5 (b)'s Instacart W cell prints as incomplete (its slots an en dash)", file=sys.stderr)
+    free = None
+    if not args.no_abstract:
+        if args.abstract_free_words is not None:
+            free = args.abstract_free_words
+        else:
+            tex = args.abstract_tex or (ROOT / "publications" / "ecir" / "main.tex")
+            if tex.is_file():
+                free = abstract_free_words(tex.read_text(encoding="utf-8"))
+            elif args.abstract_tex is not None:
+                ap.error(f"--abstract-tex {tex} not found")
+    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=instacart_w, v6=v6, abstract_free_words=free)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
     keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
             "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride",
-            "MildKeepVerdict", "AbstractMild", "IcNzero", "IcNzeroRare")
+            "MildKeepVerdict", "AbstractMild", "ConclMild", "IcNzero", "IcNzeroRare")
     for k in keys:
         if k in rec["sentences"]:
             print(f"  {k}: {rec['sentences'][k]}")
     print(f"  words of the abstract block ({' '.join(ABSTRACT_BLOCK)}): {rec['words_abstract_block']}")
+    if "abstract" in rec:
+        a = rec["abstract"]
+        print(f"  abstract: {a['free_words']} unregistered + {a['registered_words']} registered = {a['total_words']} words (limit {a['limit']});"
+              f" 6 (d)'s sentence moved to the Conclusion: {a['mild_moved_to_conclusion']}")
     if "words_abstract_c50" in rec:
         print(f"  words of the C50 abstract block ({' '.join(ABSTRACT_C50)} + closing sentence): {rec['words_abstract_c50']}")
     return 0
