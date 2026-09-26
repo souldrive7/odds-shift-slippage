@@ -1,4 +1,9 @@
-"""Fig. 1, design C -- per label, does a trained booster deliver the shift its class weight promises?
+"""Fig. 1, design C' -- per label, does a trained booster deliver the shift its class weight promises?
+
+C' is design C revised after the first blind paired reader test (2026-09-26): the panel (c) words sit on their own
+row, panel (b) names its per-label denominator, the reach line says it binds the default start only, the Q2 count is
+printed from the sidecar, and the worked examples sit off the point cloud with leader lines. The data shown are the
+same as in design C.
 
 Three panels at the LNCS text width (12.2 cm), drawn from released result files only; nothing is trained, typed or
 re-estimated here. Every plotted value is arithmetic on stored fields (realized shift_j = r_j x ln w_j; the reach
@@ -8,13 +13,16 @@ re-estimated here. Every plotted value is arithmetic on stored fields (realized 
       rows of the arm's logit minus its same-configuration twin's (the same learner and cap without the weight).
       The 1:1 line is the promise kept; the drop from a W point to the line is that label's class-weight slippage
       at score level. Dashed: 2 T eta c, the most a default-start arm can move a score in T trees of rate eta under
-      cap c (Theorem 1(b), BUILT-IN); a label whose ln w_j exceeds it must fall short (shaded, guaranteed).
+      cap c (Theorem 1(b), BUILT-IN); it binds the default start only (W0 starts at its weighted prior and is not
+      bound); a W label whose ln w_j exceeds it must fall short (shaded, guaranteed). The key prints how many
+      labels W realizes at less than half of the promise (the same count as the sidecar's nFigOneLabelsWBelowHalf).
       W = the default-start arm (filled ink); W0 = the arm started at its weighted prior (open orange).
       The rarest label (largest ln w_j) and the commonest label (smallest ln w_j) are annotated as worked examples.
-  (b) no cap: each label's share of test scores stored at exactly 1.0 (W filled; W0 open, none stored at 1.0).
+  (b) no cap, saturation per label: of each label's own test scores, the share stored at exactly 1.0 (W filled;
+      W0 open, none stored at 1.0).
       Squares: labels with no readable uncapped shift (no test cell strictly inside (0, 1) in both arms).
   (c) MAP@7 on raw scores after subtracting ln w_j (the textbook inverse), each arm against its twin, the direction
-      written in words.
+      written in words on the row's own line (a right-hand column).
 
 Claim discipline printed in the figure: guaranteed (Theorem 1(b) from ln w_j, T, eta, c), BUILT-IN (fixed by the
 configuration), observed (one full-data run per arm; dated, not registered -- the caption says so).
@@ -47,6 +55,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.transforms  # noqa: E402
 import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -131,29 +140,68 @@ def _lead_words(arm_name: str, cfg_name: str, twin: float, arm: float) -> str:
     return f"{arm_name}, {cfg_name}: {arm_name} ahead by {-lead:.3f}"
 
 
+def _t(ax, *args, **kw):
+    """Text inside an axes: never part of the layout computation (it must fit by construction, not shrink the axes)."""
+    t = ax.text(*args, **kw)
+    t.set_in_layout(False)
+    return t
+
+
+def _t(ax, *args, **kw):
+    """Text inside an axes: never part of the layout computation (it must fit by construction, not shrink the axes)."""
+    t = ax.text(*args, **kw)
+    t.set_in_layout(False)
+    return t
+
+
+def _t(ax, *args, **kw):
+    """Text inside an axes: never part of the layout computation (it must fit by construction, not shrink the axes)."""
+    t = ax.text(*args, **kw)
+    t.set_in_layout(False)
+    return t
+
+
+def _t(ax, *args, **kw):
+    """Text inside an axes: never part of the layout computation (it must fit by construction, not shrink the axes)."""
+    t = ax.text(*args, **kw)
+    t.set_in_layout(False)
+    return t
+
+
+def _t(ax, *args, **kw):
+    """Text inside an axes: never part of the layout computation (it must fit by construction, not shrink the axes)."""
+    t = ax.text(*args, **kw)
+    t.set_in_layout(False)
+    return t
+
+
 def draw(d: dict, out_dir: Path) -> dict:
     lnw, rW, rW0, reach = d["lnw"], d["rW"], d["rW0"], d["reach"]
     yW, yW0 = rW * lnw, rW0 * lnw  # realized shift in nat
     j_rare, j_common = int(np.argmax(lnw)), int(np.argmin(lnw))
     beyond = lnw > reach
+    L = len(lnw)
+    n_below_half = int((rW < 0.5).sum())  # the Q2 count: printed in (a) and written to the sidecar
+    q2_text = f"{n_below_half} of {L} labels realize less than half of the promise"
     c_txt = f"$c{{=}}{d['c']:g}$"
-    box = dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none", alpha=0.9)
+    box = dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor=GRAY, lw=0.4)
+    leader = dict(arrowstyle="-", lw=0.5, color=GRAY, shrinkA=0, shrinkB=0)
 
     plt.rcParams.update({"font.size": FS, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.linewidth": 0.6, "xtick.major.width": 0.5, "ytick.major.width": 0.5,
                          "xtick.labelsize": FS, "ytick.labelsize": FS, "pdf.fonttype": 42})
-    # exactly the LNCS text width; constrained layout keeps every label inside the canvas (no tight bbox, which
-    # would widen the figure and shrink the fonts on the page)
+    # exactly the LNCS text width; constrained layout keeps every axis label inside the canvas (no tight bbox, which
+    # would widen the figure and shrink the fonts on the page); in-axes texts are excluded from the layout (_t)
     fig = plt.figure(figsize=(4.8, 2.1), layout="constrained")
-    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.06, hspace=0.06)
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.18, 1.0], height_ratios=[0.85, 1.15])
+    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.06, hspace=0.08)
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.22, 1.0], height_ratios=[1.12, 0.88])
     a = fig.add_subplot(gs[:, 0])
     b = fig.add_subplot(gs[0, 1])
     cax = fig.add_subplot(gs[1, 1])
 
     # ---------------------------------------------------------------- (a) promise vs delivery at the selected cap
-    lim = float(np.ceil(lnw.max())) + 3.0
-    top = lim + 0.6
+    lim = float(np.ceil(lnw.max())) + 4.0
+    top = lim + 2.6  # head-room above the 1:1 line for the key (no point can lie there: y <= x for every label)
     a.axvspan(reach, lim, color=SHADE, lw=0, zorder=0)
     a.plot([0, lim], [0, lim], color=BLUE, lw=0.9, zorder=1)
     a.axhline(reach, color=GRAY, lw=0.7, ls="--", zorder=1)
@@ -161,31 +209,38 @@ def draw(d: dict, out_dir: Path) -> dict:
         a.plot([x, x], [y, x], color=INK, lw=0.45, alpha=0.5, zorder=2)
     a.scatter(lnw, yW, s=9, color=INK, zorder=3)
     a.scatter(lnw, yW0, s=11, facecolor="white", edgecolor=ORANGE, lw=0.8, zorder=4)
-    # key, in the empty triangle above the line
-    step = 0.95
-    ky = top - 0.25
-    a.text(0.4, ky, "line = promise kept", color=BLUE, fontsize=FS_S, va="top")
-    a.text(0.4, ky - step, r"$\circ$ W0: weighted-prior start", color=ORANGE, fontsize=FS_S, va="top")
-    a.text(0.4, ky - 2 * step, r"$\bullet$ W: default start (observed)", color=INK, fontsize=FS_S, va="top")
-    a.text(0.4, ky - 3 * step, "drop to the line = slippage", color=INK, fontsize=FS_S, va="top")
-    a.text(0.4, reach + 0.2, r"$2T\eta c$ = reach (built-in)", fontsize=FS_S, color=INK, va="bottom")
-    a.text(reach + 0.3, reach - 0.4, "shortfall\nguaranteed", fontsize=FS_S, color=INK, va="top", ha="left",
-           linespacing=1.05)
-    # worked example 1: the rarest label
-    a.text(reach + 0.3, reach - 3.0, f"rarest label\npromised {lnw[j_rare]:.1f}\nreach $\\leq$ {reach:g}\n"
-           f"W {yW[j_rare]:.1f}, W0 {yW0[j_rare]:.1f}", fontsize=FS_S, color=INK, va="top", ha="left",
-           linespacing=1.05, bbox=box, zorder=5)
-    # worked example 2: the commonest label
-    cy = reach - 0.8
-    a.text(0.4, cy, f"commonest label\npromised {lnw[j_common]:.1f}\nW {yW[j_common]:.1f}, "
-           f"W0 {yW0[j_common]:.1f}", fontsize=FS_S, color=INK, va="top", linespacing=1.05)
-    a.annotate("", xy=(lnw[j_common] - 0.1, yW[j_common] + 0.3), xytext=(2.6, cy - 3.0),
-               arrowprops=dict(arrowstyle="-", lw=0.5, color=GRAY), zorder=2)
+    # key, in the empty triangle above the line (top-left); one fact per line
+    step = 1.32
+    ky = top - 0.3
+    _t(a, 0.4, ky, r"$\circ$ W0: weighted-prior start", color=ORANGE, fontsize=FS_S, va="top")
+    _t(a, 0.4, ky - step, r"$\bullet$ W: default start (observed)", color=INK, fontsize=FS_S, va="top")
+    _t(a, 0.4, ky - 2 * step, "drop to the line = slippage", color=INK, fontsize=FS_S, va="top")
+    _t(a, 0.4, ky - 3 * step, f"W: {n_below_half} of {L} labels realize", color=INK, fontsize=FS_S, va="top")
+    _t(a, 0.4, ky - 4 * step, "less than half of the promise", color=INK, fontsize=FS_S, va="top")
+    # the reach line binds the default start only (W0 is not bound): said on the line, above and below it
+    _t(a, 0.4, reach + 0.25 + step, r"$2T\eta c$ = reach from the default", fontsize=FS_S, color=INK, va="bottom")
+    _t(a, 0.4, reach + 0.25, "start W only (built-in)", fontsize=FS_S, color=INK, va="bottom")
+    _t(a, lim - 0.25, 0.35, "W: shortfall guaranteed", fontsize=FS_S, color=INK, va="bottom", ha="right",
+       rotation=90)
+    # worked example 1: the rarest label -- off the cloud, inside the shaded zone, a leader to its W0 point; its W
+    # point is the one at the foot of the same drop line
+    x_box = reach + 0.7
+    y_box = reach - 2.6
+    _t(a, x_box, y_box, f"rarest label\npromise {lnw[j_rare]:.1f}\nW {yW[j_rare]:.1f}\nW0 {yW0[j_rare]:.1f}",
+       fontsize=FS_S, color=INK, va="top", ha="left", linespacing=1.05, bbox=box, zorder=5)
+    a.annotate("", xy=(lnw[j_rare] + 0.3, yW0[j_rare] - 0.2), xytext=(x_box + 5.2, y_box + 0.1),
+               arrowprops=leader, zorder=6).set_in_layout(False)
+    # worked example 2: the commonest label -- in the triangle below the reach line, with a leader to its W point
+    cy = reach - 0.5
+    _t(a, 0.4, cy, f"commonest label\npromise {lnw[j_common]:.1f}\nW {yW[j_common]:.1f}\nW0 {yW0[j_common]:.1f}",
+       fontsize=FS_S, color=INK, va="top", linespacing=1.05)
+    a.annotate("", xy=(lnw[j_common] - 0.2, yW[j_common] + 0.25), xytext=(2.6, cy - 5.4),
+               arrowprops=leader, zorder=2).set_in_layout(False)
     a.set_xlim(0, lim)
     a.set_ylim(-0.6, top)
     ticks = [t for t in (0, 5, 10, 15, 20) if t <= lim]
     a.set_xticks(ticks)
-    a.set_yticks(ticks)
+    a.set_yticks([t for t in ticks if t <= lnw.max() + 1])
     a.set_xlabel(r"promised shift $\ln w_j$ (nat)", labelpad=1)
     a.set_ylabel("realized shift (nat),\nmedian over test rows", labelpad=1)
     a.set_title(f"(a) cap {c_txt}, {d['T']} trees", fontsize=FS, loc="left", pad=2)
@@ -196,18 +251,19 @@ def draw(d: dict, out_dir: Path) -> dict:
     b.scatter(lnw[readable], sat[readable], s=9, color=INK, zorder=3)
     b.scatter(lnw[~readable], sat[~readable], s=11, marker="s", color=INK, zorder=3)
     b.scatter(lnw, np.zeros_like(lnw), s=11, facecolor="white", edgecolor=ORANGE, lw=0.8, zorder=4)
-    b.text(lim - 0.2, 62, "W0: no score at 1.0", color=ORANGE, fontsize=FS_S, ha="right", va="top")
+    _t(b, lim - 0.3, 62, "W0: no score at 1.0", color=ORANGE, fontsize=FS_S, ha="right", va="top")
+    _t(b, lim - 0.3, 47, r"$\bullet$ W (observed)", color=INK, fontsize=FS_S, ha="right", va="top")
     n_unread = int((~readable).sum())
     if n_unread:
-        b.text(0.4, 101, f"$\\blacksquare$ {n_unread} labels:\nno readable\nshift", color=INK,
-               fontsize=FS_S, ha="left", va="top", linespacing=1.05)
+        _t(b, 0.4, 101, f"$\\blacksquare$ {n_unread} labels:\nno readable\nshift", color=INK,
+           fontsize=FS_S, ha="left", va="top", linespacing=1.05)
     b.set_xlim(0, lim)
     b.set_ylim(-5, 102)
     b.set_xticks(ticks)
     b.set_yticks([0, 50, 100])
     b.set_xlabel(r"promised shift $\ln w_j$ (nat)", labelpad=1)
-    b.set_ylabel("scores at\nexactly 1.0 (%)", labelpad=1)
-    b.set_title("(b) no cap (observed)", fontsize=FS, loc="left", pad=2)
+    b.set_ylabel("test scores of\nthat label stored\nat exactly 1.0 (%)", labelpad=1, fontsize=FS_S)
+    b.set_title("(b) no cap: saturation per label", fontsize=FS, loc="left", pad=2)
 
     # ---------------------------------------------------------------- (c) the ranking consequence after the inverse
     dc, du = d["dec_c"], d["dec_u"]
@@ -216,24 +272,38 @@ def draw(d: dict, out_dir: Path) -> dict:
             ("W", "no cap", du["N_raw"], du["inversion_W"], INK, True),
             ("W0", "no cap", du["N_raw"], du["inversion_W0"], ORANGE, False)]
     row_words = []
+    x_data_max, frac_data = 0.9, 0.40  # the data axis (0-0.9) takes the left 40% of the panel; the words the rest
+    words_tf = matplotlib.transforms.blended_transform_factory(cax.transAxes, cax.transData)
     for i, (arm_name, cfg_name, tw, arm, col, filled) in enumerate(rows):
         y = -i
-        # a light baseline from the axis to the twin ties each row's words (printed just above it) to its dots
         cax.plot([0, max(arm, tw)], [y, y], color=LIGHT, lw=2.2, zorder=1, solid_capstyle="butt")
         cax.scatter([tw], [y], s=14, color=BLUE, zorder=3)
         cax.scatter([arm], [y], s=13, color=(col if filled else "white"), edgecolor=col, lw=0.8, zorder=4)
         words = _lead_words(arm_name, cfg_name, tw, arm)
         row_words.append(words)
-        cax.text(0.02, y + 0.24, words.split(": ", 1)[1], fontsize=FS_S, color=INK, va="bottom")
+        # the words of a row sit ON that row's line, in a right-hand column (same y as its markers and its label)
+        _t(cax, frac_data + 0.03, y, words.split(": ", 1)[1], fontsize=FS_S, color=INK, va="center", ha="left",
+           transform=words_tf)
     cax.set_yticks([0, -1, -2, -3], [f"{r[0]}, {r[1]}" for r in rows], fontsize=FS_S)
     cax.tick_params(axis="y", length=0, pad=2)
-    cax.set_ylim(-3.4, 1.45)
+    cax.set_ylim(-3.45, 1.35)
     cax.spines["left"].set_visible(False)
-    cax.set_xlim(0, 0.9)
+    cax.set_xlim(0, x_data_max / frac_data)
+    cax.spines["bottom"].set_bounds(0, x_data_max)
     cax.set_xticks([0, 0.4, 0.8])
-    cax.set_xlabel("MAP@7, raw scores", labelpad=1)
+    cax.set_xlabel("MAP@7, raw scores", labelpad=1, loc="left")
     cax.set_title(r"(c) after subtracting $\ln w_j$", fontsize=FS, loc="left", pad=2)
-    cax.text(0.9, 0.95, r"$\bullet$ twin (same cap); observed", color=BLUE, fontsize=FS_S, ha="right", va="bottom")
+    _t(cax, 0.0, 0.75, r"$\bullet$ twin (same cap); observed", color=BLUE, fontsize=FS_S, ha="left", va="bottom")
+
+    # the 1:1 line is labelled on the line itself, above it, where no point can lie; the angle is the line's angle on
+    # the page, so it is computed after the layout has fixed the axes' aspect
+    fig.draw_without_rendering()
+    p0, p1 = a.transData.transform([(0.0, 0.0), (1.0, 1.0)])
+    angle = float(np.degrees(np.arctan2(p1[1] - p0[1], p1[0] - p0[0])))
+    x0 = 0.55 * reach  # the free stretch of the line between the commonest-label text and the reach texts
+    _t(a, x0, x0 + 0.5, "promise kept", color=BLUE, fontsize=FS_S, rotation=angle, rotation_mode="anchor",
+       ha="left", va="bottom")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = d["cfg"]["stem"]
     for ext in ("pdf", "png"):
@@ -241,7 +311,7 @@ def draw(d: dict, out_dir: Path) -> dict:
     plt.close(fig)
 
     return dict(j_rare=j_rare, j_common=j_common, yW=yW, yW0=yW0, beyond=beyond, readable=readable, rows=rows,
-                row_words=row_words)
+                row_words=row_words, q2_text=q2_text, n_below_half=n_below_half)
 
 
 def values_json(d: dict, g: dict) -> dict:
@@ -272,6 +342,7 @@ def values_json(d: dict, g: dict) -> dict:
         "nFigOneLabelsBeyondReach": str(int(g["beyond"].sum())),
         "nFigOneLabelsBeyondTEtaC": str(int((lnw > d["T_eta_c"]).sum())),
         "nFigOneLabelsWBelowHalf": str(int((rW < 0.5).sum())),
+        "nFigOneQTwoText": g["q2_text"],
         "nFigOneMedianShareW": f"{np.median(rW):.2f}", "nFigOneMedianShareWzero": f"{np.median(rW0):.2f}",
         "nFigOneUncappedSatOneW": f"{100 * d['sat_overall_W']:.1f}",
         "nFigOneUncappedSatOneWMaxLabel": f"{100 * d['sat_unc_W'].max():.0f}",
@@ -322,6 +393,7 @@ def values_json(d: dict, g: dict) -> dict:
                     "n_labels_beyond_reach": int(g["beyond"].sum()),
                     "n_labels_beyond_T_eta_c": int((lnw > d["T_eta_c"]).sum()),
                     "n_labels_W_share_below_half": int((rW < 0.5).sum()),
+                    "q2_text_printed_in_panel_a": g["q2_text"],
                     "median_share_W": float(np.median(rW)), "median_share_W0": float(np.median(rW0)),
                     "per_label": per_label},
         "panel_b": {"overall_pct_at_1_W": 100 * d["sat_overall_W"], "overall_pct_at_1_W0": 100 * d["sat_overall_W0"],

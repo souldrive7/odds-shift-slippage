@@ -88,6 +88,7 @@
   "n_labels_beyond_reach": 2,
   "n_labels_beyond_T_eta_c": 18,
   "n_labels_W_share_below_half": 9,
+  "q2_text_printed_in_panel_a": "9 of 24 labels realize less than half of the promise",
   "median_share_W": 0.6875453320817133,
   "median_share_W0": 0.930208996041625,
   "per_label": [
@@ -375,6 +376,7 @@
   "nFigOneLabelsBeyondReach": "2",
   "nFigOneLabelsBeyondTEtaC": "18",
   "nFigOneLabelsWBelowHalf": "9",
+  "nFigOneQTwoText": "9 of 24 labels realize less than half of the promise",
   "nFigOneMedianShareW": "0.69",
   "nFigOneMedianShareWzero": "0.93",
   "nFigOneUncappedSatOneW": "16.6",
