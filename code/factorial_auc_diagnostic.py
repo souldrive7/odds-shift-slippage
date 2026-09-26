@@ -222,7 +222,7 @@ def diagnose_analysis(analysis_path: Path, arrays: Path, twin_arrays: Path | Non
         _refuse(f"the prior meta holds {L} labels, the analysis {n_labels}")
     terc = terciles_of(prior)
     recorded_rare = analysis.get("rare_tercile_labels")
-    if recorded_rare is not None and [int(j) for j in recorded_rare] != terc["rare"]:
+    if recorded_rare is not None and sorted(int(j) for j in recorded_rare) != sorted(terc["rare"]):  # the analysis stores the labels sorted; terciles_of keeps argsort order
         _refuse("the rare tercile of the prior meta differs from the analysis's rare_tercile_labels")
     roots = {"w": arrays, "w0": arrays, "n": twin_arrays if twin_arrays is not None else arrays}
     recorded = _get(analysis, "inputs", "arrays_content_sha256") or {}
