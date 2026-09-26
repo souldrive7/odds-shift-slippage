@@ -1,0 +1,66 @@
+You are an independent auditor. Explore the disk yourself and build a complete, evidence-based inventory of every experiment already run for a research project on class weights in boosted one-vs-rest top-K rankers: an ECIR 2027 paper plus an earlier MSc thesis.
+
+## Rules
+- Do NOT modify, move or delete any file outside your working directory. Write only to your working directory.
+- STRICTLY FORBIDDEN, because these are sealed results of a registered experiment:
+  - opening, reading, listing inside or computing from any path containing "factorial", except source code (*.py) and the plan files under C:/dev/odds-shift-slippage/prereg/;
+  - anything under G:/;
+  - C:/dev/capsel_run_2026-09-24/fx_results and C:/dev/capsel_run_2026-09-24/fx_logs;
+  - C:/dev/msc-thesis/experiments/mulan_factorial/ (the whole folder);
+  - C:/dev/msc-thesis/experiments/santander_product_proxy/outputs_factorial_*;
+  - C:/dev/msc-thesis/experiments/instacart_product/outputs_factorial*.
+- Never compute a new metric from prediction arrays. When something was trained but never scored, say so.
+- You MAY:
+  - list directories;
+  - read source code;
+  - read run_meta.json files and logs outside the forbidden paths;
+  - read already-reported result files in C:/dev/odds-shift-slippage/artifacts/results/canonical/*.json;
+  - read C:/dev/odds-shift-slippage/prereg/*.md and docs/*.md;
+  - read the paper sources: C:/dev/oss-d13/publications/ecir/main.tex and supplement_extra.tex, and C:/dev/odds-shift-slippage/publications/arxiv/*.tex.
+
+## Where to look
+- C:/dev/msc-thesis/experiments/*/: output folders and their run_meta.json.
+- C:/dev/odds-shift-slippage/code/**: the config dicts, e.g. CONFIGS in code/santander_train/train_matched_pair.py, code/capsel_extra.py and code/instacart_train/*.py.
+- C:/dev/odds-shift-slippage/artifacts/results/canonical/*.json.
+- C:/dev/odds-shift-slippage/prereg/deviations.md, rows C1-C54.
+
+## Arms and names
+- W: weighted, default start.
+- W0: weighted, started at its weighted prior (margin 0 for w = n-/n+).
+- N: the unweighted twin.
+- N0: unweighted, started at 0 (bfa0).
+- Weights: 1, sqrt(r), r, 10r, and a common weight.
+
+## Output
+Write C:/dev/capsel_run_2026-09-24/inventory_2026-09-25/codex_ws/inventory_C.md, in Markdown, with:
+1. A table with one row per trained arm family. Columns:
+   - output folder;
+   - dataset;
+   - learner;
+   - weight;
+   - start;
+   - cap;
+   - T;
+   - rows or draws;
+   - date (from run_meta);
+   - config (file:line);
+   - scored by (canonical json key, or "never");
+   - reported where (paper or supplement section, deviation id, or "not reported");
+   - key value from a reported source;
+   - registered or descriptive.
+2. Sections:
+   (a) every W0 and N0 run, on every dataset, cap and draw;
+   (b) every sqrt(r) or other non-r weight run;
+   (c) every run with more than 60 trees;
+   (d) every repeated-draw run;
+   (e) trained but never scored;
+   (f) scored but not reported in the ECIR paper, with whether each could strengthen the paper's claims about the start rule, the step budget or the keep-weight decision.
+3. Every place where a registration's section 0 (PREREG_v1-v6), the draft C:/dev/capsel_run_2026-09-24/PREREG_v7_factorial_DRAFT.md, or a deviation record omits or misstates a known run.
+4. For each queued or planned run below, say what past runs already show, what exactly would be new, and whether to KEEP, SHRINK or CANCEL it, with a reason:
+   - PREREG_v4's Santander XGBoost draws;
+   - PREREG_v5 bookmarks;
+   - PREREG_v5 Instacart W;
+   - PREREG_v6 (a), sqrt(r) Wh/W0h on Santander LightGBM and four benchmarks;
+   - PREREG_v6 (b), Instacart N0;
+   - PREREG_v7 E3, N0 on Santander LightGBM and four benchmarks, caps 2, 5, inf.
+   Be skeptical: cancel what adds nothing a reviewer would value.

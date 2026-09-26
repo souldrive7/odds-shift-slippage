@@ -1,0 +1,83 @@
+Reader r1 -- blind comparison of X.pdf and Y.pdf (Table 3 and Figure 3 of Section 6)
+Reviewer stance: a typical careful ECIR 2027 full-paper reviewer. I read pages 1-12 of each version, spending my effort on the abstract, Sections 1, 4 and 6, and Table 3 with Figure 3.
+
+======================================================================
+1. X.pdf: the three most important findings, as I understood them
+======================================================================
+X1. With the default start (W, weight n-/n+), the unweighted twin beats the weighted arm by more than the margin in every draw (R1). This holds on both calibrated MAP@7 and rare-tercile recall@7, at both budgets (B60 and the tuned B*), in all seven settings (Santander LightGBM/XGBoost, corel5k, bibtex, corel16k, enron, bookmarks) and on the Instacart cell. The rule keeps the twin ("drop") everywhere, including with the sqrt weight.
+
+X2. With the weighted-prior start (W0, n-/n+), the weighted arm is within the margin of the twin on Santander LightGBM, Santander XGBoost and bookmarks (R3, "≈"). It is unresolved on the four MULAN benchmarks (R5, "mixed"), on both metrics and both budgets. The twin is therefore kept in all seven factorial settings. The one exception is the milder sqrt weight, where W0 is kept on corel5k and bibtex.
+
+X3. On Instacart (one uncapped 60-tree cell), W0 beats the default-start twin on both MAP@7 and rare recall (R2, "weight"), and the rule keeps the weight. A twin started at the same weighted prior (N0) beats W0 in every draw by more than the margin (R1) on both metrics.
+
+======================================================================
+2. Y.pdf: the three most important findings, read independently
+======================================================================
+Y1. With the default start, W trails its twin on both calibrated MAP@7 and rare-tercile recall@7 at B* in every setting, with R1 everywhere. The gaps are about 0.02-0.03 MAP@7 (Santander LightGBM .591 vs .612; bibtex .430 vs .457; Instacart .215 vs .253). Rare recall drops sharply (Santander LightGBM .54 vs .62; corel5k .08 vs .21; Instacart .04 vs .19). The twin is kept everywhere.
+
+Y2. With the weighted-prior start, W0 matches the twin to the third decimal on Santander (.612 vs .612 LightGBM, .604 vs .604 XGBoost) and on bookmarks (.347 vs .347), all R3. On the four MULAN benchmarks it is slightly below the twin and unresolved (R5), e.g. corel5k .281 vs .284. The rule keeps the twin in all seven settings. Under sqrt it keeps W0 on corel5k and bibtex.
+
+Y3. On Instacart, W0 beats the default-start twin on both MAP@7 (.275 vs .253) and rare recall (.28 vs .19), R2, so W0 is kept against that twin. The twin started at the weighted prior (N0) is clearly the best configuration (.312 MAP@7, .43 rare recall), and W0 trails it by about 0.04 MAP@7 (R1).
+
+Both versions give me the same qualitative story. Only Y gives me the sizes, and in Y the Instacart N0 result becomes the most striking number in the table.
+
+======================================================================
+3. Comparison of the two displays
+======================================================================
+(a) Faster grasp, fewer misreadings: Y, moderate.
+ - X is faster for the gestalt. Two seconds show a solid black "twin" block on the left, a grey/dotted block on the right, and one "weight" cell for Instacart. For the categorical verdict pattern alone, X is the quicker display.
+ - Y gives fewer misreadings and a more accurate picture of what the result means:
+   * Direction is anchored by numbers: the higher number wins, the marks sit on the weighted arm's number, ▼ means the arm is below the twin and ▲ means above. I never had to decode a fill style to learn which side was ahead.
+   * Y shows that the weighted-prior "twin kept" verdicts are ties (.612 vs .612), not losses. In X the same cells read "≈" but then turn into black "drop" boxes that look identical to the default-start losses.
+   * Y shows effect sizes. X's "twin" box says only "more than 0.005 in every draw". I cannot tell whether the default-start weight costs 0.006 or 0.1 without Figure 3 (MAP@7 only) or the supplement (rare recall).
+   * The Instacart N0 result (.312 vs .275) is visible at a glance in Y. In X it is one black row labelled "twin N0" that I had to reread to understand.
+ - Y's costs: it is denser (sd subscripts with category marks stacked above them) and uses "/" in two meanings (see (c)). It takes me about three times as long to read as X, but I come away with fewer false beliefs.
+
+(b) Closer to the main-result table of a typical accepted ECIR paper: Y, clearly. It has a mean ± sd table, the best value in bold, per-cell superscript marks relative to a baseline, and grouped rows by dataset. X is a categorical glyph grid, closer to a heat map or figure than a results table. A typical ECIR reviewer will note that the main registered table in X contains no numbers ("Numbers: Supp. Table S-F"), and ECIR reviewers are not obliged to read a supplement.
+
+(c) Every confusion, ambiguity or error I hit
+
+X (Table 3 plus Figure 3):
+ 1. Which weight the category cells show. The grid has no weight label. The verdict columns cover n-/n+ and sqrt(n-/n+), but the category cells are presumably n-/n+ only. The sqrt verdicts ("keep" on corel5k/bibtex W0) have no displayed categories, so I cannot see why they differ.
+ 2. The same word "twin" appears in three styles: black (R1), grey (R4) and dotted (R5). Strength is carried only by the fill, which is easy to miss in print or grayscale. "mixed" is a word the text never defines; R5 is "otherwise".
+ 3. "drop" is a black box, the same fill as "twin" R1, and "keep" is outlined like "weight" R2. The colour logic is consistent (black = twin side), but a black "drop" on a row of "≈" cells visually says "the weighted arm lost". In fact it tied, and the rule falls back to the twin.
+ 4. "drop" means "twin kept / weight dropped". The caption says the last columns "give the arm the registered keep-weight rule keeps", but the cells contain keep/drop, not an arm name. This is a small mismatch between caption and content.
+ 5. Budget: the caption says "per start and budget" but defines neither B60 nor B*. They are defined only in the paragraph below the table. For Instacart, the "tuned (B*)" cells are "–" while the verdict is "at B* (Instacart: its cell)". I had to work out that Instacart's only cell is B60-like.
+ 6. The "twin N0" row puts "twin twin" under the "weighted-prior start (W0)" header. It took me a second pass to see that this means "N0 beats W0", and that the "keep" verdict in the row above is against the default-start twin N, not against N0. The N0 row's verdict cells are "–", so the display never says what the rule would do against N0.
+ 7. The legend has entries that do not occur in the table: grey "twin" R4, "few < 3 draws", the hatched "?" undecided, and the corner mark for fewer than five draws. That is eleven legend items for a grid that uses about six.
+ 8. Caption note: "On corel5k the calibrated twin, W and W0 recalled no rare positive in any draw." Yet the corel5k default-start rare-recall cells read "twin" (R1: the twin ahead by more than 0.02 in every draw), which is impossible if both recall zero. Either the note refers to arms or budgets not shown (the sqrt arms?), or it is an error. I could not tell which.
+ 9. No magnitudes anywhere in the table. Figure 3 repeats the same boxes and verdicts for MAP@7, so Table 3 and Figure 3 largely duplicate each other. Figure 3 adds the per-draw intervals but not rare recall.
+ 10. Figure 3 draws 95% intervals, but R3 is defined with 90% intervals, so I cannot verify the "≈" boxes from the figure. (The same issue exists in Y.)
+
+Y (Table 3 plus Figure 3):
+ 1. The same "/" has two meanings in adjacent columns. Under B60, "▼/▼" is MAP@7/rare. Under "kept", "N/W0" is default start / weighted-prior start. I first read "N/W0" as "N or W0".
+ 2. Category marks are set as superscripts directly above the sd subscripts (e.g. .591 with ▼ over .003). The table is readable but cluttered, and at print size ▼ (R1) versus ▽ (R4) would be hard to tell apart. No ▽ occurs, so this does not bite here.
+ 3. "bold: the highest mean of its block". "Block" is ambiguous: the row group or the metric group within a row? In the Instacart group both .275 (row "twin N") and .312 (row "twin N0") are bold. Bold therefore works per row per metric, not per block of rows. Ties are both bold (.612/.612), which is fine.
+ 4. The same number .275 carries ▲ in the "twin N" row and ▼ in the "twin N0" row. The caption's "against the twin of the row" resolves it, but on a skim it looks contradictory. In the N0 row, the N0 value sits under the column headed "N".
+ 5. Budget: the headers say "MAP@7, B*" and "rare recall@7, B*", but Instacart's single cell is 60 trees, and its B60 column shows "–". The Instacart values thus sit under B* although they are a fixed 60-tree cell.
+ 6. The sqrt arms again have only a verdict ("√·" column, a cryptic header), with no numbers or categories.
+ 7. The corel5k caption note ("the calibrated twin, W and W0 recalled no rare positive in any draw") directly contradicts the printed corel5k rare-recall values .21 / .08 / .20. This is the same issue as X8, but in Y it is glaring. A reviewer will flag it as an error unless the note is scoped to the sqrt arms.
+ 8. The sd is over five 50% row draws that overlap (any two share a quarter of the rows), so it understates the variance a reader would assume. The caption does not warn about this. The text says "There is no test across draws", which is on page 8, not in the caption.
+ 9. The legend lists "inc., under three draws; (k), k draws" and ▽ R4, none of which appear. This is minor.
+ 10. Figure 3 in Y helpfully adds "(> 0: the twin did better)" to the axis and drops the verdict column, so it complements Table 3 instead of repeating it. This is a plus, not a confusion.
+
+(d) Displays inviting unsupported claims
+ - X: the solid black "twin" block with black "drop" verdicts invites "the weight is significantly worse in every setting from both starts". From the weighted prior the results are ties (R3) or unresolved (R5), not losses. The black R1 box also reads like a significance star, although the paper says there is no test across draws. The green-light-looking "keep" on Instacart invites "the weight pays on Instacart", while the row below shows the same-start twin N0 beating W0 by more than the margin. The text says this, but the display makes the "keep" more salient than the N0 row.
+ - Y: bold could be read as significance. The caption explicitly says "not a test", which helps. Mean ± sd over overlapping draws invites informal t-tests ("0.591 ± 0.003 vs 0.612 ± 0.002, clearly significant"), which the design does not support. The side-by-side W and W0 columns invite a causal "start effect" claim (W0 recovers ~0.02 over W). The paper is careful that, outside Instacart, a lead from the weighted prior "does not separate the weight from the start". On the other hand, Y makes N0 > W0 on Instacart impossible to miss. That supports the paper's own caution rather than overselling the weight.
+ - Net: X is more likely to invite an overclaim (uniform loss, "keep" on Instacart). Y's numeric invitations (informal significance, a start effect) are the usual ones for any results table, and its caption partly defuses them.
+
+======================================================================
+4. Scores
+======================================================================
+Presentation (clarity of the main result display, 1-5, 3 = typical accepted ECIR):
+ - X: 3. The verdict pattern is very fast to see, but there are no magnitudes, the weight shown in the grid is ambiguous, the legend is heavy with unused entries, "drop" on ties looks like a loss, and Figure 3 duplicates the table.
+ - Y: 4. It is a conventional, self-contained numeric table with direction anchored by the numbers, and it makes the tie from the weighted prior and the Instacart N0 result visible. It loses a point for density, the overloaded "/" and the visible corel5k caption contradiction.
+
+Overall recommendation for the whole paper (-3..+3, 0 = borderline):
+ - Under X: -1 (weak reject).
+ - Under Y: -1 (weak reject).
+ - The display alone does not change the recommendation. My reservations are about the paper as a whole: the main result is largely a null or negative "keep the twin", the setting has few labels apart from one Instacart cell, the draws are single-period and overlapping, and the prose is extremely dense. Y makes the result easier to evaluate and would make me more confident in my reading. It might move a borderline colleague from -1 toward 0 on clarity, but it does not change my own recommendation.
+
+Single biggest problem of each display:
+ - X: the main registered result has no numbers. Black "twin"/"drop" boxes collapse "tied within the margin" and "lost by more than the margin" into the same visual verdict, and effect sizes are pushed to Figure 3 and the supplement.
+ - Y: the caption's corel5k note ("no rare positive in any draw") is contradicted by the printed rare-recall values .21/.08/.20. Close behind is dense notation ("/" meaning two different things, marks stacked over sd subscripts).

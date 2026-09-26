@@ -1,0 +1,8 @@
+{
+  "P1": {"originality": 3, "quality": 3, "significance": 3, "relevance": 3, "clarity": 3, "reproducibility": 4, "claim_evidence": 4, "overall": -1, "confidence": 3, "findings": "yes", "placement": "below the bar"},
+  "P2": {"originality": 2, "quality": 2, "significance": 3, "relevance": 3, "clarity": 4, "reproducibility": 4, "claim_evidence": 3, "overall": -1, "confidence": 3, "findings": "yes", "placement": "below the bar"},
+  "P3": {"originality": 3, "quality": 3, "significance": 3, "relevance": 3, "clarity": 4, "reproducibility": 4, "claim_evidence": 4, "overall": 0, "confidence": 3, "findings": "yes", "placement": "bottom quartile"},
+  "P4": {"originality": 2, "quality": 2, "significance": 2, "relevance": 3, "clarity": 2, "reproducibility": 3, "claim_evidence": 2, "overall": -2, "confidence": 3, "findings": "no", "placement": "below the bar"},
+  "ranking": ["P3", "P1", "P2", "P4"],
+  "shared_reject_reason": "The study's most interesting content (score-level class-weight slippage and its step-budget bound) rests on dated single-seed full-data runs on two datasets plus an elementary leaf-clipping inequality, while the only registered primary evidence answers a narrower, different question (keep or drop against an unweighted twin), mostly on small benchmarks whose margins are often unresolvable, with the start confounded with the weight on six of seven settings and every model on the one large-label dataset trailing a repeat-purchase heuristic; no architecture yields a central claim that is at once novel, significant for IR and carried by the strongest evidence."
+}

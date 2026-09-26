@@ -1,0 +1,156 @@
+READER R2 — BLIND COMPARISON OF X.pdf AND Y.pdf (Table 3 / Fig. 3 display)
+
+=====================================================================
+1. X's three most important findings (from X's Table 3 and surrounding text)
+=====================================================================
+
+F1 (Santander, default start). On both LightGBM and XGBoost, with the default
+start, the unweighted twin clearly beats the weighted arm (marked with the
+"twin ahead, R1" triangle) on both MAP@7 and rare-tercile recall@7, by
+roughly +0.016 to +0.024 MAP@7 (LightGBM) and +0.015 to +0.018 MAP@7
+(XGBoost) across the five training-row draws.
+
+F2 (Santander/bookmarks, weighted-prior start). Started from its weighted
+prior (W0), the same Santander LightGBM/XGBoost pair, and bookmarks, land
+"within the margin" of the twin (the "≈" mark, R3) rather than a clear win
+for either side; the four smaller MULAN benchmarks (corel5k, bibtex,
+corel16k, enron) show a weaker/mixed twin lead under W0 instead of a flat
+tie.
+
+F3 (Instacart). The pattern reverses only there: the weighted arm started at
+its own weighted prior (W0) beats its twin, so the weight is "kept" on
+Instacart, while under the default start the weighted arm still loses to its
+twin — matching the registered rule stated in the surrounding prose ("from
+the default start the rule keeps the twin in every setting; from the
+weighted prior it keeps the weight on Instacart and the twin elsewhere").
+
+=====================================================================
+2. Y's three most important findings (independent read of Y's Table 3)
+=====================================================================
+
+F1 (Santander, default start). Every default-start cell (LightGBM, XGBoost,
+both budgets, both metrics) is boxed "twin" — the twin wins outright in
+every one of these rows; the verdict column marks the weight "drop" for W in
+every Santander/benchmark row shown.
+
+F2 (weighted-prior start). Santander and bookmarks are boxed "≈" (tie); the
+four MULAN benchmarks are boxed "mixed". The verdict grid shows the weight
+is "kept" only for corel5k and bibtex under the milder sqrt(n-/n+) weight,
+and "drop" everywhere else under W0.
+
+F3 (Instacart). The Instacart row is boxed "weight" (not "twin") under the
+weighted-prior start, and its verdict cell is boxed "keep" — the single
+setting in the whole table where the weight beats its twin outright.
+
+(F1–F3 for X and Y describe the same underlying registered result; only the
+mode of presentation differs, as expected since Section 6 is the only part
+that differs between the two PDFs.)
+
+=====================================================================
+3. Comparing the two displays of the main result
+=====================================================================
+
+(a) Speed / fewer misreadings: MODERATE in favor of Y.
+Y states the headline verdict in words ("twin", "weight", "drop", "keep"),
+so a reader can get the top-line message — the weight loses almost
+everywhere, wins only on Instacart and two sqrt-weight benchmarks — without
+first decoding a five-symbol legend (▼▽▲≈◇), a bold rule that is explicitly
+*not* a significance marker, and small sd subscripts, as X requires. The
+gain is moderate rather than strong because Y keeps the same 8-row x
+4-condition grid plus a second verdict grid, so the overall layout is still
+dense; a reader must still map "mixed" vs "≈" and two separate weight
+columns correctly.
+
+(b) Looks like a typical accepted-ECIR main-result table: X.
+X is a standard numeric metrics table (mean_sd, bold for a notable cell) of
+the kind common in ECIR papers; Y's boxed-text/verdict grid reads more like
+a dashboard or audit checklist than a conventional results table, and would
+likely strike a reviewer as an unusual choice for the paper's central
+result.
+
+(c) Confusions, ambiguities or errors while reading each display
+
+X:
+ - Two different marks (▼ "R1" and ▽ "R4") both mean "twin ahead" but at
+   different registered strictness; easy to conflate them as identical.
+ - Bold marks "the highest mean of the block, not a test", yet it co-occurs
+   with the ▼/▲ marks that do look like a significance signal — inviting
+   exactly the bold-as-significance misreading the task warns about.
+ - sd subscripts are visually small and sit right against the marks (e.g.
+   ".62{marker}_{.01}"), so at reading speed it is easy to misattribute a
+   mark to the wrong number or metric.
+ - The "kept" columns (entries like "N/N", "N/W0") require re-checking the
+   caption legend to recall which side is the twin vs. the weighted-prior
+   twin; not self-evident on a first pass.
+ - The Instacart block switches row semantics (two twin variants, "twin N"
+   and "twin N0", rather than two more benchmark rows), which is easy to
+   misread as a continuation of the same row pattern above it.
+
+Y:
+ - "drop"/"keep" reads as an instruction/recommendation rather than a
+   scoped, per-setting registered category, inviting over-generalization
+   beyond the specific cap/budget/margin that produced it.
+ - Because raw numbers are not shown, the magnitude behind a "twin" or
+   "mixed" box is invisible; the reader cannot tell whether a "twin" win is
+   by 0.001 or 0.05 without going to the supplement, weakening the table's
+   self-containment.
+ - "mixed" and "≈" boxes are visually similar (both muted/grey), so it is
+   easy to conflate "across-draw disagreement" with "within the margin"
+   even though the legend defines them as different registered categories.
+ - Two verdict sub-grids (n-/n+ weight and sqrt(n-/n+) weight) sit as
+   narrow adjacent columns; it is easy to misalign a "keep" box with the
+   wrong weight variant.
+ - In Figure 3, the "twin" text boxes are overlaid directly on the
+   dot-and-whisker points, which at first glance can be misread as an
+   outlier flag or annotation rather than a category label.
+
+(d) Unsupported claims invited by the display:
+Both do, in different ways.
+ - X invites reading bold as a significance/best-arm marker, which the
+   caption explicitly disclaims ("bold: the highest mean of its block, not
+   a test").
+ - Y invites reading the "keep"/"drop" verdict words as a general,
+   causal-sounding endorsement or rejection of the class weight, rather
+   than the output of one specific registered margin rule at one cap and
+   budget; the bold "twin"/"weight" boxes can likewise read as flatly
+   "statistically better" when the underlying comparison is only
+   margin-based, not a significance test on its own.
+
+=====================================================================
+4. Scores
+=====================================================================
+
+Presentation clarity (1-5, 3 = typical of accepted ECIR papers):
+ - X: 2 — technically complete but the combination of two visual coding
+   schemes (bold + 5-symbol marks) plus dense numeric subscripts sits below
+   what is typical for a clean ECIR results table.
+ - Y: 3 — the headline verdict is easier to extract at a glance, but the
+   unconventional boxed-verdict style and loss of raw numbers keep it from
+   scoring higher; it trades one kind of clarity (numbers) for another
+   (verdict words).
+
+Overall recommendation for the whole paper (-3..+3, 0 = borderline):
+ - Under X: -1
+ - Under Y: -1
+The display alone does NOT change the overall recommendation. The paper's
+core issues driving the score (dense multi-condition factorial with mostly
+single per-draw computations, a headline result that is "the weight mostly
+does not help" stated across many near-identical rows, and reliance on a
+margin rule rather than a significance test) are unaffected by whether
+Table 3 shows numbers-with-symbols or words-in-boxes. Y is a somewhat easier
+read of the same, largely unchanged, message.
+
+=====================================================================
+Summary (for the under-150-word return)
+=====================================================================
+Preference: Y, moderate strength (faster grasp of the headline verdict via
+plain-word boxes; X requires decoding a 5-symbol + bold legend, which risks
+bold-as-significance misreading).
+Presentation scores: X = 2, Y = 3.
+Overall recommendation: X = -1, Y = -1 (display does not change it).
+Biggest problem — X: bold ("highest mean of block") visually collides with
+the significance-like ▼/▲ marks, inviting a bold-as-significance
+misreading the caption explicitly disclaims.
+Biggest problem — Y: "keep"/"drop" verdict words read as a general
+recommendation and hide the underlying numbers, weakening the table's
+self-containment (reader must go to the supplement for magnitudes).
