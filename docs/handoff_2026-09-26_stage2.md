@@ -1,0 +1,27 @@
+# Handoff 2026-09-26 (evening): Stage 2, day 1 done; start here
+
+Written 2026-09-26 by the Stage 2 integrator. Replies to the author are in Japanese; repository files stay in English. Nothing sealed was opened; the queues were not touched.
+
+## 1. State
+- **Records (ecir27, pushed to dev at 1067c21):** C57 (e55c10c), C58 (f5cb446), C55 (d5a9564), C59 (1067c21); the Stage 1 record (62bfe56); this handoff and docs/audits/2026-09-27_stage1/stage2_day1/ (the day's verification files, rows, scripts, ledger). All four pre-opening records of kickoff section 2 are filed. Table S-P rows: P54-P57 (hashes in stage2_day1/README.md).
+- **Manuscript base: branch `stage2` (worktree C:/dev/oss-stage2), 1988db1** = draft 13 (627d2d7, never edited) + the ecir27 records + branch stage2-code (worktree C:/dev/oss-stage2-code). It holds: the C55 (6) diagnostic, the C55 (7) margin table, the C46 (6) AUC diagnostic, the Instacart W merge, the C55 (8) budget-sentence form, the 6 (d) Conclusion slot, scripts/check_build_gates.py hooked into make_ecir.sh, the mirror redaction of prereg/ with prereg_redaction.txt, the S-P rows, and the Fig. 1 design C candidate (publications/shared/figures/fig1_slippage_ecir.pdf; adopted only if it wins the reader test, D-2). Not pushed yet.
+- **Tests:** display 60 (-k "not compile"), gates+mirror 13, fig1 2, slippage 10, margin+AUC 19; full suite 181 passed with one pre-existing unrelated failure (tests/test_pipeline_names.py: the exporter's README rewrite still carries the first version's title). check_release_safety OK on every worktree.
+- **Queues (metadata only, 16:00 JST):** AW: v4 LightGBM done, v4 XGBoost full training, v5 bookmarks 6 processes, v6 waits; EB per the 09-26 morning handoff (v6 (b) tonight, v6 (a) then v5 W by 09-27 morning). Cut-offs unchanged: v4 2026-10-01 12:00, v5/v6 2026-10-02 12:00 (local).
+
+## 2. Rulings the author still owes (asked on 2026-09-26)
+1. C55 (8) placement in C47 (5)'s form: the code prints "... in no analysed setting, so its cost at 60 trees depends on the budget, and was analysed in too few draws on {settings}." (clause before the too-few-draws clause). OK or the other order.
+2. C58 (10)'s parenthetical is inexact for PREREG_v3_rpop.md (see stage2_day1/README.md): fold the correction into the opening record (recommended) or file it alone.
+3. Title test: run with Claude readers only now, or wait for Codex (external send needs an approval).
+4. Fig. 1 reader test (design C vs draft 13's Fig. 1): run with Claude readers (protocol in stage2_day1/fig1_design_c_report.md).
+5. Opening 1 on 09-28 morning after the records and code are pushed (plan file), or the kickoff's 10-01/10-02 openings.
+6. Push of stage2 and stage2-code to dev.
+
+## 3. Next steps (09-27)
+- Push stage2 and stage2-code (after approval). Run the title test and the Fig. 1 reader test (Claude readers) in the background; apply their pre-specified decision rules.
+- H-prime skeleton on the two full-layout mocks (w0_leads_full, incomplete_full: docs/audits/2026-09-26_table3/ and the adversarial report build them); measure the page; tag ~15 cut-first lines. Body wording items the gate found in draft 13 (main.tex:100 "never" in the theorem, :114 "not equivalent", :130 "MLP fails to learn") are rewrite items: reword or allowlist.
+- Numeric category table writer (Table 2; 12_FIGURE_TABLE_PLAN section 3.2; make_factorial_display.py must read delta_map/delta_rare, adversarial_v1.md:158-183 asserts) and the Supp. Table S-J writer: not yet written.
+- Opening record (proposed C60) template: the time each sealed file is opened, the order, the queue milestones, the C58 (10) correction, the XGBoost selection line (D-6) time if seen.
+- CLIs for the operational session after opening (placeholders for the sealed roots): see the agents' reports in stage2_day1/README.md's referenced commits; in short, per setting: `code/factorial_slippage_diagnostic.py --analysis <FX>/<setting>_factorial.json --arrays <R> --prior-meta <R>/fx_n_cinf_full/run_meta.json --setting <setting> --arms w,w0 --out ...` (mild: `--arms wh,w0h --twin-arrays <R4>`; Instacart: `--flat-layout`); `scripts/make_margin_sensitivity_table.py --in <FX>/*_factorial.json --prereg-v2 artifacts/results/canonical/{santander_lgbm,santander_xgb,instacart}_capsel_draws.json --out-dir <OUT>`; `code/factorial_auc_diagnostic.py --analysis ... --arrays ... --prior-meta ... [--released-weighted <canon>/weighted_mds2 --released-twin <canon>/unweighted_mds2]`; `scripts/make_factorial_display.py ... --file instacart_w=<FX>/instacart_w_factorial.json`.
+
+## 4. Rules that held today
+Every prereg write, push and deletion was approved first; the root SHA256SUMS.txt is committed with its content (the pre-commit hook enforces it); times in UTC; no country or time-zone name, no "odds-shift" in any new text; no sealed path opened (the sealed folders' mtimes: fx_results 09-25 07:00, fx_display_real_partial 09-25 07:27; fx_logs is written by the queues).
