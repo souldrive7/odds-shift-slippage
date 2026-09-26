@@ -1,0 +1,388 @@
+{
+  "read_id": "read7",
+  "ratings": [
+    {
+      "label": "M",
+      "expectation": "I expect a controlled comparison between class-weighted boosted rankers and otherwise identical unweighted twins. The paper should quantify the score shift actually produced and show when it differs from the intended effect.",
+      "clarity": 4,
+      "significance": 3,
+      "representativeness": 3,
+      "overall": 1,
+      "would_open": true,
+      "bid": 1,
+      "weakness": "It underplays the named slippage phenomenon, the start-and-budget mechanism, and the practical keep-weight decision."
+    },
+    {
+      "label": "K",
+      "expectation": "I expect the paper to contrast the score shift theoretically promised by a class weight with the shift learned in practice. It should use matched weighted and unweighted boosted one-vs-rest rankers to explain the discrepancy in top-K outputs.",
+      "clarity": 5,
+      "significance": 4,
+      "representativeness": 5,
+      "overall": 2,
+      "would_open": true,
+      "bid": 3,
+      "weakness": "It does not signal that the paper ultimately makes a start-dependent keep-weight decision."
+    },
+    {
+      "label": "N",
+      "expectation": "I expect a definition and empirical audit of class-weight slippage using matched weighted and unweighted models. The paper should establish how large the slippage is and why it arises in boosted one-vs-rest top-K ranking.",
+      "clarity": 4,
+      "significance": 4,
+      "representativeness": 5,
+      "overall": 2,
+      "would_open": true,
+      "bid": 3,
+      "weakness": "The coined term \"slippage\" is not self-explanatory to a bidder who has not yet read the abstract."
+    },
+    {
+      "label": "L",
+      "expectation": "I expect matched boosted models to reveal that class weighting does not always induce its intended score displacement. The paper should connect this slippage to one-vs-rest top-K ranking behavior.",
+      "clarity": 4,
+      "significance": 4,
+      "representativeness": 4,
+      "overall": 1,
+      "would_open": true,
+      "bid": 2,
+      "weakness": "The phrase \"weighted boosters\" makes the object sound broader than the specific class-weight intervention being audited."
+    },
+    {
+      "label": "V",
+      "expectation": "I expect the paper to measure class-weight slippage and demonstrate how it changes top-K rankings. A matched-twin design should isolate the ranking consequences attributable to weighting.",
+      "clarity": 4,
+      "significance": 4,
+      "representativeness": 4,
+      "overall": 1,
+      "would_open": true,
+      "bid": 2,
+      "weakness": "The vague singular phrase \"ranking consequence\" omits the more distinctive start, step-budget, and keep-weight findings."
+    },
+    {
+      "label": "S",
+      "expectation": "I expect a practical test of whether class weighting improves top-K ranking relative to an unweighted matched model. The answer should depend on the booster's initialization rule and available number or size of update steps.",
+      "clarity": 5,
+      "significance": 5,
+      "representativeness": 4,
+      "overall": 2,
+      "would_open": true,
+      "bid": 3,
+      "weakness": "It omits class-weight slippage and can make the work look like a conventional initialization-and-budget ablation."
+    },
+    {
+      "label": "W",
+      "expectation": "I expect the paper to characterize a mismatch between a class weight's intended and realized effects. It should then determine whether retaining the weight improves boosted one-vs-rest top-K ranking.",
+      "clarity": 4,
+      "significance": 5,
+      "representativeness": 4,
+      "overall": 2,
+      "would_open": true,
+      "bid": 3,
+      "weakness": "It does not advertise the matched-twin design or the formal start-and-step-budget explanation."
+    },
+    {
+      "label": "P",
+      "expectation": "I expect a matched comparison to test whether class weighting is preferable to leaving the same learner unweighted. The paper should use class-weight slippage to explain when weighting helps or hurts boosted one-vs-rest top-K ranking.",
+      "clarity": 5,
+      "significance": 5,
+      "representativeness": 5,
+      "overall": 2,
+      "would_open": true,
+      "bid": 3,
+      "weakness": "It does not expose the step-budget bound or initialization dependence that supplies much of the paper's explanatory value."
+    },
+    {
+      "label": "J",
+      "expectation": "I expect a direct comparison between the score shift implied by a class weight and the shift delivered by a trained boosted ranker. The paper should define their difference as slippage and show that it matters for top-K output.",
+      "clarity": 5,
+      "significance": 4,
+      "representativeness": 4,
+      "overall": 1,
+      "would_open": true,
+      "bid": 2,
+      "weakness": "It omits the matched-twin registered audit and underrepresents the paper's practical keep-weight evaluation."
+    },
+    {
+      "label": "R",
+      "expectation": "I expect a decision-oriented comparison between a class-weighted ranker and its matched unweighted counterpart. The paper should show whether measured slippage can guide which model to retain for top-K ranking.",
+      "clarity": 3,
+      "significance": 4,
+      "representativeness": 3,
+      "overall": 1,
+      "would_open": true,
+      "bid": 2,
+      "weakness": "The wording treats a matched twin as an alternative to a class weight, conflating a model comparison with a parameter choice."
+    }
+  ],
+  "pairs": [
+    {
+      "x": "S",
+      "y": "M",
+      "prefer": "S",
+      "reason": "S exposes the practically important start-and-budget dependence that M hides."
+    },
+    {
+      "x": "K",
+      "y": "J",
+      "prefer": "K",
+      "reason": "K preserves J's intuitive contrast while specifying the matched-twin and one-vs-rest design."
+    },
+    {
+      "x": "L",
+      "y": "J",
+      "prefer": "L",
+      "reason": "L better identifies the coined object, comparison design, and one-vs-rest setting."
+    },
+    {
+      "x": "V",
+      "y": "S",
+      "prefer": "S",
+      "reason": "S states the actionable question and the two mechanisms that determine its answer."
+    },
+    {
+      "x": "N",
+      "y": "L",
+      "prefer": "N",
+      "reason": "N names class weights precisely instead of the potentially broader \"weighted boosters.\""
+    },
+    {
+      "x": "P",
+      "y": "L",
+      "prefer": "P",
+      "reason": "P combines the practical decision, slippage concept, matched-twin method, and exact ranking setting."
+    },
+    {
+      "x": "L",
+      "y": "V",
+      "prefer": "L",
+      "reason": "L specifies one-vs-rest ranking and the weighted intervention more concretely."
+    },
+    {
+      "x": "J",
+      "y": "S",
+      "prefer": "S",
+      "reason": "S better represents the start-and-step-budget explanation and the keep-weight decision."
+    },
+    {
+      "x": "K",
+      "y": "N",
+      "prefer": "K",
+      "reason": "K makes the meaning of slippage immediately intelligible through the promised-versus-realized contrast."
+    },
+    {
+      "x": "R",
+      "y": "V",
+      "prefer": "V",
+      "reason": "V avoids R's category-confusing choice between a weight and a model twin."
+    },
+    {
+      "x": "K",
+      "y": "R",
+      "prefer": "K",
+      "reason": "K is substantially clearer about both the measured quantity and the experimental design."
+    },
+    {
+      "x": "P",
+      "y": "W",
+      "prefer": "P",
+      "reason": "P adds the central matched-twin methodology without losing W's practical question."
+    },
+    {
+      "x": "N",
+      "y": "W",
+      "prefer": "N",
+      "reason": "N more faithfully foregrounds the paper's matched-twin audit and exact technical setting."
+    },
+    {
+      "x": "J",
+      "y": "M",
+      "prefer": "J",
+      "reason": "J explains why the realized shift is scientifically interesting rather than merely naming its measurement."
+    },
+    {
+      "x": "J",
+      "y": "P",
+      "prefer": "P",
+      "reason": "P represents both the explanatory construct and the registered practical decision."
+    },
+    {
+      "x": "P",
+      "y": "V",
+      "prefer": "P",
+      "reason": "P replaces V's vague consequence with the concrete keep-weight question and exact design."
+    },
+    {
+      "x": "S",
+      "y": "R",
+      "prefer": "S",
+      "reason": "S states a coherent intervention question and identifies the moderators examined."
+    },
+    {
+      "x": "R",
+      "y": "N",
+      "prefer": "N",
+      "reason": "N describes the comparison cleanly and uses the paper's precise one-vs-rest setting."
+    },
+    {
+      "x": "W",
+      "y": "M",
+      "prefer": "W",
+      "reason": "W names the novel phenomenon and gives bidders a consequential question."
+    },
+    {
+      "x": "R",
+      "y": "W",
+      "prefer": "W",
+      "reason": "W expresses the keep-weight question without R's confusing weight-versus-twin formulation."
+    },
+    {
+      "x": "P",
+      "y": "N",
+      "prefer": "P",
+      "reason": "P adds the registered audit's practical decision while retaining N's technical specificity."
+    },
+    {
+      "x": "P",
+      "y": "M",
+      "prefer": "P",
+      "reason": "P conveys the named phenomenon and decision relevance that M underplays."
+    },
+    {
+      "x": "N",
+      "y": "M",
+      "prefer": "N",
+      "reason": "N is more specific about slippage, one-vs-rest structure, and the class-weight object."
+    },
+    {
+      "x": "S",
+      "y": "L",
+      "prefer": "L",
+      "reason": "L foregrounds the paper's central coined quantity while still stating the matched audit and ranking setting."
+    },
+    {
+      "x": "W",
+      "y": "K",
+      "prefer": "K",
+      "reason": "K is more methodologically informative and explains the score-level mismatch directly."
+    },
+    {
+      "x": "V",
+      "y": "W",
+      "prefer": "W",
+      "reason": "W's keep-weight question is clearer and more actionable than V's unspecified ranking consequence."
+    },
+    {
+      "x": "S",
+      "y": "K",
+      "prefer": "K",
+      "reason": "K better unifies the novel phenomenon, matched-twin method, and complete ranking setting."
+    },
+    {
+      "x": "R",
+      "y": "M",
+      "prefer": "M",
+      "reason": "M gives a cleaner account of what the matched-twin audit actually measures."
+    },
+    {
+      "x": "M",
+      "y": "L",
+      "prefer": "L",
+      "reason": "L names class-weight slippage and the one-vs-rest context that M omits."
+    },
+    {
+      "x": "J",
+      "y": "W",
+      "prefer": "W",
+      "reason": "W better represents the practical keep-weight conclusion while retaining the slippage concept."
+    },
+    {
+      "x": "S",
+      "y": "P",
+      "prefer": "P",
+      "reason": "P covers the practical question, novel quantity, matched comparison, and full task setting together."
+    },
+    {
+      "x": "K",
+      "y": "V",
+      "prefer": "K",
+      "reason": "K states the audited mismatch and experimental setting more precisely than V."
+    },
+    {
+      "x": "N",
+      "y": "S",
+      "prefer": "N",
+      "reason": "N better represents the paper's central construct and matched-twin methodology."
+    },
+    {
+      "x": "P",
+      "y": "K",
+      "prefer": "P",
+      "reason": "P adds the consequential keep-weight question while remaining fully specific about slippage and design."
+    },
+    {
+      "x": "K",
+      "y": "M",
+      "prefer": "K",
+      "reason": "K explains both sides of the mismatch and specifies the complete one-vs-rest setting."
+    },
+    {
+      "x": "S",
+      "y": "W",
+      "prefer": "S",
+      "reason": "S identifies the matched-twin design and the start-and-budget factors behind the verdict."
+    },
+    {
+      "x": "M",
+      "y": "V",
+      "prefer": "V",
+      "reason": "V conveys both the novel slippage construct and its relevance to ranking outputs."
+    },
+    {
+      "x": "W",
+      "y": "L",
+      "prefer": "W",
+      "reason": "W is more immediately compelling and states the registered audit's practical question."
+    },
+    {
+      "x": "R",
+      "y": "L",
+      "prefer": "L",
+      "reason": "L is technically precise and avoids R's ambiguous model-versus-weight choice."
+    },
+    {
+      "x": "P",
+      "y": "R",
+      "prefer": "P",
+      "reason": "P expresses the same decision motivation with a clearer object and fuller method description."
+    },
+    {
+      "x": "R",
+      "y": "J",
+      "prefer": "J",
+      "reason": "J offers a lucid definition-by-contrast of the phenomenon instead of R's confusing choice."
+    },
+    {
+      "x": "K",
+      "y": "L",
+      "prefer": "K",
+      "reason": "K explains the novel mismatch more transparently and names class weights more precisely."
+    },
+    {
+      "x": "J",
+      "y": "V",
+      "prefer": "J",
+      "reason": "J makes the core promised-versus-delivered result more concrete than V's generic consequence."
+    },
+    {
+      "x": "N",
+      "y": "J",
+      "prefer": "N",
+      "reason": "N better represents the matched-twin method and exact one-vs-rest ranking problem."
+    },
+    {
+      "x": "V",
+      "y": "N",
+      "prefer": "N",
+      "reason": "N is more precise about the audited setting and avoids the vague claim of a singular ranking consequence."
+    }
+  ],
+  "notes": "The strongest titles combine the new score-level construct with the matched-twin design and the practical keep-weight question. Titles centered only on realized shift understate the theorem and registered decision, while titles centered only on whether weighting pays conceal the paper's main explanatory contribution. The evidence described supports a positive but not unreserved evaluation because the weighted-prior comparison is especially narrow outside the singled-out Instacart cell."
+}
