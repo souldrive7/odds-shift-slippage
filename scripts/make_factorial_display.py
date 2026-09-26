@@ -2027,11 +2027,12 @@ NUMERIC_SIZES = ((r"\scriptsize", 8.0), (r"\tiny", 7.0))  # llncs: \scriptsize i
 NUMERIC_LABEL = {"santander_lgbm": "Santander LGBM", "santander_xgb": "Santander XGB"}  # row labels shorter than Setting.name (the spec's layout)
 K_STYLE = "text"  # the "(k)" after a mark: "text" = (4) at the table's size; "super" = \textsuperscript{(4)}
 # Where "(k)" prints (--k-placement). "cell": on every mark of a cell analysed in fewer than five draws, C55 (1)(b)'s
-# letter (the default). "comparison": once per comparison, on the MAP@7 mark at B* and after the B60 pair, since the
+# letter. "comparison" (the default since the author's ruling of 2026-09-26, to be recorded in the opening record C60):
+# once per comparison, on the MAP@7 mark at B* and after the B60 pair, since the
 # two utilities of one comparison are analysed in the same draws (the test rows, hence the rare denominator, are the
 # same in every draw; numeric_rows refuses otherwise); it saves about 40 pt on a row analysed in fewer than five draws.
 K_PLACEMENTS = ("cell", "comparison")
-K_PLACEMENT = "cell"
+K_PLACEMENT = "comparison"
 MEAN_DECIMALS = {"map": 3, "rare": 2}  # the calibrated means (C55 (1)(c)); leading zero dropped
 # Width model of the numeric table, so that the generator picks a \tabcolsep (and, as a last resort, \tiny) that fits the
 # LNCS text width whatever the outcome prints (a row with "(k)" on every mark is 80 pt wider than a clean row; the

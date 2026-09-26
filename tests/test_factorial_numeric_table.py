@@ -69,13 +69,20 @@ def _render(out: Path, inputs: Path, **kw) -> dict:
 
 @pytest.fixture(scope="module")
 def built(templates, tmp_path_factory):
-    work = tmp_path_factory.mktemp("fxn_cases")
-    out = {case: _build(work, case, templates) for case in CASES}
-    # PREREG_v5 in force (bookmarks' file) without Instacart's W file: the W slots print as incomplete, never blank
-    d = work / "no_w" / "inputs"
-    shutil.copytree(out["hybrid_split"]["inputs"], d)
-    (d / "instacart_w_factorial.json").unlink()
-    out["no_w"] = _render(work / "no_w", d, instacart_w=True)
+    # These fixtures exercise the per-cell "(k)" placement (C55 (1)(b)'s letter); the module default is "comparison"
+    # since the author's ruling of 2026-09-26, which test_default_k_placement_is_comparison checks.
+    saved = fd.K_PLACEMENT
+    fd.K_PLACEMENT = "cell"
+    try:
+        work = tmp_path_factory.mktemp("fxn_cases")
+        out = {case: _build(work, case, templates) for case in CASES}
+        # PREREG_v5 in force (bookmarks' file) without Instacart's W file: the W slots print as incomplete, never blank
+        d = work / "no_w" / "inputs"
+        shutil.copytree(out["hybrid_split"]["inputs"], d)
+        (d / "instacart_w_factorial.json").unlink()
+        out["no_w"] = _render(work / "no_w", d, instacart_w=True)
+    finally:
+        fd.K_PLACEMENT = saved
     return out
 
 
@@ -474,7 +481,7 @@ def test_command_line_flags(built, tmp_path, capsys):
     out = capsys.readouterr().out
     assert "category table (C55 (1)): tab_factorial_table2_body.tex holds tab_factorial_categories_body.tex" in out and "median ln w: santander_lgbm" in out
     assert (tmp_path / "cli" / fd.TABLE2).read_text(encoding="utf-8") == (tmp_path / "cli" / fd.WORDS_TABLE).read_text(encoding="utf-8")
-    assert fd.K_PLACEMENT == "cell"
+    assert fd.K_PLACEMENT == "comparison"  # the default since the ruling of 2026-09-26
 
 
 # ---- (7b) "(k)" once per comparison (--k-placement comparison), and the draws-agree guard behind it ----------------------
@@ -608,3 +615,8 @@ def test_numeric_table_compiles_in_llncs_within_the_text_width(built, case, plac
     assert lay["fits"] and lay["size_pt"] == size_pt, (case, placement, lay)
     if case == "clean":  # five draws everywhere, no R5 arrows, no milder-weight column: the table fits at \scriptsize with \tabcolsep 4pt
         assert lay["tabcolsep_pt"] == 4
+
+
+def test_default_k_placement_is_comparison():
+    """The author's ruling of 2026-09-26: "(k)" prints once per comparison unless --k-placement cell is passed."""
+    assert fd.K_PLACEMENT == "comparison" and fd.K_PLACEMENTS == ("cell", "comparison")
