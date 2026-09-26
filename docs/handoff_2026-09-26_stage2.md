@@ -94,3 +94,9 @@ Under the standing go (section 10 (2)), after bookmarks' analysis end (19:14 UTC
 - EB diagnostics complete: 11 slippage + 4 AUC files in fx_open_2026-09-27/eb_diagnostics and auc/ (hashes match EB's report).
 - Blind review round 1 running on the cf585ce PDFs (panel_r1/: opus AC, sonnet statistics, opus methods, Codex if available; plus a consistency reader); pending cells (Santander XGBoost, Santander milder weight) declared to readers.
 - XGBoost draws: about 18-20 min per configuration since 19:12 UTC.
+
+## 15. Milestone 2026-09-27 ~08:00 local (compaction point)
+- stage2 8a2364b (pushed): round-1 presentation fixes applied (P2, P4 as caption clause, P5, P7, P11, Section 4 heading non-causal, twin "a reference, not a counterfactual"); deferred P1, P3, P6, P8, P10 (whole-paragraph anchors or a false pointer; revisit in round 2 with a finer anchor list); body page 12, 2.2 free lines; make_ecir.sh passes end to end; the build now rewrites publications/ecir/submission/title.txt and abstract.txt to the PDF's title (TT-04) and abstract (249 words) — EasyChair still holds the 2026-09-21 title and 269-word abstract until the author updates them at the freeze.
+- ecir27 cf70141 (pushed): panel round 1 record (RESULT.md, readers, APPLIED.md).
+- Panel round 1: 4.0 / 4.8 / 3.4 weak reject (Claude), 5.5 borderline (Codex); shared reasons U2 (confound), default-verdict printing, U1 (slippage vs decision); clarity lowest. Proposed for round 2: one descriptive Section 7 sentence linking C55 (6) shares to the verdicts (after opening 2).
+- Next: opening 2 after "XGB draws end" (analysis_santander_xgb_v4.sh -> C61 -> open1-style ledger -> display/diagnostics -> rebuild); opening 3 after the v6 queue; round 2; freeze (track B 10-01 evening).
