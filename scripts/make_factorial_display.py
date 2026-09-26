@@ -24,7 +24,14 @@ Writes into --out:
   tab_factorial_categories_body.tex  one row per setting, the categories only (narrower, two thirds of the height)
   tab_factorial_secondary_body.tex   descriptive secondary metrics (min / median / max, sign agreement); no decision
   (the tables are complete tabulars in \\footnotesize / \\scriptsize, no caption; widths are tested in LNCS)
-  factorial_numbers.tex              \\nFx... macros: numbers, categories and the sentences of plan section 6
+  tab_factorial_numeric_body.tex     C55 (1): the numeric category table (the body's Table 2): per setting the median ln w_j
+                                     (from label counts), the calibrated means of N, W, W0 at B* (Instacart: its cell) with
+                                     each weighted arm's registered category as a mark, the B60 categories as marks, the kept
+                                     columns; the W0 vs N0 row; \\scriptsize with the widest \\tabcolsep that fits (choose_layout)
+  tab_factorial_table2_body.tex      the body's Table 2: the numeric table, or the word-coded one with --category-table words
+  tab_factorial_secondary_categories_supp.tex  C55 (5), Supp. Table S-J: the secondary comparison's categories as marks
+  factorial_numbers.tex              \\nFx... macros: numbers, categories and the sentences of plan section 6; \\nFxCatTableKey,
+                                     \\nFxCatTableLnWKey, \\nFxCatTableKeptKey (the caption's key) and \\nFx<Tag>MedianLnW
   factorial_display.json             the inputs (SHA-256), every category and every assembled sentence
 
 Sentences (plan section 6). The per-comparison sentences, the across-settings grouping ("in every setting" only if
@@ -107,7 +114,9 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import re
+import statistics
 import sys
 import tempfile
 from collections.abc import Callable
@@ -1993,13 +2002,489 @@ def _pack_key(blocks: list[list[list[KeyItem]]], width: float, swatch_w: Callabl
     return lines
 
 
+# ---- C55 (1) and (5): the numeric category table (the body's Table 2) and Supp. Table S-J --------------------------
+# Written 2026-09-26 on the synthetic mocks only, before any Santander, bookmarks or Instacart result was opened.
+# Marks (ruling D-16: monochrome), keyed in the caption through \nFxCatTableKey. amssymb glyphs (main.tex loads amssymb;
+# \diamond, \approx and the arrows are LaTeX's own): R1 and R4 by different marks, R2 and R3 their own, R5 by its sign
+# pattern (wording(): mixed, "R5+" every draw above zero = the twin ahead in every draw, "R5-" the arm ahead likewise).
+CAT_MARK = {"R1": r"\blacktriangledown", "R4": r"\triangledown", "R2": r"\blacktriangle", "R3": r"\approx",
+            "R5": r"\diamond", "R5+": r"\diamond\!\downarrow", "R5-": r"\diamond\!\uparrow"}
+CAT_INCOMPLETE = "inc."  # fewer than three draws (PREREG_v4 section 5); no mean is printed for such a cell
+CAT_TABLE_MARKS_KEY = (r"$\blacktriangledown$ R1 and $\triangledown$ R4, the twin ahead; $\blacktriangle$ R2, the arm ahead; $\approx$ R3, within the margin; "
+                       r"$\diamond$ R5 ($\diamond\!\downarrow$ / $\diamond\!\uparrow$: the twin / the arm ahead in every draw, within the margin at the median); "
+                       r"inc.: fewer than three draws; ")
+CAT_TABLE_K_KEY = {"cell": "(k) after a mark: k draws", "comparison": "(k) after a MAP@7 mark or a B60 pair: that comparison's draws, both utilities"}
+CAT_TABLE_KEY = CAT_TABLE_MARKS_KEY + CAT_TABLE_K_KEY["cell"]  # the key of the default placement; cat_table_key() follows K_PLACEMENT
+
+
+def cat_table_key() -> str:
+    return CAT_TABLE_MARKS_KEY + CAT_TABLE_K_KEY[K_PLACEMENT]
+CAT_TABLE_LNW_KEY = r"$\ln w$: the median over labels of $\ln(n_-/n_+)$ on the fitted rows, from the label counts"
+CAT_TABLE_KEPT_KEY = (r"Kept at B$^{*}$ (Instacart: its cell), default / weighted-prior start: N the twin, W or W0 the weight, ? undecided, "
+                      r"-- no comparison; the $\sqrt{\cdot}$ column: Wh, W0h")
+NUMERIC_SEPS = (4.0, 3.0, 2.0, 1.5)  # \tabcolsep candidates, pt, the widest that fits is used (choose_layout)
+NUMERIC_SIZES = ((r"\scriptsize", 8.0), (r"\tiny", 7.0))  # llncs: \scriptsize is 8 pt, \tiny 7 pt (measured 2026-09-26); 7 pt is the last resort
+NUMERIC_LABEL = {"santander_lgbm": "Santander LGBM", "santander_xgb": "Santander XGB"}  # row labels shorter than Setting.name (the spec's layout)
+K_STYLE = "text"  # the "(k)" after a mark: "text" = (4) at the table's size; "super" = \textsuperscript{(4)}
+# Where "(k)" prints (--k-placement). "cell": on every mark of a cell analysed in fewer than five draws, C55 (1)(b)'s
+# letter (the default). "comparison": once per comparison, on the MAP@7 mark at B* and after the B60 pair, since the
+# two utilities of one comparison are analysed in the same draws (the test rows, hence the rare denominator, are the
+# same in every draw; numeric_rows refuses otherwise); it saves about 40 pt on a row analysed in fewer than five draws.
+K_PLACEMENTS = ("cell", "comparison")
+K_PLACEMENT = "cell"
+MEAN_DECIMALS = {"map": 3, "rare": 2}  # the calibrated means (C55 (1)(c)); leading zero dropped
+# Width model of the numeric table, so that the generator picks a \tabcolsep (and, as a last resort, \tiny) that fits the
+# LNCS text width whatever the outcome prints (a row with "(k)" on every mark is 80 pt wider than a clean row; the
+# adversarial fix F1 asks for page fit on incomplete mocks too). Widths in pt measured with \settowidth in llncs at
+# \scriptsize (cmr, T1) on 2026-09-26; kerning is ignored (about 1 pt per cell), a margin covers it. The pdflatex test
+# compares the estimate with the compiled width.
+TEXTWIDTH_PT = 347.12354  # llncs \textwidth (12.2 cm)
+WIDTH_MARGIN_PT = 6.0  # the model is within about 3 pt of pdflatex on the mocks (tests); the margin covers kerning and word spacing
+CHAR_W = {**{c: 3.98514 for c in "0123456789ag"}, "b": 4.41559, "c": 3.55469, "d": 4.41559, "e": 3.55469, "f": 2.47856, "h": 4.41559, "i": 2.26334, "j": 2.47856,
+          "k": 4.20036, "l": 2.26334, "m": 6.56784, "n": 4.41559, "o": 3.98514, "p": 4.41559, "q": 4.20036, "r": 3.12424, "s": 3.16728, "t": 3.12424, "u": 4.41559,
+          "v": 4.20036, "w": 5.70694, "x": 4.20036, "y": 4.20036, "z": 3.55469, "A": 5.90134, "B": 5.58891, "C": 5.70694, "D": 6.01936, "E": 5.37369, "F": 5.15846,
+          "G": 6.18599, "H": 5.90134, "I": 2.88818, "J": 4.08234, "K": 6.11656, "L": 4.94324, "M": 7.19269, "N": 5.90134, "O": 6.13739, "P": 5.37369, "Q": 6.13739,
+          "R": 5.80414, "S": 4.41559, "T": 5.70694, "U": 5.90134, "V": 5.90134, "W": 8.05359, "X": 5.90134, "Y": 5.90134, "Z": 4.84604, ".": 2.26334, ",": 2.26334,
+          "(": 3.12424, ")": 3.12424, "/": 3.98514, "?": 3.76991, "@": 6.13739, "-": 2.69379, " ": 2.69379, ":": 2.26334, "$": 0.0, "{": 0.0, "}": 0.0, "!": 0.0}
+TOKEN_W = {r"\blacktriangledown": 5.40279, r"\triangledown": 5.40279, r"\blacktriangle": 5.40279, r"\approx": 6.25002, r"\diamond": 4.09723,
+           r"\diamond\!\downarrow": 9.10495, r"\diamond\!\uparrow": 9.10495, r"\,": 1.36574, r"\quad": 7.97028, r"\mbox{--}": 3.98514,
+           r"$\ln w$": 14.01973, r"$n_-/n_+$": 25.5396, r"$\sqrt{\cdot}$": 8.94447, r"MAP@7, B$^{*}$": 43.31686, "rare-tercile": 37.9213,
+           r"recall@7, B$^{*}$": 43.59457, "B60": 13.55919, "kept": 15.07965, "W0": 12.03873, r"\textsuperscript": 0.0}
+HEAD_GROUPS = (((2, 3, 4), (r"MAP@7, B$^{*}$",)), ((5, 6, 7), ("rare-tercile", r"recall@7, B$^{*}$")), ((8, 9), ("B60",)), (None, ("kept",)))  # None: the kept columns
+_TOKEN_RE = re.compile("|".join(re.escape(t) for t in sorted(TOKEN_W, key=len, reverse=True)) + "|.")
+
+
+def tex_width(s: str, scale: float = 1.0) -> float:
+    """The estimated width in pt of a generated cell or header string at \\scriptsize (scale 1) from TOKEN_W and CHAR_W."""
+    return scale * sum(TOKEN_W.get(t, CHAR_W.get(t, 4.0)) for t in _TOKEN_RE.findall(s))
+
+
+def numeric_cells(rows: list[dict], with_mild: bool) -> list[list[str]]:
+    """The body rows of the numeric table as cell strings (write_numeric_table joins them with " & ")."""
+    out = []
+    for r in rows:
+        tail = [r["kept"]] + ([r["mild"]] if with_mild else [])
+        if r["incomplete"]:
+            out.append([r["label"], lnw_tex(r["ln_w"]), r"\multicolumn{8}{c}{incomplete}", *tail])
+            continue
+        mark_only = r["kind"] == "n0"
+        body = []
+        for m in ("map", "rare"):
+            nd = MEAN_DECIMALS[m]
+            body.append(_slot_tex(r[m][TWIN], nd))
+            for a in ARMS:  # the rare cell's "(k)" is left out when the MAP@7 cell of the same comparison prints it (K_PLACEMENT "comparison")
+                k = not (m == "rare" and r["map"].get(a) is not None and r["rare"].get(a) is not None and shared_k(r["map"][a][1], r["rare"][a][1]))
+                body.append(_slot_tex(r[m].get(a), nd, mark_only, k))
+        body += [_b60_tex(r["b60"]["w"]), _b60_tex(r["b60"]["w0"])]
+        out.append([r["label"], lnw_tex(r["ln_w"]), *body, *tail])
+    return out
+
+
+def estimate_table_width(cells: list[list[str]], with_mild: bool, sep: float, scale: float = 1.0) -> float:
+    """Sum of the columns' widest cell (header cells included), 2 sep per column less the two @{} edges, plus what a
+    group header wider than its columns adds."""
+    ncol = 12 if with_mild else 11
+    head2 = [None, r"$\ln w$", "N", "W", "W0", "N", "W", "W0", "W", "W0", r"$n_-/n_+$"] + ([r"$\sqrt{\cdot}$"] if with_mild else [])
+    col = [tex_width(h, scale) if h else 0.0 for h in head2]
+    for row in cells:
+        if len(row) < ncol:  # an "incomplete" row spans the eight middle columns
+            row = row[:2] + [""] * 8 + row[3:]
+        for i, c in enumerate(row):
+            col[i] = max(col[i], tex_width(c, scale))
+    total = sum(col) + 2 * sep * ncol - 2 * sep
+    for idx, heads in HEAD_GROUPS:
+        idx = idx or tuple(range(10, ncol))
+        have = sum(col[i] for i in idx) + 2 * sep * (len(idx) - 1)
+        total += max(0.0, max(tex_width(h, scale) for h in heads) - have)
+    return total
+
+
+def choose_layout(cells: list[list[str]], with_mild: bool) -> dict:
+    """The first (size, \\tabcolsep) of NUMERIC_SIZES x NUMERIC_SEPS whose estimated width is within TEXTWIDTH_PT less
+    WIDTH_MARGIN_PT; the last candidate with a note when none fits."""
+    cands = [{"size": size_cmd, "size_pt": size_pt, "tabcolsep_pt": sep, "estimated_width_pt": round(estimate_table_width(cells, with_mild, sep, size_pt / 8.0), 2)}
+             for size_cmd, size_pt in NUMERIC_SIZES for sep in NUMERIC_SEPS]
+    chosen = next((c for c in cands if c["estimated_width_pt"] <= TEXTWIDTH_PT - WIDTH_MARGIN_PT), None)
+    if chosen is None:
+        chosen = cands[-1]
+        print(f"note: the numeric category table's estimated width {chosen['estimated_width_pt']} pt exceeds the text width at every candidate layout", file=sys.stderr)
+    return {**chosen, "textwidth_pt": TEXTWIDTH_PT, "fits": chosen["estimated_width_pt"] <= TEXTWIDTH_PT - WIDTH_MARGIN_PT, "candidates": cands}
+LNW_DECIMALS = 2
+LEVEL_TOL = 1e-9  # |(N_cal - W_cal) - delta.point| per draw: the levels must be the ones the difference was taken from
+NUMERIC_TABLE = "tab_factorial_numeric_body.tex"
+WORDS_TABLE = "tab_factorial_categories_body.tex"
+TABLE2 = "tab_factorial_table2_body.tex"  # the body's Table 2: NUMERIC_TABLE or WORDS_TABLE by --category-table
+SJ_TABLE = "tab_factorial_secondary_categories_supp.tex"
+CATEGORY_TABLE_FORMS = ("numeric", "words")
+N0_NUMERIC_LABEL = r"\quad W0 vs N0"  # C55 (1)(f): N0's mean in the twin's column, W0's mark only, en dashes in both kept columns
+NUMERIC_HEAD = "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. C55 (1): the numeric category table (the body's Table 2)."
+
+
+def cat_mark(c: Cell) -> str:
+    """The mark of a cell's registered category, in math (without $): CAT_MARK by wording(), "(k)" appended below
+    five draws (F2, per cell); CAT_INCOMPLETE (text) below three."""
+    if c.code == "incomplete":
+        return CAT_INCOMPLETE
+    return CAT_MARK[wording(c)] + (f"({c.n})" if c.reduced else "")
+
+
+def k_tex(c: Cell) -> str:
+    """The "(k)" after a printed mark, in text: (4), or \\textsuperscript{(4)} with K_STYLE "super"."""
+    if not c.reduced:
+        return ""
+    return f"({c.n})" if K_STYLE == "text" else f"\\textsuperscript{{({c.n})}}"
+
+
+def mark_tex(c: Cell, k: bool = True) -> str:
+    """A mark on its own (the B60 columns, S-J, the N0 row): $glyph$ then its "(k)" (unless k is False, K_PLACEMENT
+    "comparison" printing it once elsewhere); inc. for an incomplete cell."""
+    if c.code == "incomplete":
+        return CAT_INCOMPLETE
+    return f"${CAT_MARK[wording(c)]}$" + (k_tex(c) if k else "")
+
+
+def shared_k(cm: Cell, cr: Cell) -> bool:
+    """K_PLACEMENT "comparison" and both cells of the comparison analysed, in the same (reduced) draws: one "(k)"."""
+    return K_PLACEMENT == "comparison" and cm.code != "incomplete" and cr.code != "incomplete" and cm.reduced and cm.n == cr.n
+
+
+def fmt_mean(x: float, nd: int) -> str:
+    s = f"{x:.{nd}f}"
+    return s[1:] if s.startswith("0.") else s
+
+
+def mean_tex(x: float | None, nd: int, c: Cell | None = None, k: bool = True) -> str:
+    """A calibrated mean, .612, with the arm's mark inline after it (.604 followed by the mark, then "(k)" unless k is
+    False); the twin (c None) without a mark; an en dash without a value; "inc." for an incomplete cell (no mean is
+    printed)."""
+    if c is not None and c.code == "incomplete":
+        return CAT_INCOMPLETE
+    if x is None:
+        return NO_COMPARISON
+    if c is None:
+        return f"${fmt_mean(x, nd)}$"
+    # the mark in braces: an ordinary symbol, so that a relation (\approx) gets no thick space after the number
+    return f"${fmt_mean(x, nd)}\\,{{{CAT_MARK[wording(c)]}}}$" + (k_tex(c) if k else "")
+
+
+def read_levels(res: dict | None, budget: str, arm: str, cmp: str = PRIMARY) -> dict[str, dict[int, tuple[float, float]]]:
+    """{metric: {draw: (the weighted arm's calibrated level, the twin's)}} from blk["arms"] (W_cal, N_cal; each
+    {map_at_k, rare_tercile_recall_at_k}) of the per-draw blocks, over the draws whose difference the category used
+    (blk[dkey] not None). Checks per draw: twin minus weighted equals the block's point within LEVEL_TOL, and a rare
+    level is None exactly when delta_rare is None. Never reads delta.point as a level."""
+    out: dict[str, dict[int, tuple[float, float]]] = {m: {} for m in METRIC_KEYS}
+    if res is None:
+        return out
+    for d in res.get("draws", []):
+        blk = res.get("per_draw", {}).get(d, {}).get(budget, {}).get(arm, {}).get(cmp)
+        if blk is None:
+            continue
+        arms = blk.get("arms")
+        if not isinstance(arms, dict) or "W_cal" not in arms or "N_cal" not in arms:
+            raise SystemExit(f"refused: {res.get('setting')} {d} {budget}/{arm}/{cmp}: no arm levels (arms.W_cal / arms.N_cal) in the per-draw block")
+        for m, (mkey, dkey) in METRIC_KEYS.items():
+            w, n, delta = arms["W_cal"].get(mkey), arms["N_cal"].get(mkey), blk.get(dkey)
+            if delta is None:
+                if w is not None or n is not None:
+                    raise SystemExit(f"refused: {res.get('setting')} {d} {budget}/{arm}/{cmp}/{mkey}: a level without a difference")
+                continue
+            if w is None or n is None:
+                raise SystemExit(f"refused: {res.get('setting')} {d} {budget}/{arm}/{cmp}/{mkey}: a difference without both levels")
+            if abs((float(n) - float(w)) - float(delta["point"])) > LEVEL_TOL:
+                raise SystemExit(f"refused: {res.get('setting')} {d} {budget}/{arm}/{cmp}/{mkey}: twin - weighted = {float(n) - float(w):.9f} "
+                                 f"but the block's point is {float(delta['point']):.9f}")
+            out[m][int(d[1:])] = (float(w), float(n))
+    return out
+
+
+def setting_levels(res: dict | None, budget: str, arms: tuple[str, ...]) -> dict[str, dict[str, dict[int, float]]]:
+    """{metric: {TWIN: {draw: level}, arm: {draw: level}}} of the primary comparison at `budget`: each weighted arm over
+    its own analysed draws, the twin over the union of them. Refuses if the twin's level of one draw differs between
+    the arms' blocks (the primary comparison shares one twin cell per budget)."""
+    out: dict[str, dict[str, dict[int, float]]] = {m: {TWIN: {}} for m in METRIC_KEYS}
+    for a in arms:
+        lv = read_levels(res, budget, a)
+        for m in METRIC_KEYS:
+            out[m][a] = {d: w for d, (w, _n) in lv[m].items()}
+            for d, (_w, n) in lv[m].items():
+                have = out[m][TWIN].get(d)
+                if have is not None and abs(have - n) > LEVEL_TOL:
+                    raise SystemExit(f"refused: {res.get('setting') if res else '?'} {budget} h{d}: the twin's {m} level differs between the arms' comparisons ({have} vs {n})")
+                out[m][TWIN][d] = n
+    return out
+
+
+def mean_over(levels: dict[int, float], draws: list[int] | None = None) -> float | None:
+    xs = [levels[d] for d in (sorted(levels) if draws is None else draws) if d in levels]
+    return statistics.fmean(xs) if xs else None
+
+
+def label_counts(res: dict | None, prior_meta: Path | None = None) -> dict | None:
+    """{"n_train", "n_pos" (per label), "source"} of a setting's fitted rows, never from a result: the analysis output's
+    own "label_counts" block when it carries one (the synthetic mocks do; an analysis-day output may), else a prior-meta
+    file (the run_meta.json of the twin's full fit: n_train and per_label[].n_pos) whose SHA-256 must equal the one the
+    analysis recorded under inputs.prior_meta.sha256. None when neither is there (the column prints an en dash)."""
+    if res is None:
+        return None
+    lc = res.get("label_counts")
+    if lc is not None:
+        return {"n_train": int(lc["n_train"]), "n_pos": [int(x) for x in lc["n_pos"]], "source": str(lc.get("source", "label_counts of the analysis output"))}
+    if prior_meta is None:
+        return None
+    raw = prior_meta.read_bytes()
+    want = (res.get("inputs", {}).get("prior_meta") or {}).get("sha256")
+    got = hashlib.sha256(raw).hexdigest()
+    if want is None or got != want:
+        raise SystemExit(f"refused: {prior_meta.name}: SHA-256 {got[:12]} is not the prior meta the {res.get('setting')} analysis recorded ({str(want)[:12]})")
+    pm = json.loads(raw.decode("utf-8"))
+    return {"n_train": int(pm["n_train"]), "n_pos": [int(d["n_pos"]) for d in pm["per_label"]], "source": prior_meta.name}
+
+
+def median_ln_w(counts: dict | None) -> float | None:
+    """C55 (1)(d): the median over labels of ln w_j = ln((n_train - n_pos_j) / n_pos_j), the weight n_neg/n_pos on the
+    fitted rows, over the labels with a positive and a negative (a constant label has no weight). Not a result."""
+    if counts is None:
+        return None
+    n = counts["n_train"]
+    xs = [math.log((n - p) / p) for p in counts["n_pos"] if 0 < p < n]
+    return statistics.median(xs) if xs else None
+
+
+def lnw_tex(x: float | None) -> str:
+    return NO_COMPARISON if x is None else f"${x:.{LNW_DECIMALS}f}$"
+
+
+def keep_pair(verdicts: dict[str, dict[str, str]] | None, key: str, arm_mark: dict[str, str] = KEEP_ARM_MARK) -> str:
+    """The kept cell without a size command (the numeric table is \\scriptsize): default-start mark / weighted-prior
+    mark, e.g. N/W0; one en dash where the setting has no such comparison at all (PREREG_v6 (a): "an en dash elsewhere")."""
+    if verdicts is None or key not in verdicts:
+        return NO_COMPARISON
+    return f"{keep_mark(verdicts, key, 'w', arm_mark)}/{keep_mark(verdicts, key, 'w0', arm_mark)}"
+
+
+def numeric_rows(cells: dict, results: dict, v6: dict | None, kept: dict[str, dict[str, str]] | None, mild_kept: dict[str, dict[str, str]] | None,
+                 ln_w: dict[str, float | None]) -> list[dict]:
+    """The rows of the numeric category table as data (write_numeric_table renders them): for each factorial setting
+    at B* and for Instacart's cell, per metric the twin's calibrated mean over the union of the printed arms' analysed
+    draws and each weighted arm's mean over its own, with the arm's Cell (its registered category is the mark); the B60
+    cells; the kept marks. Then C55 (1)(f)'s "W0 vs N0" row: N0's mean in the twin's column, W0's Cell (mark only) in
+    W0's, an en dash in W's and in both kept columns. Every mark is a Cell's category as the analysis recorded it;
+    nothing is recategorized here. Checks (adversarial_v1 section 5): the levels match the differences (read_levels),
+    one twin per budget (setting_levels), the N0 file's W0 levels equal Instacart's W0 levels in every shared draw."""
+    lay = layout_of_cells(cells)
+    rows: list[dict] = []
+    for key, cs in cells.items():  # the two utilities of one comparison share their draws (check_draws_agree)
+        for k4, c in cs.items():
+            if key == MILD_KEY:
+                continue
+            if k4[3] == "map":
+                check_draws_agree(c, cs[(k4[0], k4[1], k4[2], "rare")], f"{key} {k4[1]}/{k4[0]}/{k4[2]}")
+
+    def block(key: str, res: dict | None, budget: str, arms: tuple[str, ...]) -> dict:
+        cs = cells[key]
+        lv = setting_levels(res, budget, tuple(a for a in arms if cs[(a, budget, PRIMARY, "map")].n > 0 or cs[(a, budget, PRIMARY, "rare")].n > 0))
+        out: dict = {}
+        for m in METRIC_KEYS:
+            slots: dict = {}
+            union: set[int] = set()
+            for a in ARMS:
+                if a not in arms:
+                    slots[a] = None  # no such comparison (an en dash)
+                    continue
+                c = cs[(a, budget, PRIMARY, m)]
+                if c.code == "incomplete":
+                    slots[a] = (None, c)
+                    continue
+                if sorted(lv[m].get(a, {})) != list(c.draws):
+                    raise SystemExit(f"refused: {key} {budget}/{a}/{m}: the levels' draws {sorted(lv[m].get(a, {}))} differ from the category's {c.draws}")
+                slots[a] = (mean_over(lv[m][a], c.draws), c)
+                union |= set(c.draws)
+            slots[TWIN] = (mean_over(lv[m][TWIN], sorted(union)), None)
+            slots["draws"] = {TWIN: sorted(union), **{a: list(cs[(a, budget, PRIMARY, m)].draws) for a in ARMS if a in arms}}
+            out[m] = slots
+        return out
+
+    for s in lay.settings:
+        cs = cells[s.key]
+        prim = [c for (a, b, cmp, m), c in cs.items() if cmp == PRIMARY]
+        row = {"kind": "setting", "key": s.key, "label": NUMERIC_LABEL.get(s.key, s.name), "ln_w": ln_w.get(s.key), "kept": keep_pair(kept, s.key),
+               "mild": keep_pair(mild_kept, s.key, MILD_ARM_MARK) if mild_kept is not None else None,
+               "incomplete": all(c.code == "incomplete" for c in prim)}
+        if not row["incomplete"]:
+            row.update(block(s.key, results.get(s.key), KEEP_BUDGET, ARMS))
+            row["b60"] = {a: (cs[(a, "B60", PRIMARY, "map")], cs[(a, "B60", PRIMARY, "rare")]) for a in ARMS}
+        rows.append(row)
+    ic_res = results.get(INSTACART.key)
+    cs = cells[INSTACART.key]
+    prim = [c for (a, b, cmp, m), c in cs.items() if cmp == PRIMARY]
+    row = {"kind": "instacart", "key": INSTACART.key, "label": INSTACART.name, "ln_w": ln_w.get(INSTACART.key), "kept": keep_pair(kept, INSTACART.key),
+           "mild": NO_COMPARISON if mild_kept is not None else None, "incomplete": all(c.code == "incomplete" for c in prim)}
+    if not row["incomplete"]:
+        row.update(block(INSTACART.key, ic_res, FIXED, lay.ic_arms))
+        row["b60"] = {a: None for a in ARMS}
+    rows.append(row)
+    n0 = (v6 or {}).get("n0")
+    if n0 is not None and N0_KEY in cells:
+        n0_cells = cells[N0_KEY]
+        lv_n0 = read_levels(n0, FIXED, "w0")
+        lv_ic = read_levels(ic_res, FIXED, "w0") if ic_res is not None else {m: {} for m in METRIC_KEYS}
+        row = {"kind": "n0", "key": N0_KEY, "label": N0_NUMERIC_LABEL, "ln_w": None, "kept": NO_COMPARISON,
+               "mild": NO_COMPARISON if mild_kept is not None else None, "incomplete": False, "b60": {a: None for a in ARMS}}
+        for m in METRIC_KEYS:
+            c = n0_cells[("w0", FIXED, PRIMARY, m)]
+            for d in sorted(set(lv_n0[m]) & set(lv_ic[m])):
+                if abs(lv_n0[m][d][0] - lv_ic[m][d][0]) > LEVEL_TOL:
+                    raise SystemExit(f"refused: {N0_SETTING} h{d} {m}: W0's level {lv_n0[m][d][0]} differs from Instacart's W0 level {lv_ic[m][d][0]}")
+            if c.code != "incomplete" and sorted(lv_n0[m]) != list(c.draws):
+                raise SystemExit(f"refused: {N0_SETTING} {m}: the levels' draws differ from the category's")
+            n0_mean = None if c.code == "incomplete" else mean_over({d: n for d, (_w, n) in lv_n0[m].items()}, c.draws)
+            row[m] = {TWIN: (n0_mean, None), "w": None, "w0": (None, c), "draws": {TWIN: list(c.draws), "w0": list(c.draws)}}
+        rows.append(row)
+    return rows
+
+
+def _b60_tex(pair: tuple[Cell, Cell] | None) -> str:
+    """MAP@7 mark / rare mark of one comparison at B60; with K_PLACEMENT "comparison" one "(k)" after the pair."""
+    if pair is None:
+        return NO_COMPARISON
+    if shared_k(*pair):
+        return "/".join(mark_tex(c, k=False) for c in pair) + k_tex(pair[0])
+    return "/".join(mark_tex(c) for c in pair)
+
+
+def _slot_tex(slot: tuple[float | None, Cell | None] | None, nd: int, mark_only: bool = False, k: bool = True) -> str:
+    if slot is None:
+        return NO_COMPARISON
+    x, c = slot
+    if mark_only and c is not None:
+        return mark_tex(c, k)
+    return mean_tex(x, nd, c, k)
+
+
+def check_draws_agree(cm: Cell, cr: Cell, where: str) -> None:
+    """The two utilities of one comparison are analysed in the same draws when both are analysed (the test rows, and
+    with them the rare denominator, are the same in every draw); refused otherwise, so that one "(k)" per comparison
+    (K_PLACEMENT "comparison") can never be read for the wrong cell."""
+    if cm.code != "incomplete" and cr.code != "incomplete" and cm.draws != cr.draws:
+        raise SystemExit(f"refused: {where}: MAP@7 analysed in draws {cm.draws} but rare-tercile recall@7 in {cr.draws}")
+
+
+def write_numeric_table(path: Path, rows: list[dict], with_mild: bool) -> dict:
+    """C55 (1): one row per factorial setting (B*), Instacart's cell and W0 vs N0. Columns: setting, median ln w_j,
+    MAP@7 at B* (N, W, W0), rare-tercile recall@7 at B* (N, W, W0), B60 (W, W0: MAP@7 mark / rare mark), kept
+    (n_-/n_+; and sqrt for the milder weight when analysed). No bold, no sd (C55 (1)(c)). \\scriptsize with the widest
+    \\tabcolsep of NUMERIC_SEPS whose estimated width fits the text width (choose_layout; \\tiny as a last resort);
+    the choice is written as the line "% FXLAYOUT ..." and returned."""
+    ncol = 11 + (1 if with_mild else 0)
+    cols = "@{}lr" + "ccc" + "ccc" + "cc" + "c" + ("c" if with_mild else "") + "@{}"
+    body = numeric_cells(rows, with_mild)
+    lay = choose_layout(body, with_mild)
+    L = [
+        NUMERIC_HEAD,
+        "% Rows: the factorial settings at B* (each arm at its own selection), Instacart's cell (uncapped, 60 trees) and W0 vs N0 (PREREG_v6 (b):",
+        "% N0's mean in the twin's column, W0's mark only, en dashes in both kept columns). ln w: the median over labels of ln(n_neg/n_pos) on the",
+        "% fitted rows, from the label counts (not a result). N, W, W0: calibrated means over the analysed draws (the twin over the union of the",
+        "% arms' draws), descriptive; no sd, no bold. The mark after a mean is the arm's registered category (key: \\nFxCatTableKey); (k): k draws;",
+        "% inc.: fewer than three draws. B60: the categories at 60 trees, MAP@7 / rare. Kept (C49, C51 (4), C53): default / weighted-prior start;",
+        "% the sqrt column: Wh, W0h (PREREG_v6 (a)); -- no comparison. No caption here; the paper supplies it from the macros.",
+        f"% FXLAYOUT size={lay['size_pt']:g} sep={lay['tabcolsep_pt']:g} est={lay['estimated_width_pt']:.2f} textwidth={TEXTWIDTH_PT:.2f} fits={int(lay['fits'])}"
+        " (the layout the width model chose: pt of the font, \\tabcolsep, the estimated and the LNCS text width)",
+        r"\begingroup\setlength{\tabcolsep}{" + f"{lay['tabcolsep_pt']:g}pt" + "}" + lay["size"],
+        r"\begin{tabular}{" + cols + "}",
+        r"\toprule",
+        r" & & & & & \multicolumn{3}{c}{rare-tercile} & & & " + ("& " if with_mild else "") + r"\\",  # the rare group's title on two lines
+        r" & & \multicolumn{3}{c}{MAP@7, B$^{*}$} & \multicolumn{3}{c}{recall@7, B$^{*}$} & \multicolumn{2}{c}{B60} & \multicolumn{"
+        + ("2" if with_mild else "1") + r"}{c}{kept} \\",
+        r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(l){11-" + str(ncol) + "}",
+        r" & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$" + (r" & $\sqrt{\cdot}$" if with_mild else "") + r" \\",
+        r"\midrule",
+    ]
+    for r, cells in zip(rows, body):
+        if r["kind"] == "instacart":
+            L.append(r"\midrule")
+        L.append(" & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
+    path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+    return lay
+
+
+def write_secondary_categories_table(path: Path, cells: dict) -> None:
+    """C55 (5), Supp. Table S-J: the categories of PREREG_v4 section 5's secondary comparison (the twin at the same
+    configuration as the weighted arm; compared_cells[...]["same_config"], the analysis's "same_config" blocks) as
+    marks only, one row per factorial setting, per start and budget MAP@7 mark / rare-tercile recall@7 mark. Instacart's
+    fixed cell has no secondary comparison (its twin is at the same configuration): an en dash. PREREG_v6 (a)'s Wh /
+    W0h rows follow, labelled, when analysed."""
+    lay = layout_of_cells(cells)
+    L = [
+        "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. C55 (5), Supp. Table S-J: the secondary comparison of PREREG_v4",
+        "% section 5 (the twin at the same cap and checkpoint as the weighted arm), categories as marks (key: \\nFxCatTableKey), MAP@7 / rare.",
+        "% Instacart's fixed cell has no secondary comparison (-- ). Wh / W0h rows: PREREG_v6 (a), when analysed. No caption here.",
+        r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
+        r"\begin{tabular}{@{}lcccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} \\",
+        r" & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        r" & B60 & B$^{*}$ & B60 & B$^{*}$ \\",
+        r"\midrule",
+    ]
+
+    def four(cs: dict) -> str:
+        pairs = [(cs[(a, b, "same_config", "map")], cs[(a, b, "same_config", "rare")]) for a in ARMS for b in BUDGETS]
+        if all(c.code == "incomplete" for p in pairs for c in p):
+            return r"\multicolumn{4}{c}{incomplete}"
+        return " & ".join(_b60_tex(p) for p in pairs)
+
+    for s in lay.settings:
+        L.append(f"{s.name} & {four(cells[s.key])}" + r" \\")
+    L.append(r"\midrule")
+    L.append("Instacart & " + " & ".join([NO_COMPARISON] * 4) + r" \\")
+    if MILD_KEY in cells:
+        L.append(r"\midrule")
+        L.append(r"\multicolumn{5}{@{}l}{Wh / W0h, the milder weight $\sqrt{n_-/n_+}$ (PREREG\_v6 (a))} \\")
+        for s in MILD_LAYOUT.settings:
+            L.append(f"{s.name} & {four(cells[MILD_KEY][s.key])}" + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
+    path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+
+
+def cat_table_macros(lay: Layout, ln_w: dict[str, float | None]) -> dict[str, str]:
+    """\\nFxCatTableKey (the mark legend with the "(k) after a mark: k draws" clause), \\nFxCatTableLnWKey,
+    \\nFxCatTableKeptKey, and \\nFx<Tag>MedianLnW per setting (Instacart: \\nFxIcMedianLnW); an en dash without counts."""
+    out = {"CatTableKey": cat_table_key(), "CatTableLnWKey": CAT_TABLE_LNW_KEY, "CatTableKeptKey": CAT_TABLE_KEPT_KEY}
+    for s in lay.all:
+        x = ln_w.get(s.key)
+        out[f"{s.tag}MedianLnW"] = NO_COMPARISON if x is None else f"{x:.{LNW_DECIMALS}f}"
+    return out
+
+
+def numeric_record(rows: list[dict]) -> dict:
+    """The means, the draws they average, the marks and the kept marks, for factorial_display.json."""
+    rec: dict = {}
+    for r in rows:
+        e: dict = {"label": r["label"], "ln_w_median": r["ln_w"], "kept": r["kept"], "mild_kept": r["mild"], "incomplete": r["incomplete"]}
+        if not r["incomplete"]:
+            for m in METRIC_KEYS:
+                e[m] = {"means": {a: (None if r[m].get(a) is None else r[m][a][0]) for a in (TWIN, *ARMS)},
+                        "marks": {a: (None if r[m].get(a) is None else cat_mark(r[m][a][1])) for a in ARMS if r[m].get(a) is not None},
+                        "draws": r[m]["draws"]}
+            e["b60"] = {a: (None if r["b60"][a] is None else [cat_mark(r["b60"][a][0]), cat_mark(r["b60"][a][1])]) for a in ARMS}
+        rec[r["key"]] = e
+    return rec
+
+
 # ---- all outputs --------------------------------------------------------------------------------------------------
 
 
 def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False, v6: dict | None = None,
-           abstract_free_words: int | None = None) -> dict:
+           abstract_free_words: int | None = None, category_table: str = "numeric", prior_meta: dict[str, Path] | None = None) -> dict:
     """Every output. v6: load_v6's outputs of PREREG_v6 (their parts only when their files exist; never in legacy).
-    abstract_free_words: the abstract's unregistered words, for PREREG_v6 6 (d)'s fallback (sentences())."""
+    abstract_free_words: the abstract's unregistered words, for PREREG_v6 6 (d)'s fallback (sentences()).
+    category_table (C55 (1); not in legacy): which form TABLE2 (the body's Table 2) holds, "numeric" (NUMERIC_TABLE, the
+    default) or "words" (WORDS_TABLE); both files are always written. prior_meta: {setting: run_meta.json of the twin's
+    full fit} for the median ln w_j when the analysis output carries no label_counts (hash-checked, label_counts())."""
+    if category_table not in CATEGORY_TABLE_FORMS:
+        raise SystemExit(f"refused: --category-table {category_table!r}; one of {CATEGORY_TABLE_FORMS}")
     cells = collect(results, instacart_w)
     lay = layout_of_cells(cells)
     if not legacy:
@@ -2009,15 +2494,31 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
         check_words(v)
     out.mkdir(parents=True, exist_ok=True)
     num = macros(cells, results, sents, None if legacy else abstract_free_words)
-    write_macros(out / "factorial_numbers.tex", num)
     kept = None if legacy else keep_verdicts(cells, lay)  # C49 (not part of the 1ce7a66 forms)
     mild_kept = mild_verdicts(cells) if MILD_KEY in cells else None
     write_body_table(out / "tab_factorial_body.tex", cells, results, kept)
-    write_categories_table(out / "tab_factorial_categories_body.tex", cells, kept, mild_kept, cells.get(N0_KEY))
+    write_categories_table(out / WORDS_TABLE, cells, kept, mild_kept, cells.get(N0_KEY))
     write_secondary_table(out / "tab_factorial_secondary_body.tex", results, instacart_w)
     write_se_table(out / "tab_factorial_se_supp.tex", cells)  # C46 (3)
     if mild_kept is not None:
         write_mild_table(out / "tab_factorial_mild_categories_supp.tex", cells, mild_kept)
+    cat_rec: dict | None = None
+    if not legacy:  # C55 (1) and (5): the numeric category table, Supp. Table S-J, the caption key and ln w macros
+        counts = {s.key: label_counts(results.get(s.key), (prior_meta or {}).get(s.key)) for s in lay.all}
+        ln_w = {k: median_ln_w(c) for k, c in counts.items()}
+        rows = numeric_rows(cells, results, v6, kept, mild_kept, ln_w)
+        layout = write_numeric_table(out / NUMERIC_TABLE, rows, mild_kept is not None)
+        write_secondary_categories_table(out / SJ_TABLE, cells)
+        chosen = NUMERIC_TABLE if category_table == "numeric" else WORDS_TABLE
+        (out / TABLE2).write_text((out / chosen).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        keys = cat_table_macros(lay, ln_w)
+        for v in keys.values():
+            check_words(v)
+        num.update(keys)
+        cat_rec = {"rule": "C55 (1), (5)", "form": category_table, "table2": TABLE2, "table2_holds": chosen, "numeric": NUMERIC_TABLE, "words": WORDS_TABLE,
+                   "secondary_categories": SJ_TABLE, "marks": CAT_MARK, "key": cat_table_key(), "k_placement": K_PLACEMENT, "layout": layout, "median_ln_w": ln_w,
+                   "label_counts_source": {k: (None if c is None else c["source"]) for k, c in counts.items()}, "rows": numeric_record(rows)}
+    write_macros(out / "factorial_numbers.tex", num)
     sizes = {}
     if figures:
         sizes["fig_factorial_ecir"] = draw_figure(cells, out, "fig_factorial_ecir", ("map", "rare"), verdicts=not legacy)
@@ -2054,6 +2555,8 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
             record["words_abstract_c50_mild"] = int(num["WordsAbstractCFiftyMild"])
         if N0_KEY in cells:
             record["prereg_v6"]["n0"] = {f"w0/fixed/own/{m}": cells[N0_KEY][("w0", FIXED, PRIMARY, m)].category for m in METRIC_KEYS}
+    if cat_rec is not None:  # C55 (1), (5)
+        record["category_table"] = cat_rec
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return record
 
@@ -2074,6 +2577,17 @@ MOCK_SE = {"R1": 0.003, "R4": 0.002, "R3": 0.001, "R2": 0.003, "R5": 0.004, "R5+
 MOCK_SCALE = {"santander_lgbm": 1.0, "santander_xgb": 1.1, "mulan_corel5k": 1.6, "mulan_bibtex": 1.3, "mulan_corel16k": 1.2, "mulan_enron": 1.4, "instacart": 1.8,
               "mulan_bookmarks": 1.5}
 MOCK_SECONDARY = {"map_at_3": 1.15, "map_at_5": 1.05, "map_at_10": 0.95, "ndcg_at_k": 0.8, "p_at_k": 0.35, "psp_at_k": -0.25}
+# HYPOTHETICAL twin levels of the mocks (invented for layout only, 2026-09-26; not derived from any result): the twin's
+# calibrated MAP@7 / rare-tercile recall@7 per setting, a per-draw jitter (rare: x 6), B60 below B*; each weighted arm's
+# level is the twin's minus the planted difference, so that the printed means and the registered categories agree
+MOCK_TWIN_LEVEL = {
+    "map": {"santander_lgbm": 0.612, "santander_xgb": 0.604, "mulan_corel5k": 0.284, "mulan_bibtex": 0.457, "mulan_corel16k": 0.318, "mulan_enron": 0.561,
+            "mulan_bookmarks": 0.347, "instacart": 0.253},
+    "rare": {"santander_lgbm": 0.62, "santander_xgb": 0.61, "mulan_corel5k": 0.21, "mulan_bibtex": 0.38, "mulan_corel16k": 0.24, "mulan_enron": 0.33,
+             "mulan_bookmarks": 0.27, "instacart": 0.19},
+}
+MOCK_JITTER = (0.0021, -0.0013, 0.0004, -0.0018, 0.0009)  # per draw h0..h4
+MOCK_B60_OFFSET = {"map": -0.012, "rare": -0.03}
 MOCK_SELECTION = {  # (cap, trees) per arm and budget
     "w": {"B60": ("2", 60), "Bstar": ("2", 240)},
     "w0": {"B60": ("inf", 60), "Bstar": ("1", 360)},
@@ -2134,6 +2648,17 @@ MOCK_CASES["v6_diff"] = {  # W0h kept on corel5k and bibtex (R2 / R3); W0 trails
     MILD_KEY: {**{k: {} for k in MILD_SETTINGS}, **{k: {("w0", "Bstar", "map"): "R2", ("w0", "Bstar", "rare"): "R3"} for k in ("mulan_corel5k", "mulan_bibtex")}},
     N0_KEY: {("w0", FIXED, m): "R1" for m in METRIC_KEYS},
 }
+# C55 (1)(b), the per-cell "(k)" and the incomplete mark on single comparisons (adversarial_v1 section 2, "Reduced cell"):
+# ("draws", arm, budget): k removes that comparison's blocks from the draws beyond the first k. Santander LightGBM's W0 at
+# B* in 4 draws (R3) while W keeps five; XGBoost's W at B60 in 3 draws; enron's W at B* in 2 draws (incomplete) while W0
+# keeps five; W0 vs N0 in 4 draws (v6_diff's R1 on both metrics)
+MOCK_CASES["reduced_cell"] = {
+    **MOCK_CASES["v6_diff"],
+    "santander_lgbm": {("draws", "w0", "Bstar"): 4, ("w0", "Bstar", "map"): "R3", ("w0", "Bstar", "rare"): "R3"},
+    "santander_xgb": {("draws", "w", "B60"): 3},
+    "mulan_enron": {("draws", "w", "Bstar"): 2},
+    N0_KEY: {("w0", FIXED, m): "R1" for m in METRIC_KEYS} | {("draws", "w0", FIXED): 4},
+}
 
 
 def mock_templates(work: Path) -> tuple[dict, dict]:
@@ -2143,9 +2668,18 @@ def mock_templates(work: Path) -> tuple[dict, dict]:
     import factorial_analysis as fa  # noqa: PLC0415
 
     sel = fa.run_synthetic(work / "sel", "twin_lead", [60, 120, 180, 240, 300], eps_rare=EPS["rare"])
+    sel["label_counts"] = _counts_of_meta(work / "sel" / fa.config_name(TWIN, "inf", "full") / "run_meta.json")
     ids = fa.write_synthetic_flat(work / "flat", "twin_lead")
     fixed = fa.analyse_synthetic_fixed(work / "flat", ids, eps_rare=EPS["rare"])
+    fixed["label_counts"] = _counts_of_meta(work / "flat" / fa.FLAT_REFERENCE[TWIN] / "run_meta.json")
     return sel, fixed
+
+
+def _counts_of_meta(meta: Path) -> dict:
+    """The label counts of a synthetic prior meta (run_meta.json: n_train, per_label[].n_pos) as the mock outputs carry
+    them under "label_counts" (C55 (1)(d): the median ln w_j comes from counts, never from a result)."""
+    pm = json.loads(meta.read_text(encoding="utf-8"))
+    return {"n_train": int(pm["n_train"]), "n_pos": [int(d["n_pos"]) for d in pm["per_label"]], "source": f"synthetic prior meta {meta.parent.name}/{meta.name}"}
 
 
 def recompute(res: dict) -> None:
@@ -2207,33 +2741,71 @@ def mock_result(template: dict, s: Setting, spec: dict) -> dict:
                 nc = (TWIN, *[res["selection"][TWIN][b][k] for k in ("cap", "checkpoint")])
                 res["compared_cells"][b][a] = {"own": {"weighted": f"fx_{a}_c{wc[1]}_{{draw}}/T{wc[2]}", "twin": f"fx_n_c{nc[1]}_{{draw}}/T{nc[2]}"},
                                                "same_config": {"weighted": f"fx_{a}_c{wc[1]}_{{draw}}/T{wc[2]}", "twin": f"fx_n_c{wc[1]}_{{draw}}/T{wc[2]}"}}
+    if "label_counts" in res:  # C55 (1)(d): per-setting counts (the template's, thinned by the setting's scale; synthetic)
+        lc = res["label_counts"]
+        res["label_counts"] = {"n_train": lc["n_train"], "n_pos": [max(1, int(round(p / scale))) for p in lc["n_pos"]], "source": "synthetic mock label counts"}
     for di, d in enumerate(res["draws"]):
         if di >= n_draws:
             res["per_draw"][d] = {}
             res["missing_cells"].append(f"{d}: all cells (synthetic)")
             continue
         for b, by_arm in res["per_draw"][d].items():
-            for a, by_cmp in by_arm.items():
+            for a in list(by_arm):
+                if di >= spec.get(("draws", a, b), n_draws):  # a single comparison analysed in fewer draws (per-cell "(k)" / incomplete)
+                    by_arm.pop(a)
+                    res["missing_cells"].append(f"{d}: {b}/{a} (synthetic)")
+                    continue
+                by_cmp = by_arm[a]
                 for c, blk in by_cmp.items():
-                    for m, (_, dkey) in METRIC_KEYS.items():
+                    for m, (mkey, dkey) in METRIC_KEYS.items():
                         cat = spec.get((a, b, m), "R1")
                         f = (scale if cat in ("R1", "R2", "R5") else 1.0) * (4.0 if m == "rare" else 1.0)  # R3/R4/R5+/R5- unscaled
                         p = MOCK_POINTS[cat][di] * f
                         blk[dkey] = {**_interval(p, MOCK_SE[cat] * (4.0 if m == "rare" else 1.0)), **({"n_undefined_replicates": 0} if m == "rare" else {})}
+                        # the arm levels the display prints (C55 (1)(c)): the twin's level is MOCK_TWIN_LEVEL's (one per
+                        # setting, budget, metric and draw: one twin cell), the weighted arm's is the twin's minus the
+                        # planted difference, so that levels and differences agree
+                        if "arms" in blk and blk["arms"]["N_cal"].get(mkey) is not None:
+                            tw = MOCK_TWIN_LEVEL[m][s.key] + (MOCK_B60_OFFSET[m] if b == "B60" else 0.0) + MOCK_JITTER[di] * (6.0 if m == "rare" else 1.0)
+                            blk["arms"]["N_cal"][mkey] = tw
+                            blk["arms"]["W_cal"][mkey] = tw - p
                     mp = blk["delta_map"]["point"]
                     for k, g in MOCK_SECONDARY.items():
                         sec = blk["secondary_metrics"][k]
                         sec["delta"] = mp * g + 0.0004 * (di - 2)
                         sec["twin"] = sec["weighted"] + sec["delta"]
+                own, same = by_cmp.get(PRIMARY), by_cmp.get("same_config")
+                if own is not None and same is not None and "arms" in own and "arms" in same:  # one weighted cell: one level in both comparisons
+                    for m, (mkey, dkey) in METRIC_KEYS.items():
+                        w = own["arms"]["W_cal"].get(mkey)
+                        if w is not None and same.get(dkey) is not None:
+                            same["arms"]["W_cal"][mkey] = w
+                            same["arms"]["N_cal"][mkey] = w + same[dkey]["point"]
     recompute(res)
     for b, by_arm in res["summaries"].items():
         for a, by_cmp in by_arm.items():
             for m, (mkey, _) in METRIC_KEYS.items():
-                want = spec.get((a, b, m), "R1").rstrip("+-") if n_draws >= 3 else "incomplete"
+                want = spec.get((a, b, m), "R1").rstrip("+-") if min(n_draws, spec.get(("draws", a, b), n_draws)) >= 3 else "incomplete"
                 got = by_cmp[PRIMARY][mkey]["decision"]["category"].split(" ", 1)[0]
                 if got != want:
                     raise SystemExit(f"mock {s.key} {b}/{a}/{m}: planted {want}, categorize gives {got}")
     return res
+
+
+def align_n0_mock(ic: dict | None, n0: dict) -> None:
+    """The synthetic N0 file's arm levels made consistent with Instacart's (adversarial_v1 section 5, check 4): W0's
+    level equals Instacart's W0 level in every shared draw; N0's is W0's plus the planted difference (N0 minus W0)."""
+    for d in n0["draws"]:
+        blk = n0.get("per_draw", {}).get(d, {}).get(FIXED, {}).get("w0", {}).get(PRIMARY)
+        src = (ic or {}).get("per_draw", {}).get(d, {}).get(FIXED, {}).get("w0", {}).get(PRIMARY)
+        if blk is None or src is None or "arms" not in blk or "arms" not in src:
+            continue
+        for m, (mkey, dkey) in METRIC_KEYS.items():
+            w = src["arms"]["W_cal"].get(mkey)
+            if w is None or blk.get(dkey) is None:
+                continue
+            blk["arms"]["W_cal"][mkey] = w
+            blk["arms"]["N_cal"][mkey] = w + blk[dkey]["point"]
 
 
 def mock_template_ic_w(work: Path) -> dict:
@@ -2242,7 +2814,9 @@ def mock_template_ic_w(work: Path) -> dict:
     import factorial_analysis as fa  # noqa: PLC0415
 
     ids = fa.write_synthetic_flat(work / "flat_w", "twin_lead")
-    return fa.analyse_synthetic_fixed(work / "flat_w", ids, arms=("w", "w0", "n"), eps_rare=EPS["rare"])
+    res = fa.analyse_synthetic_fixed(work / "flat_w", ids, arms=("w", "w0", "n"), eps_rare=EPS["rare"])
+    res["label_counts"] = _counts_of_meta(work / "flat_w" / fa.FLAT_REFERENCE[TWIN] / "run_meta.json")
+    return res
 
 
 def mock_results(case: str, work: Path, templates: tuple[dict, dict] | None = None) -> dict[str, dict | None]:
@@ -2270,6 +2844,7 @@ def mock_results(case: str, work: Path, templates: tuple[dict, dict] | None = No
         r = mock_result(fix_tpl, INSTACART, spec[N0_KEY])
         r["setting"] = N0_SETTING
         r["compared_cells"] = {FIXED: {"w0": {"own": {"weighted": "fx_w0_cinf_{draw}", "twin": "fx_n0_cinf_{draw}"}}}}
+        align_n0_mock(out.get(INSTACART.key), r)
         out[N0_SETTING] = r
     return out
 
@@ -2298,7 +2873,16 @@ def main(argv: list[str] | None = None) -> int:
                     help="the main.tex whose abstract's unregistered words decide PREREG_v6 6 (d)'s fallback (default: publications/ecir/main.tex when it exists)")
     ap.add_argument("--abstract-free-words", type=int, default=None, help="the abstract's unregistered words, in place of --abstract-tex")
     ap.add_argument("--no-abstract", action="store_true", help="decide no fallback (PREREG_v6 6 (d)'s sentence stays in the abstract)")
+    ap.add_argument("--category-table", choices=CATEGORY_TABLE_FORMS, default="numeric",
+                    help=f"C55 (1): the form of the body's Table 2 ({TABLE2}): numeric (default) or words; both files are written")
+    ap.add_argument("--prior-meta", action="append", default=[],
+                    help="setting=path of the twin's full-fit run_meta.json (n_train, per_label[].n_pos) for the median ln w_j when the analysis "
+                         "output carries no label_counts; its SHA-256 must be the one the analysis recorded")
+    ap.add_argument("--k-placement", choices=K_PLACEMENTS, default=K_PLACEMENT,
+                    help='where the numeric table prints "(k)": on every reduced cell\'s mark (cell, C55 (1)(b)\'s letter, default) or once per '
+                         "comparison (on the MAP@7 mark at B* and after the B60 pair), which is narrower")
     args = ap.parse_args(argv)
+    globals()["K_PLACEMENT"] = args.k_placement  # module-level: read by the numeric table's writers
     files = {}
     known = [s.key for s in KNOWN_SETTINGS] + [INSTACART_W] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING]
     for f in args.file:
@@ -2306,6 +2890,12 @@ def main(argv: list[str] | None = None) -> int:
         if not sep or k not in known:
             ap.error(f"--file expects setting=path with setting in {known}, got {f!r}")
         files[k] = Path(v)
+    prior_meta: dict[str, Path] = {}
+    for f in args.prior_meta:
+        k, sep, v = f.partition("=")
+        if not sep or k not in [s.key for s in KNOWN_SETTINGS]:
+            ap.error(f"--prior-meta expects setting=path with setting in {[s.key for s in KNOWN_SETTINGS]}, got {f!r}")
+        prior_meta[k] = Path(v)
     if args.mock:
         if args.in_dir or files:
             ap.error("--mock takes no --in / --file")
@@ -2332,8 +2922,14 @@ def main(argv: list[str] | None = None) -> int:
                 free = abstract_free_words(tex.read_text(encoding="utf-8"))
             elif args.abstract_tex is not None:
                 ap.error(f"--abstract-tex {tex} not found")
-    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=instacart_w, v6=v6, abstract_free_words=free)
+    rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=instacart_w, v6=v6, abstract_free_words=free,
+                 category_table=args.category_table, prior_meta=prior_meta)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
+    if "category_table" in rec:
+        ct = rec["category_table"]
+        print(f"  category table (C55 (1)): {ct['table2']} holds {ct['table2_holds']}; layout {ct['layout']['size']} \\tabcolsep {ct['layout']['tabcolsep_pt']:g}pt "
+              f"(estimated {ct['layout']['estimated_width_pt']:.1f} of {TEXTWIDTH_PT:.1f} pt); median ln w: "
+              + ", ".join(f"{k} {('--' if v is None else f'{v:.2f}')}" for k, v in ct["median_ln_w"].items()))
     keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
             "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride",
             "MildKeepVerdict", "AbstractMild", "ConclMild", "IcNzero", "IcNzeroRare")
