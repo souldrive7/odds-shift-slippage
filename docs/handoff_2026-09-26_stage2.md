@@ -25,3 +25,12 @@ Written 2026-09-26 by the Stage 2 integrator. Replies to the author are in Japan
 
 ## 4. Rules that held today
 Every prereg write, push and deletion was approved first; the root SHA256SUMS.txt is committed with its content (the pre-commit hook enforces it); times in UTC; no country or time-zone name, no "odds-shift" in any new text; no sealed path opened (the sealed folders' mtimes: fx_results 09-25 07:00, fx_display_real_partial 09-25 07:27; fx_logs is written by the queues).
+
+## 5. Author rulings of 2026-09-26 evening (binding)
+1. C55 (8) in C47 (5)'s form: keep the implemented order (the cost clause before the too-few-draws clause).
+2. C58 (10)'s inexactness for PREREG_v3_rpop.md: one correcting sentence in the opening record (C60); Supp. Table S-P's mirror table lists both hashes (as registered, ea27279241f23422; as amended, bcab5c190961f8e3).
+3. Title test: run with Claude readers (opus x2, sonnet x2, opus x2 with the second prompt) and add Codex; the candidate set may go beyond the combinations (better titles allowed).
+4. Fig. 1 reader test: run; if design C loses, design D.
+5. Opening 1: first lay out when each setting becomes available, then ask for the go; no opening without it.
+6. Push approved and done (ecir27 8d5a645, stage2 1988db1, stage2-code bae17c3 on dev).
+The 09-27 work is brought forward to the evening of 09-26.
