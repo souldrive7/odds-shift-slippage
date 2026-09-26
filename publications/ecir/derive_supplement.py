@@ -87,7 +87,7 @@ for _old, _new in (
     ("\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw.pdf}",
      "\\includegraphics[width=.85\\textwidth]{figures/fig2_shift_vs_lnw_ecir.pdf}"),
     ("\\title{Supplementary Material for: ", "\\title{Online Supplement for: "),
-    ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "Does a Class Weight Pay? A Matched-Twin Audit of Start Rule and Step Budget in Boosted One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (Track W, 2026-09-25; earlier: draft C''', 2026-09-17)
+    ("Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors", "Does a Class Weight Pay? A Matched-Twin Audit of Class-Weight Slippage in Boosted One-vs-Rest Top-$K$ Ranking"),  # the ECIR submission title (TT-04 = main.tex \title; until 2026-09-27 this line still carried the Track W title of 2026-09-25, the panel's one CONTRADICTION)
     # machines named consistently (re-audit 2026-09-17, deviation C30): the Santander twins were trained on the workstation
     # that also trained the weighted arms at c = 0.3, 1 and 5; the uncapped pair and the arms at c = 0.7 and 2 came from the other
     ("The twins were trained after the other arms, on a second machine with the same data, script, configuration and LightGBM version;",

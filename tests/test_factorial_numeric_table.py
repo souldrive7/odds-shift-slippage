@@ -327,7 +327,9 @@ def test_kept_columns_follow_the_json_verdicts(built):
             if mild is not None:
                 assert cells[-1] == ("/".join(KEEP[mild[key][a]][a] for a in ("w", "w0")) if key in mild else DASH), (case, key)
         head = (b["dir"] / fd.NUMERIC_TABLE).read_text(encoding="utf-8")
-        assert (r"$\sqrt{\cdot}$" in head) == (mild is not None) and ("multicolumn{2}{c}{kept}" in head) == (mild is not None)
+        # P2 (panel round 1, 2026-09-27): the group title names the kept cell's slots (W / W0), the milder column its arms (Wh / W0h)
+        assert (" & " + fd.MILD_COLUMN_HEAD + r" \\" in head) == (mild is not None) and ("multicolumn{2}{c@{}}{" + fd.KEPT_GROUP_HEAD + "}" in head) == (mild is not None)
+        assert ("multicolumn{1}{c@{}}{" + fd.KEPT_GROUP_HEAD + "}" in head) == (mild is None)
     v6d = numeric(built["v6_diff"])
     assert v6d["corel5k"][-2:] == ["N/N", "N/W0"] and v6d["bibtex"][-2:] == ["N/N", "N/W0"] and v6d[row_label("santander_lgbm")][-2:] == ["N/N", "N/N"]
     assert v6d[row_label("santander_xgb")][-1] == DASH and v6d["bookmarks"][-1] == DASH and v6d["Instacart"][-2:] == ["N/W0", DASH]
@@ -573,8 +575,10 @@ Body text before the float.
 
 
 COMPILE_CASES = [  # (mock, "(k)" placement, the size the chooser must land on): the two mocks with a whole row at four draws
-    ("clean", "cell", 8), ("v6_diff", "cell", 8), ("reduced_cell", "cell", 8), ("no_w", "cell", 8),  # (bibtex) need 7 pt under the
+    ("clean", "cell", 8), ("v6_diff", "cell", 8), ("reduced_cell", "cell", 7), ("no_w", "cell", 8),  # (bibtex) need 7 pt under the
     ("incomplete", "cell", 7), ("r5_signs", "cell", 7), ("incomplete", "comparison", 8), ("r5_signs", "comparison", 8),  # per-cell placement
+    ("reduced_cell", "comparison", 8),  # P2 (2026-09-27): the kept group's wider headers (KEPT_GROUP_HEAD, MILD_COLUMN_HEAD) cost the
+    # per-cell placement of reduced_cell its 8 pt fit (about 34 pt more in the milder column); the default placement keeps it
 ]
 
 

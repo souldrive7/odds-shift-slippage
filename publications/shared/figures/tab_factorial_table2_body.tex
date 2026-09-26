@@ -5,14 +5,14 @@
 % arms' draws), descriptive; no sd, no bold. The mark after a mean is the arm's registered category (key: \nFxCatTableKey); (k): k draws;
 % inc.: fewer than three draws. B60: the categories at 60 trees, MAP@7 / rare. Kept (C49, C51 (4), C53): default / weighted-prior start;
 % the sqrt column: Wh, W0h (PREREG_v6 (a)); -- no comparison. No caption here; the paper supplies it from the macros.
-% FXLAYOUT size=8 sep=3 est=327.95 textwidth=347.12 fits=1 (the layout the width model chose: pt of the font, \tabcolsep, the estimated and the LNCS text width)
-\begingroup\setlength{\tabcolsep}{3pt}\scriptsize
+% FXLAYOUT size=8 sep=2 est=340.10 textwidth=347.12 fits=1 (the layout the width model chose: pt of the font, \tabcolsep, the estimated and the LNCS text width)
+\begingroup\setlength{\tabcolsep}{2pt}\scriptsize
 \begin{tabular}{@{}lrcccccccccc@{}}
 \toprule
  & & & & & \multicolumn{3}{c}{rare-tercile} & & & & \\
- & & \multicolumn{3}{c}{MAP@7, B$^{*}$} & \multicolumn{3}{c}{recall@7, B$^{*}$} & \multicolumn{2}{c}{B60} & \multicolumn{2}{c}{kept} \\
+ & & \multicolumn{3}{c}{MAP@7, B$^{*}$} & \multicolumn{3}{c}{recall@7, B$^{*}$} & \multicolumn{2}{c}{B60} & \multicolumn{2}{c@{}}{kept W / W0} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
- & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$ & $\sqrt{\cdot}$ \\
+ & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$ & $\sqrt{\cdot}$ Wh / W0h \\
 \midrule
 Santander LGBM & $7.86$ & $.829$ & $.805\,{\blacktriangledown}$ & $.825\,{\approx}$ & $.64$ & $.60\,{\diamond\!\downarrow}$ & $.58\,{\diamond}$ & $\blacktriangledown$/$\triangledown$ & $\approx$/$\diamond$ & N/N & ?/? \\
 Santander XGB & \mbox{--} & \multicolumn{8}{c}{incomplete} & ?/? & \mbox{--} \\

@@ -2022,6 +2022,11 @@ def cat_table_key() -> str:
 CAT_TABLE_LNW_KEY = r"$\ln w$: the median over labels of $\ln(n_-/n_+)$ on the fitted rows, from the label counts"
 CAT_TABLE_KEPT_KEY = (r"Kept at B$^{*}$ (Instacart: its cell), default / weighted-prior start: N the twin, W or W0 the weight, ? undecided, "
                       r"-- no comparison; the $\sqrt{\cdot}$ column: Wh, W0h")
+# The kept group's headers (panel round 1, P2, 2026-09-27): the group title names the two slots of a kept cell (default-start
+# arm W / weighted-prior arm W0) and the milder weight's column names its arms, so a reader does not take "N/W0" for a
+# budget pair; both strings enter the width model (HEAD_GROUPS, estimate_table_width).
+KEPT_GROUP_HEAD = "kept W / W0"
+MILD_COLUMN_HEAD = r"$\sqrt{\cdot}$ Wh / W0h"
 NUMERIC_SEPS = (4.0, 3.0, 2.0, 1.5)  # \tabcolsep candidates, pt, the widest that fits is used (choose_layout)
 NUMERIC_SIZES = ((r"\scriptsize", 8.0), (r"\tiny", 7.0))  # llncs: \scriptsize is 8 pt, \tiny 7 pt (measured 2026-09-26); 7 pt is the last resort
 NUMERIC_LABEL = {"santander_lgbm": "Santander LGBM", "santander_xgb": "Santander XGB"}  # row labels shorter than Setting.name (the spec's layout)
@@ -2051,7 +2056,7 @@ TOKEN_W = {r"\blacktriangledown": 5.40279, r"\triangledown": 5.40279, r"\blacktr
            r"\diamond\!\downarrow": 9.10495, r"\diamond\!\uparrow": 9.10495, r"\,": 1.36574, r"\quad": 7.97028, r"\mbox{--}": 3.98514,
            r"$\ln w$": 14.01973, r"$n_-/n_+$": 25.5396, r"$\sqrt{\cdot}$": 8.94447, r"MAP@7, B$^{*}$": 43.31686, "rare-tercile": 37.9213,
            r"recall@7, B$^{*}$": 43.59457, "B60": 13.55919, "kept": 15.07965, "W0": 12.03873, r"\textsuperscript": 0.0}
-HEAD_GROUPS = (((2, 3, 4), (r"MAP@7, B$^{*}$",)), ((5, 6, 7), ("rare-tercile", r"recall@7, B$^{*}$")), ((8, 9), ("B60",)), (None, ("kept",)))  # None: the kept columns
+HEAD_GROUPS = (((2, 3, 4), (r"MAP@7, B$^{*}$",)), ((5, 6, 7), ("rare-tercile", r"recall@7, B$^{*}$")), ((8, 9), ("B60",)), (None, (KEPT_GROUP_HEAD,)))  # None: the kept columns
 _TOKEN_RE = re.compile("|".join(re.escape(t) for t in sorted(TOKEN_W, key=len, reverse=True)) + "|.")
 
 
@@ -2085,7 +2090,7 @@ def estimate_table_width(cells: list[list[str]], with_mild: bool, sep: float, sc
     """Sum of the columns' widest cell (header cells included), 2 sep per column less the two @{} edges, plus what a
     group header wider than its columns adds."""
     ncol = 12 if with_mild else 11
-    head2 = [None, r"$\ln w$", "N", "W", "W0", "N", "W", "W0", "W", "W0", r"$n_-/n_+$"] + ([r"$\sqrt{\cdot}$"] if with_mild else [])
+    head2 = [None, r"$\ln w$", "N", "W", "W0", "N", "W", "W0", "W", "W0", r"$n_-/n_+$"] + ([MILD_COLUMN_HEAD] if with_mild else [])
     col = [tex_width(h, scale) if h else 0.0 for h in head2]
     for row in cells:
         if len(row) < ncol:  # an "incomplete" row spans the eight middle columns
@@ -2395,9 +2400,9 @@ def write_numeric_table(path: Path, rows: list[dict], with_mild: bool) -> dict:
         r"\toprule",
         r" & & & & & \multicolumn{3}{c}{rare-tercile} & & & " + ("& " if with_mild else "") + r"\\",  # the rare group's title on two lines
         r" & & \multicolumn{3}{c}{MAP@7, B$^{*}$} & \multicolumn{3}{c}{recall@7, B$^{*}$} & \multicolumn{2}{c}{B60} & \multicolumn{"
-        + ("2" if with_mild else "1") + r"}{c}{kept} \\",
+        + ("2" if with_mild else "1") + r"}{c@{}}{" + KEPT_GROUP_HEAD + r"} \\",  # c@{}: the group ends at the table's right edge; a plain c would add a \tabcolsep the width model does not count
         r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(l){11-" + str(ncol) + "}",
-        r" & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$" + (r" & $\sqrt{\cdot}$" if with_mild else "") + r" \\",
+        r" & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$" + (" & " + MILD_COLUMN_HEAD if with_mild else "") + r" \\",
         r"\midrule",
     ]
     for r, cells in zip(rows, body):

@@ -670,8 +670,8 @@
   "layout": {
    "size": "\\scriptsize",
    "size_pt": 8.0,
-   "tabcolsep_pt": 3.0,
-   "estimated_width_pt": 327.95,
+   "tabcolsep_pt": 2.0,
+   "estimated_width_pt": 340.1,
    "textwidth_pt": 347.12354,
    "fits": true,
    "candidates": [
@@ -679,49 +679,49 @@
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 4.0,
-     "estimated_width_pt": 349.95
+     "estimated_width_pt": 384.1
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 3.0,
-     "estimated_width_pt": 327.95
+     "estimated_width_pt": 362.1
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 2.0,
-     "estimated_width_pt": 305.95
+     "estimated_width_pt": 340.1
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 1.5,
-     "estimated_width_pt": 294.95
+     "estimated_width_pt": 329.1
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 4.0,
-     "estimated_width_pt": 317.21
+     "estimated_width_pt": 347.08
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 3.0,
-     "estimated_width_pt": 295.21
+     "estimated_width_pt": 325.08
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 2.0,
-     "estimated_width_pt": 273.21
+     "estimated_width_pt": 303.08
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 1.5,
-     "estimated_width_pt": 262.21
+     "estimated_width_pt": 292.08
     }
    ]
   },
