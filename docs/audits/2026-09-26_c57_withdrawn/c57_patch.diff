@@ -1,0 +1,331 @@
+diff --git a/publications/ecir/fx_text.tex b/publications/ecir/fx_text.tex
+index afa3b6c..85fcf27 100644
+--- a/publications/ecir/fx_text.tex
++++ b/publications/ecir/fx_text.tex
+@@ -1,5 +1,6 @@
+ % PREREG_v4/v5 factorial: the sentences the plans (PREREG_v4 section 6 with the printed forms of deviations C45,
+-% C46, C49, C51 and C53, PREREG_v5 section 6 and PREREG_v6 section 6) fix for each outcome. When ../shared/figures/factorial_numbers.tex exists (written by
++% C46, C49, C51 and C53, PREREG_v5 section 6 and PREREG_v6 section 6; C57: Instacart's sentence is PREREG_v4's, its
++% W not run) fix for each outcome. When ../shared/figures/factorial_numbers.tex exists (written by
+ % scripts/make_factorial_display.py from the analysis files), these names point at its macros. Otherwise they are
+ % PLACEHOLDERS of the length of a hybrid outcome, for page fit only, marked [FX]; a build with a placeholder is never
+ % submitted.
+@@ -32,9 +33,9 @@
+ \newcommand{\FxAbstractPointer}{\FxOpt{\nFxAbstractPointer}}
+ \else
+ \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
+-\newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
++\newcommand{\FxInstacart}{[FX] On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw.}
+ \newcommand{\FxRare}{[FX] On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
+-\newcommand{\FxRareIc}{[FX] On rare-tercile recall@7 on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
++\newcommand{\FxRareIc}{[FX] On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm led its twin in every draw.}
+ \newcommand{\FxOverride}{[FX] On Instacart the weighted arm led its twin when started at its weighted prior.}
+ \newcommand{\FxInterpBudget}{[FX] With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and bookmarks, and not on the four benchmarks.}
+ \newcommand{\FxInterpStart}{[FX] From its weighted prior the weight led its twin on Instacart. Whether a class weight pays therefore depends on where the booster starts.}
+diff --git a/publications/ecir/main.tex b/publications/ecir/main.tex
+index aa58a1c..b3e9517 100644
+--- a/publications/ecir/main.tex
++++ b/publications/ecir/main.tex
+@@ -68,7 +68,7 @@
+ \maketitle
+ 
+ \begin{abstract}
+-Class weights $w_j$ commonly counter label imbalance in one-vs-rest top-$K$ rankers; subtracting $\ln w_j$ at serving is assumed to undo them. A booster realizes the promised shift only as far as its start and step budget allow: from LightGBM's default start it can saturate uncapped, and capped its inverse favours prevalent labels. LightGBM starts a weight passed as \texttt{scale\_pos\_weight} at the training prevalence, and as sample weights at its weighted prior, the best constant of its weighted loss. A registered factorial crossing start and budget compares each weighted arm with its twin, the same learner without the weight, calibrated alike, over five draws on Santander (LightGBM, XGBoost), five multi-label benchmarks and one Instacart cell, on $\mapseven$ and rare-label recall. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}
++Class weights $w_j$ commonly counter label imbalance in one-vs-rest top-$K$ rankers; subtracting $\ln w_j$ at serving is assumed to undo them. A booster realizes the promised shift only as far as its start and step budget allow: from LightGBM's default start it can saturate uncapped, and capped its inverse favours prevalent labels. LightGBM starts a weight passed as \texttt{scale\_pos\_weight} at the training prevalence, and as sample weights at its weighted prior, the best constant of its weighted loss. A registered factorial crossing start and budget compares each weighted arm with its twin, the same learner without the weight, calibrated alike, over five draws on Santander (LightGBM, XGBoost), five multi-label benchmarks and Instacart's weighted-prior cell, on $\mapseven$ and rare-label recall. \FxAbstractInterp{} \FxAbstractOverride{} \FxKeepVerdict{} \FxAbstractMild{} \FxAbstractPointer{}
+ \keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
+ \end{abstract}
+ 
+@@ -215,7 +215,7 @@ PREREG\_v1 & 09-15 & PSP@7 test G3a; six-draw share P4 & the released pairs, the
+ PREREG\_v2 & 09-17 & repeated draws at the selected caps, start control, margin, categories & the full-data gaps at the selected caps \\
+ PREREG\_v3 & 09-23 & the popularity of the inverse's lists & the capped decomposition \\
+ PREREG\_v4 & 09-24 & the factorial; sentence forms and keep-weight rule C45--C47 & PREREG\_v2's results and rare-label recall, PREREG\_v3, the full-data runs of \cref{tab:start}, earlier benchmark runs \\
+-PREREG\_v5 & 09-24 & bookmarks; Instacart from the default start & as for PREREG\_v4; no PREREG\_v4 result \\
++PREREG\_v5 & 09-24 & bookmarks; Instacart's default start (cancelled: C57) & as for PREREG\_v4; no PREREG\_v4 result \\
+ PREREG\_v6 & 09-25 & the weight $\sqrt{n_-/n_+}$; Instacart's twin from W0's start; C48--C55 & as for PREREG\_v5; four benchmarks' results; earlier $\sqrt{\cdot}$ runs \\
+ \bottomrule
+ \end{tabular}
+@@ -226,13 +226,13 @@ PREREG\_v6 & 09-25 & the weight $\sqrt{n_-/n_+}$; Instacart's twin from W0's sta
+ \paragraph{Repeated draws at the selected caps (PREREG\_v2).} At the cap a registered rule chose for W on validation (\cref{tab:start}), the twin led in all five 90\% training-row draws (R1): by $\nCapselSlgbmMin$ to $\nCapselSlgbmMax$ on Santander LightGBM, $\nCapselSxgbMin$ to $\nCapselSxgbMax$ on XGBoost and $\nCapselIcMin$ to $\nCapselIcMax$ on Instacart. In the start control the Santander LightGBM W0 stayed within the margin in every draw (R3, $\nCapselSlgbmWzeroMin$ to $\nCapselSlgbmWzeroMax$), the twin ahead in each. The cap was chosen for W, not W0, and two draws share \nDrawPairOverlapPct\% of the rows.
+ 
+ \begin{table}[t]
+-\caption{The registered factorial: the category (R1--R5, \cref{sec:decision}) of each primary comparison, a weighted arm against its twin, each tuned on its own and calibrated alike, over five 50\% training-row draws; per start and budget a cell gives $\mapseven$ and rare-tercile recall@7. The last columns give the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its cell), for $n_-/n_+$ and $\sqrt{n_-/n_+}$ (\Supp{Table~S-H}). The key maps every word and fill to its registered code. Numbers: \Supp{Table~S-F}. On corel5k the calibrated twin, W and W0 recalled no rare positive in any draw.}
++\caption{The registered factorial: the category (R1--R5, \cref{sec:decision}) of each primary comparison, a weighted arm against its twin, each tuned on its own and calibrated alike, over five 50\% training-row draws; per start and budget a cell gives $\mapseven$ and rare-tercile recall@7. The last columns give the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its cell; its W was not run, deviation C57), for $n_-/n_+$ and $\sqrt{n_-/n_+}$ (\Supp{Table~S-H}). The key maps every word and fill to its registered code. Numbers: \Supp{Table~S-F}. On corel5k the calibrated twin, W and W0 recalled no rare positive in any draw.}
+ \label{tab:factorial}
+ \centering
+ \IfFileExists{../shared/figures/fig_factorial_verdicts_ecir.pdf}{\includegraphics[width=\textwidth]{figures/fig_factorial_verdicts_ecir.pdf}}{\fbox{\parbox[c][5.4cm][c]{0.96\textwidth}{\centering [FX placeholder: the verdict matrix, generated from the factorial's analysis files.]}}}
+ \end{table}
+ 
+-\paragraph{The factorial (PREREG\_v4--v6): design.} Arms W, W0 and N; caps $c\in\{0.3,0.7,1,2,5,\infty\}$; every fit runs to 600 trees (XGBoost 300), storing its scores every 60 trees, so one fit yields both budgets: B60, 60 trees at the cap chosen on validation, and B$^*$, cap and trees chosen together on validation (in 60-tree steps). Each arm is tuned on its own on the full training rows, then retrained on five 50\% row draws (any two share a quarter of the rows), calibrated under the deployment protocol and compared with the twin at the twin's own selection. Settings: Santander with LightGBM and XGBoost; four MULAN benchmarks~\cite{Tsoumakas2011MULAN} with LightGBM, chosen by a rule fixed in the plan (the most labels among those an earlier run finished in under 20 minutes: corel5k, bibtex, corel16k, enron), and bookmarks, a tag-suggestion set added before any result by a size rule (at least 100 labels and 10,000 test rows); on Instacart W and W0 against the twin at one fixed cell, uncapped at 60 trees. PREREG\_v6 adds the milder weight $\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four smaller benchmarks, and on Instacart N0, the twin started where W0 starts. Margins: $0.005$ $\mapseven$ and $0.02$ recall@7 on the rarest third of labels by training prevalence (rare-tercile recall@7; about three Santander test positives).
++\paragraph{The factorial (PREREG\_v4--v6): design.} Arms W, W0 and N; caps $c\in\{0.3,0.7,1,2,5,\infty\}$; every fit runs to 600 trees (XGBoost 300), storing its scores every 60 trees, so one fit yields both budgets: B60, 60 trees at the cap chosen on validation, and B$^*$, cap and trees chosen together on validation (in 60-tree steps). Each arm is tuned on its own on the full training rows, then retrained on five 50\% row draws (any two share a quarter of the rows), calibrated under the deployment protocol and compared with the twin at the twin's own selection. Settings: Santander with LightGBM and XGBoost; four MULAN benchmarks~\cite{Tsoumakas2011MULAN} with LightGBM, chosen by a rule fixed in the plan (the most labels among those an earlier run finished in under 20 minutes: corel5k, bibtex, corel16k, enron), and bookmarks, a tag-suggestion set added before any result by a size rule (at least 100 labels and 10,000 test rows); on Instacart W0 against the twin at one fixed cell, uncapped at 60 trees (W there, registered in PREREG\_v5, was cancelled before it ran: deviation C57). PREREG\_v6 adds the milder weight $\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four smaller benchmarks, and on Instacart N0, the twin started where W0 starts. Margins: $0.005$ $\mapseven$ and $0.02$ recall@7 on the rarest third of labels by training prevalence (rare-tercile recall@7; about three Santander test positives).
+ 
+ \IfFileExists{../shared/figures/fig_factorial_map_ecir.pdf}{%
+ \begin{figure}[t]
+@@ -264,11 +264,11 @@ For propensity-scored precision~\cite{Jain2016XMLLoss} and macro-recall at $K$ t
+ \section{Limitations}
+ \label{sec:discussion}
+ 
+-\emph{Scope.} The factorial covers seven settings with at most a few hundred labels and reaches the \nInLabels-label Instacart only through one registered cell, whose W and W0 draws recheck known full-data results. The weighted arms use $w_j=n_{-,j}/n_{+,j}$ and, on five settings, its square root. In the factorial only Instacart has a twin started at the weighted arm's prior; elsewhere a lead from the weighted prior does not separate the weight from the start. The decision utilities are $\mapseven$ and rare-tercile recall@7; the pairs test the keep-weight decision, not the best recommender.
++\emph{Scope.} The factorial covers seven settings with at most a few hundred labels and reaches the \nInLabels-label Instacart only through one registered cell, whose W0 draws recheck a known full-data result; its W was not run (C57). The weighted arms use $w_j=n_{-,j}/n_{+,j}$ and, on five settings, its square root. In the factorial only Instacart has a twin started at the weighted arm's prior; elsewhere a lead from the weighted prior does not separate the weight from the start. The decision utilities are $\mapseven$ and rare-tercile recall@7; the pairs test the keep-weight decision, not the best recommender.
+ 
+ \emph{Strength of the evidence.} Outside the registered analyses each capped pair and each full-data W0 lead is one run. The factorial's draws are row subsamples of one period, not independent windows; each configuration was computed once; every bootstrap holds the trained models fixed within a draw; and at the registered margins R3 is rarely reachable on the four smaller benchmarks. Santander's customer-months are not independent (\nScustOverlapPct\% of evaluation rows share a customer with a calibration row; a customer split moves the calibrated weighted score by $\nScustDiff$), which the registered analyses address by resampling customers.
+ 
+-\emph{Registration.} Each plan was committed before the results it governs (\cref{tab:reg}), with three exceptions: the registered share over the six uncapped draws was written after three of them had been seen, the start control's reading was fixed after its full-data runs and before its draws, and the counts over capped runs in \cref{sec:rq1,sec:inversion} were chosen after the results. The printed sentences and the abstract's composition follow PREREG\_v4--v6 and deviations C45--C55, listed with the released code: C45--C47 were filed while PREREG\_v4 trained, before any factorial result had been read, and C48--C55 and PREREG\_v6 after the four smaller benchmarks' results and before any other; \cref{sec:decision} and \Supp{S8} print every statement.
++\emph{Registration.} Each plan was committed before the results it governs (\cref{tab:reg}), with three exceptions: the registered share over the six uncapped draws was written after three of them had been seen, the start control's reading was fixed after its full-data runs and before its draws, and the counts over capped runs in \cref{sec:rq1,sec:inversion} were chosen after the results. The printed sentences and the abstract's composition follow PREREG\_v4--v6 and deviations C45--C55 and C57, listed with the released code: C45--C47 were filed while PREREG\_v4 trained, before any factorial result had been read, and C48--C55, C57 and PREREG\_v6 after the four smaller benchmarks' results and before any other; \cref{sec:decision} and \Supp{S8} print every statement.
+ 
+ \section{Conclusion}
+ \label{sec:conclusion}
+diff --git a/publications/ecir/supplement.tex b/publications/ecir/supplement.tex
+index 9ab2198..3a7920d 100644
+--- a/publications/ecir/supplement.tex
++++ b/publications/ecir/supplement.tex
+@@ -804,7 +804,7 @@ arm & $\mapseven$ \\
+ \end{tabular}
+ \end{table*}\addtocounter{table}{-1}}
+ 
+-\paragraph{The registered factorial (PREREG\_v4 to v6).} Registered in three plans before any of their configurations was trained (Table~\ref{tab:prereg}, P41 to P53): PREREG\_v4, weight $\times$ start $\times$ budget on Santander (LightGBM, XGBoost), four MULAN benchmarks (corel5k, bibtex, corel16k, enron) and one Instacart cell; PREREG\_v5, bookmarks and Instacart's weighted arm from the default start; PREREG\_v6, the milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four benchmarks (arms Wh and W0h, W0h trained with the weight as per-row sample weights), and on Instacart N0, the twin started where W0 starts. Deviations C45 to C55 fixed the printed sentences, where they print, the application of the keep-weight rule and the abstract's composition: C45 to C47 before any factorial result was read, C48 to C55 after the four benchmarks' results and before any other. Each arm is tuned on its own on the full training rows (the cap, and for B$^*$ the number of trees, by validation $\mapseven$), retrained on five 50\% row draws, calibrated under the deployment protocol and compared with the twin at the twin's own selection by a paired cluster bootstrap in each draw; the categories R1 to R5 and the margins ($0.005$ $\mapseven$, $0.02$ rare-tercile recall@7) are those of the main text's Section~6. Table~S-F gives every primary comparison with its category, the median difference over the draws, the selected caps and budgets and the kept arm; Table~S-G the registered secondary metrics, descriptive; Table~S-H the milder weight; Table~S-I the mean within-draw bootstrap standard error of each difference, which shows where a margin could be resolved (deviation C46 (3): R3 needs every draw's 90\% interval inside the margin)\IfFileExists{../shared/figures/factorial_numbers.tex}{; and Figure~\ref{fig:fx_rare} rare-tercile recall@7 per draw}{}. On corel5k no calibrated arm of PREREG\_v4 recalled any rare-tercile test positive in any draw of the primary comparisons, so its rare-label categories are R3 without information.
++\paragraph{The registered factorial (PREREG\_v4 to v6).} Registered in three plans before any of their configurations was trained (Table~\ref{tab:prereg}, P41 to P53): PREREG\_v4, weight $\times$ start $\times$ budget on Santander (LightGBM, XGBoost), four MULAN benchmarks (corel5k, bibtex, corel16k, enron) and one Instacart cell; PREREG\_v5, bookmarks and Instacart's weighted arm from the default start (cancelled before it was run: deviation C57); PREREG\_v6, the milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four benchmarks (arms Wh and W0h, W0h trained with the weight as per-row sample weights), and on Instacart N0, the twin started where W0 starts. Deviations C45 to C55 and C57 fixed the printed sentences, where they print, the application of the keep-weight rule and the abstract's composition: C45 to C47 before any factorial result was read, C48 to C55 and C57 after the four benchmarks' results and before any other. Each arm is tuned on its own on the full training rows (the cap, and for B$^*$ the number of trees, by validation $\mapseven$), retrained on five 50\% row draws, calibrated under the deployment protocol and compared with the twin at the twin's own selection by a paired cluster bootstrap in each draw; the categories R1 to R5 and the margins ($0.005$ $\mapseven$, $0.02$ rare-tercile recall@7) are those of the main text's Section~6. Table~S-F gives every primary comparison with its category, the median difference over the draws, the selected caps and budgets and the kept arm; Table~S-G the registered secondary metrics, descriptive; Table~S-H the milder weight; Table~S-I the mean within-draw bootstrap standard error of each difference, which shows where a margin could be resolved (deviation C46 (3): R3 needs every draw's 90\% interval inside the margin)\IfFileExists{../shared/figures/factorial_numbers.tex}{; and Figure~\ref{fig:fx_rare} rare-tercile recall@7 per draw}{}. On corel5k no calibrated arm of PREREG\_v4 recalled any rare-tercile test positive in any draw of the primary comparisons, so its rare-label categories are R3 without information.
+ % deviation C55: one labelled statement per line, skipped when its first macro is empty (an analysis not yet run)
+ \providecommand{\SuppFxItem}[3]{\if\relax\detokenize\expandafter{#2}\relax\else\par\noindent\emph{#1.} #2\if\relax\detokenize\expandafter{#3}\relax\else\ #3\fi\fi}%
+ \IfFileExists{../shared/figures/factorial_numbers.tex}{\input{../shared/figures/factorial_numbers.tex}%
+@@ -816,7 +816,7 @@ arm & $\mapseven$ \\
+ \paragraph{The registered sentences, verbatim (deviation C55).} The main text's Section~6 prints the keep-weight sentence (C51 (4), C53) and C46 (4)'s utilities sentence, and its Introduction and Conclusion print C46 (4)'s budget and start sentences; every other registered statement of the factorial is printed here as generated from the analysis files, labelled with the rule that fixes it.
+ \SuppFxItem{The headline (PREREG\_v4 section 6, C45)}{\nFxThesis}{}
+ \SuppFxItem{The rare-label statement (C45, C48)}{\nFxThesisRareLead}{}
+-\SuppFxItem{The Instacart sentences (PREREG\_v5 section 6)}{\nFxThesisIc}{\nFxThesisRareIcLead}
++\SuppFxItem{The Instacart sentences (PREREG\_v4 section 6 with C45; PREREG\_v5's two-start form lapsed with its cancelled default-start arm, C57)}{\nFxThesisIc}{\nFxThesisRareIcLead}
+ \SuppFxItem{The N0 sentences (PREREG\_v6 section 6 (b))}{\nFxIcNzero}{\nFxIcNzeroRare}
+ \SuppFxItem{The milder weight's keep-weight sentence and leads (PREREG\_v6 section 6 (a))}{\nFxMildKeepVerdict}{\nFxMildLeads}
+ \SuppFxItem{The milder weight's statements in the headline's forms (PREREG\_v6 section 6 (a))}{\nFxMildThesis}{\nFxMildThesisRareLead}
+@@ -824,7 +824,7 @@ arm & $\mapseven$ \\
+ 
+ {\renewcommand{\thetable}{S-F}%
+ \begin{table*}[t]
+-\caption{The registered factorial, every primary comparison (each arm at its own selection against the twin at its own): category and median twin minus weighted arm over the draws ($\mapseven$ and rare-tercile recall@7; a subscript gives the number of draws analysed when fewer than five), the cap $c$ and number of trees $T$ each arm selected on the validation rows of the full-data fits, and the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its fixed cell) from the default and from the weighted-prior start (W or W0 the weighted arm, N the twin, ? undecided, -- no such comparison).}
++\caption{The registered factorial, every primary comparison (each arm at its own selection against the twin at its own): category and median twin minus weighted arm over the draws ($\mapseven$ and rare-tercile recall@7; a subscript gives the number of draws analysed when fewer than five), the cap $c$ and number of trees $T$ each arm selected on the validation rows of the full-data fits, and the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its fixed cell) from the default and from the weighted-prior start (W or W0 the weighted arm, N the twin, ? undecided, -- no such comparison; Instacart's default start was not run, deviation C57).}
+ \label{tab:fx_full}
+ \centering
+ \inputbody{figures/tab_factorial_body.tex}
+diff --git a/publications/ecir/supplement_extra.tex b/publications/ecir/supplement_extra.tex
+index f06af13..4a65ffc 100644
+--- a/publications/ecir/supplement_extra.tex
++++ b/publications/ecir/supplement_extra.tex
+@@ -482,7 +482,7 @@ arm & $\mapseven$ \\
+ \end{tabular}
+ \end{table*}\addtocounter{table}{-1}}
+ 
+-\paragraph{The registered factorial (PREREG\_v4 to v6).} Registered in three plans before any of their configurations was trained (Table~\ref{tab:prereg}, P41 to P53): PREREG\_v4, weight $\times$ start $\times$ budget on Santander (LightGBM, XGBoost), four MULAN benchmarks (corel5k, bibtex, corel16k, enron) and one Instacart cell; PREREG\_v5, bookmarks and Instacart's weighted arm from the default start; PREREG\_v6, the milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four benchmarks (arms Wh and W0h, W0h trained with the weight as per-row sample weights), and on Instacart N0, the twin started where W0 starts. Deviations C45 to C55 fixed the printed sentences, where they print, the application of the keep-weight rule and the abstract's composition: C45 to C47 before any factorial result was read, C48 to C55 after the four benchmarks' results and before any other. Each arm is tuned on its own on the full training rows (the cap, and for B$^*$ the number of trees, by validation $\mapseven$), retrained on five 50\% row draws, calibrated under the deployment protocol and compared with the twin at the twin's own selection by a paired cluster bootstrap in each draw; the categories R1 to R5 and the margins ($0.005$ $\mapseven$, $0.02$ rare-tercile recall@7) are those of the main text's Section~6. Table~S-F gives every primary comparison with its category, the median difference over the draws, the selected caps and budgets and the kept arm; Table~S-G the registered secondary metrics, descriptive; Table~S-H the milder weight; Table~S-I the mean within-draw bootstrap standard error of each difference, which shows where a margin could be resolved (deviation C46 (3): R3 needs every draw's 90\% interval inside the margin)\IfFileExists{../shared/figures/factorial_numbers.tex}{; and Figure~\ref{fig:fx_rare} rare-tercile recall@7 per draw}{}. On corel5k no calibrated arm of PREREG\_v4 recalled any rare-tercile test positive in any draw of the primary comparisons, so its rare-label categories are R3 without information.
++\paragraph{The registered factorial (PREREG\_v4 to v6).} Registered in three plans before any of their configurations was trained (Table~\ref{tab:prereg}, P41 to P53): PREREG\_v4, weight $\times$ start $\times$ budget on Santander (LightGBM, XGBoost), four MULAN benchmarks (corel5k, bibtex, corel16k, enron) and one Instacart cell; PREREG\_v5, bookmarks and Instacart's weighted arm from the default start (cancelled before it was run: deviation C57); PREREG\_v6, the milder weight $w_j=\sqrt{n_{-,j}/n_{+,j}}$ from both starts on Santander LightGBM and the four benchmarks (arms Wh and W0h, W0h trained with the weight as per-row sample weights), and on Instacart N0, the twin started where W0 starts. Deviations C45 to C55 and C57 fixed the printed sentences, where they print, the application of the keep-weight rule and the abstract's composition: C45 to C47 before any factorial result was read, C48 to C55 and C57 after the four benchmarks' results and before any other. Each arm is tuned on its own on the full training rows (the cap, and for B$^*$ the number of trees, by validation $\mapseven$), retrained on five 50\% row draws, calibrated under the deployment protocol and compared with the twin at the twin's own selection by a paired cluster bootstrap in each draw; the categories R1 to R5 and the margins ($0.005$ $\mapseven$, $0.02$ rare-tercile recall@7) are those of the main text's Section~6. Table~S-F gives every primary comparison with its category, the median difference over the draws, the selected caps and budgets and the kept arm; Table~S-G the registered secondary metrics, descriptive; Table~S-H the milder weight; Table~S-I the mean within-draw bootstrap standard error of each difference, which shows where a margin could be resolved (deviation C46 (3): R3 needs every draw's 90\% interval inside the margin)\IfFileExists{../shared/figures/factorial_numbers.tex}{; and Figure~\ref{fig:fx_rare} rare-tercile recall@7 per draw}{}. On corel5k no calibrated arm of PREREG\_v4 recalled any rare-tercile test positive in any draw of the primary comparisons, so its rare-label categories are R3 without information.
+ % deviation C55: one labelled statement per line, skipped when its first macro is empty (an analysis not yet run)
+ \providecommand{\SuppFxItem}[3]{\if\relax\detokenize\expandafter{#2}\relax\else\par\noindent\emph{#1.} #2\if\relax\detokenize\expandafter{#3}\relax\else\ #3\fi\fi}%
+ \IfFileExists{../shared/figures/factorial_numbers.tex}{\input{../shared/figures/factorial_numbers.tex}%
+@@ -494,7 +494,7 @@ arm & $\mapseven$ \\
+ \paragraph{The registered sentences, verbatim (deviation C55).} The main text's Section~6 prints the keep-weight sentence (C51 (4), C53) and C46 (4)'s utilities sentence, and its Introduction and Conclusion print C46 (4)'s budget and start sentences; every other registered statement of the factorial is printed here as generated from the analysis files, labelled with the rule that fixes it.
+ \SuppFxItem{The headline (PREREG\_v4 section 6, C45)}{\nFxThesis}{}
+ \SuppFxItem{The rare-label statement (C45, C48)}{\nFxThesisRareLead}{}
+-\SuppFxItem{The Instacart sentences (PREREG\_v5 section 6)}{\nFxThesisIc}{\nFxThesisRareIcLead}
++\SuppFxItem{The Instacart sentences (PREREG\_v4 section 6 with C45; PREREG\_v5's two-start form lapsed with its cancelled default-start arm, C57)}{\nFxThesisIc}{\nFxThesisRareIcLead}
+ \SuppFxItem{The N0 sentences (PREREG\_v6 section 6 (b))}{\nFxIcNzero}{\nFxIcNzeroRare}
+ \SuppFxItem{The milder weight's keep-weight sentence and leads (PREREG\_v6 section 6 (a))}{\nFxMildKeepVerdict}{\nFxMildLeads}
+ \SuppFxItem{The milder weight's statements in the headline's forms (PREREG\_v6 section 6 (a))}{\nFxMildThesis}{\nFxMildThesisRareLead}
+@@ -502,7 +502,7 @@ arm & $\mapseven$ \\
+ 
+ {\renewcommand{\thetable}{S-F}%
+ \begin{table*}[t]
+-\caption{The registered factorial, every primary comparison (each arm at its own selection against the twin at its own): category and median twin minus weighted arm over the draws ($\mapseven$ and rare-tercile recall@7; a subscript gives the number of draws analysed when fewer than five), the cap $c$ and number of trees $T$ each arm selected on the validation rows of the full-data fits, and the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its fixed cell) from the default and from the weighted-prior start (W or W0 the weighted arm, N the twin, ? undecided, -- no such comparison).}
++\caption{The registered factorial, every primary comparison (each arm at its own selection against the twin at its own): category and median twin minus weighted arm over the draws ($\mapseven$ and rare-tercile recall@7; a subscript gives the number of draws analysed when fewer than five), the cap $c$ and number of trees $T$ each arm selected on the validation rows of the full-data fits, and the arm the registered keep-weight rule keeps at B$^*$ (Instacart: its fixed cell) from the default and from the weighted-prior start (W or W0 the weighted arm, N the twin, ? undecided, -- no such comparison; Instacart's default start was not run, deviation C57).}
+ \label{tab:fx_full}
+ \centering
+ \inputbody{figures/tab_factorial_body.tex}
+diff --git a/scripts/make_factorial_display.py b/scripts/make_factorial_display.py
+index bc73f64..1e5d5e2 100644
+--- a/scripts/make_factorial_display.py
++++ b/scripts/make_factorial_display.py
+@@ -59,6 +59,12 @@ six settings and Instacart's W0 cell do not change when neither exists:
+     with --with-instacart-w): one row with both cells in the tables, drawn in the default-start B60 panel, and
+     \\nFxThesisIc becomes PREREG_v5's one sentence "On Instacart, uncapped with 60 trees, from the default start the
+     weighted arm {p}; started at its weighted prior it {p}." (the rare-label form likewise).
++    Deviation C57 (2026-09-26): PREREG_v5 (b), Instacart's W, was cancelled before it was run. The code path above is
++    kept for the synthetic tests only: --with-instacart-w is refused, and so is a real (not synthetic) Instacart
++    analysis that holds arm w. Without W the layout is PREREG_v4's for Instacart (W0 only): \\nFxThesisIc is PREREG_v4
++    section 6's sentence, Instacart's default-start slots print an en dash, the keep-weight verdict decides Instacart
++    from the weighted prior only (C53's default-start clause runs over the factorial settings), Instacart never counts
++    in the condition of C46 (4)'s second start sentence, and factorial_display.json records the arm as not run.
+ Deviation C49 (2026-09-25): the registered keep-weight rule of C46 (5) applied to the primary categories, per setting
+ and start at B* and at Instacart's fixed cell (kept: one utility R2 and the other R2 or R3; undecided: either
+ utility incomplete; otherwise the twin): a "kept" column (W/W0 marks: W or W0 the weight, N the twin, ? undecided,
+@@ -169,10 +175,17 @@ class Layout:
+         return BOOKMARKS in self.settings or "w" in self.ic_arms
+ 
+ 
++C57_NOT_RUN = "not run: PREREG_v5 (b) was cancelled before it was run (deviation C57)"  # Instacart's W, as recorded
++
++
+ def layout_of(results: dict, instacart_w: bool = False) -> Layout:
+-    """From the loaded results: bookmarks when its key is there; Instacart's W when its analysis holds arm w."""
++    """From the loaded results: bookmarks when its key is there; Instacart's W when its analysis holds arm w (a
++    synthetic output only: C57 cancelled that arm, so a real analysis that holds it is refused)."""
+     ic = results.get(INSTACART.key)
+-    has_w = instacart_w or (ic is not None and "w" in ic.get("summaries", {}).get(FIXED, {}))
++    file_w = ic is not None and "w" in ic.get("summaries", {}).get(FIXED, {})
++    if file_w and not ic.get("synthetic_mock"):
++        raise SystemExit(f"refused: the Instacart analysis holds arm w, which deviation C57 cancelled before it was run ({C57_NOT_RUN})")
++    has_w = instacart_w or file_w
+     return Layout(tuple(s for s in (*SETTINGS, BOOKMARKS) if s.key in results), ("w", "w0") if has_w else ("w0",))
+ 
+ 
+@@ -1133,7 +1146,7 @@ TABLE_HEAD = "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not ed
+ 
+ KEPT_BODY_SEP = "1.5pt"  # the body table's \tabcolsep with the C49 "kept" column (2.5pt without it)
+ KEPT_COMMENT = ("% Kept (C49, C51 (4)): at B* (Instacart: its fixed cell), default start / weighted-prior start: W or W0 the weighted arm "
+-                "is kept, N the twin, ? undecided, -- no such comparison. The caption must say so.")
++                "is kept, N the twin, ? undecided, -- no such comparison (Instacart's default start: not run, C57). The caption must say so.")
+ 
+ 
+ def write_body_table(path: Path, cells: dict, results: dict, kept: dict[str, dict[str, str]] | None = None) -> None:
+@@ -1832,6 +1845,8 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
+               "words_abstract_block": int(num["WordsAbstractBlock"])}
+     if lay.v5:
+         record["prereg_v5"] = {"plan": PLAN_V5, "settings": [s.key for s in lay.settings], "instacart_arms": list(lay.ic_arms)}
++    if "w" not in lay.ic_arms:  # C57: Instacart's weighted arm from the default start (PREREG_v5 (b))
++        record["instacart_default_start"] = C57_NOT_RUN
+     if kept is not None:  # C49
+         record["keep_verdict"] = {"rule": "C49 / C46 (5), primary comparison at B* (Instacart: its fixed cell): kept if one utility is R2 and the "
+                                   "other R2 or R3; undecided if either utility is incomplete; otherwise the twin is kept",
+@@ -1923,6 +1938,11 @@ MOCK_CASES["v6_diff"] = {  # W0h kept on corel5k and bibtex (R2 / R3); W0 trails
+     MILD_KEY: {**{k: {} for k in MILD_SETTINGS}, **{k: {("w0", "Bstar", "map"): "R2", ("w0", "Bstar", "rare"): "R3"} for k in ("mulan_corel5k", "mulan_bibtex")}},
+     N0_KEY: {("w0", FIXED, m): "R1" for m in METRIC_KEYS},
+ }
++# C57 (2026-09-26): the layout as it will be run, bookmarks, the milder weight and N0 but no Instacart W (PREREG_v5 (b)
++# cancelled): v6_same and v6_diff with a W0-only Instacart analysis
++_IC_W0_ONLY = {("w0", FIXED, m): "R2" for m in METRIC_KEYS}
++MOCK_CASES["v6_same_c57"] = {**MOCK_CASES["v6_same"], "instacart": dict(_IC_W0_ONLY)}
++MOCK_CASES["v6_diff_c57"] = {**MOCK_CASES["v6_diff"], "instacart": dict(_IC_W0_ONLY)}
+ 
+ 
+ def mock_templates(work: Path) -> tuple[dict, dict]:
+@@ -2079,9 +2099,11 @@ def main(argv: list[str] | None = None) -> int:
+     ap.add_argument("--mock", choices=sorted(MOCK_CASES), default=None, help="synthetic inputs (written to <out>/inputs) instead of --in")
+     ap.add_argument("--no-figures", action="store_true")
+     ap.add_argument("--with-bookmarks", action="store_true", help="PREREG_v5: show bookmarks even without its analysis file (as incomplete)")
+-    ap.add_argument("--with-instacart-w", action="store_true", help="PREREG_v5: show Instacart's W cell even when the analysis lacks it (as incomplete)")
++    ap.add_argument("--with-instacart-w", action="store_true", help="refused: PREREG_v5 (b), Instacart's W, was cancelled before it was run (deviation C57)")
+     ap.add_argument("--legacy-c45", action="store_true", help="the forms of 1ce7a66 (settings one by one; the override lead = the override), for comparison only")
+     args = ap.parse_args(argv)
++    if args.with_instacart_w:  # C57: the arm is reported as not run, never as incomplete
++        ap.error(f"--with-instacart-w: Instacart's W is {C57_NOT_RUN}; it is never shown, not even as incomplete")
+     files = {}
+     known = [s.key for s in KNOWN_SETTINGS] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING]
+     for f in args.file:
+diff --git a/tests/test_factorial_display.py b/tests/test_factorial_display.py
+index a623dd9..b685a00 100644
+--- a/tests/test_factorial_display.py
++++ b/tests/test_factorial_display.py
+@@ -1304,3 +1304,108 @@ def test_render_draws_the_verdict_matrix_for_a_mock(v6_cases, tmp_path):
+     assert set(rec["figure_sizes_cm"]) == {"fig_factorial_ecir", "fig_factorial_map_ecir", "fig_factorial_rare_ecir", "fig_factorial_verdicts_ecir"}
+     for stem in rec["figure_sizes_cm"]:
+         assert (tmp_path / f"{stem}.pdf").is_file() and (tmp_path / f"{stem}.png").is_file()
++
++
++# C57 (2026-09-26): PREREG_v5 (b), Instacart's weighted arm from the default start, cancelled before it was run ----------
++
++IC_V4 = "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm "
++
++
+[email removed](scope="module")
++def c57_cases(templates, tmp_path_factory):
++    """v6_same and v6_diff as they will be run: bookmarks, the milder weight and N0, and a W0-only Instacart analysis."""
++    work = tmp_path_factory.mktemp("fxd_c57")
++    out = {}
++    for case in ("v6_same_c57", "v6_diff_c57"):
++        fd.write_inputs(fd.mock_results(case, work, templates), work / case / "inputs")
++        loaded, inputs = fd.load_results(work / case / "inputs", {})
++        v6, v6_inputs = fd.load_v6(work / case / "inputs", {})
++        rec = fd.render(loaded, inputs | v6_inputs, work / case, figures=False, v6=v6)
++        out[case] = {"dir": work / case, "record": rec, "s": rec["sentences"]}
++    return out
++
++
++def test_c57_layout_falls_back_to_prereg_v4s_instacart_cell(c57_cases):
++    for case, c in c57_cases.items():
++        rec, s = c["record"], c["s"]
++        # bookmarks stays (PREREG_v5 (a)); Instacart holds W0 only; the arm is recorded as not run
++        assert rec["prereg_v5"] == {"plan": fd.PLAN_V5, "settings": [*(x.key for x in fd.SETTINGS), "mulan_bookmarks"], "instacart_arms": ["w0"]}, case
++        assert rec["instacart_default_start"] == fd.C57_NOT_RUN
++        # PREREG_v4 section 6's Instacart sentence in C45's forms, never PREREG_v5's two-start form, never "incomplete"
++        assert s[C + "Ic"] == IC_V4 + "led its twin in every draw."
++        assert s[C + "RareIcLead"] == "On rare-tercile recall@7 on " + IC_V4[3:] + "led its twin in every draw."
++        assert not any(k.startswith("IcW") and not k.startswith("IcWzero") for k in s) and "from the default start" not in s[C + "Ic"]
++        # the verdict decides Instacart from the weighted prior only; C53's default-start clause runs over the seven factorial settings
++        assert rec["keep_verdict"]["verdicts"]["instacart"] == {"w0": "kept"}
++        assert s["KeepVerdict"] == KEEP_HEAD + DEF + "keeps the twin in every setting" + PRI + "keeps the weight on Instacart and the twin elsewhere."
++        # the kept column: an en dash in Instacart's default-start slot; both default-start category columns dashed
++        cat = (c["dir"] / "tab_factorial_categories_body.tex").read_text(encoding="utf-8")
++        assert r"Instacart & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: R2 / R2} & {\scriptsize \mbox{--}/W0} & \mbox{--} \\" in cat
++        assert "not run, C57" in fd.KEPT_COMMENT and fd.KEPT_COMMENT in cat
++        body = (c["dir"] / "tab_factorial_body.tex").read_text(encoding="utf-8")
++        assert r"Instacart & fixed & \mbox{--} & \mbox{--} & R2" in body and r"{\scriptsize \mbox{--}/W0} \\" in body
++
++
++def test_c57_instacart_never_meets_the_second_start_sentences_condition(c57_cases):
++    # v6_same_c57: W0 leads its twin and N0 on Instacart (R2), no factorial W0 is P; with W, C51 (2) printed the
++    # second sentence (test_v6_mocks_same_verdicts_and_n0_r2); without it, Instacart has no default-start comparison
++    s = c57_cases["v6_same_c57"]["s"]
++    assert s["InterpStart"] == "From its weighted prior the weight led its twin on Instacart; on Instacart it led a twin also started at that prior in every draw."
++    assert fd.INTERP_START_DEPENDS not in s["AbstractInterp"]
++    # a factorial P setting whose W at B* is H still prints it (Santander LightGBM), with Instacart in the P list
++    cells = _v6_cells(spec={("santander_lgbm", "w0", "Bstar", "map"): "R2", ("instacart", "w0", "fixed", "map"): "R2"}, n0="R3")
++    assert fd.sentences(cells)["InterpStart"] == ("From its weighted prior the weight led its twin on Santander LightGBM and Instacart; on Instacart it stayed "
++                                                  "within the margin of a twin also started at that prior in every draw. " + fd.INTERP_START_DEPENDS)
++    # N0 cannot stand in for the missing default-start comparison, whatever its category
++    for n0 in ("R2", "R1", "R3", "incomplete", None):
++        st = fd.sentences(_v6_cells(spec={("instacart", "w0", "fixed", "map"): "R2"}, n0=n0))["InterpStart"]
++        assert not st.endswith(fd.INTERP_START_DEPENDS), n0
++
++
++def test_c57_default_start_clause_runs_over_the_factorial_settings():
++    # the weight kept from the default start in all seven factorial settings: "in every setting" means those seven
++    # (C53: the settings with a comparison from that start); Instacart appears only in the weighted-prior clause
++    seven = (*(s.key for s in fd.SETTINGS), "mulan_bookmarks")
++    spec = {(k, "w", "Bstar", m): "R2" for k in seven for m in fd.METRIC_KEYS} | {("instacart", "w0", "fixed", "*"): "R2"}
++    cells = _grid(spec, bookmarks=True)
++    assert fd.keep_verdicts(cells, fd.layout_of_cells(cells))["instacart"] == {"w0": "kept"}
++    assert _keep(spec, bookmarks=True) == DEF + "keeps the weight in every setting" + PRI + "keeps the weight on Instacart and the twin elsewhere."
++    # an undecided Instacart W0 is named in the weighted-prior clause only
++    assert _keep({("instacart", "w0", "fixed", "map"): "incomplete"}, bookmarks=True) == (
++        DEF + "keeps the twin in every setting" + PRI + "keeps the twin on both Santander learners and the five benchmarks, and it is undecided on Instacart.")
++
++
++def test_c57_refuses_instacart_w(c57_cases, cases, tmp_path):
++    # the command line never shows Instacart's W, not even as incomplete
++    with pytest.raises(SystemExit):
++        fd.main(["--in", str(c57_cases["v6_same_c57"]["dir"] / "inputs"), "--out", str(tmp_path / "flag"), "--no-figures", "--with-instacart-w"])
++    assert not (tmp_path / "flag" / "factorial_display.json").exists()
++    # a real (not synthetic) Instacart analysis that holds arm w is refused; the synthetic PREREG_v5 mocks still load
++    src = cases["hybrid"]["dir"] / "inputs"
++    real = tmp_path / "real"
++    shutil.copytree(src, real)
++    ic = json.loads((real / "instacart_factorial.json").read_text(encoding="utf-8"))
++    assert "w" in ic["summaries"]["fixed"] and ic.pop("synthetic_mock") is True
++    (real / "instacart_factorial.json").write_text(json.dumps(ic), encoding="utf-8")
++    loaded, _ = fd.load_results(real, {})
++    with pytest.raises(SystemExit, match="C57"):
++        fd.collect(loaded)
++    assert fd.layout_of(fd.load_results(src, {})[0]).ic_arms == ("w", "w0")
++    # a W0-only real analysis (PREREG_v4's, as run) loads as before
++    ic0 = json.loads((c57_cases["v6_diff_c57"]["dir"] / "inputs" / "instacart_factorial.json").read_text(encoding="utf-8"))
++    ic0.pop("synthetic_mock")
++    assert fd.layout_of({"instacart": ic0}).ic_arms == ("w0",)
++
++
+[email removed]("case", ["v6_same_c57", "v6_diff_c57"])
++def test_c57_verdict_matrix_and_figure_build(c57_cases, case, tmp_path):
++    pytest.importorskip("matplotlib")
++    cells = _all_cells(c57_cases[case]["dir"] / "inputs")
++    lay = fd.layout_of_cells(cells)
++    ic = dict(fd.verdict_rows(cells, lay))[fd.IC_LABEL]
++    assert set(ic) == {("w0", "B60", m) for m in fd.METRIC_KEYS}  # the default-start half of the row prints "none"
++    w, h = fd.draw_verdicts(cells, tmp_path, fd.keep_verdicts(cells, lay), fd.mild_verdicts(cells))
++    assert abs(w - 12.2) < 0.05 and 4.5 <= h <= 6.0
++    assert fd.ic_arm_in(("w", "B60"), lay) is None and fd.ic_arm_in(fd.INSTACART_PANEL, lay) == "w0"
++    fd.draw_figure(cells, tmp_path, "fig_factorial_map_ecir", ("map",))
++    assert (tmp_path / "fig_factorial_map_ecir.pdf").stat().st_size > 5000
