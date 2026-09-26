@@ -29,6 +29,12 @@ PREREG_v6 (code written 2026-09-25, before prereg/PREREG_v6_factorial.md is regi
          with boost_from_average, i.e. started at the weighted prior logit(pi) + ln w. They run alone, with
          --plan prereg/PREREG_v6_factorial.md (then the default --configs), into their own output root; the twin is
          PREREG_v4's fx_n_*, not retrained.
+PREREG_v8 (code written 2026-09-27, before prereg/PREREG_v8_factorial.md is registered): arm n0, the unweighted twin
+         started where w0 starts (no weight, boost_from_average=False, margin 0), on the four PREREG_v4 datasets, at
+         caps 2, 5 and inf on the draws h0..h4 (V8_CONFIGS; the plan lists the cells, w0's registered cells or cap 2
+         with w0's trees where w0's cap is 1 or less, and the queue passes them with --configs). Below a cap of 2 an
+         unweighted booster cannot take its first step from margin 0 (see V8_CAPS). It runs alone, with
+         --plan prereg/PREREG_v8_factorial.md, into its own output root; w0 is PREREG_v4's, not retrained.
 Draws    on the fit rows: `full`, and `h0`..`h4` = np.random.default_rng(10 + s).random(n_fit) < 0.5.
 Learner  LGBMClassifier per label: 600 trees, learning_rate 0.05, num_leaves 31, random_state 42,
          force_row_wise=True, verbose=-1, every other parameter at its default.
@@ -174,7 +180,30 @@ def _cfg_v6(arm: str, cap: str, draw: str) -> dict:
 
 
 V6_CONFIGS: dict[str, dict] = {config_name(a, c, d): _cfg_v6(a, c, d) for d in DRAWS for c in CAPS for a in V6_ARMS}
-ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **V6_CONFIGS}
+
+# PREREG_v8 (code written 2026-09-27, before prereg/PREREG_v8_factorial.md is registered): the unweighted twin started
+# at the weighted prior (n0) on the four PREREG_v4 datasets: no weight, boost_from_average=False, so the trees start at
+# margin 0, which is W0's start for w_j = n_neg/n_pos. Caps 2, 5 and inf only: from margin 0 the unweighted Newton
+# step of a leaf is 4 p_leaf - 2, inside (-2, 2), so at a cap of 2 or more the first tree splits as usual; at a cap c
+# below 2 every candidate leaf with fewer than (2 - c)/4 positives clips to -c, and a label none of whose candidate
+# leaves reaches that rate has no split with gain, so LightGBM writes a constant first tree instead (the label's
+# prior, seen on synthetic data at caps 0.3 and 1; once, at cap 0.7, one clipped step that no later tree moved), and
+# that label is not a twin started at margin 0 (selftest_v8_start shows the prior case on one synthetic label; whether
+# a real label is affected depends on how its positives concentrate in feature space, not on its prevalence alone).
+# The plan places n0 on the draws h0..h4 only (no full-data configuration, no selection), and the queue passes the
+# plan's cells explicitly (--configs is required).
+PLAN_V8 = "prereg/PREREG_v8_factorial.md"
+V8_ARMS = ("n0",)
+V8_CAPS = ("2", "5", "inf")
+V8_CONFIG_RE = re.compile(r"^fx_n0_c(2|5|inf)_(h[0-4])$")
+
+
+def _cfg_v8(cap: str, draw: str) -> dict:
+    return {**_cfg("n", cap, draw), "arm": "n0", "boost_from_average": False}
+
+
+V8_CONFIGS: dict[str, dict] = {config_name("n0", c, d): _cfg_v8(c, d) for d in DRAWS if d != "full" for c in V8_CAPS}
+ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **V6_CONFIGS, **V8_CONFIGS}
 SCALE_POS_DOC = {  # run_meta's "scale_pos_weight" field of the PREREG_v6 arms (per_label records each label's weight)
     "wh": "sqrt(n_neg / max(n_pos, 1)) on the rows fitted, per label (per_label)",
     "w0h": "not set: sqrt(n_neg / max(n_pos, 1)) on the rows fitted enters as per-row sample weights of the positives (per_label)",
@@ -376,7 +405,7 @@ def lgbm_params(arm: str, cap: float, num_threads: int | None = None) -> dict:
         "force_row_wise": True,
         "verbose": -1,
     }
-    if arm == "w0":
+    if arm in ("w0", "n0"):  # n0 (PREREG_v8): the unweighted twin started where w0 starts, margin 0
         params["boost_from_average"] = False
     if math.isfinite(cap):
         params["max_delta_step"] = float(cap)
@@ -387,8 +416,8 @@ def lgbm_params(arm: str, cap: float, num_threads: int | None = None) -> dict:
 
 def label_weight(arm: str, y: np.ndarray) -> float:
     """The weight of one label on the rows fitted: n_neg / max(n_pos, 1) for w and w0, its square root for the
-    PREREG_v6 arms wh and w0h, 1 (not set) for n."""
-    if arm == "n":
+    PREREG_v6 arms wh and w0h, 1 (not set) for n and for n0 (PREREG_v8)."""
+    if arm in ("n", "n0"):
         return 1.0
     n_pos = int(np.sum(y))
     r = float((len(y) - n_pos) / max(n_pos, 1))
@@ -403,7 +432,7 @@ def train_label(x: np.ndarray, y: np.ndarray, arm: str, cap: float, num_threads:
     params = lgbm_params(arm, cap, num_threads)
     if arm == "w0h":
         return LGBMClassifier(**params).fit(x, y, sample_weight=np.where(y == 1, label_weight(arm, y), 1.0))
-    if arm != "n":
+    if arm not in ("n", "n0"):
         params["scale_pos_weight"] = label_weight(arm, y)
     return LGBMClassifier(**params).fit(x, y)
 
@@ -508,7 +537,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
         "num_leaves": NUM_LEAVES,
         "random_state": RANDOM_STATE,
         "lgbm_params": lgbm_params(arm, cap, num_threads),
-        "scale_pos_weight": None if arm == "n" else SCALE_POS_DOC.get(arm, "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)"),
+        "scale_pos_weight": None if arm in ("n", "n0") else SCALE_POS_DOC.get(arm, "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)"),
         "api": "lightgbm.LGBMClassifier per label; probabilities = sigmoid of raw margins accumulated block by block",
         "features": "raw ARFF values (mulan_io.parse_mulan_arff_raw, no z-score)",
         "n_train": int(n),
@@ -720,6 +749,82 @@ def check_v6_run(out_root: Path) -> None:
         cap = CAPS[cfg["cap"]]
         ref = LGBMClassifier(**lgbm_params(cfg["arm"], cap), **kw)
         ref = ref.fit(x, y, sample_weight=np.where(y == 1, math.sqrt((len(y) - n_pos) / n_pos), 1.0)) if cfg["arm"] == "w0h" else ref.fit(x, y)
+        with np.load(d / f"T{CHECKPOINTS[-1]}" / "predictions.npz") as z, _quiet():
+            assert np.abs(z["p_te"][:, 0] - ref.predict_proba(x_te)[:, 1]).max() < 1e-6
+
+
+V8_SELFTEST_CONFIGS = ("fx_n0_c2_h3", "fx_n0_cinf_h0")
+
+
+def check_v8_config_names() -> None:
+    """PREREG_v8: one arm x 3 caps (2, 5, inf) x 5 draws (no full-data configuration), outside the earlier grids;
+    each equals PREREG_v4's n at the same cell except for its name and its start (boost_from_average off)."""
+    assert len(V8_CONFIGS) == 15 and all(V8_CONFIG_RE.match(c) for c in V8_CONFIGS)
+    assert not set(V8_CONFIGS) & (set(CONFIGS) | set(V6_CONFIGS))
+    skip = ("arm", "boost_from_average")
+    for name, cfg in V8_CONFIGS.items():
+        n = CONFIGS[name.replace("fx_n0_", "fx_n_", 1)]
+        assert {k: cfg[k] for k in n if k not in skip} == {k: v for k, v in n.items() if k not in skip}, name
+        assert cfg["arm"] == "n0" and cfg["boost_from_average"] is False and cfg["weighted"] is False and ALL_CONFIGS[name] is cfg
+
+
+def selftest_v8_start() -> dict:
+    """PREREG_v8: on the synthetic rare label (pi = 0.05, weak signal) n0 carries no weight (label_weight 1, no
+    scale_pos_weight) and, at a cap of 2, starts at margin 0: its first tree splits and moves the margin by at most
+    learning_rate * 2, while w0's at the same cap moves by at most learning_rate * 2 as well and n's first tree sits
+    at logit(pi). At caps 0.3 and 1 none of this label's candidate leaves reaches (2 - c)/4 positives, so the
+    unweighted Newton step from margin 0 (4 p_leaf - 2) is clipped in every leaf, no split has gain, and LightGBM
+    writes a constant first tree instead (the prior, or one clipped step): such a label has no twin started at
+    margin 0, which is why the plan's cells use caps of 2 or more (a label whose positives concentrate in some leaf
+    still splits at a small cap; the condition is on the leaves, not on the prevalence). With constant features
+    every arm's raw score is the library's constant tree, logit(pi)."""
+    x_tr, y_tr, _, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    x, y = x_tr[fit_idx], y_tr[fit_idx, 1]
+    pi = float(y.mean())
+    prior = math.log(pi / (1 - pi))
+    assert abs(prior) > 2.5, "the synthetic label must be rare (its Newton step from 0 clipped at a cap of 1)"
+    assert label_weight("n0", y) == 1.0 and "scale_pos_weight" not in lgbm_params("n0", 2.0)
+    assert lgbm_params("n0", 2.0)["boost_from_average"] is False and lgbm_params("n", 2.0).get("boost_from_average") is None
+    xc = np.ones((len(y), 3))
+    with _quiet():
+        first = {arm: train_label(x, y, arm, 2.0).predict(x, raw_score=True, start_iteration=0, num_iteration=1) for arm in ("n0", "w0", "n")}
+        small = {cap: train_label(x, y, "n0", cap).predict(x, raw_score=True, start_iteration=0, num_iteration=1) for cap in (0.3, 1.0)}
+        const = {arm: float(train_label(xc, y, arm, math.inf).predict(xc[:1], raw_score=True)[0]) for arm in ("n0", "n")}
+    bound = LEARNING_RATE * 2.0 + 1e-12
+    assert np.abs(first["n0"]).max() <= bound and np.ptp(first["n0"]) > 1e-6, "n0 at cap 2 must start at margin 0 and split"
+    assert np.abs(first["w0"]).max() <= bound and np.abs(first["n"] - prior).max() <= bound
+    for cap, m in small.items():
+        assert np.ptp(m) < 1e-9, f"at cap {cap} the unweighted first tree from margin 0 is expected constant (all leaves clipped)"
+        assert abs(m[0] - prior) < 1e-9 or abs(m[0]) <= LEARNING_RATE * cap + 1e-12, (cap, m[0], prior)
+    assert abs(const["n0"] - prior) < 1e-9 and abs(const["n"] - prior) < 1e-9, (const, prior)
+    return {"logit_pi": prior, "cap2_first_tree_max_abs": float(np.abs(first["n0"]).max()),
+            "cap2_first_tree_range": float(np.ptp(first["n0"])), "small_cap_first_tree": {c: float(m[0]) for c, m in small.items()}}
+
+
+def run_synthetic_v8(out_root: Path, n_jobs: int = 2) -> list[str]:
+    x_tr, y_tr, x_te, y_te, names = synthetic_dataset()
+    return run_prepared(prepare(x_tr, y_tr, x_te, y_te, names), "synthetic", V8_SELFTEST_CONFIGS, out_root, files={}, n_jobs=n_jobs)
+
+
+def check_v8_run(out_root: Path) -> None:
+    """The PREREG_v8 arm writes the spec's layout, records arm n0 with no weight and boost_from_average off, and its
+    first label equals a direct unweighted LGBMClassifier fit with boost_from_average=False."""
+    check_layout(out_root, "synthetic", V8_SELFTEST_CONFIGS)
+    x_tr, y_tr, x_te, _, _ = synthetic_dataset()
+    fit_idx, _ = split_train_file(len(x_tr))
+    from lightgbm import LGBMClassifier
+
+    for cname in V8_SELFTEST_CONFIGS:
+        d = out_root / "synthetic" / cname
+        meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+        cfg = V8_CONFIGS[cname]
+        assert meta["arm"] == "n0" and meta["weighted"] is False and meta["boost_from_average"] is False and meta["scale_pos_weight"] is None
+        assert meta["lgbm_params"]["boost_from_average"] is False and "scale_pos_weight" not in meta["lgbm_params"]
+        mask = draw_mask(cfg["draw"], len(fit_idx))
+        x = x_tr[fit_idx] if mask is None else x_tr[fit_idx][mask]
+        y = y_tr[fit_idx][:, 0] if mask is None else y_tr[fit_idx][mask][:, 0]
+        ref = LGBMClassifier(**lgbm_params("n0", CAPS[cfg["cap"]])).fit(x, y)
         with np.load(d / f"T{CHECKPOINTS[-1]}" / "predictions.npz") as z, _quiet():
             assert np.abs(z["p_te"][:, 0] - ref.predict_proba(x_te)[:, 1]).max() < 1e-6
 
@@ -992,6 +1097,14 @@ def selftest() -> int:
         assert run_synthetic_v6(Path(tmp) / "v6") == list(V6_SELFTEST_CONFIGS)
         check_v6_run(Path(tmp) / "v6")
         print("ok  PREREG_v6: wh / w0h layout, recorded weight, and w0h = a direct fit with the sample weights")
+        check_v8_config_names()
+        v8 = selftest_v8_start()
+        print(f"ok  PREREG_v8: 15 configs (caps 2, 5, inf); at cap 2 n0 starts at margin 0 and splits (first tree max |m| "
+              f"{v8['cap2_first_tree_max_abs']:.4f}, range {v8['cap2_first_tree_range']:.4f}); at caps 0.3 and 1 its first tree is constant "
+              f"({', '.join(f'{c}: {m:.4f}' for c, m in v8['small_cap_first_tree'].items())}; logit(pi) = {v8['logit_pi']:.4f}), no weight")
+        assert run_synthetic_v8(Path(tmp) / "v8") == list(V8_SELFTEST_CONFIGS)
+        check_v8_run(Path(tmp) / "v8")
+        print("ok  PREREG_v8: n0 layout, recorded arm, and n0 = a direct unweighted fit started at margin 0")
     print(f"selftest passed in {time.perf_counter() - t0:.1f}s")
     return 0
 
@@ -1029,14 +1142,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.n_jobs < 1:
         ap.error("--n-jobs must be at least 1")
     default = V6_CONFIGS if args.plan == PLAN_V6 else CONFIGS  # PREREG_v6: its 72 configurations by default
+    if args.plan == PLAN_V8 and args.configs is None:
+        ap.error(f"{PLAN_V8} names its cells per dataset (W0's registered selection): pass --configs fx_n0_c<cap>_h<s>,... explicitly")
     configs = list(default) if args.configs is None else [c.strip() for c in args.configs.split(",") if c.strip()]
     unknown = [c for c in configs if c not in ALL_CONFIGS]
     if unknown:
         ap.error(f"unknown configs {unknown}")
+    if len(set(configs)) != len(configs):
+        ap.error("--configs lists a configuration twice")
     v6 = [c for c in configs if c in V6_CONFIGS]
+    v8 = [c for c in configs if c in V8_CONFIGS]
     if v6:  # PREREG_v6: its arms alone, on the four PREREG_v4 datasets only, under its own plan
         if len(v6) != len(configs) or args.plan != PLAN_V6 or any(s not in DATASETS for s in datasets):
             ap.error(f"the PREREG_v6 arms ({', '.join(V6_ARMS)}) run alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V6}")
+    elif v8:  # PREREG_v8: n0 alone, on the four PREREG_v4 datasets only, under its own plan
+        if len(v8) != len(configs) or args.plan != PLAN_V8 or any(s not in DATASETS for s in datasets):
+            ap.error(f"the PREREG_v8 arm (n0) runs alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V8}")
     else:
         other_plan = [s for s in datasets if DATASET_PLAN[s] != args.plan]
         if other_plan:
