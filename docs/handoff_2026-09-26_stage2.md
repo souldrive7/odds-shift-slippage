@@ -80,3 +80,10 @@ Under the standing go (section 10 (2)), after bookmarks' analysis end (19:14 UTC
 - C55 (6) Santander LightGBM: W's realized share of the promise 0.54-0.70 (median over labels, per draw) at B60 and B*; W0 0.92 at B60 and 1.04-1.38 at B* (overshoot); no cell at exactly 1.0. Files: fx_open_2026-09-27/santander_lgbm_slippage_c55_6.json, margin_sensitivity/, auc/.
 - Pending on EB: the array-level diagnostics for Instacart and the benchmarks (stage2_day1/EB_DIAGNOSTICS_AFTER_OPENING1.md) -> the author pastes it into the EB operational session; then the FAR-Trans Phase 1 kickoff into a new EB session.
 - Opening 2 (Santander XGBoost v4): draws started 19:12 UTC; the XGBoost analysis must be run by hand after "XGB draws end" (as the LightGBM one). Opening 3: Santander v6 (queue after the XGBoost draws) by the 10-02 cut-off.
+
+## 13. Plan for 2026-09-27 onward (author's V-A ruling of 05:2x local)
+- Variant V-A confirmed (\HVariantNumber = 1). Reconciliation pass of the free text against the real fills and the supplement wiring (margin tables, C55 (6) table, AUC table, S-J, per-draw figures) running in stage2 (report: scratchpad/hprime_reconcile_report.md).
+- EB diagnostics running (author pasted EB_DIAGNOSTICS_AFTER_OPENING1.md); on arrival: Instacart/benchmark rows of the C55 (6) table and the AUC table; macros for the Limitations clause.
+- Opening 2: after "XGB draws end" in fx_logs/queue_aw.out, run capsel_run_2026-09-24/analysis_santander_xgb_v4.sh (refuses before that line; writes fx_logs/santander_xgb_factorial.json sealed), then C61 (opening 2 record; template = C60's items (1)-(4) with the D-6 time of first sight of the selection line), open, display, C55 (6)/(7)/C46 (6) for XGBoost, rebuild. Estimated: draws about 18-20 min per configuration from 19:12 UTC (count unknown until the selection is seen at opening 2).
+- Opening 3: Santander milder weight (v6 queue analyses itself) after "AW queue end" + the v6 run; expected 09-29 night to 09-30; C62; then the freeze candidate.
+- Blind review round 1 tonight (09-27 evening) on the 7/8-filled PDF with XGBoost marked pending; round 2 after opening 3.
