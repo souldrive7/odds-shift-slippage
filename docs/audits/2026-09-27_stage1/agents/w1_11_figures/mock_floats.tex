@@ -1,0 +1,103 @@
+\documentclass[runningheads,a4paper]{llncs}
+% W1-11 page-cost mock. EVERY NUMBER IN THIS FILE IS SYNTHETIC (MOCK); no result was read to write it.
+% Same float settings as draft 13 (C:/dev/oss-d13/publications/ecir/main.tex:54-58).
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\setlength{\textfloatsep}{4pt plus 1pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\newcommand{\mapseven}{\mathrm{MAP}@7}
+\newcommand{\filler}{Body text resumes here. This sentence only fills the page so that the float height can be measured against the body lines of the LNCS text block. }
+\newcommand{\fillpara}{\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler\filler}
+% marks for the category table (V1 with the adversarial fixes): R1 filled down, R4 open down, R2 filled up,
+% R3 approx, R5 diamond; R5 with every draw on the twin's side / the arm's side: diamond with a small down / up arrow
+\newcommand{\mkA}{$^{\blacktriangledown}$}
+\newcommand{\mkD}{$^{\triangledown}$}
+\newcommand{\mkB}{$^{\blacktriangle}$}
+\newcommand{\mkC}{$^{\approx}$}
+\newcommand{\mkE}{$^{\diamond}$}
+\newcommand{\mkEp}{$^{\diamond\downarrow}$}
+\newcommand{\mkEm}{$^{\diamond\uparrow}$}
+\newcommand{\kk}[1]{$_{(#1)}$}
+\begin{document}
+\title{MOCK floats, synthetic values}
+\author{W1-11}
+\institute{Stage 1}
+\maketitle
+\fillpara
+
+\clearpage
+% ------------------------------------------------------------------ Figure 1, design C
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{mock_fig1_C.pdf}
+\caption{\textbf{From the default start the weighted ranker realizes less than its promised shift on most labels; from its weighted prior it comes close.} (a) Per label, $\ln w_j$ against the realized shift, the median over test rows of the arm's logit minus its twin's; the drop to the line is the label's class-weight slippage. (b) Uncapped: each label's share of test scores stored at 1.0, where no shift can be read. (c) Raw $\mapseven$ after subtracting $\ln w_j$. Santander LightGBM, 24 labels, one full-data run per arm (dated, not registered). MOCK, synthetic.}
+\label{fig:one}
+\end{figure}
+\fillpara
+
+\clearpage
+% ------------------------------------------------------------------ the diagnostic table (replaces Table 1)
+\begin{table}[t]
+\caption{\textbf{From its weighted prior the weight keeps most of its promise and stores no score at 1.0; the twin still leads W at the registered cap.} LightGBM, 60 trees; one full-data run per arm (dated, not registered). Slippage: median over labels of $1-$(arm's logit shift over its twin)$/\ln w_j$; 0: promise kept. $\Delta$: twin minus arm, both calibrated alike; $+$: twin ahead. W: default start; W0: weighted prior. Draws: five 90\% training-row draws, min--max and registered category (Section 6). MOCK, synthetic.}
+\label{tab:diag}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llr r r r r r r c@{}}
+\toprule
+ & & & \multicolumn{3}{c}{diagnosis} & \multicolumn{2}{c}{consequence} & \multicolumn{2}{c}{registered draws} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+setting & arm & cap & $\ln w_j$ & slip. & \% at 1 & $\Delta\mapseven$ & $\Delta$rare & $\Delta\mapseven$ & cat. \\
+\midrule
+Santander & W & 2 & 7.9 & 0.31 & 0.0 & +.016 & +.033 & +.036--.040 & R1 \\
+24 labels & W0 & 2 & 7.9 & 0.07 & 0.0 & +.004 & +.013 & +.001--.004 & R3 \\
+ & W & none & 7.9 & 0.29$^a$ & 16.6 & +.038 & +.021 & -- & -- \\
+ & W0 & none & 7.9 & 0.06 & 0.0 & $-$.006 & +.004 & -- & -- \\
+\midrule
+Instacart & W & 5 & 6.1 & 0.65 & 0.0 & +.039 & +.070 & +.031--.036 & R1 \\
+4,000 labels & W0 & 5 & 6.1 & 0.18 & 0.0 & +.016 & +.041 & -- & -- \\
+ & W & none & 6.1 & 2.12$^a$ & 19.4 & +.029 & +.052 & -- & -- \\
+ & W0 & none & 6.1 & 0.11 & 0.0 & $-$.025 & $-$.012 & -- & -- \\
+ & \multicolumn{5}{l}{repeat-purchase baseline (no learner, a reference)} & $-$.041 & & & \\
+\bottomrule
+\multicolumn{10}{@{}l}{$^a$ over the labels with a readable cell (Santander: 18 of 24); above 1: moved the wrong way.}
+\end{tabular}
+\end{table}
+\fillpara
+
+\clearpage
+% ------------------------------------------------------------------ the category table (V1 with adversarial fixes F2-F7)
+\begin{table}[t]
+\caption{\textbf{The registered factorial: each weighted arm's category against its twin, and the arm the keep-weight rule keeps.} Calibrated means over five 50\% training-row draws at B$^*$ (Instacart: its one cell, uncapped, 60 trees), descriptive. Marks (Section 6; margins 0.005 and 0.02): $\blacktriangledown$ R1 and $\triangledown$ R4, the twin ahead; $\blacktriangle$ R2, the arm ahead; $\approx$ R3, within the margin; $\diamond$ R5 ($\downarrow$/$\uparrow$: the twin/the arm ahead in every draw, within the margin at the median); $_{(k)}$: $k$ draws. Kept, default/weighted-prior start: N the twin, W or W0 the weight ($\surd$: Wh, W0h). MOCK, synthetic values.}
+\label{tab:factorial}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l r r r r r r r c c c c@{}}
+\toprule
+ & & \multicolumn{3}{c}{$\mapseven$, B$^*$} & \multicolumn{3}{c}{rare-tercile recall@7, B$^*$} & \multicolumn{2}{c}{B60} & \multicolumn{2}{c}{kept} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+setting & $\ln w_j$ & N & W & W0 & N & W & W0 & W & W0 & $n_-/n_+$ & $\surd$ \\
+\midrule
+Santander LGBM & 7.9 & .612 & .591\mkA & .612\mkC & .62 & .54\mkA & .62\mkC & \mkA/\mkA & \mkC/\mkC & N/N & N/N \\
+Santander XGB & 7.9 & .604 & .581\mkA & .604\mkC\kk{4} & .61 & .52\mkA & .61\mkC\kk{4} & \mkA/\mkA & \mkC/\mkC & N/N & -- \\
+corel5k & 5.9 & .284 & .250\mkA & .281\mkEp & .00 & .00\mkC & .00\mkC & \mkA/\mkC & \mkE/\mkC & N/N & N/W0 \\
+bibtex & 4.1 & .457 & .430\mkA & .455\mkE & .38 & .27\mkA & .37\mkE & \mkA/\mkA & \mkE/\mkE & N/N & N/W0 \\
+corel16k & 4.4 & .318 & .293\mkA & .316\mkE & .24 & .14\mkA & .23\mkE & \mkA/\mkA & \mkE/\mkE & N/N & N/N \\
+enron & 3.6 & .561 & .532\mkA & .559\mkEm & .33 & .21\mkA & .32\mkE & \mkA/\mkA & \mkE/\mkE & N/N & N/N \\
+bookmarks & 5.2 & .347 & .316\mkA & .347\mkC & .27 & .14\mkA & .27\mkC & \mkA/\mkA & \mkC/\mkC & N/N & -- \\
+\midrule
+Instacart cell & 6.1 & .253 & .215\mkA & .275\mkB & .19 & .04\mkA & .28\mkB & -- & -- & N/W0 & -- \\
+\quad W0 vs N0 & & .312 & & \mkA\kk{4} & .43 & & \mkA\kk{4} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\fillpara
+
+\end{document}

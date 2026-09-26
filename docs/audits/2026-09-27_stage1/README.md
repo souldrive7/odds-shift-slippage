@@ -1,0 +1,9 @@
+# Stage 1 record (2026-09-26): the ECIR 2027 full-paper redesign around class-weight slippage
+
+Copied on 2026-09-26 from the working folder `capsel_run_2026-09-24/fable_stage1/` (not in git) after the author approved the Stage 1 outputs and the Grill rulings. Nothing in Stage 1 was derived from a sealed result; no experiment was run; no manuscript, registration or baseline was edited during Stage 1.
+
+- `out/`: the integrator's deliverables 00-18 (executive summary, baseline manifest, outcome-blind boundary, asset manifest, ECIR corpus and style, literature and novelty map, the draft-13 acceptance audit, the claim-evidence matrix, the registration anchor map, the structure candidates, the recommended architecture H-prime, the paragraph outline, the figure and table plan, the page budget, the material disposition, the experiment gap plan, the risk register, the decision requests with the author's rulings D-1..D-25 in Part 6, and the fixed Stage 2 kickoff prompt). The two HTML renderings were not copied.
+- `agents/`: the twenty specialist reports (four waves) with their JSON side files and the Figure 1 mocks.
+- `packs/`: the common rules, the evidence pack, the outline template and rubric, the draft-13 outline, the integrator's notes, the builder scripts, the four neutralized blind outlines with their label key (`w3_blind/KEY_PRIVATE.txt`; the blind test is over), and the prompt and output of the Codex reviewer (its logs were not copied).
+
+Edits made while copying: user-profile paths were replaced by `<home>` (12 occurrences in 9 files); six GitHub API URLs in the literature map (05 and agents/w1_09) were rewritten to the repository form or shortened so that the release scanner passes; line endings follow `.gitattributes`. Everything else is as written on 2026-09-26. Local paths, tool names and the term "odds-shift" remain; this folder is an internal record and is not part of the anonymous mirror.

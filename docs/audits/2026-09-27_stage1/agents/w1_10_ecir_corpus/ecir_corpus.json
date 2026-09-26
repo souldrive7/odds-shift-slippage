@@ -1,0 +1,5532 @@
+[
+ {
+  "row_type": "deep",
+  "id": "D01",
+  "title": "Revealing the Hidden Impact of Top-N Metrics on Optimization in Recommender Systems",
+  "authors": [
+   "Wegmeth, Lukas",
+   "Vente, Tobias",
+   "Purucker, Lennart"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_9",
+  "springer_pages": "140-156",
+  "oa_source": "https://arxiv.org/pdf/2401.08444v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.49,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.78,
+    "len_pages": 1.62
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.4,
+    "len_pages": 0.94
+   },
+   {
+    "sec": "3 Method",
+    "cat": "method/framework",
+    "start_page": 4.34,
+    "len_pages": 2.34
+   },
+   {
+    "sec": "4 Results",
+    "cat": "results",
+    "start_page": 6.68,
+    "len_pages": 5.59
+   },
+   {
+    "sec": "5 Discussion",
+    "cat": "discussion",
+    "start_page": 12.26,
+    "len_pages": 1.23
+   }
+  ],
+  "figs": 4,
+  "tables": 2,
+  "fig1": "p8, main result: per-algorithm box plot + one dot per dataset vs a red zero line; reading rule in caption",
+  "contrib": "one prose sentence, not enumerated",
+  "rqs": "2 RQs, labelled, in introduction; RQ1 posed as an existence question",
+  "res_disc": "Results (5.6 pp) then a separate final Discussion; no Conclusion section",
+  "limits": "none",
+  "signif": "tests reported in text only (display survey #7); no intervals",
+  "prereg": "no",
+  "supp": "code on GitHub",
+  "award": "",
+  "device": "Existence-style RQ ('is there at least one setting where ...') answered by counting settings against a drawn reference line",
+  "why": "A boundary-condition claim is an existence/for-all statement; a reference line plus a caption reading rule lets a reviewer check direction without the text."
+ },
+ {
+  "row_type": "deep",
+  "id": "D02",
+  "title": "Investigating the Robustness of Sequential Recommender Systems Against Training Data Perturbations",
+  "authors": [
+   "Betello, Filippo",
+   "Siciliano, Federico",
+   "Mishra, Pushkar",
+   "Silvestri, Fabrizio"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_14",
+  "springer_pages": "205-220",
+  "oa_source": "https://arxiv.org/pdf/2307.13165v2",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 2.15,
+    "len_pages": 0.52
+   },
+   {
+    "sec": "2 Related works",
+    "cat": "related/background",
+    "start_page": 2.66,
+    "len_pages": 1.04
+   },
+   {
+    "sec": "3 Methodology",
+    "cat": "method/framework",
+    "start_page": 3.71,
+    "len_pages": 4.06
+   },
+   {
+    "sec": "4 Experiments",
+    "cat": "setup",
+    "start_page": 7.77,
+    "len_pages": 1.8
+   },
+   {
+    "sec": "5 Results",
+    "cat": "results",
+    "start_page": 9.57,
+    "len_pages": 3.97
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.55,
+    "len_pages": 0.6
+   }
+  ],
+  "figs": 3,
+  "tables": 3,
+  "fig1": "p11, results: metric vs number of removed items, baseline as solid line",
+  "contrib": "prose, 'two-fold'",
+  "rqs": "3 RQs, labelled, in introduction; results subsections titled by RQ",
+  "res_disc": "Results by RQ, then Conclusion",
+  "limits": "none",
+  "signif": "seed-to-seed variation table (2 seeds) as noise floor; dagger significance marks in Table 3",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Noise floor first: RQ1 measures seed-to-seed variation (Table 2) before any perturbation effect is read",
+  "why": "Single-run slippage must be read against run-to-run variation; putting that reference first pre-empts the 'single run' objection."
+ },
+ {
+  "row_type": "deep",
+  "id": "D03",
+  "title": "Query Exposure Prediction for Groups of Documents in Rankings",
+  "authors": [
+   "Jaenich, Thomas",
+   "McDonald, Graham",
+   "Ounis, Iadh"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_10",
+  "springer_pages": "143-158",
+  "oa_source": "https://arxiv.org/pdf/2401.13434v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.72,
+    "len_pages": 1.53
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.25,
+    "len_pages": 1.26
+   },
+   {
+    "sec": "3 Exposure in Rankings",
+    "cat": "method/framework",
+    "start_page": 4.51,
+    "len_pages": 1.89
+   },
+   {
+    "sec": "4 Group Exposure Prediction - GEP",
+    "cat": "method/framework",
+    "start_page": 6.4,
+    "len_pages": 0.93
+   },
+   {
+    "sec": "5 Experimental Setup",
+    "cat": "setup",
+    "start_page": 7.32,
+    "len_pages": 2.25
+   },
+   {
+    "sec": "6 Results",
+    "cat": "results",
+    "start_page": 9.57,
+    "len_pages": 4.03
+   },
+   {
+    "sec": "7 Conclusions",
+    "cat": "conclusion",
+    "start_page": 13.6,
+    "len_pages": 0.55
+   }
+  ],
+  "figs": 3,
+  "tables": 3,
+  "fig1": "p5, mechanism: exposure available per rank position and number of possible orderings",
+  "contrib": "prose, not enumerated",
+  "rqs": "2 RQs, numbered, in Experimental Setup",
+  "res_disc": "Results (answers RQ1, RQ2) then short Conclusions",
+  "limits": "none ('Due to page limitations, we do not present these results')",
+  "signif": "t-test with Bonferroni correction, * per cell; dagger in Fig. 3",
+  "prereg": "no",
+  "supp": "none found in body",
+  "award": "",
+  "device": "A concept section that quantifies the mechanism (exposure per position) with its own figure before the method",
+  "why": "The promised-vs-realized shift is a mechanism; one mechanism figure before results is accepted practice."
+ },
+ {
+  "row_type": "deep",
+  "id": "D04",
+  "title": "Learning Action Embeddings for Off-Policy Evaluation",
+  "authors": [
+   "Cief, Matej",
+   "Golebiowski, Jacek",
+   "Schmidt, Philipp",
+   "Abedjan, Ziawasch",
+   "Bekasov, Artur"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_7",
+  "springer_pages": "108-122",
+  "oa_source": "https://arxiv.org/pdf/2305.03954v2",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.14,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.71,
+    "len_pages": 1.44
+   },
+   {
+    "sec": "2 Background and related work",
+    "cat": "related/background",
+    "start_page": 3.15,
+    "len_pages": 1.42
+   },
+   {
+    "sec": "3 Methods",
+    "cat": "method/framework",
+    "start_page": 4.56,
+    "len_pages": 3.89
+   },
+   {
+    "sec": "4 Empirical evaluation",
+    "cat": "results",
+    "start_page": 8.46,
+    "len_pages": 4.27
+   },
+   {
+    "sec": "5 Conclusion",
+    "cat": "conclusion",
+    "start_page": 12.73,
+    "len_pages": 1.41
+   }
+  ],
+  "figs": 4,
+  "tables": 1,
+  "fig1": "p6, model schematic",
+  "contrib": "prose; 'key hypothesis' stated",
+  "rqs": "none; hypothesis-driven",
+  "res_disc": "Empirical evaluation (synthetic, real) then Conclusion",
+  "limits": "none",
+  "signif": "mean and standard error over 50 runs; CDF over experiments",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Short theory subsection ('Connection to DM') and a motivating synthetic experiment (Table 1) inside the method section",
+  "why": "Ties a small theoretical statement to an immediate empirical check, the pattern a small theorem needs."
+ },
+ {
+  "row_type": "deep",
+  "id": "D05",
+  "title": "Ranking Heterogeneous Search Result Pages Using the Interactive Probability Ranking Principle",
+  "authors": [
+   "Pathak, Kanaad",
+   "Azzopardi, Leif",
+   "Halvey, Martin"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_7",
+  "springer_pages": "96-110",
+  "oa_source": "https://arxiv.org/pdf/2401.08267v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.7,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.66,
+    "len_pages": 1.63
+   },
+   {
+    "sec": "2 Background",
+    "cat": "related/background",
+    "start_page": 3.3,
+    "len_pages": 1.3
+   },
+   {
+    "sec": "3 Proposed Method",
+    "cat": "method/framework",
+    "start_page": 4.6,
+    "len_pages": 1.09
+   },
+   {
+    "sec": "4 Experimental Methodology",
+    "cat": "setup",
+    "start_page": 5.69,
+    "len_pages": 3.73
+   },
+   {
+    "sec": "5 Results",
+    "cat": "results",
+    "start_page": 9.42,
+    "len_pages": 3.05
+   },
+   {
+    "sec": "6 Discussion & Future Work",
+    "cat": "conclusion",
+    "start_page": 12.47,
+    "len_pages": 1.11
+   },
+   {
+    "sec": "7 Acknowledgements",
+    "cat": "method/framework",
+    "start_page": 13.58,
+    "len_pages": 0.12
+   }
+  ],
+  "figs": 5,
+  "tables": 2,
+  "fig1": "p2, worked example: three SERPs showing how card types change the iPRP ranking",
+  "contrib": "prose",
+  "rqs": "2 RQs, labelled, in introduction",
+  "res_disc": "Results then 'Discussion & Future Work' as closing section",
+  "limits": "none",
+  "signif": "significance tests in Tables 1-2; standard deviations",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Page-2 worked example that shows the principle changing a ranking before any formula",
+  "why": "A matched-twin example on page 2 would show promised vs realized shift before definitions."
+ },
+ {
+  "row_type": "deep",
+  "id": "D06",
+  "title": "Adapting Standard Retrieval Benchmarks to Evaluate Generated Answers",
+  "authors": [
+   "Arabzadeh, Negar",
+   "Bigdeli, Amin",
+   "Clarke, Charles L. A."
+  ],
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_26",
+  "springer_pages": "399-414",
+  "oa_source": "https://arxiv.org/pdf/2401.04842v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.56,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.72,
+    "len_pages": 1.65
+   },
+   {
+    "sec": "2 Background",
+    "cat": "related/background",
+    "start_page": 3.37,
+    "len_pages": 1.06
+   },
+   {
+    "sec": "3 Experimental Setup",
+    "cat": "setup",
+    "start_page": 4.43,
+    "len_pages": 3.21
+   },
+   {
+    "sec": "4 Validation through Cross-Grade Relevance Similarities",
+    "cat": "method/framework",
+    "start_page": 7.63,
+    "len_pages": 1.78
+   },
+   {
+    "sec": "5 Assessing Responses with Relevance Judgments",
+    "cat": "method/framework",
+    "start_page": 9.41,
+    "len_pages": 1.37
+   },
+   {
+    "sec": "6 Assessing Responses without Relevance Judgments",
+    "cat": "method/framework",
+    "start_page": 10.78,
+    "len_pages": 1.97
+   },
+   {
+    "sec": "7 Concluding Remarks",
+    "cat": "conclusion",
+    "start_page": 12.75,
+    "len_pages": 0.81
+   }
+  ],
+  "figs": 5,
+  "tables": 3,
+  "fig1": "p5, prompts used (method detail)",
+  "contrib": "prose",
+  "rqs": "none",
+  "res_disc": "Three analysis sections by evaluation condition, then Concluding Remarks",
+  "limits": "none",
+  "signif": "none",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Results split into self-contained validation steps (with / without judgments)",
+  "why": "Weak fit; recorded because an evaluation paper without tests or limitations sits in Findings (no inference about why)."
+ },
+ {
+  "row_type": "deep",
+  "id": "D07",
+  "title": "Robustness in Fairness Against Edge-Level Perturbations in GNN-Based Recommendation",
+  "authors": [
+   "Boratto, Ludovico",
+   "Fabbri, Francesco",
+   "Fenu, Gianni",
+   "Marras, Mirko",
+   "Medda, Giacomo"
+  ],
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_3",
+  "springer_pages": "38-55",
+  "oa_source": "https://arxiv.org/pdf/2401.13823v2",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.66,
+    "len_pages": 1.67
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.33,
+    "len_pages": 0.93
+   },
+   {
+    "sec": "3 Methodology",
+    "cat": "method/framework",
+    "start_page": 4.26,
+    "len_pages": 3.42
+   },
+   {
+    "sec": "4 Experimental Evaluation",
+    "cat": "setup",
+    "start_page": 7.68,
+    "len_pages": 5.7
+   },
+   {
+    "sec": "5 Conclusions",
+    "cat": "conclusion",
+    "start_page": 13.38,
+    "len_pages": 0.77
+   }
+  ],
+  "figs": 3,
+  "tables": 1,
+  "fig1": "p9, results: relative change in fairness after edge perturbation",
+  "contrib": "prose; states the attack is NOT the main contribution",
+  "rqs": "3 RQs as results subsection headings",
+  "res_disc": "Experimental Evaluation (setting + RQ1-3) then Conclusions",
+  "limits": "none",
+  "signif": "none (relative differences only)",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "A sentence stating what is not the contribution, so the reader grades the analysis",
+  "why": "The audit/diagnosis is the contribution, not a new weighting method; saying so steers the originality judgement."
+ },
+ {
+  "row_type": "deep",
+  "id": "D08",
+  "title": "Is Google Getting Worse? A Longitudinal Investigation of SEO Spam in Search Engines",
+  "authors": [
+   "Bevendorff, Janek",
+   "Wiegmann, Matti",
+   "Potthast, Martin",
+   "Stein, Benno"
+  ],
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_4",
+  "springer_pages": "56-71",
+  "oa_source": "https://downloads.webis.de/publications/papers/bevendorff_2024a.pdf",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.75,
+    "len_pages": 1.4
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.15,
+    "len_pages": 1.15
+   },
+   {
+    "sec": "3 Data and Feature Extraction",
+    "cat": "setup",
+    "start_page": 4.29,
+    "len_pages": 2.4
+   },
+   {
+    "sec": "4 SEO Spam in Product Reviews",
+    "cat": "method/framework",
+    "start_page": 6.69,
+    "len_pages": 3.83
+   },
+   {
+    "sec": "5 Temporal Analysis of Product Reviews",
+    "cat": "results",
+    "start_page": 10.52,
+    "len_pages": 2.78
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.29,
+    "len_pages": 0.85
+   }
+  ],
+  "figs": 3,
+  "tables": 1,
+  "fig1": "p7, results: 12 small multiples, rank vs feature, R^2 and bootstrapped 95% CIs",
+  "contrib": "2, ordinal prose ('Our first contribution ... (Section 3)', 'Our second ... (Section 5)') with the finding in the same paragraph",
+  "rqs": "none",
+  "res_disc": "Two analysis sections then Conclusion",
+  "limits": "scope caveat inside a caption",
+  "signif": "bootstrapped 95% CIs, effect sizes",
+  "prereg": "no",
+  "supp": "data/code links",
+  "award": "",
+  "device": "Each contribution sentence carries a section pointer and the finding",
+  "why": "Maps claims to evidence locations, the claim-evidence axis."
+ },
+ {
+  "row_type": "deep",
+  "id": "D09",
+  "title": "Towards Reliable Testing for Multiple Information Retrieval System Comparisons",
+  "authors": [
+   "Otero, David",
+   "Parapar, Javier",
+   "Barreiro, Álvaro"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_27",
+  "springer_pages": "424-439",
+  "oa_source": "https://arxiv.org/pdf/2501.03930v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.6,
+    "len_pages": 1.83
+   },
+   {
+    "sec": "2 Background",
+    "cat": "related/background",
+    "start_page": 3.43,
+    "len_pages": 3.17
+   },
+   {
+    "sec": "3 Method",
+    "cat": "method/framework",
+    "start_page": 6.61,
+    "len_pages": 1.88
+   },
+   {
+    "sec": "4 Experiments",
+    "cat": "setup",
+    "start_page": 8.48,
+    "len_pages": 4.66
+   },
+   {
+    "sec": "5 Conclusions",
+    "cat": "conclusion",
+    "start_page": 13.15,
+    "len_pages": 1.0
+   }
+  ],
+  "figs": 3,
+  "tables": 0,
+  "fig1": "p9, results: FWER bars per procedure vs dashed alpha line, 3x3 grid",
+  "contrib": "prose; recommendation stated at end of introduction",
+  "rqs": "none",
+  "res_disc": "Experiments then Conclusions",
+  "limits": "none",
+  "signif": "the subject of the paper (t-test, Wilcoxon, permutation, ANOVA; Bonferroni, Holm, BH, BY)",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Recommendation stated in the introduction's last paragraph; nominal-level line in every panel",
+  "why": "A diagnostic paper's practical rule belongs up front; the nominal line makes pass/fail visible per cell."
+ },
+ {
+  "row_type": "deep",
+  "id": "D10",
+  "title": "Corpus Subsampling: Estimating the Effectiveness of Neural Retrieval Models on Large Corpora",
+  "authors": [
+   "Fröbe, Maik",
+   "Parry, Andrew",
+   "Scells, Harrisen",
+   "Wang, Shuai",
+   "Zhuang, Shengyao",
+   "Zuccon, Guido",
+   "Potthast, Martin",
+   "Hagen, Matthias"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_29",
+  "springer_pages": "453-471",
+  "oa_source": "https://downloads.webis.de/publications/papers/froebe_2025c.pdf",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.46,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.58,
+    "len_pages": 1.56
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.15,
+    "len_pages": 2.0
+   },
+   {
+    "sec": "3 Post-Hoc Subsampling From Pooled Retrieval Runs",
+    "cat": "method/framework",
+    "start_page": 5.15,
+    "len_pages": 2.22
+   },
+   {
+    "sec": "4 Evaluation",
+    "cat": "setup",
+    "start_page": 7.37,
+    "len_pages": 5.78
+   },
+   {
+    "sec": "5 Conclusion and Future Work",
+    "cat": "conclusion",
+    "start_page": 13.15,
+    "len_pages": 0.32
+   }
+  ],
+  "figs": 2,
+  "tables": 6,
+  "fig1": "p6, pipeline schematic (corpus subsampling via run pooling); the page-2 teaser is Table 1 (recommended subsamples)",
+  "contrib": "prose",
+  "rqs": "none",
+  "res_disc": "Evaluation = theoretical validation then empirical validation; short Conclusion",
+  "limits": "one mention in related work",
+  "signif": "+-SD; Bonferroni-corrected significance marks",
+  "prereg": "no",
+  "supp": "code+data on GitHub",
+  "award": "",
+  "device": "Answer-first table on page 2 and a 'theoretical validation' subsection before the empirical one",
+  "why": "Gives the recipe before the evidence and pairs theory with its check."
+ },
+ {
+  "row_type": "deep",
+  "id": "D11",
+  "title": "Repeat-Bias-Aware Optimization of Beyond-Accuracy Metrics for Next Basket Recommendation",
+  "authors": [
+   "Liu, Yuanna",
+   "Li, Ming",
+   "Aliannejadi, Mohammad",
+   "de Rijke, Maarten"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_14",
+  "springer_pages": "214-229",
+  "oa_source": "https://arxiv.org/pdf/2501.06362v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.14,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.61,
+    "len_pages": 1.6
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.21,
+    "len_pages": 1.09
+   },
+   {
+    "sec": "3 Method",
+    "cat": "method/framework",
+    "start_page": 4.3,
+    "len_pages": 3.46
+   },
+   {
+    "sec": "4 Experimental Setup",
+    "cat": "setup",
+    "start_page": 7.76,
+    "len_pages": 1.67
+   },
+   {
+    "sec": "5 Experimental Results",
+    "cat": "results",
+    "start_page": 9.43,
+    "len_pages": 3.21
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 12.63,
+    "len_pages": 1.51
+   }
+  ],
+  "figs": 2,
+  "tables": 3,
+  "fig1": "p10, results",
+  "contrib": "3 bullets",
+  "rqs": "RQs referenced in results",
+  "res_disc": "Experimental Results then Conclusion",
+  "limits": "none",
+  "signif": "'significantly' wording; no named test found in the text",
+  "prereg": "no",
+  "supp": "results on two of three datasets moved to an anonymous repository 'because of space limitations'",
+  "award": "",
+  "device": "Anonymous repository for non-central per-dataset results",
+  "why": "Precedent that an accepted full paper points to an anonymous repository; the display survey lists it as a pitfall, so use only for non-decisive material. Uses Instacart too."
+ },
+ {
+  "row_type": "deep",
+  "id": "D12",
+  "title": "Evaluating Sequential Recommendations in the Wild: A Case Study on Offline Accuracy, Click Rates, and Consumption",
+  "authors": [
+   "Klimashevskaia, Anastasiia",
+   "Alvsvåg, Snorre",
+   "Trattner, Christoph",
+   "Starke, Alain D.",
+   "Tessem, Astrid",
+   "Jannach, Dietmar"
+  ],
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_5",
+  "springer_pages": "72-87",
+  "oa_source": "https://web-ainf.aau.at/pub/jannach/files/Conference_ECIR_2025.pdf",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.51,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.71,
+    "len_pages": 0.93
+   },
+   {
+    "sec": "2 Background",
+    "cat": "related/background",
+    "start_page": 2.64,
+    "len_pages": 1.97
+   },
+   {
+    "sec": "3 Methodology – Study Design",
+    "cat": "setup",
+    "start_page": 4.61,
+    "len_pages": 3.76
+   },
+   {
+    "sec": "4 Results",
+    "cat": "results",
+    "start_page": 8.37,
+    "len_pages": 2.31
+   },
+   {
+    "sec": "5 Discussion",
+    "cat": "discussion",
+    "start_page": 10.68,
+    "len_pages": 2.1
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 12.78,
+    "len_pages": 0.73
+   }
+  ],
+  "figs": 1,
+  "tables": 4,
+  "fig1": "p5, application context (stylised screen)",
+  "contrib": "prose; main finding stated in introduction",
+  "rqs": "none",
+  "res_disc": "Results (offline, online) then a separate Discussion, then Conclusion",
+  "limits": "explicit limitations paragraph inside Discussion (study length, baseline choice)",
+  "signif": "none reported",
+  "prereg": "no",
+  "supp": "links",
+  "award": "",
+  "device": "Separate Discussion interpreting an offline-online disagreement, with a limitations paragraph",
+  "why": "A prediction-vs-outcome disagreement needs a short interpretive discussion where the practitioner's rule goes."
+ },
+ {
+  "row_type": "deep",
+  "id": "D13",
+  "title": "Is Relevance Propagated from Retriever to Generator in RAG?",
+  "authors": [
+   "Tian, Fangzheng",
+   "Ganguly, Debasis",
+   "Macdonald, Craig"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_3",
+  "springer_pages": "32-48",
+  "oa_source": "https://arxiv.org/pdf/2502.15025v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.7,
+    "len_pages": 2.44
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 4.15,
+    "len_pages": 1.32
+   },
+   {
+    "sec": "3 Evaluating Relevance vs. Utility in RAG",
+    "cat": "method/framework",
+    "start_page": 5.47,
+    "len_pages": 1.93
+   },
+   {
+    "sec": "4 Experiment Setup",
+    "cat": "setup",
+    "start_page": 7.4,
+    "len_pages": 2.24
+   },
+   {
+    "sec": "5 Results",
+    "cat": "results",
+    "start_page": 9.64,
+    "len_pages": 3.11
+   },
+   {
+    "sec": "6 Concluding Remarks",
+    "cat": "conclusion",
+    "start_page": 12.75,
+    "len_pages": 1.4
+   }
+  ],
+  "figs": 5,
+  "tables": 1,
+  "fig1": "p3, framework illustration (retriever-generator with utility measure)",
+  "contrib": "2 contribution bullets + 2 separate finding bullets",
+  "rqs": "'research questions' in prose",
+  "res_disc": "Results then Concluding Remarks (with a limitation sentence)",
+  "limits": "one sentence in conclusion",
+  "signif": "significance marks against oracle and reversed-order controls (display survey #18)",
+  "prereg": "no",
+  "supp": "code on GitHub",
+  "award": "",
+  "device": "Introduction separates 'contributions' (what we built) from 'findings' (what we observed)",
+  "why": "Keeps instrument/bound/registration apart from outcomes, matching the evidence tiers."
+ },
+ {
+  "row_type": "deep",
+  "id": "D14",
+  "title": "An Investigation of Prompt Variations for Zero-Shot LLM-Based Rankers",
+  "authors": [
+   "Sun, Shuoqi",
+   "Zhuang, Shengyao",
+   "Wang, Shuai",
+   "Zuccon, Guido"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_12",
+  "springer_pages": "185-201",
+  "oa_source": "https://arxiv.org/pdf/2406.14117v4",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.73,
+    "len_pages": 1.0
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 2.73,
+    "len_pages": 1.57
+   },
+   {
+    "sec": "3 Methodology",
+    "cat": "method/framework",
+    "start_page": 4.3,
+    "len_pages": 3.21
+   },
+   {
+    "sec": "4 Results Analysis",
+    "cat": "results",
+    "start_page": 7.51,
+    "len_pages": 5.05
+   },
+   {
+    "sec": "5 Further Discussion and Limitations",
+    "cat": "limitations",
+    "start_page": 12.56,
+    "len_pages": 0.83
+   },
+   {
+    "sec": "6 Conclusions",
+    "cat": "conclusion",
+    "start_page": 13.39,
+    "len_pages": 0.76
+   }
+  ],
+  "figs": 1,
+  "tables": 5,
+  "fig1": "p8, results: full-page grid of box plots, original prompt starred",
+  "contrib": "prose questions",
+  "rqs": "no labels; results subsections are questions ('Are there better prompts?', 'Does the LLM size matter?')",
+  "res_disc": "Results Analysis then 'Further Discussion and Limitations' then Conclusions",
+  "limits": "standalone section (0.8 pp), combined with discussion",
+  "signif": "t-test marks (*, dagger) in Table 4",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Question-headed result subsections plus one named 'Further Discussion and Limitations' section",
+  "why": "The only deep-set paper with a limitations section; shows its accepted size (under one page) and placement."
+ },
+ {
+  "row_type": "deep",
+  "id": "D15",
+  "title": "Improving the Reusability of Conversational Search Test Collections",
+  "authors": [
+   "Abbasiantaeb, Zahra",
+   "Meng, Chuan",
+   "Azzopardi, Leif",
+   "Aliannejadi, Mohammad"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_13",
+  "springer_pages": "196-213",
+  "oa_source": "https://arxiv.org/pdf/2503.09899v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.14,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction and Background",
+    "cat": "intro",
+    "start_page": 1.7,
+    "len_pages": 2.62
+   },
+   {
+    "sec": "2 Methodology",
+    "cat": "method/framework",
+    "start_page": 4.32,
+    "len_pages": 3.32
+   },
+   {
+    "sec": "3 Experimental Setup",
+    "cat": "setup",
+    "start_page": 7.64,
+    "len_pages": 0.78
+   },
+   {
+    "sec": "4 Results",
+    "cat": "results",
+    "start_page": 8.41,
+    "len_pages": 4.96
+   },
+   {
+    "sec": "5 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.38,
+    "len_pages": 0.77
+   }
+  ],
+  "figs": 4,
+  "tables": 2,
+  "fig1": "p7, descriptive distribution per conversation depth (RQ1 evidence)",
+  "contrib": "prose",
+  "rqs": "3 RQs in introduction, each followed by 'To answer RQk, we ...'",
+  "res_disc": "Methodology and Results both have one subsection per RQ, same order",
+  "limits": "none",
+  "signif": "SD; Cohen's kappa agreement; no tests",
+  "prereg": "no",
+  "supp": "code links",
+  "award": "",
+  "device": "Parallel RQ numbering across introduction, methodology and results",
+  "why": "Every registered comparison gets a findable home in the same order."
+ },
+ {
+  "row_type": "deep",
+  "id": "D17",
+  "title": "On the Robustness of Generative Information Retrieval Models: An Out-of-Distribution Perspective",
+  "authors": [
+   "Liu, Yu-An",
+   "Zhang, Ruqing",
+   "Guo, Jiafeng",
+   "Zhou, Changjiang",
+   "de Rijke, Maarten",
+   "Cheng, Xueqi"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_26",
+  "springer_pages": "407-423",
+  "oa_source": "https://arxiv.org/pdf/2412.18768v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.14,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.65,
+    "len_pages": 1.05
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 2.71,
+    "len_pages": 1.44
+   },
+   {
+    "sec": "3 IID Settings for the Retrieval Problem",
+    "cat": "method/framework",
+    "start_page": 4.15,
+    "len_pages": 0.43
+   },
+   {
+    "sec": "4 OOD Settings for the Retrieval Problem",
+    "cat": "method/framework",
+    "start_page": 4.58,
+    "len_pages": 2.04
+   },
+   {
+    "sec": "5 Experimental Setup",
+    "cat": "setup",
+    "start_page": 6.62,
+    "len_pages": 2.07
+   },
+   {
+    "sec": "6 Results",
+    "cat": "results",
+    "start_page": 8.69,
+    "len_pages": 3.94
+   },
+   {
+    "sec": "7 Conclusion",
+    "cat": "conclusion",
+    "start_page": 12.63,
+    "len_pages": 1.51
+   }
+  ],
+  "figs": 0,
+  "tables": 7,
+  "fig1": "no figures",
+  "contrib": "prose",
+  "rqs": "none; four named OOD perspectives act as questions",
+  "res_disc": "Results with one subsection per perspective, then Conclusion (limitation sentence)",
+  "limits": "one sentence in conclusion",
+  "signif": "'-' marks significant degradation (p<=0.05)",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "A taxonomy of conditions defined as its own section, then one results subsection per condition",
+  "why": "A settings x start x budget design can be introduced as named conditions before any result."
+ },
+ {
+  "row_type": "deep",
+  "id": "D18",
+  "title": "One Size Doesn’t Fit All: Predicting the Number of Examples for In-Context Learning",
+  "authors": [
+   "Chandra, Manish",
+   "Ganguly, Debasis",
+   "Ounis, Iadh"
+  ],
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_5",
+  "springer_pages": "67-84",
+  "oa_source": "https://arxiv.org/pdf/2403.06402",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.15,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.61,
+    "len_pages": 2.12
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.73,
+    "len_pages": 1.01
+   },
+   {
+    "sec": "3 Proposed Methodology",
+    "cat": "method/framework",
+    "start_page": 4.74,
+    "len_pages": 3.53
+   },
+   {
+    "sec": "4 Evaluation",
+    "cat": "setup",
+    "start_page": 8.28,
+    "len_pages": 5.87
+   }
+  ],
+  "figs": 4,
+  "tables": 3,
+  "fig1": "p2, worked example (k=1 fails, k=2 succeeds) + neighbourhood scatter; long caption",
+  "contrib": "prose",
+  "rqs": "RQ-1.. listed in Evaluation 4.1",
+  "res_disc": "Evaluation incl. results; run-in 'Concluding Remarks.' paragraph",
+  "limits": "none",
+  "signif": "McNemar test stated ambiguously (display survey #12)",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "ECIR 2025 Best Paper (display survey)",
+  "device": "Page-2 worked example that the introduction walks through",
+  "why": "The best-paper pattern: the phenomenon is visible on page 2 before the method."
+ },
+ {
+  "row_type": "deep",
+  "id": "D19",
+  "title": "LLM-Based Listwise Reranking Under the Effect of Positional Bias",
+  "authors": [
+   "Qiao, Jingfen",
+   "Huang, Jin",
+   "Ma, Xinyu",
+   "Wang, Shuaiqiang",
+   "Yin, Dawei",
+   "Kanoulas, Evangelos",
+   "Yates, Andrew"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_9",
+  "springer_pages": "131-146",
+  "oa_source": "https://arxiv.org/pdf/2604.03642v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.22,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.65,
+    "len_pages": 1.14
+   },
+   {
+    "sec": "2 Preliminary",
+    "cat": "related/background",
+    "start_page": 2.79,
+    "len_pages": 0.9
+   },
+   {
+    "sec": "3 Causal Analysis of Positional Bias",
+    "cat": "results",
+    "start_page": 3.69,
+    "len_pages": 0.94
+   },
+   {
+    "sec": "4 Method",
+    "cat": "method/framework",
+    "start_page": 4.63,
+    "len_pages": 2.52
+   },
+   {
+    "sec": "5 Experimental Setup",
+    "cat": "setup",
+    "start_page": 7.15,
+    "len_pages": 0.57
+   },
+   {
+    "sec": "6 Results and Discussion",
+    "cat": "results",
+    "start_page": 7.72,
+    "len_pages": 3.06
+   },
+   {
+    "sec": "7 Ablation Study",
+    "cat": "method/framework",
+    "start_page": 10.78,
+    "len_pages": 1.91
+   },
+   {
+    "sec": "8 Related Work",
+    "cat": "related/background",
+    "start_page": 12.69,
+    "len_pages": 0.8
+   },
+   {
+    "sec": "9 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.5,
+    "len_pages": 0.73
+   }
+  ],
+  "figs": 6,
+  "tables": 3,
+  "fig1": "p4, mechanism: causal DAG of input, LLM, positional bias, output",
+  "contrib": "prose",
+  "rqs": "RQs stated in results",
+  "res_disc": "'Results and Discussion' combined; separate Ablation section; Related Work moved to Section 8",
+  "limits": "none",
+  "signif": "paired t-test p<0.01, dagger/double dagger per cell against named references",
+  "prereg": "no",
+  "supp": "none found",
+  "award": "ECIR 2026 Best Paper (IRLab announcement)",
+  "device": "Short diagnostic analysis section (hypothesis tests of where the bias comes from) before the method; related work at the end",
+  "why": "Diagnosis-first order suits a phenomenon paper; adopt the order WITHOUT causal wording (project rule)."
+ },
+ {
+  "row_type": "deep",
+  "id": "D20",
+  "title": "Validating Search Query Simulations: A Taxonomy of Measures",
+  "authors": [
+   "Kruff, Andreas Konstantin",
+   "Bernard, Nolwenn",
+   "Schaer, Philipp"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_16",
+  "springer_pages": "243-256",
+  "oa_source": "https://arxiv.org/pdf/2601.11412v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 12.53,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.58,
+    "len_pages": 1.05
+   },
+   {
+    "sec": "2 Literature Review",
+    "cat": "related/background",
+    "start_page": 2.63,
+    "len_pages": 1.52
+   },
+   {
+    "sec": "3 Taxonomy of Validation Facets and Measures",
+    "cat": "method/framework",
+    "start_page": 4.15,
+    "len_pages": 1.62
+   },
+   {
+    "sec": "4 Experimental setup",
+    "cat": "setup",
+    "start_page": 5.77,
+    "len_pages": 2.64
+   },
+   {
+    "sec": "5 Analysis",
+    "cat": "results",
+    "start_page": 8.41,
+    "len_pages": 2.37
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 10.78,
+    "len_pages": 1.75
+   }
+  ],
+  "figs": 2,
+  "tables": 2,
+  "fig1": "p5, the contribution artifact itself: taxonomy of validation facets and measures",
+  "contrib": "3, ordinal prose ('First ... Second ... Third ...')",
+  "rqs": "2 RQs in introduction",
+  "res_disc": "Analysis then Conclusion",
+  "limits": "none",
+  "signif": "correlations, mutual information, factor analysis; no tests",
+  "prereg": "no",
+  "supp": "in-paper appendix before references (software library); body ends on p12.5",
+  "award": "",
+  "device": "The instrument is drawn as Fig. 1",
+  "why": "The matched-twin audit is the instrument; an internal paired test (2026-09-22 audit schematic) found clarity +1 for such a schematic."
+ },
+ {
+  "row_type": "deep",
+  "id": "D21",
+  "title": "Insider Knowledge: How Much Can RAG Systems Gain from Evaluation Secrets?",
+  "authors": [
+   "Dietz, Laura",
+   "Li, Bryan",
+   "Yang, Eugene",
+   "Lawrie, Dawn",
+   "Walden, William",
+   "Mayfield, James"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_37",
+  "springer_pages": "582-597",
+  "oa_source": "https://arxiv.org/pdf/2601.13227v2",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 15.14,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.67,
+    "len_pages": 1.68
+   },
+   {
+    "sec": "2 Background",
+    "cat": "related/background",
+    "start_page": 3.35,
+    "len_pages": 5.39
+   },
+   {
+    "sec": "4 Experiment Setup",
+    "cat": "setup",
+    "start_page": 8.74,
+    "len_pages": 1.82
+   },
+   {
+    "sec": "5 Results and Analysis",
+    "cat": "results",
+    "start_page": 10.56,
+    "len_pages": 3.17
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.73,
+    "len_pages": 1.41
+   }
+  ],
+  "figs": 5,
+  "tables": 0,
+  "fig1": "p5, system/evaluation workflow",
+  "contrib": "'Contributions.' prose paragraph",
+  "rqs": "3 RQs in introduction; result headings carry the answer ('5.1 RQ1: Does knowing ... improve ...? (Yes)'); captions start 'RQ1: Yes, ...'",
+  "res_disc": "'Results and Analysis' combined, incl. 'Are Improvements Genuine?'",
+  "limits": "'threat to validity' sentence in conclusion",
+  "signif": "minimal",
+  "prereg": "no",
+  "supp": "online appendix on GitHub (prompts, nugget lists)",
+  "award": "",
+  "device": "Answer-bearing RQ headings and captions",
+  "why": "Removes direction ambiguity; most internal misreadings were about direction/sign/denominator (87 of 150)."
+ },
+ {
+  "row_type": "deep",
+  "id": "D22",
+  "title": "Measuring Individual User Fairness with User Similarity and Effectiveness Disparity",
+  "authors": [
+   "Rampisela, Theresia Veronika",
+   "Maistro, Maria",
+   "Ruotsalo, Tuukka",
+   "Lioma, Christina"
+  ],
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_1",
+  "springer_pages": "3-21",
+  "oa_source": "https://arxiv.org/pdf/2602.02516v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.34,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.69,
+    "len_pages": 1.06
+   },
+   {
+    "sec": "2 Individual user fairness",
+    "cat": "method/framework",
+    "start_page": 2.75,
+    "len_pages": 0.97
+   },
+   {
+    "sec": "3 Pairwise User unFairness (PUF)",
+    "cat": "method/framework",
+    "start_page": 3.72,
+    "len_pages": 0.94
+   },
+   {
+    "sec": "4 Empirical analysis",
+    "cat": "results",
+    "start_page": 4.66,
+    "len_pages": 7.65
+   },
+   {
+    "sec": "5 Related work",
+    "cat": "related/background",
+    "start_page": 12.31,
+    "len_pages": 0.4
+   },
+   {
+    "sec": "6 Discussion and conclusions",
+    "cat": "conclusion",
+    "start_page": 12.71,
+    "len_pages": 0.63
+   }
+  ],
+  "figs": 4,
+  "tables": 3,
+  "fig1": "p8, results: Kendall tau matrix between measures",
+  "contrib": "prose",
+  "rqs": "none",
+  "res_disc": "Empirical analysis (7.7 pp) then Related Work (late) then 'Discussion and conclusions'",
+  "limits": "none",
+  "signif": "SD only",
+  "prereg": "no",
+  "supp": "'online appendix together with the code repository' (equations, other datasets)",
+  "award": "",
+  "device": "Controlled variations and extreme cases that show when a measure behaves as intended",
+  "why": "Realized share against the step budget is a 'when does the prediction hold' analysis; same framing, existing numbers only."
+ },
+ {
+  "row_type": "deep",
+  "id": "D23",
+  "title": "Breaking Flat: A Generalised Query Performance Prediction Evaluation Framework",
+  "authors": [
+   "Santra, Payel",
+   "Basuchowdhuri, Partha",
+   "Ganguly, Debasis"
+  ],
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_10",
+  "springer_pages": "155-171",
+  "oa_source": "https://arxiv.org/pdf/2601.17359v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.7,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.61,
+    "len_pages": 2.08
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.7,
+    "len_pages": 0.87
+   },
+   {
+    "sec": "3 Generalized QPP: Task and Evaluation",
+    "cat": "setup",
+    "start_page": 4.56,
+    "len_pages": 2.58
+   },
+   {
+    "sec": "4 Experiment Setup",
+    "cat": "setup",
+    "start_page": 7.15,
+    "len_pages": 3.63
+   },
+   {
+    "sec": "5 Results and Discussions",
+    "cat": "results",
+    "start_page": 10.78,
+    "len_pages": 2.63
+   },
+   {
+    "sec": "6 Conclusions and Future work",
+    "cat": "conclusion",
+    "start_page": 13.41,
+    "len_pages": 0.29
+   }
+  ],
+  "figs": 2,
+  "tables": 3,
+  "fig1": "p2, conceptual framework (query x ranker matrix, slices per task)",
+  "contrib": "3 bullets (two structural, one findings) + explicit out-of-scope sentence",
+  "rqs": "RQs in Experiment Setup 4.1",
+  "res_disc": "'Results and Discussions' combined; very short Conclusions",
+  "limits": "one sentence ('an important limitation of existing QPP methodologies')",
+  "signif": "t-test p<0.05, pairwise significance matrix",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Out-of-scope sentence right after the contribution list",
+  "why": "States what the paper does not do; analogue: no causal claim, no new weighting method."
+ },
+ {
+  "row_type": "deep",
+  "id": "D24",
+  "title": "Sample-Free Almost-Exact Estimation of Plackett-Luce Propensities for Off-Policy Ranking",
+  "authors": [
+   "Knyazev, Norman",
+   "Oosterhuis, Harrie"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_11",
+  "springer_pages": "163-177",
+  "oa_source": "https://repository.ubn.ru.nl/handle/2066/331470 (author-accepted PDF)",
+  "layout_note": "repository cover page adds 1 to page numbers",
+  "references_start_page_pos": 14.29,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 2.58,
+    "len_pages": 0.95
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.53,
+    "len_pages": 0.69
+   },
+   {
+    "sec": "3 Background: Propensity Estimation with PL Rankings",
+    "cat": "related/background",
+    "start_page": 4.22,
+    "len_pages": 1.13
+   },
+   {
+    "sec": "4 Method: Placement Propensity Estimation",
+    "cat": "method/framework",
+    "start_page": 5.35,
+    "len_pages": 2.96
+   },
+   {
+    "sec": "5 Experimental Setup",
+    "cat": "setup",
+    "start_page": 8.32,
+    "len_pages": 2.31
+   },
+   {
+    "sec": "6 Results",
+    "cat": "results",
+    "start_page": 10.63,
+    "len_pages": 2.99
+   },
+   {
+    "sec": "7 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.62,
+    "len_pages": 0.67
+   }
+  ],
+  "figs": 3,
+  "tables": 0,
+  "fig1": "p10, results: MSE vs compute time",
+  "contrib": "prose",
+  "rqs": "RQs in Experimental Setup; each results subsection closes with an explicit answer ('we answer RQ1 affirmatively')",
+  "res_disc": "Results (one subsection per RQ) then Conclusion",
+  "limits": "none",
+  "signif": "none formal (error curves)",
+  "prereg": "no",
+  "supp": "code on Zenodo",
+  "award": "",
+  "device": "Derivation section followed by RQs that test the derivation's practical claim, answered explicitly",
+  "why": "The closest structural model for 'small theorem + experiment'."
+ },
+ {
+  "row_type": "deep",
+  "id": "D25",
+  "title": "To Case or Not to Case: An Empirical Study in Learned Sparse Retrieval",
+  "authors": [
+   "Lionis, Emmanouil Georgios",
+   "Ju, Jia-Huei",
+   "Nalmpantis, Angelos",
+   "Thuis, Casper",
+   "MacAvaney, Sean",
+   "Yates, Andrew"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_33",
+  "springer_pages": "512-528",
+  "oa_source": "https://arxiv.org/pdf/2601.17500",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.63,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.73,
+    "len_pages": 1.8
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.53,
+    "len_pages": 2.08
+   },
+   {
+    "sec": "3 Methodology",
+    "cat": "method/framework",
+    "start_page": 5.61,
+    "len_pages": 1.11
+   },
+   {
+    "sec": "4 Experimental Setup",
+    "cat": "setup",
+    "start_page": 6.72,
+    "len_pages": 1.61
+   },
+   {
+    "sec": "5 Results",
+    "cat": "results",
+    "start_page": 8.33,
+    "len_pages": 4.82
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.15,
+    "len_pages": 0.48
+   }
+  ],
+  "figs": 2,
+  "tables": 2,
+  "fig1": "p6, pipeline of cased models",
+  "contrib": "prose + findings paragraph",
+  "rqs": "4 RQs in introduction",
+  "res_disc": "Results: '5.1 Answering the Research Questions' then '5.2' token-level mechanism analysis",
+  "limits": "none",
+  "signif": "t-test marks in tables",
+  "prereg": "no",
+  "supp": "code on GitHub",
+  "award": "",
+  "device": "Answer the RQs first, then a mechanism analysis that explains the answer",
+  "why": "Matches the order: registered verdict, then the saturation/realized-share mechanism as description (not causal)."
+ },
+ {
+  "row_type": "deep",
+  "id": "D26",
+  "title": "Who Benefits from RAG? The Role of Exposure, Utility and Attribution Bias",
+  "authors": [
+   "Dehghan, Mahdi",
+   "McDonald, Graham"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_19",
+  "springer_pages": "289-304",
+  "oa_source": "https://arxiv.org/pdf/2603.24218v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.24,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.74,
+    "len_pages": 1.05
+   },
+   {
+    "sec": "2 Related Works",
+    "cat": "related/background",
+    "start_page": 2.79,
+    "len_pages": 1.0
+   },
+   {
+    "sec": "3 Problem Statement",
+    "cat": "method/framework",
+    "start_page": 3.79,
+    "len_pages": 1.74
+   },
+   {
+    "sec": "4 Experimental Methodology",
+    "cat": "setup",
+    "start_page": 5.54,
+    "len_pages": 3.04
+   },
+   {
+    "sec": "5 Experimental Results",
+    "cat": "results",
+    "start_page": 8.57,
+    "len_pages": 4.94
+   },
+   {
+    "sec": "6 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.51,
+    "len_pages": 0.73
+   }
+  ],
+  "figs": 5,
+  "tables": 4,
+  "fig1": "p6, prompt templates",
+  "contrib": "prose",
+  "rqs": "3 RQs in Experimental Methodology",
+  "res_disc": "Experimental Results then Conclusion",
+  "limits": "none",
+  "signif": "none (Spearman correlations)",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Formal 'Problem Statement' section with definitions before experiments",
+  "why": "Definitions (promised shift, realized shift, slippage) fit a 1-1.5 page definitions section."
+ },
+ {
+  "row_type": "deep",
+  "id": "D27",
+  "title": "Training-Induced Bias Toward LLM-Generated Content in Dense Retrieval",
+  "authors": [
+   "Xion, William",
+   "Nejdl, Wolfgang"
+  ],
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_6",
+  "springer_pages": "83-97",
+  "oa_source": "https://arxiv.org/pdf/2602.10833v1",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 13.5,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.71,
+    "len_pages": 1.44
+   },
+   {
+    "sec": "2 Related Work",
+    "cat": "related/background",
+    "start_page": 3.15,
+    "len_pages": 0.52
+   },
+   {
+    "sec": "3 Experimental Setup",
+    "cat": "setup",
+    "start_page": 3.67,
+    "len_pages": 2.96
+   },
+   {
+    "sec": "4 Results and Analysis",
+    "cat": "results",
+    "start_page": 6.63,
+    "len_pages": 6.52
+   },
+   {
+    "sec": "5 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.15,
+    "len_pages": 0.35
+   }
+  ],
+  "figs": 1,
+  "tables": 6,
+  "fig1": "p12, results: perplexity-relevance agreement vs 50% chance line",
+  "contrib": "3 bullets; third: 'We present a negative result that challenges the prevailing perplexity-based explanation'",
+  "rqs": "3 RQs in Experimental Setup 3.1; results subsection 'RQ3: A Re-evaluation of the Perplexity Hypothesis'",
+  "res_disc": "'Results and Analysis' combined, very short Conclusion",
+  "limits": "none",
+  "signif": "none formal; relative-change rows shaded",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "A contribution bullet that names a negative result, and an RQ that re-evaluates a prevailing explanation",
+  "why": "The paper tests the textbook inverse; labelling that as a re-evaluation makes a negative outcome a contribution."
+ },
+ {
+  "row_type": "deep",
+  "id": "D28",
+  "title": "Bootstrapped nDCG Estimation in the Presence of Unjudged Documents",
+  "authors": [
+   "Fröbe, Maik",
+   "Gienapp, Lukas",
+   "Potthast, Martin",
+   "Hagen, Matthias"
+  ],
+  "year": 2023,
+  "track": "Full",
+  "lncs": null,
+  "doi": "10.1007/978-3-031-28244-7_20",
+  "springer_pages": "313-329",
+  "oa_source": "https://downloads.webis.de/publications/papers/froebe_2023a.pdf",
+  "layout_note": "LNCS layout (arXiv/author version; page numbers of that version)",
+  "references_start_page_pos": 14.24,
+  "sections_auto": [
+   {
+    "sec": "1 Introduction",
+    "cat": "intro",
+    "start_page": 1.55,
+    "len_pages": 1.59
+   },
+   {
+    "sec": "2 Background and Related Work",
+    "cat": "related/background",
+    "start_page": 3.15,
+    "len_pages": 2.0
+   },
+   {
+    "sec": "3 Bootstrapping nDCG Scores",
+    "cat": "method/framework",
+    "start_page": 5.15,
+    "len_pages": 3.51
+   },
+   {
+    "sec": "4 Evaluation",
+    "cat": "setup",
+    "start_page": 8.66,
+    "len_pages": 4.99
+   },
+   {
+    "sec": "5 Conclusion",
+    "cat": "conclusion",
+    "start_page": 13.65,
+    "len_pages": 0.59
+   }
+  ],
+  "figs": 1,
+  "tables": 7,
+  "fig1": "p2, teaser: actual vs estimated nDCG distributions for selected topics",
+  "contrib": "prose with section pointers",
+  "rqs": "none",
+  "res_disc": "Evaluation (setup + results) then Conclusion",
+  "limits": "none",
+  "signif": "t-test with Bonferroni; bootstrap distributions",
+  "prereg": "no",
+  "supp": "code on GitHub",
+  "award": "",
+  "device": "Conceptual comparison table of the methods' properties before the evaluation (Table 2)",
+  "why": "A property table of the arms (twin, W, W0, inverse, calibrated) shows what each arm isolates."
+ },
+ {
+  "row_type": "deep",
+  "id": "D29",
+  "title": "Evaluating the Robustness of Retrieval Pipelines with Query Variation Generators",
+  "authors": [
+   "Penha, Gustavo",
+   "Câmara, Arthur",
+   "Hauff, Claudia"
+  ],
+  "year": 2022,
+  "track": "Full",
+  "lncs": null,
+  "doi": "10.1007/978-3-030-99736-6_27",
+  "springer_pages": "397-412",
+  "oa_source": "https://arxiv.org/pdf/2111.13057v3",
+  "layout_note": "non-LNCS arXiv layout",
+  "references_start_page_pos": 10.48,
+  "sections_auto": [
+   {
+    "sec": "1 INTRODUCTION",
+    "cat": "intro",
+    "start_page": 1.72,
+    "len_pages": 1.03
+   },
+   {
+    "sec": "2 RELATED WORK",
+    "cat": "related/background",
+    "start_page": 2.75,
+    "len_pages": 0.82
+   },
+   {
+    "sec": "3 AUTOMATIC QUERY VARIATIONS",
+    "cat": "method/framework",
+    "start_page": 3.57,
+    "len_pages": 1.69
+   },
+   {
+    "sec": "4 EXPERIMENTAL SETUP",
+    "cat": "setup",
+    "start_page": 5.26,
+    "len_pages": 1.47
+   },
+   {
+    "sec": "5 RESULTS",
+    "cat": "results",
+    "start_page": 6.73,
+    "len_pages": 3.8
+   },
+   {
+    "sec": "6 CONCLUSION",
+    "cat": "conclusion",
+    "start_page": 10.53,
+    "len_pages": -0.06
+   }
+  ],
+  "figs": 4,
+  "tables": 7,
+  "fig1": "p6 (arXiv ACM layout, not LNCS): distribution of nDCG deltas; teaser is Table 1 on p1 with example drops",
+  "contrib": "bulleted findings with numbers in introduction",
+  "rqs": "none",
+  "res_disc": "Results then Conclusion",
+  "limits": "none",
+  "signif": "t-test up/down subscripts",
+  "prereg": "no",
+  "supp": "code link",
+  "award": "",
+  "device": "Bulleted findings with effect sizes in the introduction",
+  "why": "Structural model only; page allocation not comparable (non-LNCS layout)."
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_1",
+  "title": "Self Contrastive Learning for Session-Based Recommendation",
+  "n_authors": 3,
+  "pages": "3-20",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_2",
+  "title": "MOReGIn: Multi-Objective Recommendation at the Global and Individual Levels",
+  "n_authors": 4,
+  "pages": "21-38",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems",
+   "calibration_normalization"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "calibration_normalization"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_3",
+  "title": "RIGHT: Retrieval-Augmented Generation for Mainstream Hashtag Recommendation",
+  "n_authors": 6,
+  "pages": "39-55",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_4",
+  "title": "VEMO: A Versatile Elastic Multi-modal Model for Search-Oriented Multi-task Learning",
+  "n_authors": 8,
+  "pages": "56-72",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_5",
+  "title": "Align MacridVAE: Multimodal Alignment for Disentangled Recommendations",
+  "n_authors": 4,
+  "pages": "73-89",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_6",
+  "title": "Eliminating Contextual Bias in Aspect-Based Sentiment Analysis",
+  "n_authors": 3,
+  "pages": "90-107",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "calibration_normalization",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_7",
+  "title": "Learning Action Embeddings for Off-Policy Evaluation",
+  "n_authors": 5,
+  "pages": "108-122",
+  "n_pages": 15,
+  "tags_hand": [
+   "evaluation_methodology",
+   "theory_plus_experiment"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_8",
+  "title": "Lightweight Modality Adaptation to Sequential Recommendation via Correlation Supervision",
+  "n_authors": 4,
+  "pages": "123-139",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_9",
+  "title": "Revealing the Hidden Impact of Top-N Metrics on Optimization in Recommender Systems",
+  "n_authors": 3,
+  "pages": "140-156",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_10",
+  "title": "Simulated Task Oriented Dialogues for Developing Versatile Conversational Agents",
+  "n_authors": 4,
+  "pages": "157-172",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_11",
+  "title": "Investigating the Effects of Sparse Attention on Cross-Encoders",
+  "n_authors": 3,
+  "pages": "173-190",
+  "n_pages": 18,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_12",
+  "title": "Reading Between the Frames: Multi-modal Depression Detection in Videos from Non-verbal Cues",
+  "n_authors": 5,
+  "pages": "191-209",
+  "n_pages": 19,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_13",
+  "title": "DREQ: Document Re-ranking Using Entity-Based Query Understanding",
+  "n_authors": 3,
+  "pages": "210-229",
+  "n_pages": 20,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_14",
+  "title": "Hypergraphs with Attention on Reviews for Explainable Recommendation",
+  "n_authors": 6,
+  "pages": "230-246",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_15",
+  "title": "Investigating the Usage of Formulae in Mathematical Answer Retrieval",
+  "n_authors": 4,
+  "pages": "247-261",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_16",
+  "title": "Beyond Topicality: Including Multidimensional Relevance in Cross-encoder Re-ranking",
+  "n_authors": 4,
+  "pages": "262-277",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_17",
+  "title": "Query Obfuscation for Information Retrieval Through Differential Privacy",
+  "n_authors": 2,
+  "pages": "278-294",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_18",
+  "title": "On-Device Query Auto-completion for Email Search",
+  "n_authors": 3,
+  "pages": "295-309",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_19",
+  "title": "Empowering Legal Citation Recommendation via Efficient Instruction-Tuning of Pre-trained Language Models",
+  "n_authors": 5,
+  "pages": "310-324",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_20",
+  "title": "A Streaming Approach to Neural Team Formation Training",
+  "n_authors": 4,
+  "pages": "325-340",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_21",
+  "title": "Role-Guided Contrastive Learning for Event Argument Extraction",
+  "n_authors": 5,
+  "pages": "341-355",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_22",
+  "title": "Fine-Tuning CLIP via Explainability Map Propagation for Boosting Image and Video Retrieval",
+  "n_authors": 2,
+  "pages": "356-370",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_23",
+  "title": "SumBlogger: Abstractive Summarization of Large Collections of Scientific Articles",
+  "n_authors": 3,
+  "pages": "371-386",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_24",
+  "title": "Attend All Options at Once: Full Context Input for Multi-choice Reading Comprehension",
+  "n_authors": 3,
+  "pages": "387-402",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_25",
+  "title": "Zero-Shot Generative Large Language Models for Systematic Review Screening Automation",
+  "n_authors": 6,
+  "pages": "403-420",
+  "n_pages": 18,
+  "tags_hand": [
+   "calibration_normalization"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "calibration_normalization"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_26",
+  "title": "Cross-Modal Retrieval for Knowledge-Based Visual Question Answering",
+  "n_authors": 3,
+  "pages": "421-438",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_27",
+  "title": "WebSAM-Adapter: Adapting Segment Anything Model for Web Page Segmentation",
+  "n_authors": 5,
+  "pages": "439-454",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_28",
+  "title": "A Phrase-Level Attention Enhanced CRF for Keyphrase Extraction",
+  "n_authors": 3,
+  "pages": "455-469",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14608",
+  "doi": "10.1007/978-3-031-56027-9_29",
+  "title": "TWOLAR: A TWO-Step LLM-Augmented Distillation Method for Passage Reranking",
+  "n_authors": 4,
+  "pages": "470-485",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_1",
+  "title": "Efficient Multi-vector Dense Retrieval with Bit Vectors",
+  "n_authors": 3,
+  "pages": "3-17",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_2",
+  "title": "CrisisKAN: Knowledge-Infused and Explainable Multimodal Attention Network for Crisis Event Classification",
+  "n_authors": 4,
+  "pages": "18-33",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_3",
+  "title": "Utilizing Low-Dimensional Molecular Embeddings for Rapid Chemical Similarity Search",
+  "n_authors": 7,
+  "pages": "34-49",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_4",
+  "title": "Translate-Distill: Learning Cross-Language Dense Retrieval by Translation and Distillation",
+  "n_authors": 5,
+  "pages": "50-65",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_5",
+  "title": "Prompt-Based Generative News Recommendation (PGNR): Accuracy and Controllability",
+  "n_authors": 3,
+  "pages": "66-79",
+  "n_pages": 14,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_6",
+  "title": "CaseGNN: Graph Neural Networks for Legal Case Retrieval with Text-Attributed Graphs",
+  "n_authors": 5,
+  "pages": "80-95",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_7",
+  "title": "Ranking Heterogeneous Search Result Pages Using the Interactive Probability Ranking Principle",
+  "n_authors": 3,
+  "pages": "96-110",
+  "n_pages": 15,
+  "tags_hand": [
+   "top_k_ranking",
+   "theory_plus_experiment"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative",
+   "theory_plus_experiment"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_8",
+  "title": "DESIRE-ME: Domain-Enhanced Supervised Information Retrieval Using Mixture-of-Experts",
+  "n_authors": 4,
+  "pages": "111-125",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_9",
+  "title": "Probing Pretrained Language Models with Hierarchy Properties",
+  "n_authors": 5,
+  "pages": "126-142",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_10",
+  "title": "Query Exposure Prediction for Groups of Documents in Rankings",
+  "n_authors": 3,
+  "pages": "143-158",
+  "n_pages": 16,
+  "tags_hand": [
+   "top_k_ranking"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_11",
+  "title": "ProMap: Product Mapping Datasets",
+  "n_authors": 2,
+  "pages": "159-172",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_12",
+  "title": "Context-Driven Interactive Query Simulations Based on Generative Large Language Models",
+  "n_authors": 5,
+  "pages": "173-188",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_13",
+  "title": "A Deep Learning Approach for Selective Relevance Feedback",
+  "n_authors": 4,
+  "pages": "189-204",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "calibration_normalization",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_14",
+  "title": "Investigating the Robustness of Sequential Recommender Systems Against Training Data Perturbations",
+  "n_authors": 4,
+  "pages": "205-220",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_15",
+  "title": "Exploring Large Language Models and Hierarchical Frameworks for Classification of Large Unstructured Legal Documents",
+  "n_authors": 3,
+  "pages": "221-237",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_16",
+  "title": "Emotional Insights for Food Recommendations",
+  "n_authors": 4,
+  "pages": "238-253",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_17",
+  "title": "HyperPIE: Hyperparameter Information Extraction from Scientific Publications",
+  "n_authors": 4,
+  "pages": "254-269",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_18",
+  "title": "LaQuE: Enabling Entity Search at Scale",
+  "n_authors": 3,
+  "pages": "270-285",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_19",
+  "title": "Analyzing Adversarial Attacks on Sequence-to-Sequence Relevance Models",
+  "n_authors": 5,
+  "pages": "286-302",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_20",
+  "title": "Conversational Search with Tail Entities",
+  "n_authors": 3,
+  "pages": "303-317",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_21",
+  "title": "An EcoSage Assistant: Towards Building A Multimodal Plant Care Dialogue Assistant",
+  "n_authors": 5,
+  "pages": "318-332",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_22",
+  "title": "Event-Specific Document Ranking Through Multi-stage Query Expansion Using an Event Knowledge Graph",
+  "n_authors": 3,
+  "pages": "333-348",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_23",
+  "title": "Two-Step SPLADE: Simple, Efficient and Effective Approximation of SPLADE",
+  "n_authors": 4,
+  "pages": "349-363",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "class_imbalance_weighting",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_24",
+  "title": "Large Language Models are Zero-Shot Rankers for Recommender Systems",
+  "n_authors": 7,
+  "pages": "364-381",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_25",
+  "title": "Simulating Follow-Up Questions in Conversational Search",
+  "n_authors": 5,
+  "pages": "382-398",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_26",
+  "title": "Adapting Standard Retrieval Benchmarks to Evaluate Generated Answers",
+  "n_authors": 3,
+  "pages": "399-414",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_27",
+  "title": "Controllable Decontextualization of Yes/No Question and Answers into Factual Statements",
+  "n_authors": 4,
+  "pages": "415-432",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_28",
+  "title": "Evaluating the Impact of Content Deletion on Tabular Data Similarity and Retrieval Using Contextual Word Embeddings",
+  "n_authors": 3,
+  "pages": "433-447",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_29",
+  "title": "Multimodal Learned Sparse Retrieval with Probabilistic Expansion Control",
+  "n_authors": 4,
+  "pages": "448-464",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14609",
+  "doi": "10.1007/978-3-031-56060-6_30",
+  "title": "Alleviating Confounding Effects with Contrastive Learning in Recommendation",
+  "n_authors": 2,
+  "pages": "465-480",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_1",
+  "title": "Knowledge Graph Cross-View Contrastive Learning for Recommendation",
+  "n_authors": 4,
+  "pages": "3-18",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_2",
+  "title": "Mu2STS: A Multitask Multimodal Sarcasm-Humor-Differential Teacher-Student Model for Sarcastic Meme Detection",
+  "n_authors": 3,
+  "pages": "19-37",
+  "n_pages": 19,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_3",
+  "title": "Robustness in Fairness Against Edge-Level Perturbations in GNN-Based Recommendation",
+  "n_authors": 5,
+  "pages": "38-55",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_4",
+  "title": "Is Google Getting Worse? A Longitudinal Investigation of SEO Spam in Search Engines",
+  "n_authors": 4,
+  "pages": "56-71",
+  "n_pages": 16,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_5",
+  "title": "GLAD: Graph-Based Long-Term Attentive Dynamic Memory for Sequential Recommendation",
+  "n_authors": 3,
+  "pages": "72-88",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_6",
+  "title": "Effective Adhoc Retrieval Through Traversal of a Query-Document Graph",
+  "n_authors": 4,
+  "pages": "89-104",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_7",
+  "title": "How to Forget Clients in Federated Online Learning to Rank?",
+  "n_authors": 3,
+  "pages": "105-121",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_8",
+  "title": "An Adaptive Feature Selection Method for Learning-to-Enumerate Problem",
+  "n_authors": 5,
+  "pages": "122-136",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_9",
+  "title": "A Transformer-Based Object-Centric Approach for Date Estimation of Historical Photographs",
+  "n_authors": 4,
+  "pages": "137-150",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_10",
+  "title": "Shallow Cross-Encoders for Low-Latency Retrieval",
+  "n_authors": 3,
+  "pages": "151-166",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_11",
+  "title": "Asking Questions Framework for Oral History Archives",
+  "n_authors": 4,
+  "pages": "167-180",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_12",
+  "title": "Improved Learned Sparse Retrieval with Corpus-Specific Vocabularies",
+  "n_authors": 3,
+  "pages": "181-194",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_13",
+  "title": "Interactive Topic Tagging in Community Question Answering Platforms",
+  "n_authors": 4,
+  "pages": "195-209",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_14",
+  "title": "Yes, This Is What I Was Looking For! Towards Multi-modal Medical Consultation Concern Summary Generation",
+  "n_authors": 5,
+  "pages": "210-225",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Findings",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_15",
+  "title": "Mitigating Data Sparsity via Neuro-Symbolic Knowledge Transfer",
+  "n_authors": 4,
+  "pages": "226-242",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "theory_plus_experiment"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2024,
+  "track": "Full",
+  "lncs": "14610",
+  "doi": "10.1007/978-3-031-56063-7_16",
+  "title": "InDi: Informative and Diverse Sampling for Dense Retrieval",
+  "n_authors": 4,
+  "pages": "243-258",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_1",
+  "title": "LIBRA: Measuring Bias of Large Language Model from a Local Context",
+  "n_authors": 5,
+  "pages": "1-16",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_2",
+  "title": "Embedding Cultural Diversity in Prototype-Based Recommender Systems",
+  "n_authors": 4,
+  "pages": "17-31",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems",
+   "class_imbalance_weighting"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "class_imbalance_weighting"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_3",
+  "title": "Is Relevance Propagated from Retriever to Generator in RAG?",
+  "n_authors": 3,
+  "pages": "32-48",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_4",
+  "title": "Measuring Actual Privacy of Obfuscated Queries in Information Retrieval",
+  "n_authors": 3,
+  "pages": "49-66",
+  "n_pages": 18,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_5",
+  "title": "One Size Doesn’t Fit All: Predicting the Number of Examples for In-Context Learning",
+  "n_authors": 3,
+  "pages": "67-84",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_6",
+  "title": "MURR: Model Updating with Regularized Replay for Searching a Document Stream",
+  "n_authors": 7,
+  "pages": "85-100",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_7",
+  "title": "Token Pruning Optimization for Efficient Multi-vector Dense Retrieval",
+  "n_authors": 7,
+  "pages": "101-115",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_8",
+  "title": "Advancing Math Formula Search Using Diverse Structural and Symbolic Representations",
+  "n_authors": 3,
+  "pages": "116-131",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_9",
+  "title": "Ragnarök: A Reusable RAG Framework and Baselines for TREC 2024 Retrieval-Augmented Generation Track",
+  "n_authors": 8,
+  "pages": "132-148",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_10",
+  "title": "Retrieve, Annotate, Evaluate, Repeat: Leveraging Multimodal LLMs for Large-Scale Product Retrieval Evaluation",
+  "n_authors": 6,
+  "pages": "149-163",
+  "n_pages": 15,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_11",
+  "title": "Graph Representation of Tables+Text and Compact Subgraph Retrieval for QA Tasks",
+  "n_authors": 4,
+  "pages": "164-180",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_12",
+  "title": "Higher Order Knowledge Graph Embeddings",
+  "n_authors": 1,
+  "pages": "181-195",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_13",
+  "title": "Improving the Reusability of Conversational Search Test Collections",
+  "n_authors": 4,
+  "pages": "196-213",
+  "n_pages": 18,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_14",
+  "title": "Repeat-Bias-Aware Optimization of Beyond-Accuracy Metrics for Next Basket Recommendation",
+  "n_authors": 4,
+  "pages": "214-229",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_15",
+  "title": "Guiding Retrieval Using LLM-Based Listwise Rankers",
+  "n_authors": 3,
+  "pages": "230-246",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_16",
+  "title": "Lost but Not Only in the Middle",
+  "n_authors": 4,
+  "pages": "247-261",
+  "n_pages": 15,
+  "tags_hand": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_17",
+  "title": "Biased PromptORE: Enhancing Relation Extraction in Gendered Languages and Complex Texts The Case of Spanish Documents from the XVI\\(^{{\\textbf {th}}}\\) Century",
+  "n_authors": 6,
+  "pages": "262-275",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_18",
+  "title": "LSTM-Based Selective Dense Text Retrieval Guided by Sparse Lexical Retrieval",
+  "n_authors": 6,
+  "pages": "276-292",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_19",
+  "title": "Context Example Selection for LLM Generated Relevance Assessments",
+  "n_authors": 3,
+  "pages": "293-309",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_20",
+  "title": "Enhancing FEVER-Style Claim Fact-Checking Against Wikipedia: A Diagnostic Taxonomy and a Generative Framework",
+  "n_authors": 3,
+  "pages": "310-325",
+  "n_pages": 16,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_21",
+  "title": "Evaluating Auto-complete Ranking for Diversity and Relevance",
+  "n_authors": 3,
+  "pages": "326-340",
+  "n_pages": 15,
+  "tags_hand": [
+   "evaluation_methodology",
+   "top_k_ranking"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_22",
+  "title": "Semantically Proportioned nDCG for Explaining ColBERT’s Learning Process",
+  "n_authors": 2,
+  "pages": "341-356",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_23",
+  "title": "Opt-in Transparent Fairness for Recommender Systems",
+  "n_authors": 3,
+  "pages": "357-371",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_24",
+  "title": "Malevolence Attacks Against Pretrained Dialogue Models",
+  "n_authors": 6,
+  "pages": "372-388",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_25",
+  "title": "Zero-Shot and Efficient Clarification Need Prediction in Conversational Search",
+  "n_authors": 5,
+  "pages": "389-404",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_26",
+  "title": "Decoding the Hierarchy: A Hybrid Approach to Hierarchical Multi-label Text Classification",
+  "n_authors": 5,
+  "pages": "405-420",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_27",
+  "title": "A Multi-modal Recipe for Improved Multi-domain Recommendation",
+  "n_authors": 2,
+  "pages": "421-436",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_28",
+  "title": "Towards Identity-Aware Cross-Modal Retrieval: A Dataset and a Baseline",
+  "n_authors": 4,
+  "pages": "437-452",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "class_imbalance_weighting"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15572",
+  "doi": "10.1007/978-3-031-88708-6_29",
+  "title": "Corpus Subsampling: Estimating the Effectiveness of Neural Retrieval Models on Large Corpora",
+  "n_authors": 8,
+  "pages": "453-471",
+  "n_pages": 19,
+  "tags_hand": [
+   "evaluation_methodology",
+   "theory_plus_experiment"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_1",
+  "title": "Set-Encoder: Permutation-Invariant Inter-passage Attention for Listwise Passage Re-ranking with Cross-Encoders",
+  "n_authors": 9,
+  "pages": "1-19",
+  "n_pages": 19,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_2",
+  "title": "Patent Figure Classification Using Large Vision-Language Models",
+  "n_authors": 3,
+  "pages": "20-37",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_3",
+  "title": "Efficient Session Retrieval Using Topical Index Shards",
+  "n_authors": 3,
+  "pages": "38-54",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_4",
+  "title": "Feature Attribution Explanations of Session-Based Recommendations",
+  "n_authors": 3,
+  "pages": "55-71",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_5",
+  "title": "Evaluating Sequential Recommendations in the Wild: A Case Study on Offline Accuracy, Click Rates, and Consumption",
+  "n_authors": 6,
+  "pages": "72-87",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_6",
+  "title": "Graph-Convolutional Networks: Named Entity Recognition and Large Language Model Embedding in Document Clustering",
+  "n_authors": 2,
+  "pages": "88-103",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_7",
+  "title": "Exploring the Relationship Between Listener Receptivity and Source of Music Recommendations",
+  "n_authors": 5,
+  "pages": "104-118",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_8",
+  "title": "News Without Borders: Domain Adaptation of Multilingual Sentence Embeddings for Cross-Lingual News Recommendation",
+  "n_authors": 4,
+  "pages": "119-137",
+  "n_pages": 19,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_9",
+  "title": "Maybe You Are Looking for CroQS \n\n Cross-Modal Query Suggestion for Text-to-Image Retrieval",
+  "n_authors": 6,
+  "pages": "138-152",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_10",
+  "title": "Evaluating LLM Abilities to Understand Tabular Electronic Health Records: A Comprehensive Study of Patient Data Extraction and Retrieval",
+  "n_authors": 6,
+  "pages": "153-168",
+  "n_pages": 16,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_11",
+  "title": "MVAM: Multi-View Attention Method for Fine-Grained Image-Text Matching",
+  "n_authors": 4,
+  "pages": "169-184",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_12",
+  "title": "An Investigation of Prompt Variations for Zero-Shot LLM-Based Rankers",
+  "n_authors": 4,
+  "pages": "185-201",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_13",
+  "title": "Query Performance Prediction Using Dimension Importance Estimators",
+  "n_authors": 4,
+  "pages": "202-217",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_14",
+  "title": "Uncertainty Estimation in the Real World: A Study on Music Emotion Recognition",
+  "n_authors": 5,
+  "pages": "218-232",
+  "n_pages": 15,
+  "tags_hand": [
+   "calibration_normalization",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_15",
+  "title": "Rank-Without-GPT: Building GPT-Independent Listwise Rerankers on Open-Source Large Language Models",
+  "n_authors": 5,
+  "pages": "233-247",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_16",
+  "title": "Semi-Supervised Image-Based Narrative Extraction: A Case Study with Historical Photographic Records",
+  "n_authors": 5,
+  "pages": "248-262",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_17",
+  "title": "LLM is Knowledge Graph Reasoner: LLM’s Intuition-Aware Knowledge Graph Reasoning for Cold-Start Sequential Recommendation",
+  "n_authors": 4,
+  "pages": "263-278",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_18",
+  "title": "PEIR: Modeling Performance in Neural Information Retrieval",
+  "n_authors": 5,
+  "pages": "279-294",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_19",
+  "title": "mFollowIR: A Multilingual Benchmark for Instruction Following in Retrieval",
+  "n_authors": 10,
+  "pages": "295-310",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_20",
+  "title": "Leveraging Retrieval-Augmented Generation for Keyphrase Synonym Suggestion",
+  "n_authors": 2,
+  "pages": "311-327",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_21",
+  "title": "Can Large Language Models Effectively Rerank News Articles for Background Linking?",
+  "n_authors": 2,
+  "pages": "328-342",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_22",
+  "title": "OKRA: An Explainable, Heterogeneous, Multi-stakeholder Job Recommender System",
+  "n_authors": 3,
+  "pages": "343-359",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_23",
+  "title": "CUP: A Framework for Resource-Efficient Review-Based Recommenders",
+  "n_authors": 4,
+  "pages": "360-375",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_24",
+  "title": "Towards Efficient and Explainable Hate Speech Detection via Model Distillation",
+  "n_authors": 2,
+  "pages": "376-392",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_25",
+  "title": "Visual Latent Captioning - Towards Verbalizing Vision Transformer Encoders",
+  "n_authors": 4,
+  "pages": "393-406",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_26",
+  "title": "On the Robustness of Generative Information Retrieval Models: An Out-of-Distribution Perspective",
+  "n_authors": 6,
+  "pages": "407-423",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_27",
+  "title": "Towards Reliable Testing for Multiple Information Retrieval System Comparisons",
+  "n_authors": 3,
+  "pages": "424-439",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15573",
+  "doi": "10.1007/978-3-031-88711-6_28",
+  "title": "Leveraging High-Resolution Features for Improved Deep Hashing-Based Image Retrieval",
+  "n_authors": 3,
+  "pages": "440-453",
+  "n_pages": 14,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_1",
+  "title": "exHarmony: Authorship and Citations for Benchmarking the Reviewer Assignment Problem",
+  "n_authors": 5,
+  "pages": "1-16",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Findings",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_2",
+  "title": "Unraveling the Impact of Visual Complexity on Search as Learning",
+  "n_authors": 3,
+  "pages": "17-33",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_3",
+  "title": "Enhancing Utility in Differentially Private Recommendation Data Release via Exponential Mechanism",
+  "n_authors": 5,
+  "pages": "34-51",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_4",
+  "title": "CountNet: Utilising Repetition Counts in Sequential Recommendation",
+  "n_authors": 3,
+  "pages": "52-66",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_5",
+  "title": "The Impact of Mainstream-Driven Algorithms on Recommendations for Children",
+  "n_authors": 3,
+  "pages": "67-84",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems",
+   "class_imbalance_weighting",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2025,
+  "track": "Full",
+  "lncs": "15574",
+  "doi": "10.1007/978-3-031-88714-7_6",
+  "title": "Leveraging Query Terms for Efficient Legal Document Recommendation",
+  "n_authors": 5,
+  "pages": "85-99",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_1",
+  "title": "Event-Aware Video Corpus Moment Retrieval",
+  "n_authors": 5,
+  "pages": "3-17",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_2",
+  "title": "Filtering Few-Level Segment Regions for Efficient Subsequence Search in 3D Human Motions",
+  "n_authors": 2,
+  "pages": "18-33",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_3",
+  "title": "Contradictions in Context: Challenges for Retrieval-Augmented Generation in Healthcare",
+  "n_authors": 4,
+  "pages": "34-48",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_4",
+  "title": "Scalable Music Cover Retrieval Using Lyrics-Aligned Audio Embeddings",
+  "n_authors": 5,
+  "pages": "49-66",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_5",
+  "title": "Starbucks: Improved Training for 2D Matryoshka Embeddings",
+  "n_authors": 5,
+  "pages": "67-82",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_6",
+  "title": "Training-Induced Bias Toward LLM-Generated Content in Dense Retrieval",
+  "n_authors": 2,
+  "pages": "83-97",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_7",
+  "title": "OrLog: Resolving Complex Queries with LLMs and Probabilistic Reasoning",
+  "n_authors": 5,
+  "pages": "98-114",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_8",
+  "title": "Learned Hallucination Detection in Black-Box LLMs Using Token-Level Entropy Production Rate",
+  "n_authors": 4,
+  "pages": "115-130",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_9",
+  "title": "LLM-Based Listwise Reranking Under the Effect of Positional Bias",
+  "n_authors": 7,
+  "pages": "131-146",
+  "n_pages": 16,
+  "tags_hand": [
+   "top_k_ranking",
+   "calibration_normalization",
+   "class_imbalance_weighting",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking",
+   "calibration_normalization",
+   "class_imbalance_weighting",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_10",
+  "title": "RerAnchor: Anchoring Important Context in Multi-modal Document Reranking",
+  "n_authors": 5,
+  "pages": "147-162",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_11",
+  "title": "Sample-Free Almost-Exact Estimation of Plackett-Luce Propensities for Off-Policy Ranking",
+  "n_authors": 2,
+  "pages": "163-177",
+  "n_pages": 15,
+  "tags_hand": [
+   "evaluation_methodology",
+   "top_k_ranking",
+   "theory_plus_experiment"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_12",
+  "title": "Image Complexity-Aware Adaptive Retrieval for Efficient Vision-Language Models",
+  "n_authors": 2,
+  "pages": "178-192",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_13",
+  "title": "Small Models, Big Picture! A Language Model Augmentation for Enhanced Reader-Aware Summarization",
+  "n_authors": 3,
+  "pages": "193-209",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_14",
+  "title": "From Comments to Conclusions: Adaptive Reader-Aware Summary Generation in Low-Resource Languages via Agent Debate",
+  "n_authors": 4,
+  "pages": "210-227",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_15",
+  "title": "How Role-Play Shapes Relevance Judgment in Zero-Shot LLM Rankers",
+  "n_authors": 5,
+  "pages": "228-242",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_16",
+  "title": "Validating Search Query Simulations: A Taxonomy of Measures",
+  "n_authors": 3,
+  "pages": "243-256",
+  "n_pages": 14,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_17",
+  "title": "Prompt Compression in the Wild: Measuring Latency, Rate Adherence, and Quality for Faster LLM Inference",
+  "n_authors": 4,
+  "pages": "257-271",
+  "n_pages": 15,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_18",
+  "title": "FACTUM: Mechanistic Detection of Citation Hallucination in Long-Form RAG",
+  "n_authors": 8,
+  "pages": "272-288",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_19",
+  "title": "Who Benefits from RAG? The Role of Exposure, Utility and Attribution Bias",
+  "n_authors": 2,
+  "pages": "289-304",
+  "n_pages": 16,
+  "tags_hand": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_20",
+  "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+  "n_authors": 6,
+  "pages": "305-319",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_21",
+  "title": "Towards Quantitative Summarization Evaluation: An Integrated Atomic-Based Evaluation Framework and Dataset for Text Summarization",
+  "n_authors": 10,
+  "pages": "320-335",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_22",
+  "title": "ExpertMix: Aspect and Severity Detection in Conversational Complaints",
+  "n_authors": 5,
+  "pages": "336-351",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_23",
+  "title": "SUMMIR: A Hallucination-Aware Framework for Ranking Sports Insights from LLMs",
+  "n_authors": 6,
+  "pages": "352-367",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_24",
+  "title": "Predicting Retrieval Utility and Answer Quality in Retrieval-Augmented Generation",
+  "n_authors": 3,
+  "pages": "368-385",
+  "n_pages": 18,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_25",
+  "title": "Open Web Indexes for Remote Querying",
+  "n_authors": 3,
+  "pages": "386-402",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "theory_plus_experiment"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_26",
+  "title": "From What to Why: Thought-Space Recommendation with Small Language Models",
+  "n_authors": 5,
+  "pages": "403-417",
+  "n_pages": 15,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_27",
+  "title": "Reducing Human Effort to Validate LLM Relevance Judgements via Stratified Sampling",
+  "n_authors": 4,
+  "pages": "418-433",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_28",
+  "title": "Post-training Denoising of User Profiles with LLMs in Collaborative Filtering Recommendation",
+  "n_authors": 4,
+  "pages": "434-449",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_29",
+  "title": "Revealing MonoT5s Learning Mechanisms via Prompt-Token Adaptation",
+  "n_authors": 4,
+  "pages": "450-465",
+  "n_pages": 16,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_30",
+  "title": "When Reducing Representations Improves Performance",
+  "n_authors": 5,
+  "pages": "466-480",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "top_k_ranking",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_31",
+  "title": "Cross-Sensory Brain Passage Retrieval: Scaling Beyond Visual to Audio",
+  "n_authors": 2,
+  "pages": "481-496",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_32",
+  "title": "Bribery-Resistant Ranking Systems: A Multipartite User-Agnostic Framework for AI Act Compliance",
+  "n_authors": 4,
+  "pages": "497-511",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_33",
+  "title": "To Case or Not to Case: An Empirical Study in Learned Sparse Retrieval",
+  "n_authors": 6,
+  "pages": "512-528",
+  "n_pages": 17,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_34",
+  "title": "Influential Training Data Retrieval for Explaining Verbalized Confidence of LLMs",
+  "n_authors": 3,
+  "pages": "529-547",
+  "n_pages": 19,
+  "tags_hand": [
+   "calibration_normalization"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_35",
+  "title": "PromptHG: Prompt-Enhanced Heterogeneous Graph for Personalized News Recommendation",
+  "n_authors": 6,
+  "pages": "548-564",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_36",
+  "title": "LURE-RAG: Lightweight Utility-Driven Reranking for Efficient RAG",
+  "n_authors": 3,
+  "pages": "565-581",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_37",
+  "title": "Insider Knowledge: How Much Can RAG Systems Gain from Evaluation Secrets?",
+  "n_authors": 6,
+  "pages": "582-597",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_38",
+  "title": "Less LLM, More Documents: Searching for Improved RAG",
+  "n_authors": 4,
+  "pages": "598-613",
+  "n_pages": 16,
+  "tags_hand": [
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_39",
+  "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+  "n_authors": 4,
+  "pages": "614-628",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16483",
+  "doi": "10.1007/978-3-032-21289-4_40",
+  "title": "Interplay: Training Independent Simulators for Reference-Free Conversational Recommendation",
+  "n_authors": 7,
+  "pages": "629-644",
+  "n_pages": 16,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_1",
+  "title": "Measuring Individual User Fairness with User Similarity and Effectiveness Disparity",
+  "n_authors": 4,
+  "pages": "3-21",
+  "n_pages": 19,
+  "tags_hand": [
+   "evaluation_methodology",
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "recommender_systems",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_2",
+  "title": "Nested Named Entity Recognition in Plasma Physics Research Articles",
+  "n_authors": 4,
+  "pages": "22-37",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_3",
+  "title": "Exploring User Simulators in Conversational Search: A Comparison Between LLMs and Humans",
+  "n_authors": 2,
+  "pages": "38-54",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_4",
+  "title": "Query Harmfulness Prediction (QHP): A New Challenge for Safer Retrieval Systems",
+  "n_authors": 3,
+  "pages": "55-69",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_5",
+  "title": "The Effect of Document Summarization on LLM-Based Relevance Judgments",
+  "n_authors": 4,
+  "pages": "70-87",
+  "n_pages": 18,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_6",
+  "title": "Query–Document Dense Vectors for LLM Relevance Judgment Bias Analysis",
+  "n_authors": 2,
+  "pages": "88-103",
+  "n_pages": 16,
+  "tags_hand": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_7",
+  "title": "Contrastive Learning Falls Short: Improving Dense Retrieval with Cross-Encoder Listwise Distillation and Synthetic Data",
+  "n_authors": 4,
+  "pages": "104-121",
+  "n_pages": 18,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_8",
+  "title": "Let Me Explain - Knowledge-Based Retrieval Augmented Generation for Agricultural Recommendation Explanations",
+  "n_authors": 2,
+  "pages": "122-138",
+  "n_pages": 17,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_9",
+  "title": "From Quotes to Concepts: Axial Coding of Political Debates with Ensemble LMs",
+  "n_authors": 3,
+  "pages": "139-154",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Findings",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_10",
+  "title": "Breaking Flat: A Generalised Query Performance Prediction Evaluation Framework",
+  "n_authors": 3,
+  "pages": "155-171",
+  "n_pages": 17,
+  "tags_hand": [
+   "evaluation_methodology"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_11",
+  "title": "Improving Instruction-Aware Retrieval with Query-Preserving Regularization",
+  "n_authors": 2,
+  "pages": "172-187",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "diagnostic_or_negative"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_12",
+  "title": "LANCER: LLM Reranking for Nugget Coverage",
+  "n_authors": 5,
+  "pages": "188-203",
+  "n_pages": 16,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology",
+   "top_k_ranking"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_13",
+  "title": "Improving Conversational Recommendation with Contextual Adaptation of External Recommenders and LLM-Based Reranking",
+  "n_authors": 7,
+  "pages": "204-221",
+  "n_pages": 18,
+  "tags_hand": [
+   "recommender_systems"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_14",
+  "title": "Website Segmentation Beyond Structure: A Benchmark on Functional and Digital Maturity Classes",
+  "n_authors": 4,
+  "pages": "222-236",
+  "n_pages": 15,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "evaluation_methodology"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_15",
+  "title": "MemTool: Optimizing Short-Term Memory Management for Dynamic Tool Retrieval and Invocation in LLM Agent Multi-turn Conversations",
+  "n_authors": 5,
+  "pages": "237-253",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "recommender_systems"
+  ],
+  "springer_keywords": []
+ },
+ {
+  "row_type": "broad",
+  "year": 2026,
+  "track": "Full",
+  "lncs": "16484",
+  "doi": "10.1007/978-3-032-21300-6_16",
+  "title": "Learning Audio–Visual Embeddings with Inferred Latent Interaction Graphs",
+  "n_authors": 4,
+  "pages": "254-270",
+  "n_pages": 17,
+  "tags_hand": [
+   "other"
+  ],
+  "tags_auto_keyword": [
+   "other"
+  ],
+  "springer_keywords": []
+ }
+]
