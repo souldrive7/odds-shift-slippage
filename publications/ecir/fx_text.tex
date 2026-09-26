@@ -34,6 +34,10 @@
 \newcommand{\FxNzeroRare}{\FxOpt{\nFxIcNzeroRare}}
 \newcommand{\FxAbstractMild}{\FxOpt{\nFxAbstractMild}}
 \newcommand{\FxAbstractPointer}{\FxOpt{\nFxAbstractPointer}}
+% Table 2's caption keys (C55 (1)), written by the generator with the "(k)" clause of its --k-placement (C60 (6))
+\newcommand{\FxCatTableKey}{\nFxCatTableKey}
+\newcommand{\FxCatTableLnWKey}{\nFxCatTableLnWKey}
+\newcommand{\FxCatTableKeptKey}{\nFxCatTableKeptKey}
 \else
 \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
 \newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
@@ -56,8 +60,9 @@
 \newcommand{\FxAbstractPointer}{\unskip}
 \newcommand{\FxConclMild}{\unskip}
 \newcommand{\FxRecipeRule}{[FX] keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
-% Table 2's caption keys (C55 (1)); the generator writes the real ones (\nFxCatTableKey with the "(k)" clause of its --k-placement)
-\newcommand{\nFxCatTableKey}{[FX] the mark key of the generated category table (R1, R4, R2, R3, R5 by sign pattern; inc.; (k) draws)}
-\newcommand{\nFxCatTableLnWKey}{[FX] $\ln w$: the median over labels of $\ln(n_-/n_+)$, from the label counts}
-\newcommand{\nFxCatTableKeptKey}{[FX] Kept at B$^{*}$, default / weighted-prior start: N, W or W0; the $\sqrt{\cdot}$ column: Wh, W0h}
+% Table 2's caption keys (C55 (1)); the generator writes the real ones (\nFxCatTableKey with the "(k)" clause of its --k-placement);
+% main.tex uses the \Fx... names so that the numbers gate sees no undefined \n... macro while the generated file is absent
+\newcommand{\FxCatTableKey}{[FX] the mark key of the generated category table (R1, R4, R2, R3, R5 by sign pattern; inc.; (k) draws)}
+\newcommand{\FxCatTableLnWKey}{[FX] $\ln w$: the median over labels of $\ln(n_-/n_+)$, from the label counts}
+\newcommand{\FxCatTableKeptKey}{[FX] Kept at B$^{*}$, default / weighted-prior start: N, W or W0; the $\sqrt{\cdot}$ column: Wh, W0h}
 \fi

@@ -49,6 +49,10 @@ DESIGN = {
     "0.05",
     "0.001",
     "0.005",
+    "0.0025",  # C55 (7): the half and double margins of the supplement-only sensitivity table
+    "0.01",
+    "0.02",
+    "0.04",
     # Instacart design constants (the dataset README and its EDA result file): labelled
     # users = rows per split, top-N products of the matched pair, all products, feature columns
     "131,209",
@@ -102,6 +106,7 @@ LATEX_N = {
     "null",
     "normalsize",
     "newline",
+    "newif",
     "name",
     "nocite",
     "number",
