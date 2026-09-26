@@ -40,3 +40,6 @@ The prior-meta hash must equal `inputs.prior_meta.sha256` of each analysis JSON 
 
 ## Records
 C60 row (template stage2_day1/C60_template.md) filed before the first file is read; S-P rows for the opening (P58...); the session ledger (file, time, sha256); commits on ecir27 (records) and stage2 (fills, generated tables), push after approval.
+
+## Addendum (2026-09-26 12:23 UTC)
+The AW v4 queue trains only; it runs no Santander analysis. The registered Santander LightGBM v4 analysis was therefore started by this session from the v4 worktree /c/dev/fx-run (6d97d80) with the queue's arguments (`analysis_santander_lgbm_v4.sh`, below-normal priority); its output `fx_logs/santander_lgbm_factorial.json` and `analysis_santander_lgbm.log` stay sealed until C60; the milestone file is `fx_logs/queue_aw_analysis.out`. The same must be done for Santander XGBoost v4 after "XGB draws end" (opening 2) and for the v6 setting the v6 queue analyses itself. Scripts for the night: `open1.py` (check / open: ledger, copies, C60 from the template, commit), `run_after_open1.sh` (display, margin table, Santander diagnostics, build, gates), `EB_DIAGNOSTICS_AFTER_OPENING1.md` (for the EB session).
