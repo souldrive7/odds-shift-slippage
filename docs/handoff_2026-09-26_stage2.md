@@ -51,3 +51,19 @@ The 09-27 work is brought forward to the evening of 09-26.
 
 ## 8. FAR-Trans and synthetic experiments: shelved until the submission (author's ruling, 2026-09-26 night)
 The author's two-stage plan (FAR-Trans financial-asset recommendation experiments E1/E2/E5/E8 and synthetic experiments S1-S3, with a rejection-risk audit, an AW/EB environment audit and Git-frozen plans) is shelved until the ECIR submission is complete (2026-10-06). Until then: no FAR-Trans or synthetic run, no plan document, no reading of the local FAR-Trans material (C:/dev/corpdocs/data_open/far_trans, downloaded 2026-09-23; its cache/ of 2026-09-24 may hold pilot numbers and is treated as unopened). Stage 2 continues as planned, starting with opening 1 on 2026-09-27, with no mixing of information. After the submission the author assesses; only if time allows and the work is expected to raise the acceptance chance is the plan taken up, in a new session, with two amendments: Stage A = the frozen ECIR submission (tag it as the baseline), and no training on AW/EB while registered queues run.
+
+## 9. Schedule update (author's request, 2026-09-26 night): shorter freeze
+Fixed points: training cut-offs v4 2026-10-01 12:00 and v5/v6 2026-10-02 12:00 (registered, local time); upload deadline 2026-10-06 20:59 (target 12:00). Everything else moves forward by about three days.
+
+| day (local) | work | author |
+|---|---|---|
+| 09-27 | Opening 1 after the operational session reports Instacart W's analysis end: C60 filed, group 1 opened in the fixed order (times, SHA-256), display + C55 (6)/(7) + C46 (6) run, fills into the skeleton, variant selected mechanically, page measured; sections finished against real fills | go for opening 1; C60 prereg write |
+| 09-28 | Opening 2 when Santander XGBoost v4 and bookmarks v5 report analysis end; fills; supplement S8/S-F/S-I/S-J updated; first full internal PDF with only the Santander v6 slots pending; full-layout page check | go for opening 2 |
+| 09-29 | Blind review round 1 on that PDF (opus, sonnet, Codex; calibrated form); presentation-only fixes prepared (no registered sentence, no number) | — |
+| 09-30 | Fixes applied; page-fit reserve used if needed; RELEASE_CHECKLIST dry run; mirror export dry run with the redacted prereg copies and prereg_redaction.txt; fresh-clone dry run | — |
+| 10-01 | 12:00 v4 cut-off (no v4 setting should remain); if Santander v6 (a) is complete, opening 3 early -> fill -> freeze-candidate PDF the same evening (track B) | go for an early opening 3 |
+| 10-02 | 12:00 v5/v6 cut-off -> opening 3 (track A) -> fill -> final build -> short blind round 2 (two readers, presentation only) -> **FREEZE by 22:00** (track B: freeze on 10-01 evening) | opening 3; freeze |
+| 10-03 | Mirror export, fresh-clone verification, submission checksums (their own commit), author updates the EasyChair title (TT-04) and abstract; **upload target 10-03** | push, mirror, EasyChair, upload |
+| 10-04 to 10-06 | Buffer only (nothing scheduled); the deadline stays 10-06 20:59 | — |
+
+Risks to the shortened plan: AW's queue timing for XGBoost v4 draws and bookmarks (opening 2 may slip to 09-29); review turnaround; the long-verdict outcome (M3) needing every free-text lever. If opening 2 slips, round 1 runs on the 09-28 PDF with the affected cells pending and round 2 covers them.
