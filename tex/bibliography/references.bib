@@ -640,3 +640,124 @@
   doi       = {10.1145/3394486.3403226},
   annotation = {verified 2026-09-25: Crossref record (pages 1748-1757) and the OpenAlex abstract: sampled metrics "are inconsistent with their exact version", do not persist "recommender A is better than B", and a correction improves them; an audit of a widely used evaluation shortcut}
 }
+
+
+% ---- Stage 2 (2026-09-26): the ten missing citations of docs/audits/2026-09-27_stage1/out/05_LITERATURE_NOVELTY_MAP.md
+% section 5a (plus Fithian and Hastie, item 4's alternative); references as verified in that map's per-lineage tables.
+
+@article{Caplin2025JET,
+  author    = {Caplin, Andrew and Martin, Daniel and Marx, Philip},
+  title     = {Modeling machine learning: A cognitive economic approach},
+  journal   = {Journal of Economic Theory},
+  volume    = {224},
+  pages     = {105970},
+  year      = {2025},
+  doi       = {10.1016/j.jet.2025.105970},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex, RePEc), 2026-09-26: the peer-reviewed companion of Caplin2022ClassWeights; varying the loss (class weights) of a CNN changes what is learned}
+}
+
+@inproceedings{Kini2021Overparameterized,
+  author    = {Kini, Ganesh Ramachandra and Paraskevas, Orestis and Oymak, Samet and Thrampoulidis, Christos},
+  title     = {Label-Imbalanced and Group-Sensitive Classification under Overparameterization},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  pages     = {18970--18983},
+  year      = {2021},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (proceedings.neurips.cc), 2026-09-26: weighted cross-entropy loses its effect in the terminal phase of training; only multiplicative logit adjustments change the margins}
+}
+
+@article{Zhang2005EarlyStopping,
+  author    = {Zhang, Tong and Yu, Bin},
+  title     = {Boosting with early stopping: Convergence and consistency},
+  journal   = {The Annals of Statistics},
+  volume    = {33},
+  number    = {4},
+  pages     = {1538--1579},
+  year      = {2005},
+  doi       = {10.1214/009053605000000255},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref, Project Euclid), 2026-09-26: numerical convergence, early stopping for consistency, the importance of restricting the greedy step sizes}
+}
+
+@article{Prentice1979CaseControl,
+  author    = {Prentice, Ross L. and Pyke, Ronald},
+  title     = {Logistic disease incidence models and case-control studies},
+  journal   = {Biometrika},
+  volume    = {66},
+  number    = {3},
+  pages     = {403--411},
+  year      = {1979},
+  doi       = {10.1093/biomet/66.3.403},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref), 2026-09-26: under case-control sampling a correctly specified prospective logistic model keeps its odds ratios and only the intercept absorbs the sampling}
+}
+
+@article{Fithian2014LocalCaseControl,
+  author    = {Fithian, William and Hastie, Trevor},
+  title     = {Local case-control sampling: Efficient subsampling in imbalanced data sets},
+  journal   = {The Annals of Statistics},
+  volume    = {42},
+  number    = {5},
+  pages     = {1693--1724},
+  year      = {2014},
+  doi       = {10.1214/14-AOS1220},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref, Project Euclid), 2026-09-26: subsampling corrected by a post-hoc analytic adjustment; consistent under misspecification unlike standard case-control sampling}
+}
+
+@article{Rifkin2004OvA,
+  author    = {Rifkin, Ryan and Klautau, Aldebaro},
+  title     = {In Defense of One-Vs-All Classification},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {5},
+  pages     = {101--141},
+  year      = {2004},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (jmlr.org), 2026-09-26: one-vs-all is as accurate as any other scheme when the binary classifiers are well-tuned regularized classifiers}
+}
+
+@article{Buhlmann2007Boosting,
+  author    = {B{\"u}hlmann, Peter and Hothorn, Torsten},
+  title     = {Boosting Algorithms: Regularization, Prediction and Model Fitting},
+  journal   = {Statistical Science},
+  volume    = {22},
+  number    = {4},
+  pages     = {477--505},
+  year      = {2007},
+  doi       = {10.1214/07-STS242},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex; arXiv:0804.2752), 2026-09-26: the offset (start) of functional gradient descent as an explicit choice, the loss's best constant or zero}
+}
+
+@inproceedings{Drummond2000Splitting,
+  author    = {Drummond, Chris and Holte, Robert C.},
+  title     = {Exploiting the Cost (In)sensitivity of Decision Tree Splitting Criteria},
+  booktitle = {Proceedings of the 17th International Conference on Machine Learning (ICML)},
+  pages     = {239--246},
+  year      = {2000},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (mlanthology.org), 2026-09-26: splitting criteria insensitive to costs and class distribution do as well as cost-sensitive ones}
+}
+
+@inproceedings{Zadrozny2003CostWeighting,
+  author    = {Zadrozny, Bianca and Langford, John and Abe, Naoki},
+  title     = {Cost-sensitive learning by cost-proportionate example weighting},
+  booktitle = {Proceedings of the Third IEEE International Conference on Data Mining (ICDM)},
+  pages     = {435--442},
+  year      = {2003},
+  doi       = {10.1109/ICDM.2003.1250950},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref), 2026-09-26: the reduction that weights examples by cost and learns with any cost-insensitive learner}
+}
+
+@inproceedings{FerrariDacrema2019Progress,
+  author    = {Ferrari Dacrema, Maurizio and Cremonesi, Paolo and Jannach, Dietmar},
+  title     = {Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches},
+  booktitle = {Proceedings of the 13th ACM Conference on Recommender Systems (RecSys)},
+  pages     = {101--109},
+  year      = {2019},
+  doi       = {10.1145/3298689.3347058},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex), 2026-09-26: baselines tuned alike; the matched twin tuned on its own follows this lesson}
+}
+
+@inproceedings{Manmatha2001ScoreDist,
+  author    = {Manmatha, R. and Rath, T. and Feng, F.},
+  title     = {Modeling score distributions for combining the outputs of search engines},
+  booktitle = {Proceedings of the 24th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  pages     = {267--275},
+  year      = {2001},
+  doi       = {10.1145/383952.384005},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex), 2026-09-26: per-engine score distributions mapped to probabilities before combining}
+}
