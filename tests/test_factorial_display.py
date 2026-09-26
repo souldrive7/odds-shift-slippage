@@ -312,7 +312,7 @@ DOC = r"""\documentclass{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \input{factorial_numbers.tex}
 \newsavebox\fxbox
 \begin{document}
@@ -1153,7 +1153,7 @@ def test_mild_leads_one_clause_per_group():
 V6_DOC = r"""\documentclass{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{booktabs}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \input{factorial_numbers.tex}
 \newsavebox\fxbox
 \begin{document}
