@@ -1,0 +1,63 @@
+{
+  "reader_id": "paired_fable_YX",
+  "order_seen": ["Y", "X"],
+  "answers": {
+    "X": {
+      "Q1": "Per label the promise is ln w_j (glossary), but the figure only shows the promise aggregated at metric level: the 'promised odds shift on the twin' costs 0.162 MAP@7 (23% of the 0.690 gap). The per-label promise in nat is not shown.",
+      "Q2": "Not answerable from this figure: it has no cap (uncapped run) and shows no per-label information, so neither 'at the selected cap' nor a count of labels falling short by more than half can be read.",
+      "Q3": "Third row, '- class-weight slippage (signed)': 0.529 MAP@7 = 77% of the 0.690 twin-minus-W gap, drawn as a further subtraction from the twin. It is positive here and W under-delivers, consistent with the convention, but the figure gives only the metric-level term, not score-level slippage.",
+      "Q4": "Not shown: W0 (weighted-prior start) does not appear anywhere in the figure or caption.",
+      "Q5": "Only W is shown: after analytic inversion by ln w_j W is at 0.151, so the raw twin (0.808) is still ahead by about 0.66 (inversion closes 5% of the 0.690 gap). No W0 arm, so no comparison between arms is possible.",
+      "Q6": "This whole figure is the uncapped case: raw MAP@7 of the default-start weighted arm is 0.117 against the twin's 0.808 (gap 0.690), of which 77% is slippage; inversion recovers only to 0.151 and per-label isotonic to 0.784, still 0.036 behind the calibrated twin (0.819). What happens to the scores themselves (e.g. saturation) is not shown.",
+      "Q7": "Caption: single full-data runs, one per arm. No error bars; the only spread mentioned is in the caption text (slippage +0.49 to +0.64 over six 90% training-row draws), which is not drawn. Nothing visible represents uncertainty.",
+      "Q8": "Not stated in the figure or caption; the caption calls them single full-data runs and says nothing about pre-registration.",
+      "Q9": "No. The figure names 'default-start' in the caption only as a description of the arm; no other start is shown and no causal statement about the start is made.",
+      "Q10": "Santander, LightGBM (caption), no leaf-step cap (uncapped), 24 labels; the number of trees is not shown."
+    },
+    "Y": {
+      "Q1": "A logit shift of ln w_j per label, in nat (x-axis 'promised shift ln w_j (nat)'; the 1:1 line is 'promise kept').",
+      "Q2": "No. At c=2 with 60 trees most W points lie below the 1:1 line; W realizes less than half of the promise on 9 of 24 labels (annotation and caption), e.g. rarest label promised 15.9 nat, W realizes 0.0.",
+      "Q3": "Panel (a): the vertical drop from a W (black) point down to the 1:1 line, drawn as a grey stem. Points below the line mean the arm realized less than promised, so the drop is positive when it under-delivers.",
+      "Q4": "Close but not exact: W0 points sit on or just below the line (commonest label promise 4.4, W0 4.1; rarest 15.9, W0 15.2), including above the 12 nat reach where W is at 0.",
+      "Q5": "W0 is much closer. Panel (c): at c=2 the twin leads W by 0.056 but W0 by only 0.009; uncapped the twin leads W by 0.681 while W0 leads its twin by 0.006.",
+      "Q6": "Panel (b): scores saturate; for 6 labels a large share of that label's test scores (up to about 90%) is stored at exactly 1.0 so no shift can be read (16.6% of all W test scores), and in (c) the uncapped W trails its twin by 0.681 MAP@7 after inversion. W0 has no score at 1.0.",
+      "Q7": "One full-data run per arm (caption: 'Observed: one full-data run per arm'). The scatter across points is label-to-label variation, not uncertainty; no replicate spread is shown.",
+      "Q8": "No: the observed values are 'dated, not registered'; the caption points to Table 1 for the registered draws at the same cap.",
+      "Q9": "No. It describes the two starts and shows W0 comes close while W does not, and it gives a bound (2Tetac = 12 nat) that applies to W only; it does not state that the start causes the difference.",
+      "Q10": "Santander, LightGBM, leaf-step cap c=2 with 60 trees (plus an uncapped panel), 24 labels, 2,538,132 test rows."
+    }
+  },
+  "read_twice": {
+    "X": [
+      {"what": "third row, light orange slippage bar", "first_reading": "a bar from 0 to 0.646 representing a 0.646 quantity", "settled_reading": "a floating waterfall segment from 0.117 to 0.646 of length 0.529 (77% of the 0.690 gap)", "class": "denominator"},
+      {"what": "'+ analytic inversion by ln w_j 0.151 closes 5% of that gap'", "first_reading": "0.151 is the amount recovered", "settled_reading": "0.151 is the MAP@7 after inversion; the recovery is 0.151-0.117 = 0.034 = 5% of 0.690", "class": "denominator"},
+      {"what": "last row 0.784 vs 'calibrated twin still ahead by 0.036'", "first_reading": "compared with the raw twin bar 0.808 (difference 0.024)", "settled_reading": "compared with the calibrated twin open marker 0.819 (0.819-0.784 = 0.035, rounded 0.036)", "class": "direction"},
+      {"what": "'pop. 0.535' grey tick", "first_reading": "an unexplained baseline", "settled_reading": "presumably a popularity baseline, but neither figure nor caption defines it", "class": "other"}
+    ],
+    "Y": [
+      {"what": "shaded region right of 12 nat in (a), 'W: shortfall guaranteed'", "first_reading": "shading applies to both arms", "settled_reading": "the reach bound and the shading apply to W only; W0 points there are valid and near the line", "class": "other"},
+      {"what": "panel (b) y-axis 'test scores of that label stored at exactly 1.0 (%)'", "first_reading": "share of all test scores", "settled_reading": "share of that label's own test scores; 16.6% is the all-scores figure in the caption", "class": "denominator"},
+      {"what": "panel (c) row 'W0, no cap: W0 ahead by 0.006'", "first_reading": "read the pattern 'twin ahead by' of the other rows and expected the same sign", "settled_reading": "in this row the weighted arm is ahead; the lead's direction flips", "class": "direction"},
+      {"what": "panel (a) stems on W0 points", "first_reading": "W0 points have no slippage stems", "settled_reading": "W0 stems are short because W0 sits close to the line; slippage is defined by the drop for either arm", "class": "sign"}
+    ]
+  },
+  "form": {
+    "X": {"clarity": 4, "significance": 3},
+    "Y": {"clarity": 3, "significance": 4}
+  },
+  "one_sentence_takeaway": {
+    "X": "In a single uncapped Santander LightGBM run the default-start weighted arm loses 0.690 MAP@7 to its twin, 77% of it slippage rather than the promised shift, and neither analytic inversion (to 0.151) nor per-label isotonic calibration (to 0.784) catches the twin.",
+    "Y": "With a cap the default-start weighted arm realizes less than its promised ln w_j on most labels (9 of 24 below half, bounded by the 12 nat reach) while the weighted-prior start nearly keeps the promise, and after inversion W0 is within 0.009 of its twin where W trails by 0.056 (0.681 uncapped, where its scores saturate at 1.0)."
+  },
+  "preference": {
+    "figure": "Y",
+    "strength": "clear",
+    "reasons": [
+      "Panel (a)'s promised-vs-realized scatter with the 1:1 'promise kept' line lets a reader see slippage per label in nat and the W vs W0 contrast directly, whereas Figure X shows no per-label or score-level information at all.",
+      "Panel (c) answers the arm comparison at both caps in four rows (0.056 vs 0.009 capped, 0.681 vs -0.006 uncapped); Figure X contains only the uncapped default-start arm and no W0.",
+      "Panel (b) shows the mechanism behind the uncapped collapse (scores stored at exactly 1.0, 6 labels with no readable shift), which Figure X reports only as a 0.690 gap.",
+      "Figure Y's caption states the evidence tier of every element (guaranteed / built-in / observed, dated, not registered) and points to the registered draws, while Figure X leaves registration and 'pop. 0.535' unexplained."
+    ],
+    "what_the_loser_does_better": "Figure X's single waterfall with the 23%/77% split of the gap and the two repair rows reads at a glance and makes the practical MAP@7 consequence and the failed repairs concrete, where Figure Y needs three dense panels and several second reads."
+  }
+}

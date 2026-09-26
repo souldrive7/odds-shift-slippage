@@ -64,6 +64,7 @@ import argparse
 import datetime as _datetime_module
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,7 +92,8 @@ SPEC_VERSION = "FACTORIAL_SPEC 2026-09-24"
 PLAN = "prereg/PREREG_v4_factorial.md"
 PLAN_V5 = "prereg/PREREG_v5_factorial.md"  # the extensions (bookmarks; Instacart's W): --plan, recorded instead of PLAN
 PLAN_V6 = "prereg/PREREG_v6_factorial.md"  # the milder weight (--arms wh,w0h --twin-arrays) and Instacart's N0 (fixed mode)
-PLANS = (PLAN, PLAN_V5, PLAN_V6)
+PLAN_V8 = "prereg/PREREG_v8_factorial.md"  # the four benchmarks' N0 at W0's registered cells (fixed mode, the twin in its own root)
+PLANS = (PLAN, PLAN_V5, PLAN_V6, PLAN_V8)
 V6_ARMS = ("wh", "w0h")  # --arms: the configuration arms that play the roles w and w0 under PREREG_v6
 LOG =ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
 ARMS = ("w", "w0", "n")
@@ -665,6 +667,35 @@ def check_fixed(fixed: dict[str, str], reference: dict[str, str] | None, flat: b
     return weighted
 
 
+def fixed_run_meta_check(cells: list, resolve: Callable[[tuple, str], tuple[str, Path]], draws: list[str]) -> dict:
+    """Fixed mode (PREREG_v8 section 2): for every draw, compares each weighted cell's run_meta.json with the twin
+    cell's (the checkpoint directory's file, else the configuration directory's; a cell without one is skipped, as in
+    the earlier flat layouts) and reports every difference in library versions or thread settings; nothing is refused."""
+
+    def settings_of(p: Path) -> dict | None:
+        for d in (p, p.parent):
+            f = d / "run_meta.json"
+            if f.is_file():
+                return _run_settings(json.loads(f.read_text(encoding="utf-8")))
+        return None
+
+    twin_cell, mismatches, compared = cells[-1], [], 0
+    for draw in draws:
+        twin = settings_of(resolve(twin_cell, draw)[1])
+        if twin is None:
+            continue
+        for c in cells[:-1]:
+            name, p = resolve(c, draw)
+            got = settings_of(p)
+            if got is None:
+                continue
+            compared += 1
+            mismatches += [{"config": name, "field": f, "weighted": got[f], "twin": twin[f]} for f in RUN_SETTINGS if got[f] != twin[f]]
+    for m in mismatches:
+        _log(f"run_meta check: {m['config']} {m['field']} {m['weighted']} differs from the twin's {m['twin']}")
+    return {"fields": list(RUN_SETTINGS), "n_compared": compared, "mismatches": mismatches}
+
+
 def analyse_fixed(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, eps_map: float, eps_rare: float, draws: list[str], fixed: dict[str, str], reference: dict[str, str] | None = None, flat: bool = False, checkpoint: int | None = None) -> dict:
     """Fixed-cell mode for a setting without selection (Instacart): no selection and no full-data requirement; the
     only budget is "fixed" and the comparisons are every weighted arm given against the twin given ("own" only).
@@ -687,7 +718,7 @@ def analyse_fixed(setting: str, arrays: Path, prior_meta: Path, customer_ids: Pa
         "k": {"requested": k, "effective": k_eff, "n_labels": L},
         "eps": {"map_at_k": eps_map, "rare_tercile_recall_at_k": eps_rare},
         "arms": {"weighted": weighted, "twin": TWIN},
-        "fixed_cells": dict(fixed),
+        "fixed_cells": {a: ref_label(t) for a, t in fixed.items()},  # a path template is recorded as parent/name
         "fixed_reference": None if reference is None else {a: ref_label(r) for a, r in reference.items()},
         "layout": "flat" if flat else f"T{checkpoint}",
         "draws": list(draws),
@@ -699,14 +730,17 @@ def analyse_fixed(setting: str, arrays: Path, prior_meta: Path, customer_ids: Pa
             ref = reference[c[0]]
             config, base = (ref_label(ref), Path(ref)) if is_path_ref(ref) else (ref, arrays / ref)
         else:
-            config = c[1].replace("{draw}", draw)
-            base = arrays / config
+            tpl = c[1].replace("{draw}", draw)
+            # PREREG_v8: a template with a path separator names the configuration directory itself (an arm in its own
+            # root beside the other arm's, e.g. N0 beside PREREG_v4's W0); recorded as parent/name, no machine path
+            config, base = (ref_label(tpl), Path(tpl)) if is_path_ref(tpl) else (tpl, arrays / tpl)
         return (config, base) if flat else (f"{config}/T{checkpoint}", base / f"T{checkpoint}")
 
     twin_cell = (TWIN, fixed[TWIN])
     pairs_plan = {FIXED_BUDGET: {a: {"own": ((a, fixed[a]), twin_cell)} for a in weighted}}
     pid_of = {pair: f"{pair[0][0]}={pair[0][1]}|{pair[1][0]}={pair[1][1]}" for by in pairs_plan[FIXED_BUDGET].values() for pair in by.values()}
     cells = [(a, fixed[a]) for a in weighted] + [twin_cell]
+    result["run_meta_check"] = fixed_run_meta_check(cells, resolve, draws)  # PREREG_v8 section 2: differences reported, never refused
     result["compared_cells"] = {FIXED_BUDGET: {a: {"own": {"weighted": resolve(p[0], "{draw}")[0], "twin": resolve(p[1], "{draw}")[0]}} for a, by in pairs_plan[FIXED_BUDGET].items() for p in by.values()}}
     return _score(result, ArrayReader(arrays), pairs_plan, pid_of, cells, resolve, draws, reference is not None, prior, rare, k_eff, prior_meta, customer_ids, eps_map, eps_rare)
 
@@ -991,6 +1025,20 @@ def selftest() -> None:
         assert cat.startswith("R1"), cat
         assert "fixed" in fx["full_data_reference"] and analyse_synthetic_fixed(tmp / "flat", fx_ids, with_reference=False)["full_data_reference"].keys() == {"note"}
         print(f"(h) fixed mode, flat layout: planted twin lead -> {cat}: OK")
+        # (h2) PREREG_v8: the twin's template a path in its own root (the arrays copied there); identical scores and
+        # categories, the cell recorded as parent/name, no machine path in the output
+        other = tmp / "other_root"
+        for d in DRAWS_DEFAULT:
+            src = tmp / "flat" / FLAT_TEMPLATES[TWIN].replace("{draw}", d)
+            shutil.copytree(src, other / src.name)
+        fixed2 = {"w0": FLAT_TEMPLATES["w0"], TWIN: str(other / FLAT_TEMPLATES[TWIN])}
+        fx2 = analyse_fixed(f"synthetic_fixed_{(tmp / 'flat').name}", tmp / "flat", tmp / "flat" / FLAT_REFERENCE[TWIN] / "run_meta.json", fx_ids, 7, EPS_MAP, 0.01, list(DRAWS_DEFAULT), fixed2, None, flat=True)
+        fx1 = analyse_synthetic_fixed(tmp / "flat", fx_ids, with_reference=False)
+        assert json.dumps(fx2["summaries"], sort_keys=True) == json.dumps(fx1["summaries"], sort_keys=True)
+        assert json.dumps(fx2["per_draw"], sort_keys=True).replace("other_root/", "") == json.dumps(fx1["per_draw"], sort_keys=True)  # only the twin's recorded name differs
+        assert fx2["fixed_cells"][TWIN] == f"other_root/{FLAT_TEMPLATES[TWIN]}" and fx2["fixed_cells"]["w0"] == FLAT_TEMPLATES["w0"]
+        assert str(tmp) not in json.dumps(fx2) and str(other) not in json.dumps(fx2)
+        print("(h2) fixed mode, the twin's template a path in another root: same scores and categories, recorded as parent/name: OK")
     print("selftest OK")
 
 
@@ -1031,7 +1079,8 @@ def main() -> None:
                     '(absolute or with a separator), e.g. "w0=weighted_bfa0,n=unweighted" (skipped when absent)')
     ap.add_argument("--plan", choices=PLANS, default=PLAN, help="the registration: guarded (committed, unchanged), recorded in the output and the "
                     f"provenance, and logged when not the default; {PLAN_V5} for its extensions (bookmarks, Instacart's W); {PLAN_V6} for the "
-                    "milder weight (with --arms) and Instacart's N0 (fixed mode)")
+                    f"milder weight (with --arms) and Instacart's N0 (fixed mode); {PLAN_V8} for the four benchmarks' N0 at W0's cells "
+                    "(fixed mode, --fixed-checkpoint, the twin's template a path in its own root)")
     ap.add_argument("--arms", default=None, help=f"PREREG_v6, selection mode: the configuration arms that play W and W0, e.g. {','.join(V6_ARMS)} "
                     "(fx_wh_* plays w, fx_w0h_* plays w0); the twin stays fx_n_*")
     ap.add_argument("--twin-arrays", type=Path, default=None, help="PREREG_v6, with --arms: the root holding the twin's fx_n_* configurations "
@@ -1070,7 +1119,12 @@ def main() -> None:
         arm_names = dict(zip(WEIGHTED, got, strict=True))
         if args.plan != PLAN_V6:
             ap.error(f"--arms {args.arms} is registered in {PLAN_V6}: pass --plan {PLAN_V6}")
-    elif args.plan == PLAN_V6 and fixed is None:
+    if args.plan == PLAN_V8 and (fixed is None or args.flat_layout or args.fixed_checkpoint is None or not args.setting.startswith("mulan_") or "_n0_" not in args.setting):
+        ap.error(f"{PLAN_V8} analyses the four benchmarks' N0 against W0 in the fixed mode at one cell: --setting mulan_<dataset>_n0_<b60|bstar> "
+                 "--fixed \"w0=fx_w0_c<cap>_{draw},n=<N0 root>/<dataset>/fx_n0_c<cap>_{draw}\" --fixed-checkpoint <the cell's trees>")
+    if fixed is not None and any(is_path_ref(t) for t in fixed.values()) and args.plan != PLAN_V8:
+        ap.error(f"a --fixed template with a path is registered in {PLAN_V8} only: pass --plan {PLAN_V8}")
+    if args.plan == PLAN_V6 and fixed is None and args.arms is None and args.twin_arrays is None:
         ap.error(f"{PLAN_V6} in the selection mode analyses the milder weight: pass --arms {','.join(V6_ARMS)} (and --twin-arrays <PREREG_v4 root>)")
     draws = [d.strip() for d in args.draws.split(",") if d.strip()]
     if not draws or any(not (d.startswith("h") and d[1:].isdigit()) for d in draws):
@@ -1080,7 +1134,8 @@ def main() -> None:
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8", newline="\n") as f:
         ref_note = None if reference is None else ",".join(f"{a}={ref_label(r)}" for a, r in reference.items())  # no machine path
-        fixed_note = "" if fixed is None else f" fixed={args.fixed} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
+        fixed_tpl = None if fixed is None else ",".join(f"{a}={ref_label(t)}" for a, t in fixed.items())  # no machine path (PREREG_v8 templates)
+        fixed_note = "" if fixed is None else f" fixed={fixed_tpl} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
         plan_note = "" if args.plan == PLAN else f" plan={args.plan}"  # a PREREG_v4 line stays as it was
         arms_note = "" if arm_names is None else f" arms={args.arms} twin_arrays={None if args.twin_arrays is None else ref_label(str(args.twin_arrays))}"
         f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}{plan_note}{arms_note}\n")

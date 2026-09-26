@@ -1,0 +1,58 @@
+{
+  "reader_id": "indep_opus_Y",
+  "order_seen": ["Y"],
+  "answers": {
+    "Y": {
+      "Q1": "A shift of the label's logit by ln w_j, in nat (x-axis of panel a); on this dataset from about 4.4 nat for the commonest label to 15.9 nat for the rarest.",
+      "Q2": "No. At cap c = 2 (60 trees), most W points (black) lie below the 1:1 'promise kept' line; W realizes less than half of the promise on 9 of 24 labels, and several labels realize 0.0 (e.g. the rarest: promise 15.9, W 0.0).",
+      "Q3": "In panel (a), as the vertical gap between a black W point and the blue 1:1 line (the grey drop segments). It is positive when the arm under-delivers, i.e. when the point lies below the line (promised minus realized).",
+      "Q4": "Close but not exactly: the orange W0 points sit just below the 1:1 line (commonest 4.1 vs 4.4, rarest 15.2 vs 15.9), and W0 is not bounded by the 12-nat reach.",
+      "Q5": "W0. At c = 2 the twin is ahead of W by 0.056 MAP@7 but ahead of W0 by only 0.009, so W0 is about 0.047 closer. Uncapped the gap is larger: twin ahead of W by 0.681, while W0 is ahead of its twin by 0.006.",
+      "Q6": "They saturate: 16.6% of all W test scores are stored at exactly 1.0, with 6 labels having no readable shift (up to about 90% of a label's scores at 1.0); after subtracting ln w_j the uncapped W trails its twin by 0.681 MAP@7. W0 uncapped has no score at 1.0.",
+      "Q7": "One full-data run per arm; each point in (a) is a per-label median over test rows. The spread across points is between-label variation, not uncertainty; no uncertainty is shown (the registered draws are in Table 1, not in this figure).",
+      "Q8": "No: the observed values are 'one full-data run per arm, dated, not registered'. Only the 12-nat bound is guaranteed by Theorem 1(b); the registered draws at the same cap are in Table 1.",
+      "Q9": "Not in words: it contrasts W (default start) with W0 (weighted prior) descriptively and does not claim the start causes the MAP@7 difference. The only strong claim is the theorem-based one that a W label promised more than 12 nat must fall short (shaded region).",
+      "Q10": "Santander; LightGBM ranker; leaf-step cap c = 2 with 60 trees in (a) and the capped rows of (c), uncapped in (b) and the no-cap rows of (c); 24 labels (2,538,132 test rows)."
+    }
+  },
+  "read_twice": {
+    "Y": [
+      {
+        "what": "grey vertical segments in panel (a) and the caption phrase 'the drop from a W point to the 1:1 line'",
+        "first_reading": "the segments run from W up to the orange W0 marker, so the drop looked like the W-to-W0 gap, and 'from a W point to the line' reads as upward",
+        "settled_reading": "slippage is the vertical gap from the 1:1 line down to the W point; W0 sits near the line, so the segment almost coincides with it",
+        "class": "direction"
+      },
+      {
+        "what": "panel (b) y-axis percentages vs the caption's '16.6% of all test scores'",
+        "first_reading": "16.6% is a per-label value to find among the points",
+        "settled_reading": "each point is a share of that label's own test scores (up to about 90%); 16.6% is pooled over all labels' test scores",
+        "class": "denominator"
+      },
+      {
+        "what": "panel (c) row annotations 'twin ahead by' / 'W0 ahead by'",
+        "first_reading": "every row shows the twin leading",
+        "settled_reading": "the last row flips: uncapped W0 leads its twin by 0.006; the lead is written per row and the leader changes",
+        "class": "direction"
+      },
+      {
+        "what": "square markers in panel (b) vs the W points at 0.0 in panel (a)",
+        "first_reading": "the 6 squares are the same labels as the W points realizing 0.0 in (a)",
+        "settled_reading": "(b) is uncapped and (a) is capped at c = 2, so they are different runs; the squares are labels whose uncapped shift cannot be read",
+        "class": "other"
+      },
+      {
+        "what": "the Guaranteed / Built-in / Observed tags and the dashed 2T eta c = 12 nat line",
+        "first_reading": "the dashed line is a fitted or observed ceiling that also applies to W0",
+        "settled_reading": "it is a configuration-fixed reach that bounds W only (not W0); the shortfall above 12 nat is guaranteed by Theorem 1(b), everything else is observed",
+        "class": "other"
+      }
+    ]
+  },
+  "form": {
+    "Y": {"clarity": 3, "significance": 3}
+  },
+  "one_sentence_takeaway": {
+    "Y": "In one unregistered Santander LightGBM run, a class-weighted ranker trained from the default start under a leaf-step cap realizes far less than its promised ln w_j logit shift on many labels (9 of 24 below half, provably short above the 12-nat reach), so subtracting ln w_j leaves it 0.056 MAP@7 behind its twin, whereas the same arm started from its weighted prior nearly keeps the promise (0.009 behind), and without a cap the default-start arm saturates scores at 1.0 and trails by 0.681."
+  }
+}
