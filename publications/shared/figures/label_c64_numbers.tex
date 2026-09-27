@@ -3,10 +3,10 @@
 % differences to 3). Summary: rho(s, d recall) per (setting, weighted arm) at B* (a fixed cell counts as B*), the median over
 % its draws; every weighted arm enters (W, W0, Wh, W0h, Instacart's W0 and W); the guarantee summed over every label-cell of
 % the table. Verdict: 'tracked' when the median rho is at most -0.3, 'did not track' otherwise (C64 (3)).
-% Inputs: santander_lgbm <- fx_open_2026-09-27/santander_lgbm_factorial.json (de6d55b545a0f05a); mulan_corel5k <- factorial_logs/mulan_corel5k_factorial.json (838ac57de9d8853a); mulan_bibtex <- factorial_logs/mulan_bibtex_factorial.json (ee9d3671824dc6e2); mulan_corel16k <- factorial_logs/mulan_corel16k_factorial.json (f26ea3f7f8bd58af); mulan_enron <- factorial_logs/mulan_enron_factorial.json (9456555983e69052); instacart_w <- factorial_logs/instacart_w_factorial.json (d4281844669469e3); instacart <- factorial_logs/instacart_factorial.json (dde083b88bd897dd); mulan_corel5k_mild <- factorial_logs/mulan_corel5k_mild_factorial.json (8ddaa4a4825341df); mulan_bibtex_mild <- factorial_logs/mulan_bibtex_mild_factorial.json (f1be4cbfe029c1e8); mulan_corel16k_mild <- factorial_logs/mulan_corel16k_mild_factorial.json (0bab25de83334ffc); mulan_enron_mild <- factorial_logs/mulan_enron_mild_factorial.json (12898cc2cf6a1705)
-% per-arm rho at B*: santander_lgbm/w -0.052; santander_lgbm/w0 -0.426; mulan_corel5k/w 0.251; mulan_corel5k/w0 0.011; mulan_bibtex/w 0.316; mulan_bibtex/w0 0.196; mulan_corel16k/w 0.045; mulan_corel16k/w0 0.018; mulan_enron/w 0.372; mulan_enron/w0 0.037; instacart_w/w -0.237; instacart/w0 -0.336; mulan_corel5k_mild/wh -0.030; mulan_corel5k_mild/w0h -0.055; mulan_bibtex_mild/wh -0.016; mulan_bibtex_mild/w0h 0.242; mulan_corel16k_mild/wh -0.057; mulan_corel16k_mild/w0h -0.057; mulan_enron_mild/wh -0.112; mulan_enron_mild/w0h 0.041
-\newcommand{\nLabDiagNSettings}{11}
-\newcommand{\nLabDiagSettings}{Santander LightGBM, corel5k, bibtex, corel16k, enron, Instacart (W), Instacart, corel5k, milder weight, bibtex, milder weight, corel16k, milder weight, enron, milder weight}
+% Inputs: santander_lgbm <- fx_open_2026-09-27/santander_lgbm_factorial.json (de6d55b545a0f05a); santander_xgb <- fx_open_2026-09-27/santander_xgb_factorial.json (89088e996aa2346f); mulan_corel5k <- factorial_logs/mulan_corel5k_factorial.json (838ac57de9d8853a); mulan_bibtex <- factorial_logs/mulan_bibtex_factorial.json (ee9d3671824dc6e2); mulan_corel16k <- factorial_logs/mulan_corel16k_factorial.json (f26ea3f7f8bd58af); mulan_enron <- factorial_logs/mulan_enron_factorial.json (9456555983e69052); instacart_w <- factorial_logs/instacart_w_factorial.json (d4281844669469e3); instacart <- factorial_logs/instacart_factorial.json (dde083b88bd897dd); mulan_corel5k_mild <- factorial_logs/mulan_corel5k_mild_factorial.json (8ddaa4a4825341df); mulan_bibtex_mild <- factorial_logs/mulan_bibtex_mild_factorial.json (f1be4cbfe029c1e8); mulan_corel16k_mild <- factorial_logs/mulan_corel16k_mild_factorial.json (0bab25de83334ffc); mulan_enron_mild <- factorial_logs/mulan_enron_mild_factorial.json (12898cc2cf6a1705)
+% per-arm rho at B*: santander_lgbm/w -0.052; santander_lgbm/w0 -0.426; santander_xgb/w -0.035; santander_xgb/w0 -0.316; mulan_corel5k/w 0.251; mulan_corel5k/w0 0.011; mulan_bibtex/w 0.316; mulan_bibtex/w0 0.196; mulan_corel16k/w 0.045; mulan_corel16k/w0 0.018; mulan_enron/w 0.372; mulan_enron/w0 0.037; instacart_w/w -0.237; instacart/w0 -0.336; mulan_corel5k_mild/wh -0.030; mulan_corel5k_mild/w0h -0.055; mulan_bibtex_mild/wh -0.016; mulan_bibtex_mild/w0h 0.242; mulan_corel16k_mild/wh -0.057; mulan_corel16k_mild/w0h -0.057; mulan_enron_mild/wh -0.112; mulan_enron_mild/w0h 0.041
+\newcommand{\nLabDiagNSettings}{12}
+\newcommand{\nLabDiagSettings}{Santander LightGBM, Santander XGBoost, corel5k, bibtex, corel16k, enron, Instacart (W), Instacart, corel5k, milder weight, bibtex, milder weight, corel16k, milder weight, enron, milder weight}
 \newcommand{\nLabDiagSlgbmWBsixtyLabels}{21}
 \newcommand{\nLabDiagSlgbmWBsixtyBound}{12}
 \newcommand{\nLabDiagSlgbmWBsixtyRho}{-0.05}
@@ -71,6 +71,70 @@
 \newcommand{\nLabDiagSlgbmWzeroBstarGuarChecked}{0}
 \newcommand{\nLabDiagSlgbmWzeroBstarRareN}{6}
 \newcommand{\nLabDiagSlgbmWzeroBstarRareRho}{-0.64}
+\newcommand{\nLabDiagSxgbWBsixtyLabels}{21}
+\newcommand{\nLabDiagSxgbWBsixtyBound}{12}
+\newcommand{\nLabDiagSxgbWBsixtyRho}{-0.04}
+\newcommand{\nLabDiagSxgbWBsixtyRhoMin}{-0.14}
+\newcommand{\nLabDiagSxgbWBsixtyRhoMax}{0.14}
+\newcommand{\nLabDiagSxgbWBsixtyRhoExp}{0.30}
+\newcommand{\nLabDiagSxgbWBsixtyRhoExpMin}{0.21}
+\newcommand{\nLabDiagSxgbWBsixtyRhoExpMax}{0.38}
+\newcommand{\nLabDiagSxgbWBsixtyBindsN}{2}
+\newcommand{\nLabDiagSxgbWBsixtyBindsDRec}{0.000}
+\newcommand{\nLabDiagSxgbWBsixtyFreeN}{19}
+\newcommand{\nLabDiagSxgbWBsixtyFreeDRec}{-0.008}
+\newcommand{\nLabDiagSxgbWBsixtyGuarMet}{105}
+\newcommand{\nLabDiagSxgbWBsixtyGuarChecked}{105}
+\newcommand{\nLabDiagSxgbWBsixtyRareN}{6}
+\newcommand{\nLabDiagSxgbWBsixtyRareRho}{0.70}
+\newcommand{\nLabDiagSxgbWBstarLabels}{21}
+\newcommand{\nLabDiagSxgbWBstarBound}{12}
+\newcommand{\nLabDiagSxgbWBstarRho}{-0.04}
+\newcommand{\nLabDiagSxgbWBstarRhoMin}{-0.14}
+\newcommand{\nLabDiagSxgbWBstarRhoMax}{0.14}
+\newcommand{\nLabDiagSxgbWBstarRhoExp}{0.30}
+\newcommand{\nLabDiagSxgbWBstarRhoExpMin}{0.21}
+\newcommand{\nLabDiagSxgbWBstarRhoExpMax}{0.38}
+\newcommand{\nLabDiagSxgbWBstarBindsN}{2}
+\newcommand{\nLabDiagSxgbWBstarBindsDRec}{0.000}
+\newcommand{\nLabDiagSxgbWBstarFreeN}{19}
+\newcommand{\nLabDiagSxgbWBstarFreeDRec}{-0.008}
+\newcommand{\nLabDiagSxgbWBstarGuarMet}{105}
+\newcommand{\nLabDiagSxgbWBstarGuarChecked}{105}
+\newcommand{\nLabDiagSxgbWBstarRareN}{6}
+\newcommand{\nLabDiagSxgbWBstarRareRho}{0.70}
+\newcommand{\nLabDiagSxgbWzeroBsixtyLabels}{21}
+\newcommand{\nLabDiagSxgbWzeroBsixtyBound}{--}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRho}{0.05}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRhoMin}{-0.05}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRhoMax}{0.26}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRhoExp}{0.30}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRhoExpMin}{0.11}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRhoExpMax}{0.37}
+\newcommand{\nLabDiagSxgbWzeroBsixtyBindsN}{0}
+\newcommand{\nLabDiagSxgbWzeroBsixtyBindsDRec}{--}
+\newcommand{\nLabDiagSxgbWzeroBsixtyFreeN}{21}
+\newcommand{\nLabDiagSxgbWzeroBsixtyFreeDRec}{0.006}
+\newcommand{\nLabDiagSxgbWzeroBsixtyGuarMet}{0}
+\newcommand{\nLabDiagSxgbWzeroBsixtyGuarChecked}{0}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRareN}{6}
+\newcommand{\nLabDiagSxgbWzeroBsixtyRareRho}{0.09}
+\newcommand{\nLabDiagSxgbWzeroBstarLabels}{21}
+\newcommand{\nLabDiagSxgbWzeroBstarBound}{--}
+\newcommand{\nLabDiagSxgbWzeroBstarRho}{-0.32}
+\newcommand{\nLabDiagSxgbWzeroBstarRhoMin}{-0.47}
+\newcommand{\nLabDiagSxgbWzeroBstarRhoMax}{0.08}
+\newcommand{\nLabDiagSxgbWzeroBstarRhoExp}{0.32}
+\newcommand{\nLabDiagSxgbWzeroBstarRhoExpMin}{0.15}
+\newcommand{\nLabDiagSxgbWzeroBstarRhoExpMax}{0.36}
+\newcommand{\nLabDiagSxgbWzeroBstarBindsN}{0}
+\newcommand{\nLabDiagSxgbWzeroBstarBindsDRec}{--}
+\newcommand{\nLabDiagSxgbWzeroBstarFreeN}{21}
+\newcommand{\nLabDiagSxgbWzeroBstarFreeDRec}{0.003}
+\newcommand{\nLabDiagSxgbWzeroBstarGuarMet}{0}
+\newcommand{\nLabDiagSxgbWzeroBstarGuarChecked}{0}
+\newcommand{\nLabDiagSxgbWzeroBstarRareN}{6}
+\newcommand{\nLabDiagSxgbWzeroBstarRareRho}{-0.21}
 \newcommand{\nLabDiagCorelfivekWBsixtyLabels}{249}
 \newcommand{\nLabDiagCorelfivekWBsixtyBound}{6}
 \newcommand{\nLabDiagCorelfivekWBsixtyRho}{0.31}
@@ -615,12 +679,12 @@
 \newcommand{\nLabDiagEnronMildWzerohBstarGuarChecked}{239}
 \newcommand{\nLabDiagEnronMildWzerohBstarRareN}{14}
 \newcommand{\nLabDiagEnronMildWzerohBstarRareRho}{0.36}
-\newcommand{\nLabDiagBstarNArms}{20}
-\newcommand{\nLabDiagBstarRhoMedian}{0.00}
+\newcommand{\nLabDiagBstarNArms}{22}
+\newcommand{\nLabDiagBstarRhoMedian}{-0.02}
 \newcommand{\nLabDiagBstarRhoMin}{-0.43}
 \newcommand{\nLabDiagBstarRhoMax}{0.37}
 \newcommand{\nLabDiagVerdict}{did not track}
-\newcommand{\nLabDiagGuarMet}{22629}
-\newcommand{\nLabDiagGuarChecked}{22629}
+\newcommand{\nLabDiagGuarMet}{22839}
+\newcommand{\nLabDiagGuarChecked}{22839}
 \newcommand{\nLabDiagTable}{S-O}
 \newcommand{\nFxLabelDiagSentence}{Label by label, score-level slippage \nLabDiagVerdict{} the recall@7 difference (Spearman $\rho$ over settings from $\nLabDiagBstarRhoMin$ to $\nLabDiagBstarRhoMax$, \Supp{S-O}); the step-budget guarantee of \cref{thm:correction}~(b) held in \nLabDiagGuarMet{} of \nLabDiagGuarChecked{} label-cells.}
