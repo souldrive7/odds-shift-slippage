@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -365,3 +366,89 @@ def test_table_prints_the_label_and_one_row_per_setting_arm_budget(null_diag, fl
     assert tex.read_text(encoding="utf-8") == text
     with pytest.raises(SystemExit, match="refused"):
         mst.render([{"_meta": {"label": "something else"}}])
+
+
+# (g) the same-start twin's cells of PREREG_v8 (C65 (2)): rows "twin N0" named by the comparison cell -------------------
+
+_spec_m = importlib.util.spec_from_file_location("make_slippage_macros", ROOT / "scripts" / "make_slippage_macros.py")
+msm = importlib.util.module_from_spec(_spec_m)
+sys.modules["make_slippage_macros"] = msm
+_spec_m.loader.exec_module(msm)
+
+
+def _as_n0(diag: dict, setting: str, cap: str, trees: int) -> dict:
+    """The synthetic fixed-cell output relabelled as a PREREG_v8 output: W0 against N0 at one comparison cell."""
+    import copy
+
+    d = copy.deepcopy(diag)
+    old = d["_meta"]["setting"]
+    body = {"w0": d.pop(old)["w0"]}
+    for draw, b in body["w0"]["fixed"].items():
+        b["cells"] = {"weighted": f"fx_w0_c{cap}_{draw}/T{trees}", "twin": f"ds/fx_n0_c{cap}_{draw}/T{trees}", "cap": None, "checkpoint": trees}
+    d["_meta"].update({"setting": setting, "arms": ["w0"], "roles": {"w0": "w0"}, "layout": f"T{trees}"})
+    d[setting] = body
+    return d
+
+
+def _selection(tmp: Path, setting: str, caps: dict[str, str]) -> Path:
+    p = tmp / f"{setting}_factorial.json"
+    p.write_text(json.dumps({"setting": setting, "selection": {"w0": {b: {"cap": c, "checkpoint": 60} for b, c in caps.items()}}}), encoding="utf-8")
+    return p
+
+
+def test_n0_rows_print_the_comparison_cell_and_mark_a_moved_cell(flat_diag, tmp_path):
+    diag_f, _ = flat_diag
+    rows = [_as_n0(diag_f, "mulan_bibtex_n0_b60", "2", 60), _as_n0(diag_f, "mulan_bibtex_n0_bstar", "2", 180),
+            _as_n0(diag_f, "mulan_corel5k_n0_b60", "inf", 60), _as_n0(diag_f, "mulan_corel5k_n0_bstar", "5", 600)]
+    sel = mst.read_selections([_selection(tmp_path, "mulan_bibtex", {"B60": "1", "Bstar": "0.7"}), _selection(tmp_path, "mulan_corel5k", {"B60": "inf", "Bstar": "5"})])
+    assert sel == {"mulan_bibtex": {"B60": "1", "Bstar": "0.7"}, "mulan_corel5k": {"B60": "inf", "Bstar": "5"}}
+    text = mst.render([diag_f] + rows, sel)
+    body = text.split(r"\midrule")[1].split(r"\bottomrule")[0].strip().splitlines()
+    firsts = [ln.split(" & ")[:3] for ln in body]
+    assert firsts[2:] == [["bibtex, twin N0", "W0", "B60 cell (at cap 2)"], ["bibtex, twin N0", "W0", "B$^{*}$ cell (at cap 2)"],
+                          ["corel5k, twin N0", "W0", "B60 cell"], ["corel5k, twin N0", "W0", "B$^{*}$ cell"]]
+    # the numbers of an N0 row are the fixed cell's, unchanged by the renaming
+    v = mst.row_values(rows[0]["mulan_bibtex_n0_b60"]["w0"]["fixed"])
+    assert body[2].split(" & ")[3] == f"{v['share_median']:.3f}" and body[2].split(" & ")[9] == r"5 \\"
+    assert "twin N0" in text.split(r"\begingroup")[0]  # the header comment explains the rows
+    # an N0 output without its setting's selection is refused (no cell is named from memory); a non-N0 table needs none
+    with pytest.raises(SystemExit, match="refused: mulan_bibtex_n0_b60: no selection of W0 at B60"):
+        mst.render(rows[:1], {})
+    assert mst.render([diag_f]) == mst.render([diag_f], {})
+    # the command line: --selection files
+    tex = tmp_path / "n0.tex"
+    outs = []
+    for i, r in enumerate(rows):
+        p = tmp_path / f"n0_{i}.json"
+        p.write_text(json.dumps(r), encoding="utf-8")
+        outs.append(str(p))
+    mst.main(["--in", *outs, "--selection", str(tmp_path / "mulan_bibtex_factorial.json"), str(tmp_path / "mulan_corel5k_factorial.json"), "--out", str(tex)])
+    assert tex.read_text(encoding="utf-8") == mst.render(rows, sel)
+
+
+def test_n0_macros_take_their_own_tags_and_stay_out_of_the_ranges(null_diag, flat_diag):
+    diag_n, _ = null_diag
+    diag_f, _ = flat_diag
+    base = _as_setting_macros(diag_n, "mulan_bibtex")
+    n0 = _as_n0(diag_f, "mulan_bibtex_n0_bstar", "2", 180)
+    with_n0, without = msm.render([base, n0]), msm.render([base])
+    macros = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", with_n0))
+    assert msm.setting_tag("mulan_bibtex_n0_bstar") == "BibtexNzeroBstar" and msm.setting_tag("mulan_enron_n0_b60") == "EnronNzeroBsixty"
+    assert msm.setting_name("mulan_corel16k_n0_b60") == "corel16k, twin N0 (B60 cell)"
+    assert {"nSlipDiagBibtexNzeroBstarWzeroFixedShare", "nSlipDiagBibtexNzeroBstarWzeroFixedOnePct", "nSlipDiagBibtexNzeroBstarWzeroFixedDraws"} <= set(macros)
+    assert macros["nSlipDiagBibtexNzeroBstarWzeroFixedDraws"] == "5"
+    assert not msm.in_ranges("mulan_bibtex_n0_bstar") and not msm.in_ranges("instacart_n0") and msm.in_ranges("mulan_bibtex") and msm.in_ranges("instacart")
+    # every range macro is the same with and without the N0 output
+    ranges = re.compile(r"\\newcommand\{\\(nSlipDiag(?:W|Wzero)?(?:Bsixty|Bstar)Share(?:Min|Max)|nSlipDiagWOnePctMax[A-Za-z]*)\}\{([^}]*)\}")
+    assert ranges.findall(with_n0) == ranges.findall(without) and len(ranges.findall(without)) == 12  # 4 x (Min, Max), both starts x 2, OnePct x 2
+    assert macros["nSlipDiagNSettings"] == "2" and macros["nSlipDiagSettings"].endswith("bibtex, twin N0 (B* cell)")
+
+
+def _as_setting_macros(diag: dict, setting: str) -> dict:
+    import copy
+
+    d = copy.deepcopy(diag)
+    old = d["_meta"]["setting"]
+    d[setting] = d.pop(old)
+    d["_meta"]["setting"] = setting
+    return d

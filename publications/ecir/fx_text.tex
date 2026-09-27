@@ -5,6 +5,10 @@
 % submitted.
 % a sentence that is empty for an outcome removes the space before it (no double space in the PDF)
 \newcommand{\FxOpt}[1]{\if\relax\detokenize\expandafter{#1}\relax\unskip\else#1\fi}
+% Deviation C64 (3): the one Discussion sentence of the label-level diagnostic (registered descriptive diagnostic; enters no rule),
+% written by scripts/make_label_diagnostic_table.py into ../shared/figures/label_c64_numbers.tex; empty until that file exists
+\providecommand{\nFxLabelDiagSentence}{}
+\newcommand{\FxLabelDiagSentence}{\FxOpt{\nFxLabelDiagSentence}}
 \ifdefined\nFxThesis
 \newcommand{\FxThesis}{\nFxThesis}
 \newcommand{\FxInstacart}{\nFxThesisIc}
