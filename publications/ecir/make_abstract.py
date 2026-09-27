@@ -1,7 +1,7 @@
 """EasyChair fields for the ECIR submission, from the ECIR main.tex and the generated macros.
 
 Reads the title, the abstract and the keywords of ``publications/ecir/main.tex``; resolves the registered fill
-slots of the abstract (``\\FxAbstractInterp{}`` ... ``\\FxAbstractPointer{}``) the way the PDF does -- each ``\\Fx<Name>``
+slots of the abstract (since C63: ``\\FxKeepVerdictSameStart{}`` ``\\FxAbstractMild{}`` ``\\FxAbstractPointer{}``) the way the PDF does -- each ``\\Fx<Name>``
 through ``fx_text.tex`` to its ``\\nFx<Name>`` macro, whose text comes from
 ``publications/shared/figures/factorial_numbers.tex`` (empty when the macro is undefined or empty; ``\\FxOpt{...}``
 prints its argument or nothing, ``\\unskip`` prints nothing); expands every other ``\\n<Name>`` macro from
@@ -17,7 +17,9 @@ printing the character and word counts. The word count is count_words() of scrip
 (whitespace-separated tokens holding a letter or a digit), the number the 250-word rule of PREREG_v6 section 6 (d)
 is applied to. Any ``\\n<Name>`` macro it cannot expand, any backslash or brace left in the output, a placeholder
 ("[FX") in the abstract (fx_text.tex's branch without the generated macros) or an abstract over --limit words is an
-error, not a warning.
+error, not a warning -- except the overflow C60 (8) permits: over the limit while the unregistered opening is at or below
+the shortest opening (make_factorial_display.ABSTRACT_FREE_MIN_WORDS words), the registered sentences print in full and
+the count is reported, not refused (C47 (4): only unregistered text is ever shortened).
 
 Usage:  python publications/ecir/make_abstract.py [--out DIR] [--limit 250]
 """
@@ -32,6 +34,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def _load_display():
+    """scripts/make_factorial_display.py: abstract_free_words() (the unregistered words of the abstract's source) and
+    ABSTRACT_FREE_MIN_WORDS (the shortest free opening, C60 (8))."""
+    import importlib.util  # noqa: PLC0415
+
+    p = HERE.parent.parent / "scripts" / "make_factorial_display.py"
+    spec = importlib.util.spec_from_file_location("make_factorial_display", p)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["make_factorial_display"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+fd = _load_display()
 MAIN = HERE / "main.tex"
 FX_TEXT = HERE / "fx_text.tex"
 FIGURES = HERE.parent / "shared" / "figures"
@@ -255,8 +273,17 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(f"[make_abstract] FAIL: {e.args[0]}\n")
         return 1
     bad = f.problems()
+    free = fd.abstract_free_words(a.main.read_text(encoding="utf-8"))  # the unregistered words (C47 (4): the only ones ever shortened)
+    overflow_note = ""
     if a.limit and f.words > a.limit:
-        bad.append(f"the abstract has {f.words} words, more than {a.limit}")
+        # C60 (8): over the limit with the shortest free opening, the registered sentences print in full and the abstract
+        # exceeds the template's limit; over it with a longer opening, the opening must be shortened
+        if free <= fd.ABSTRACT_FREE_MIN_WORDS:
+            overflow_note = (f" (over the limit by registered text alone: {free} unregistered words, at or below the shortest opening of "
+                             f"{fd.ABSTRACT_FREE_MIN_WORDS}; permitted by C60 (8), stated in the Limitations)")
+        else:
+            bad.append(f"the abstract has {f.words} words, more than {a.limit}, with {free} unregistered words (C47 (4): shorten the opening; "
+                       f"C60 (8) permits the overflow only at or below {fd.ABSTRACT_FREE_MIN_WORDS} unregistered words)")
     for msg in bad:
         sys.stderr.write(f"[make_abstract] FAIL: {msg}\n")
     if bad:
@@ -266,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     (a.out / "abstract.txt").write_text(f.abstract + "\n", encoding="utf-8", newline="\n")
     (a.out / "keywords.txt").write_text("\n".join(f.keywords) + "\n", encoding="utf-8", newline="\n")
     print(f"title:    {len(f.title)} chars")
-    print(f"abstract: {len(f.abstract)} chars, {f.words} words" + (f" (limit {a.limit})" if a.limit else ""))
+    print(f"abstract: {len(f.abstract)} chars, {f.words} words" + (f" (limit {a.limit})" if a.limit else "") + f"; {free} unregistered" + overflow_note)
     print(f"slots:    empty: {', '.join(f.empty_slots) or 'none'}" + (f"; undefined \\nFx macros (printed nothing): {', '.join(f.undefined)}" if f.undefined else ""))
     print(f"keywords: {len(f.keywords)}: {', '.join(f.keywords)}")
     print(f"wrote {a.out / 'title.txt'}, abstract.txt, keywords.txt")

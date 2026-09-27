@@ -38,6 +38,23 @@
 \newcommand{\FxCatTableKey}{\nFxCatTableKey}
 \newcommand{\FxCatTableLnWKey}{\nFxCatTableLnWKey}
 \newcommand{\FxCatTableKeptKey}{\nFxCatTableKeptKey}
+% PREREG_v8 6 (a)-(e) and C63 (1): empty (or the pre-v8 wording) until the generator ran with PREREG_v8 in force
+\providecommand{\nFxKeepVerdictSameStart}{\nFxKeepVerdict}
+\providecommand{\nFxVeightNzeroBstar}{}\providecommand{\nFxVeightNzeroRareBstar}{}\providecommand{\nFxVeightNzeroBsixty}{}\providecommand{\nFxVeightNzeroRareBsixty}{}
+\providecommand{\nFxCatTableCtwoKey}{}\providecommand{\nFxAbstractOverflowNote}{}
+\providecommand{\nFxNSameStartSettings}{one}\providecommand{\nFxNSettingsByDataset}{seven}\providecommand{\nFxSameStartVerb}{exists}
+\providecommand{\nFxNoSameStartSettings}{Santander, corel5k, bibtex, corel16k, enron and bookmarks}
+\newcommand{\FxKeepVerdictSameStart}{\nFxKeepVerdictSameStart}
+\newcommand{\FxCatTableCtwoKey}{\FxOpt{\nFxCatTableCtwoKey}}
+% Table 2's caption: "; " + the c2 key when PREREG_v8 is in force (the generator writes \nFxCatTableCtwoClause), nothing otherwise;
+% no TeX conditional here, not even in a comment: the gates cut the branch above at the first conditional-closing token they meet
+\providecommand{\nFxCatTableCtwoClause}{}
+\newcommand{\FxCatTableCtwoClause}{\FxOpt{\nFxCatTableCtwoClause}}
+\newcommand{\FxAbstractOverflowNote}{\FxOpt{\nFxAbstractOverflowNote}}
+\newcommand{\FxNSameStartSettings}{\nFxNSameStartSettings}
+\newcommand{\FxNSettingsByDataset}{\nFxNSettingsByDataset}
+\newcommand{\FxNoSameStartSettings}{\nFxNoSameStartSettings}
+\newcommand{\FxSameStartVerb}{\nFxSameStartVerb}
 \else
 \newcommand{\FxThesis}{[FX] From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw in every setting; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks. Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners and bookmarks, and trailed or led its twin depending on the draw on the four benchmarks.}
 \newcommand{\FxInstacart}{[FX] On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.}
@@ -65,4 +82,13 @@
 \newcommand{\FxCatTableKey}{[FX] the mark key of the generated category table (R1, R4, R2, R3, R5 by sign pattern; inc.; (k) draws)}
 \newcommand{\FxCatTableLnWKey}{[FX] $\ln w$: the median over labels of $\ln(n_-/n_+)$, from the label counts}
 \newcommand{\FxCatTableKeptKey}{[FX] Kept at B$^{*}$, default / weighted-prior start: N, W or W0; the $\sqrt{\cdot}$ column: Wh, W0h}
+% PREREG_v8 and C63 placeholders (the length of a hybrid outcome)
+\newcommand{\FxKeepVerdictSameStart}{[FX] Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight led a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.}
+\newcommand{\FxCatTableCtwoKey}{[FX] c2: both arms at cap 2 with W0's trees (W0's own cap is below 2, where a label's first tree can revert to its prior)}
+\newcommand{\FxCatTableCtwoClause}{; \FxCatTableCtwoKey}
+\newcommand{\FxAbstractOverflowNote}{\unskip}
+\newcommand{\FxNSameStartSettings}{[FX] five}
+\newcommand{\FxNSettingsByDataset}{[FX] seven}
+\newcommand{\FxNoSameStartSettings}{[FX] Santander and bookmarks}
+\newcommand{\FxSameStartVerb}{[FX] exists}
 \fi

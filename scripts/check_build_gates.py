@@ -16,7 +16,9 @@ blanked with its line count kept, so every finding carries the source line.
   D3  abstract length: the abstract of main.tex (between \\begin{abstract} and \\end{abstract}, \\keywords excluded,
       the \\Fx... macros resolved) has at most --limit words (250; PREREG_v6 section 6 (d), C47 (4)); the count is
       reported with and without PREREG_v6 6 (d)'s sentence, so that the fallback decision of C54 (2) is mechanical
-      (make_factorial_display.py applies it: \\nFxConclMild).
+      (make_factorial_display.py applies it: \\nFxConclMild). C60 (8): over the limit with the unregistered opening at
+      or below the shortest opening (make_factorial_display.ABSTRACT_FREE_MIN_WORDS words) is the permitted overflow
+      by registered text, reported and accepted; over it with a longer opening fails (shorten the opening).
   D4  banned words, over main.tex and every .tex / .md file of --variants: PREREG_v4 section 6's list ("causes",
       "explains", "is responsible for" applied to the start or the budget; "fails" without "from the default start"
       in the same sentence; "never"; "free"; "harmful" without a margin in the same sentence; "replication" for the
@@ -296,10 +298,17 @@ def abstract_report(src: Sources, limit: int) -> tuple[dict, list[Finding]]:
         with_6d, without_6d = words - fd.tex_words(pointer) + fd.tex_words(concl), words
     else:
         with_6d, without_6d = None, words
-    if words > limit:
-        findings.append(Finding("D3", MAIN, line, f"the abstract has {words} words, more than {limit}"))
+    # C47 (4): only the unregistered opening is ever shortened; C60 (8): when the registered sentences alone leave no room
+    # under the limit, the abstract prints them in full with the shortest free opening (ABSTRACT_FREE_MIN_WORDS unregistered
+    # words) and exceeds the limit, which the gate reports and accepts; over the limit with a longer opening it fails
+    free = fd.abstract_free_words(src.main)
+    permitted = words > limit and free <= fd.ABSTRACT_FREE_MIN_WORDS
+    if words > limit and not permitted:
+        findings.append(Finding("D3", MAIN, line, f"the abstract has {words} words, more than {limit}, with {free} unregistered words: shorten the opening "
+                                                 f"(C60 (8) permits the overflow only at or below {fd.ABSTRACT_FREE_MIN_WORDS} unregistered words)"))
     rep = {"words": words, "limit": limit, "with_6d": with_6d, "without_6d": without_6d, "mild_in_abstract": bool(mild), "mild_in_conclusion": bool(concl),
-           "exceeds_with_6d": None if with_6d is None else with_6d > limit}
+           "exceeds_with_6d": None if with_6d is None else with_6d > limit, "free_words": free, "free_words_min": fd.ABSTRACT_FREE_MIN_WORDS,
+           "overflow_permitted": permitted}
     return rep, findings
 
 
@@ -425,7 +434,9 @@ def main(argv: list[str] | None = None) -> int:
     if "abstract" in report and report["abstract"]:
         a = report["abstract"]
         w6 = "n/a (no PREREG_v6 sentence)" if a["with_6d"] is None else f"{a['with_6d']}{' (over the limit)' if a['exceeds_with_6d'] else ''}"
-        print(f"[check_build_gates] abstract: {a['words']} words (limit {a['limit']}); with 6 (d)'s sentence {w6}; without it {a['without_6d']};"
+        print(f"[check_build_gates] abstract: {a['words']} words (limit {a['limit']}; {a['free_words']} unregistered"
+              + ("; over the limit by registered text alone, permitted by C60 (8)" if a["overflow_permitted"] else "")
+              + f"); with 6 (d)'s sentence {w6}; without it {a['without_6d']};"
               f" 6 (d) printed in the abstract: {a['mild_in_abstract']}, in the Conclusion: {a['mild_in_conclusion']}")
     if "allowlist_phrases" in report:
         print(f"[check_build_gates] D4 allowlist: {report['allowlist_phrases']} phrase(s)")

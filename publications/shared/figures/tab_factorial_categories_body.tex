@@ -2,24 +2,25 @@
 % selection). Cell: MAP@7 category / rare-tercile recall@7 category; R1$_4$: four draws. No caption here.
 % Kept (C49, C51 (4)): at B* (Instacart: its fixed cell), default start / weighted-prior start: W or W0 the weighted arm is kept, N the twin, ? undecided, -- no such comparison. The caption must say so.
 % PREREG_v6: "mild" = the kept column of the milder weight sqrt(n_neg/n_pos), Wh / W0h (marks W / W0 / N / ?; -- where it was not run); "Instacart, twin N0" = W0 against the unweighted twin started at the same point.
-\begingroup\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+% PREREG_v8 6 (a): "W0 vs N0" = W0 against the unweighted twin started at the weighted arm's prior on the four benchmarks, at the B60 and B* comparison cells (MAP@7 / rare); c2: both arms at cap 2 with W0's trees (W0's own cap is below 2); -- elsewhere. The caption must carry the key.
+\begingroup\setlength{\tabcolsep}{1.5pt}\scriptsize
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
- & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} &  &  \\
- & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} &  &  \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & B60 & B$^{*}$ & B60 & B$^{*}$ & kept & mild \\
+ & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} & \multicolumn{2}{c}{W0 vs N0} &  &  \\
+ & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} & &  &  &  \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & B60 & B$^{*}$ & B60 & B$^{*}$ & B60 & B$^{*}$ & kept & mild \\
 \midrule
-Santander LightGBM & R1 / R4 & R1 / R5 & R3 / R5 & R3 / R5 & {\scriptsize N/N} & {\scriptsize ?/?} \\
-Santander XGBoost & \multicolumn{4}{c}{incomplete} & {\scriptsize ?/?} & \mbox{--} \\
-corel5k & R1 / R3 & R1 / R3 & R5 / R3 & R4 / R3 & {\scriptsize N/N} & {\scriptsize N/N} \\
-bibtex & R4 / R1 & R5 / R1 & R5 / R5 & R2 / R2 & {\scriptsize N/W0} & {\scriptsize N/N} \\
-corel16k & R1 / R5 & R1 / R3 & R5 / R3 & R1 / R5 & {\scriptsize N/N} & {\scriptsize N/N} \\
-enron & R5 / R5 & R5 / R5 & R5 / R5 & R5 / R5 & {\scriptsize N/N} & {\scriptsize N/N} \\
-bookmarks & R1 / R1 & R1 / R5 & R1 / R1 & R1 / R5 & {\scriptsize N/N} & \mbox{--} \\
+Santander LightGBM & R1 / R4 & R1 / R5 & R3 / R5 & R3 / R5 & \mbox{--} & \mbox{--} & {\scriptsize N/N} & {\scriptsize ?/?} \\
+Santander XGBoost & \multicolumn{4}{c}{incomplete} & \mbox{--} & \mbox{--} & {\scriptsize ?/?} & \mbox{--} \\
+corel5k & R1 / R3 & R1 / R3 & R5 / R3 & R4 / R3 & inc. & inc. & {\scriptsize N/N} & {\scriptsize N/N} \\
+bibtex & R4 / R1 & R5 / R1 & R5 / R5 & R2 / R2 & inc.\textsuperscript{c2} & inc.\textsuperscript{c2} & {\scriptsize N/W0} & {\scriptsize N/N} \\
+corel16k & R1 / R5 & R1 / R3 & R5 / R3 & R1 / R5 & inc. & inc.\textsuperscript{c2} & {\scriptsize N/N} & {\scriptsize N/N} \\
+enron & R5 / R5 & R5 / R5 & R5 / R5 & R5 / R5 & inc. & inc.\textsuperscript{c2} & {\scriptsize N/N} & {\scriptsize N/N} \\
+bookmarks & R1 / R1 & R1 / R5 & R1 / R1 & R1 / R5 & \mbox{--} & \mbox{--} & {\scriptsize N/N} & \mbox{--} \\
 \midrule
-Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} & {\scriptsize N/W0} & \mbox{--} \\
-Instacart, twin N0 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: R3 / R3} & \mbox{--} & \mbox{--} \\
+Instacart & \multicolumn{2}{c}{fixed cell: R1 / R1} & \multicolumn{2}{c}{fixed cell: R2 / R2} & \mbox{--} & \mbox{--} & {\scriptsize N/W0} & \mbox{--} \\
+Instacart, twin N0 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: R3 / R3} & \mbox{--} & \mbox{--} & \mbox{--} & \mbox{--} \\
 \bottomrule
 \end{tabular}
 \endgroup

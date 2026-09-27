@@ -1063,30 +1063,38 @@
 \newcommand{\nFxOverrideRareWzeroSettings}{bibtex and Instacart}
 \newcommand{\nFxOverrideWzeroLead}{}
 \newcommand{\nFxInterpBudget}{With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and was analysed in too few draws on Santander XGBoost.}
-\newcommand{\nFxInterpStart}{From its weighted prior the weight led its twin on bibtex and Instacart; on Instacart it stayed within the margin of a twin also started at that prior in every draw.}
+\newcommand{\nFxInterpStart}{From its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) its comparison with a twin also started at that prior was analysed in too few draws, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.}
 \newcommand{\nFxInterpUtility}{On three of the five benchmarks (corel5k, corel16k and bookmarks), from its weighted prior, the weight trailed its twin by more than the margin at the median on MAP@7 but not on rare-tercile recall@7.}
 \newcommand{\nFxRecipeRule}{Keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
 \newcommand{\nFxRareShort}{On rare-tercile recall@7 the same held, except that from the default start with a fixed 60-tree budget the weighted arm stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on corel16k; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed its twin in every draw on bibtex; and started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel16k; stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on bookmarks.}
 \newcommand{\nFxKeepVerdict}{Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost.}
 \newcommand{\nFxKeepVerdictShort}{Under the registered rule, from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost.}
-\newcommand{\nFxAbstractInterp}{On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and was analysed in too few draws on Santander XGBoost, and from its weighted prior the weight led its twin on bibtex and Instacart; on Instacart it stayed within the margin of a twin also started at that prior in every draw.}
+\newcommand{\nFxKeepVerdictSameStart}{Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2) its comparison with a twin also started at that prior was analysed in too few draws, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.}
+\newcommand{\nFxAbstractInterp}{On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and was analysed in too few draws on Santander XGBoost, and from its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) its comparison with a twin also started at that prior was analysed in too few draws, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.}
 \newcommand{\nFxAbstractOverride}{}
 \newcommand{\nFxMildKeepVerdict}{With the milder weight $\sqrt{n_-/n_+}$ (Santander LightGBM and the four benchmarks), from the default start the rule keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM; from the weighted prior it keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM.}
 \newcommand{\nFxMildThesis}{From the default start with a fixed 60-tree budget the weighted arm was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex; with its cap and budget chosen on validation it was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex. Started at its weighted prior it was analysed in too few draws on Santander LightGBM; trailed or led its twin depending on the draw on two of the four benchmarks (corel5k and bibtex); trailed its twin in every draw on corel16k; and led its twin in every draw, by at most the margin at the median on enron.}
 \newcommand{\nFxMildThesisRare}{From the default start with a fixed 60-tree budget the weighted arm was analysed in too few draws on Santander LightGBM, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it was analysed in too few draws on Santander LightGBM, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), and trailed or led its twin depending on the draw on two of the four benchmarks (bibtex and enron). Started at its weighted prior it was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, bibtex and enron), and stayed within the margin of its twin in every draw on corel16k.}
 \newcommand{\nFxMildThesisRareLead}{On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm was analysed in too few draws on Santander LightGBM, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it was analysed in too few draws on Santander LightGBM, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), and trailed or led its twin depending on the draw on two of the four benchmarks (bibtex and enron). Started at its weighted prior it was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, bibtex and enron), and stayed within the margin of its twin in every draw on corel16k.}
 \newcommand{\nFxMildLeads}{}
-\newcommand{\nFxAbstractMild}{}
+\newcommand{\nFxAbstractMild}{With the milder weight $\sqrt{n_-/n_+}$ (five settings), from the default start the rule keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM; from the weighted prior it keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM.}
 \newcommand{\nFxIcNzero}{On Instacart, with both arms started at the weighted arm's prior, the weighted arm stayed within the margin of its twin in every draw.}
 \newcommand{\nFxIcNzeroRare}{On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm stayed within the margin of its twin in every draw.}
-\newcommand{\nFxAbstractPointer}{Every primary factorial comparison is tabulated in the paper.}
-\newcommand{\nFxConclMild}{With the milder weight $\sqrt{n_-/n_+}$ (five settings), from the default start the rule keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM; from the weighted prior it keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM.}
+\newcommand{\nFxVeightNzeroBstar}{With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm was analysed in too few draws on the four benchmarks (bibtex, corel16k and enron at cap 2).}
+\newcommand{\nFxVeightNzeroRareBstar}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm was analysed in too few draws on the four benchmarks (bibtex, corel16k and enron at cap 2).}
+\newcommand{\nFxVeightNzeroBsixty}{With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm was analysed in too few draws on the four benchmarks (bibtex at cap 2).}
+\newcommand{\nFxVeightNzeroRareBsixty}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm was analysed in too few draws on the four benchmarks (bibtex at cap 2).}
+\newcommand{\nFxAbstractPointer}{}
+\newcommand{\nFxConclMild}{}
+\newcommand{\nFxAbstractOverflowNote}{}
 \newcommand{\nFxWordsAbstractBlock}{359}
-\newcommand{\nFxWordsAbstractCFifty}{181}
-\newcommand{\nFxWordsAbstractCFiftyMild}{218}
-\newcommand{\nFxWordsAbstractRegistered}{181}
-\newcommand{\nFxWordsAbstractFree}{69}
-\newcommand{\nFxWordsAbstractTotal}{250}
+\newcommand{\nFxWordsAbstractCFifty}{203}
+\newcommand{\nFxWordsAbstractCFiftyMild}{240}
+\newcommand{\nFxWordsAbstractCSixtyThreeMild}{172}
+\newcommand{\nFxWordsAbstractCSixtyThree}{172}
+\newcommand{\nFxWordsAbstractRegistered}{172}
+\newcommand{\nFxWordsAbstractFree}{75}
+\newcommand{\nFxWordsAbstractTotal}{247}
 \newcommand{\nFxSlgbmSeMapBstarMax}{0.0006}
 \newcommand{\nFxSxgbSeMapBstarMax}{\mbox{--}}
 \newcommand{\nFxCorelfivekSeMapBstarMax}{0.0058}
@@ -1096,10 +1104,86 @@
 \newcommand{\nFxBookmarksSeMapBstarMax}{0.0011}
 \newcommand{\nFxIcSeMapFixedMax}{0.0005}
 \newcommand{\nFxSeMapRange}{0.0004--0.0058}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyCap}{\ensuremath{\infty}}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyTrees}{60}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyMoved}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyMapCategory}{incomplete}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyMapDraws}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyMapMedian}{\mbox{--}}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyRareCategory}{incomplete}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyRareDraws}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBsixtyRareMedian}{\mbox{--}}
+\newcommand{\nFxCorelfivekVeightNzeroBstarCap}{5}
+\newcommand{\nFxCorelfivekVeightNzeroBstarTrees}{600}
+\newcommand{\nFxCorelfivekVeightNzeroBstarMoved}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBstarMapCategory}{incomplete}
+\newcommand{\nFxCorelfivekVeightNzeroBstarMapDraws}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBstarMapMedian}{\mbox{--}}
+\newcommand{\nFxCorelfivekVeightNzeroBstarRareCategory}{incomplete}
+\newcommand{\nFxCorelfivekVeightNzeroBstarRareDraws}{0}
+\newcommand{\nFxCorelfivekVeightNzeroBstarRareMedian}{\mbox{--}}
+\newcommand{\nFxBibtexVeightNzeroBsixtyCap}{2}
+\newcommand{\nFxBibtexVeightNzeroBsixtyTrees}{60}
+\newcommand{\nFxBibtexVeightNzeroBsixtyMoved}{1}
+\newcommand{\nFxBibtexVeightNzeroBsixtyMapCategory}{incomplete}
+\newcommand{\nFxBibtexVeightNzeroBsixtyMapDraws}{0}
+\newcommand{\nFxBibtexVeightNzeroBsixtyMapMedian}{\mbox{--}}
+\newcommand{\nFxBibtexVeightNzeroBsixtyRareCategory}{incomplete}
+\newcommand{\nFxBibtexVeightNzeroBsixtyRareDraws}{0}
+\newcommand{\nFxBibtexVeightNzeroBsixtyRareMedian}{\mbox{--}}
+\newcommand{\nFxBibtexVeightNzeroBstarCap}{2}
+\newcommand{\nFxBibtexVeightNzeroBstarTrees}{180}
+\newcommand{\nFxBibtexVeightNzeroBstarMoved}{1}
+\newcommand{\nFxBibtexVeightNzeroBstarMapCategory}{incomplete}
+\newcommand{\nFxBibtexVeightNzeroBstarMapDraws}{0}
+\newcommand{\nFxBibtexVeightNzeroBstarMapMedian}{\mbox{--}}
+\newcommand{\nFxBibtexVeightNzeroBstarRareCategory}{incomplete}
+\newcommand{\nFxBibtexVeightNzeroBstarRareDraws}{0}
+\newcommand{\nFxBibtexVeightNzeroBstarRareMedian}{\mbox{--}}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyCap}{\ensuremath{\infty}}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyTrees}{60}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyMoved}{0}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyMapCategory}{incomplete}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyMapDraws}{0}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyMapMedian}{\mbox{--}}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyRareCategory}{incomplete}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyRareDraws}{0}
+\newcommand{\nFxCorelsixteenkVeightNzeroBsixtyRareMedian}{\mbox{--}}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarCap}{2}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarTrees}{600}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarMoved}{1}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarMapCategory}{incomplete}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarMapDraws}{0}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarMapMedian}{\mbox{--}}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarRareCategory}{incomplete}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarRareDraws}{0}
+\newcommand{\nFxCorelsixteenkVeightNzeroBstarRareMedian}{\mbox{--}}
+\newcommand{\nFxEnronVeightNzeroBsixtyCap}{5}
+\newcommand{\nFxEnronVeightNzeroBsixtyTrees}{60}
+\newcommand{\nFxEnronVeightNzeroBsixtyMoved}{0}
+\newcommand{\nFxEnronVeightNzeroBsixtyMapCategory}{incomplete}
+\newcommand{\nFxEnronVeightNzeroBsixtyMapDraws}{0}
+\newcommand{\nFxEnronVeightNzeroBsixtyMapMedian}{\mbox{--}}
+\newcommand{\nFxEnronVeightNzeroBsixtyRareCategory}{incomplete}
+\newcommand{\nFxEnronVeightNzeroBsixtyRareDraws}{0}
+\newcommand{\nFxEnronVeightNzeroBsixtyRareMedian}{\mbox{--}}
+\newcommand{\nFxEnronVeightNzeroBstarCap}{2}
+\newcommand{\nFxEnronVeightNzeroBstarTrees}{300}
+\newcommand{\nFxEnronVeightNzeroBstarMoved}{1}
+\newcommand{\nFxEnronVeightNzeroBstarMapCategory}{incomplete}
+\newcommand{\nFxEnronVeightNzeroBstarMapDraws}{0}
+\newcommand{\nFxEnronVeightNzeroBstarMapMedian}{\mbox{--}}
+\newcommand{\nFxEnronVeightNzeroBstarRareCategory}{incomplete}
+\newcommand{\nFxEnronVeightNzeroBstarRareDraws}{0}
+\newcommand{\nFxEnronVeightNzeroBstarRareMedian}{\mbox{--}}
+\newcommand{\nFxNSameStartSettings}{five}
+\newcommand{\nFxNSettingsByDataset}{seven}
+\newcommand{\nFxNoSameStartSettings}{Santander and bookmarks}
+\newcommand{\nFxSameStartVerb}{is registered}
 \newcommand{\nFxCatTableKey}{$\blacktriangledown$ R1 and $\triangledown$ R4, the twin ahead; $\blacktriangle$ R2, the arm ahead; $\approx$ R3, within the margin; $\diamond$ R5 ($\diamond\!\downarrow$ / $\diamond\!\uparrow$: the twin / the arm ahead in every draw, within the margin at the median); inc.: fewer than three draws; (k) after a MAP@7 mark or a B60 pair: that comparison's draws, both utilities}
 \newcommand{\nFxCatTableLnWKey}{$\ln w$: the median over labels of $\ln(n_-/n_+)$ on the fitted rows, from the label counts}
 \newcommand{\nFxCatTableKeptKey}{Kept at B$^{*}$ (Instacart: its cell), default / weighted-prior start: N the twin, W or W0 the weight, ? undecided, -- no comparison; the $\sqrt{\cdot}$ column: Wh, W0h}
-\newcommand{\nFxSlgbmMedianLnW}{7.86}
+\newcommand{\nFxSlgbmMedianLnW}{\mbox{--}}
 \newcommand{\nFxSxgbMedianLnW}{\mbox{--}}
 \newcommand{\nFxCorelfivekMedianLnW}{\mbox{--}}
 \newcommand{\nFxBibtexMedianLnW}{\mbox{--}}
@@ -1107,6 +1191,8 @@
 \newcommand{\nFxEnronMedianLnW}{\mbox{--}}
 \newcommand{\nFxBookmarksMedianLnW}{\mbox{--}}
 \newcommand{\nFxIcMedianLnW}{\mbox{--}}
+\newcommand{\nFxCatTableCtwoKey}{c2: both arms at cap 2 with W0's trees (W0's own cap is below 2, where a label's first tree can revert to its prior)}
+\newcommand{\nFxCatTableCtwoClause}{; c2: both arms at cap 2 with W0's trees (W0's own cap is below 2, where a label's first tree can revert to its prior)}
 % C46 (2026-09-25): group names in the assembled statements; \nFxInterpBudget, \nFxInterpStart, \nFxInterpUtility
 % (empty when no setting qualifies) and \nFxRecipeRule. C47 (proposed): \nFxRareShort, \nFxOverrideWzeroLead only
 % where W0 is R2 at B60 but its B* part does not print a sentence beginning "led its twin", and
@@ -1126,3 +1212,9 @@
 % PREREG_v6 6 (d) with C54 (2), C55 (3): \nFxConclMild carries 6 (d)'s sentence when the abstract would exceed 250 words with it
 % (then \nFxAbstractMild is empty and \nFxAbstractPointer prints); \nFxWordsAbstractFree / Registered / Total: the abstract's words.
 % PREREG_v5 (b): Instacart's W cell read from instacart_w_factorial.json and merged into Instacart's analysis (merge_instacart_w).
+% PREREG_v8 (in force when any mulan_<ds>_n0_{b60,bstar}_factorial.json exists, or with --with-v8): \nFxVeightNzero{Bstar,Bsixty} and
+% \nFxVeightNzeroRare{Bstar,Bsixty} (6 (b), Supp. S8), \nFx<Tag>VeightNzero<Cell>{Cap,Trees,Moved,MapCategory,...} per comparison cell,
+% \nFxCatTableCtwoKey (6 (a)), the start sentence's same-start clause over the benchmarks and Instacart (6 (c)), and 6 (e)'s counts
+% \nFxNSameStartSettings, \nFxNSettingsByDataset, \nFxNoSameStartSettings, \nFxSameStartVerb. C63 (1): \nFxKeepVerdictSameStart (the
+% abstract's keep-weight sentence with the same-start clause; Section 6 prints \nFxKeepVerdict); \nFxWordsAbstractCSixtyThree[Mild].
+% C60 (8): \nFxAbstractOverflowNote prints in the Limitations when the registered sentences alone push the abstract over 250 words.

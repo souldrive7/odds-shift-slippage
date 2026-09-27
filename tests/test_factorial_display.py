@@ -1459,20 +1459,22 @@ def test_mild_sentence_moves_to_the_conclusion_when_the_abstract_would_exceed_th
     v6, v6i = fd.load_v6(src, {})
     base = v6_cases["v6_same"]["s"]
     assert base["AbstractOverride"] == "" and base["AbstractMild"]
-    registered = fd.count_words(" ".join([base["AbstractInterp"], base["KeepVerdict"], base["AbstractMild"]]))
+    # C63 (1): the abstract's registered block is the keep-weight sentence with the same-start clause, then 6 (d)'s sentence
+    registered = fd.count_words(" ".join([base["KeepVerdictSameStart"], base["AbstractMild"]]))
     short = fd.render(loaded, inputs | v6i, tmp_path / "short", figures=False, v6=v6, abstract_free_words=fd.ABSTRACT_WORD_LIMIT - registered)
     s = short["sentences"]
     assert s["AbstractMild"] == base["AbstractMild"] and s["ConclMild"] == "" and s["AbstractPointer"] == ""
-    assert short["abstract"] == {"limit": 250, "free_words": 250 - registered, "registered_words": registered, "total_words": 250, "mild_moved_to_conclusion": False}
+    want = {"limit": 250, "free_words": 250 - registered, "registered_words": registered, "total_words": 250, "mild_moved_to_conclusion": False}
+    assert {k: short["abstract"][k] for k in want} == want and short["abstract"]["overflow_registered"] is False
     long = fd.render(loaded, inputs | v6i, tmp_path / "long", figures=False, v6=v6, abstract_free_words=fd.ABSTRACT_WORD_LIMIT + 1 - registered)
     s = long["sentences"]
     assert s["ConclMild"] == base["AbstractMild"] and s["AbstractMild"] == "" and s["AbstractPointer"] == fd.ABSTRACT_TAIL
-    printed = fd.count_words(" ".join([base["AbstractInterp"], base["KeepVerdict"], fd.ABSTRACT_TAIL]))
+    printed = fd.count_words(" ".join([base["KeepVerdictSameStart"], fd.ABSTRACT_TAIL]))
     assert long["abstract"]["mild_moved_to_conclusion"] is True and long["abstract"]["registered_words"] == printed
     assert long["abstract"]["total_words"] == 251 - registered + printed <= 250
     tex = (tmp_path / "long" / "factorial_numbers.tex").read_text(encoding="utf-8")
     for line in (f"\\newcommand{{\\nFxConclMild}}{{{base['AbstractMild']}}}", r"\newcommand{\nFxAbstractMild}{}", f"\\newcommand{{\\nFxAbstractPointer}}{{{fd.ABSTRACT_TAIL}}}",
-                 f"\\newcommand{{\\nFxWordsAbstractCFiftyMild}}{{{registered}}}", f"\\newcommand{{\\nFxWordsAbstractFree}}{{{251 - registered}}}",
+                 f"\\newcommand{{\\nFxWordsAbstractCSixtyThreeMild}}{{{registered}}}", f"\\newcommand{{\\nFxWordsAbstractFree}}{{{251 - registered}}}",
                  f"\\newcommand{{\\nFxWordsAbstractRegistered}}{{{printed}}}", f"\\newcommand{{\\nFxWordsAbstractTotal}}{{{251 - registered + printed}}}"):
         assert line in tex, line
     assert (tmp_path / "short" / "factorial_numbers.tex").read_text(encoding="utf-8").count(r"\newcommand{\nFxConclMild}{}") == 1
@@ -1494,3 +1496,336 @@ def test_mild_sentence_moves_to_the_conclusion_when_the_abstract_would_exceed_th
     assert json.loads((tmp_path / "cli2" / "factorial_display.json").read_text(encoding="utf-8"))["abstract"]["mild_moved_to_conclusion"] is False
     # the legacy forms know nothing of it
     assert "ConclMild" not in v6_cases["v6_same"]["legacy"]["sentences"]
+
+
+# PREREG_v8 (registered 2026-09-26 23:38 UTC, after opening 1): N0 on the four benchmarks at W0's registered cells; C63 (print
+# locations). Synthetic mocks only (MOCK_CASES["v8"], mock_template_v8: factorial_analysis.analyse_fixed on synthetic arrays in
+# the T<k> layout with N0 in its own root); no output of PREREG_v8 is read before its opening record. ---------------------------
+
+V8_NAMES = tuple(f"mulan_{ds}_n0_{tag}" for ds in ("corel5k", "bibtex", "corel16k", "enron") for tag in ("b60", "bstar"))
+TW = "a twin also started at that prior"
+
+
+@pytest.fixture(scope="module")
+def v8_cases(templates, tmp_path_factory):
+    work = tmp_path_factory.mktemp("fxd_v8")
+    out = {}
+    for case in ("v8", "v8_partial"):
+        fd.write_inputs(fd.mock_results(case, work, templates), work / case / "inputs")
+        out[case] = _render_v8(work / case, work / case / "inputs")
+    # the pending state: the same PREREG_v4-v6 inputs, the eight files absent, PREREG_v8 in force (--with-v8)
+    d = work / "pending" / "inputs"
+    shutil.copytree(work / "v8" / "inputs", d)
+    for name in V8_NAMES:
+        (d / f"{name}_factorial.json").unlink()
+    out["pending"] = _render_v8(work / "pending", d, with_v8=True)
+    # the same inputs without PREREG_v8 in force (no file, no flag): nothing of it prints
+    out["without"] = _render_v8(work / "without", d, with_v8=False)
+    return out
+
+
+def _render_v8(out: Path, inputs: Path, with_v8: bool = False, **kw) -> dict:
+    loaded, rec_in = fd.load_results(inputs, {})
+    v6, v6_in = fd.load_v6(inputs, {})
+    v8, v8_in = fd.load_v8(inputs, {}, with_v8)
+    rec = fd.render(loaded, rec_in | v6_in | v8_in, out, figures=False, v6=v6, v8=v8, **kw)
+    return {"dir": out, "inputs": inputs, "loaded": loaded, "v6": v6, "v8": v8, "record": rec, "s": rec["sentences"],
+            "numeric": (out / fd.NUMERIC_TABLE).read_text(encoding="utf-8"), "words": (out / fd.WORDS_TABLE).read_text(encoding="utf-8"),
+            "body": (out / "tab_factorial_body.tex").read_text(encoding="utf-8"), "macros": (out / "factorial_numbers.tex").read_text(encoding="utf-8")}
+
+
+def test_v8_mock_files_have_the_fixed_mode_shape_and_the_plan_cells(v8_cases):
+    src = v8_cases["v8"]["inputs"]
+    for name in V8_NAMES:
+        r = json.loads((src / f"{name}_factorial.json").read_text(encoding="utf-8"))
+        key, tag = name.rsplit("_n0_", 1)
+        cap, t = fd.V8_CELLS[key][tag]["cell"]
+        assert r["setting"] == name and r["mode"] == "fixed" and r["arms"] == {"weighted": ["w0"], "twin": "n"} and r["layout"] == f"T{t}"
+        assert r["fixed_cells"] == {"w0": f"fx_w0_c{cap}_{{draw}}", "n": f"{key.removeprefix('mulan_')}/fx_n0_c{cap}_{{draw}}"}
+        assert r["compared_cells"] == {"fixed": {"w0": {"own": {"weighted": f"fx_w0_c{cap}_{{draw}}/T{t}", "twin": f"{key.removeprefix('mulan_')}/fx_n0_c{cap}_{{draw}}/T{t}"}}}}
+        assert r["synthetic_mock"] is True and "run_meta_check" in r and "selection" not in r and list(r["summaries"]) == ["fixed"]
+        assert set(r["per_draw"]["h0"].get("fixed", {}).get("w0", {})) <= {"own"}
+    # the moved mark comes from the plan's table, and the four benchmarks' W0 selections agree with it
+    assert {k: [fd.v8_moved(k, t) for t in fd.V8_TAGS] for k in fd.V8_BENCHMARKS} == {"mulan_corel5k": [False, False], "mulan_bibtex": [True, True],
+                                                                                        "mulan_corel16k": [False, True], "mulan_enron": [False, True]}
+    fd.check_v8_w0_cells(v8_cases["v8"]["loaded"])
+    rec = v8_cases["v8"]["record"]["prereg_v8"]
+    assert rec["in_force"] and rec["plan"] == "prereg/PREREG_v8_factorial.md" and set(rec["files"].values()) == {f"{n}_factorial.json" for n in V8_NAMES}
+    assert rec["categories"]["mulan_bibtex_n0_b60"] == {"w0/fixed/own/map": "R2 stable weighted advantage", "w0/fixed/own/rare": "R2 stable weighted advantage"}
+    assert rec["categories"]["mulan_enron_n0_b60"]["w0/fixed/own/map"].startswith("incomplete") and "(n = 3)" in rec["categories"]["mulan_enron_n0_bstar"]["w0/fixed/own/map"]
+    assert rec["w0_level_check"]["compared"] > 0 and rec["w0_level_check"]["mismatches"] == []
+    assert {k: v["file"] for k, v in v8_cases["v8"]["record"]["inputs"].items() if k in V8_NAMES} == {n: f"{n}_factorial.json" for n in V8_NAMES}
+
+
+def test_v8_loader_refuses_a_wrong_cell_setting_or_layout_and_accepts_absence(v8_cases, tmp_path):
+    src = v8_cases["v8"]["inputs"]
+    good = json.loads((src / "mulan_bibtex_n0_bstar_factorial.json").read_text(encoding="utf-8"))
+    edits = {
+        "setting": lambda r: r.update(setting="mulan_bibtex_n0_b60"),
+        "cell": lambda r: r["compared_cells"]["fixed"]["w0"]["own"].update(weighted="fx_w0_c0.7_{draw}/T180"),  # W0's own cell, not the plan's moved cell
+        "twin": lambda r: r["compared_cells"]["fixed"]["w0"]["own"].update(twin="bibtex/fx_n_c2_{draw}/T180"),  # PREREG_v4's twin, not N0
+        "layout": lambda r: r.update(layout="flat"),
+        "arms": lambda r: r.update(arms={"weighted": ["w", "w0"], "twin": "n"}),
+        "margin": lambda r: r["eps"].update(map_at_k=0.01),
+    }
+    for name, edit in edits.items():
+        d = tmp_path / name
+        d.mkdir()
+        r = copy.deepcopy(good)
+        edit(r)
+        (d / "mulan_bibtex_n0_bstar_factorial.json").write_text(json.dumps(r), encoding="utf-8")
+        with pytest.raises(SystemExit):
+            fd.load_v8(d, {})
+    assert fd.load_v8(tmp_path / "nothing", {}) == (None, {})
+    v8, inputs = fd.load_v8(tmp_path / "nothing", {}, with_v8=True)
+    assert inputs == {} and v8 == {k: {"b60": None, "bstar": None} for k in fd.V8_BENCHMARKS}
+    # one file present: in force, the other seven pending
+    v8, inputs = fd.load_v8(tmp_path / "cell" / "..", {"mulan_bibtex_n0_bstar": src / "mulan_bibtex_n0_bstar_factorial.json"})
+    assert list(inputs) == ["mulan_bibtex_n0_bstar"] and v8["mulan_bibtex"]["bstar"] is not None and v8["mulan_bibtex"]["b60"] is None
+    # a PREREG_v4 file whose W0 selection is not the plan's cell is refused
+    bad = copy.deepcopy(v8_cases["v8"]["loaded"])
+    bad["mulan_corel5k"]["selection"]["w0"]["Bstar"]["cap"] = "2"
+    with pytest.raises(SystemExit, match="PREREG_v8 section 2 registers"):
+        fd.check_v8_w0_cells(bad)
+
+
+def test_v8_table_column_marks_and_rows(v8_cases):
+    c = v8_cases["v8"]
+    num, words, body = c["numeric"], c["words"], c["body"]
+    sup = r"\textsuperscript{c2}"
+    # the numeric Table 2: the group after B60 and before the kept columns, sub-heads B60 / B*, the kept rule from column 13
+    assert r"\multicolumn{2}{c}{B60} & \multicolumn{2}{c}{W0 vs N0} & \multicolumn{2}{c@{}}{kept W / W0} \\" in num
+    assert r"\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(l){13-14}" in num and r"& W & W0 & B60 & B$^{*}$ & $n_-/n_+$ &" in num
+    rows = {ln.split(" & ")[0]: ln[:-3].split(" & ") for ln in num.splitlines() if ln.endswith(r" \\") and not ln.startswith(" &")}
+    assert rows["corel5k"][10:12] == [r"$\blacktriangledown$/$\blacktriangledown$", r"$\triangledown$/$\approx$"]  # W0's own cells: no c2
+    assert rows["bibtex"][10:12] == [r"$\blacktriangle$/$\blacktriangle$" + sup, r"$\blacktriangle$/$\approx$" + sup]  # both moved
+    assert rows["corel16k"][10:12] == [r"$\approx$/$\approx$", r"$\diamond$/$\diamond\!\uparrow$" + sup]
+    assert rows["enron"][10:12] == ["inc.", r"$\approx$/$\approx$" + sup + "(3)"]  # incomplete; c2 before the comparison's "(k)"
+    for label in ("Santander LGBM", "Santander XGB", "bookmarks", "Instacart", r"\quad W0 vs N0"):
+        assert rows[label][10:12] == [r"\mbox{--}", r"\mbox{--}"], label
+    assert r"\quad W0 vs N0" in num  # C55 (1)(f)'s Instacart row stays
+    # the word-coded form: the same group, cells in the existing forms
+    assert r"& \multicolumn{2}{c}{W0 vs N0} &" in words and r"\cmidrule(lr){6-7}" in words
+    assert r"bibtex & R1 / R1 & R1 / R1 & R5 / R5 & R2 / R3 & R2/R2" + sup + " & R2/R3" + sup + r" & {\scriptsize N/W0} & {\scriptsize N/W0} \\" in words
+    assert r"enron & R1 / R1 & R1 / R1 & R5 / R5 & R2 / R3 & inc. & R3$_{3}$/R3$_{3}$" + sup + r" & {\scriptsize N/W0} & {\scriptsize N/N} \\" in words
+    assert r"Instacart, twin N0 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: R1 / R1} & \mbox{--} & \mbox{--} & \mbox{--} & \mbox{--} \\" in words
+    # Supp. Table S-F: under a "twin N0" group row after Instacart's, one row per comparison cell, W0's columns only, the comparison cell as c/T
+    assert r"\multicolumn{10}{@{}l}{" + fd.V8_BODY_GROUP + r"} \\" in body
+    tail = body[body.index(fd.V8_BODY_GROUP):]
+    assert re.search(r"^corel5k & B60 & \\mbox\{--\} & \\mbox\{--\} & R1 \+\.\d{3} & R1 \+\.\d{2} & \\mbox\{--\} & \$\\infty\$/60 & \$\\infty\$/60 & \\mbox\{--\} \\\\$", tail, re.M)
+    c2 = re.escape(fd.V8_BODY_C2)
+    assert re.search(r"^ & B\$\^\{\*\}\$" + c2 + r" & \\mbox\{--\} & \\mbox\{--\} & R2 \S+ & R3 \S+ & \\mbox\{--\} & 2/180 & 2/180 & \\mbox\{--\} \\\\$", tail, re.M)
+    assert r"enron & B60 & \multicolumn{4}{c}{incomplete} & \mbox{--} & 5/60 & 5/60 & \mbox{--} \\" in tail
+    assert re.search(r"^ & B\$\^\{\*\}\$" + c2 + r" & \\mbox\{--\} & \\mbox\{--\} & R3\$_\{3\}\$ \S+ & R3\$_\{3\}\$ \S+ & \\mbox\{--\} & 2/300 & 2/300 & \\mbox\{--\} \\\\$", tail, re.M)
+    assert tail.count(r" \\") == 9  # the group row and eight cell rows
+    # the means table (Table S-F, continued): W0 and N0 levels, category, median; the caption key macro
+    means = (c["dir"] / fd.V8_MEANS_TABLE).read_text(encoding="utf-8")
+    assert means.count(r" \\") == 10 and "bibtex & B60" + sup in means and "incomplete" in means  # two header lines and the eight cells
+    assert r"\newcommand{\nFxCatTableCtwoKey}{" + fd.CAT_TABLE_C2_KEY + "}" in c["macros"]
+    assert c["record"]["category_table"]["rows"]["mulan_bibtex"]["w0_vs_n0"]["b60"] == {"marks": [r"\blacktriangle", r"\blacktriangle"], "moved": True, "draws": 5}
+
+
+def test_v8_sentences_clauses_and_the_moved_marks(v8_cases):
+    s = v8_cases["v8"]["s"]
+    # 6 (b): the B* pair, then the B60 pair, grouped by predicate over the four benchmarks; " (at cap 2)" before "(n = k)"
+    assert s["VeightNzeroBstar"] == ("With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm trailed its twin in every draw "
+                                    "on corel5k, led its twin in every draw on bibtex (at cap 2), trailed or led its twin depending on the draw on corel16k (at cap 2), "
+                                    "and stayed within the margin of its twin in every draw on enron (at cap 2) (n = 3).")
+    assert s["VeightNzeroRareBstar"] == ("On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm "
+                                        "stayed within the margin of its twin in every draw on three of the four benchmarks (corel5k, bibtex and enron; bibtex and enron at cap 2; "
+                                        "n = 3 on enron); and led its twin in every draw, by at most the margin at the median on corel16k (at cap 2).")
+    assert s["VeightNzeroBsixty"] == ("With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed its twin in every draw on corel5k, "
+                                     "led its twin in every draw on bibtex (at cap 2), stayed within the margin of its twin in every draw on corel16k, and was analysed in too few draws on enron.")
+    assert s["VeightNzeroRareBsixty"].startswith("On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm ")
+    # 6 (c): the start sentence names bibtex, enron and Instacart; one clause, the benchmarks at their B* cell, Instacart last; bibtex R2 with
+    # W at B* H counts for the second sentence
+    assert s["InterpStart"] == ("From its weighted prior the weight led its twin on two of the five benchmarks (bibtex and enron) and Instacart; on bibtex (at cap 2) it led "
+                                + TW + " in every draw, on enron (at cap 2) it stayed within the margin of " + TW + " in every draw (n = 3), and on Instacart it trailed "
+                                + TW + " in every draw. " + fd.INTERP_START_DEPENDS)
+    # C63 (1): the keep-weight sentence with the clause (C63's form) for the settings kept from the weighted prior that have a same-start twin
+    assert s["KeepVerdictSameStart"] == (s["KeepVerdict"][:-1] + "; on bibtex (at cap 2), with both arms started there, the weight led " + TW + " in every draw, on enron (at cap 2), "
+                                         "with both arms started there, the weight stayed within the margin of " + TW + " in every draw (n = 3), and on Instacart, with both arms "
+                                         "started there, the weight trailed " + TW + " in every draw.")
+    assert s["KeepVerdict"].endswith("from the weighted prior it keeps the weight on two of the five benchmarks (bibtex and enron) and Instacart and the twin elsewhere.")
+    # 6 (e): the counts by dataset
+    assert v8_cases["v8"]["record"]["prereg_v8"]["counts"] == {"NSameStartSettings": "five", "NSettingsByDataset": "seven", "NoSameStartSettings": "Santander and bookmarks",
+                                                                "SameStartVerb": "is registered"}  # enron's B60 cell has two draws: pending until the cut-off
+    assert r"\newcommand{\nFxNSameStartSettings}{five}" in v8_cases["v8"]["macros"]
+    # every printed word passes the banned-word check; the cell macros
+    m = v8_cases["v8"]["macros"]
+    assert r"\newcommand{\nFxBibtexVeightNzeroBstarCap}{2}" in m and r"\newcommand{\nFxBibtexVeightNzeroBstarMoved}{1}" in m and r"\newcommand{\nFxEnronVeightNzeroBstarMapDraws}{3}" in m
+
+
+def _v8_cells(v8: dict[tuple[str, str], tuple[str, int]] | None, **kw) -> dict:
+    """_v6_cells plus PREREG_v8's cells: v8 maps (benchmark key, tag) -> (code, n) for both utilities; every unlisted cell R3."""
+    cells = _v6_cells(**kw)
+    if v8 is not None:
+        cells[fd.V8_KEY] = {k: {tag: {("w0", fd.FIXED, fd.PRIMARY, m): _c(*v8.get((k, tag), ("R3", 5))) for m in fd.METRIC_KEYS} for tag in fd.V8_TAGS} for k in fd.V8_BENCHMARKS}
+    return cells
+
+
+def test_v8_clause_forms_and_the_second_start_sentence():
+    ic = {("instacart", "w0", "fixed", "map"): "R2", ("instacart", "w", "fixed", "map"): "R1"}
+    lead = "From its weighted prior the weight led its twin on {p}; "
+    # bibtex leads at B* (W at B* H by default): the clause names bibtex (moved: "(at cap 2)") and Instacart; every category and the incomplete form
+    spec = {**ic, ("mulan_bibtex", "w0", "Bstar", "map"): "R2"}
+    for code, pred in (("R2", f"it led {TW} in every draw"), ("R1", f"it trailed {TW} in every draw"), ("R3", f"it stayed within the margin of {TW} in every draw"),
+                       ("R5", f"it trailed or led {TW} depending on the draw"), ("incomplete", f"its comparison with {TW} was analysed in too few draws")):
+        s = fd.sentences(_v8_cells({("mulan_bibtex", "bstar"): (code, 5)}, spec=spec, ic_w=True, n0="R3"))
+        want = lead.format(p="bibtex and Instacart") + f"on bibtex (at cap 2) {pred}, and on Instacart it stayed within the margin of {TW} in every draw."
+        if code == "R3":  # one printed predicate: one group, "on {S} it {p'}" once (predicate_statement's grouping)
+            want = lead.format(p="bibtex and Instacart") + f"on bibtex (at cap 2) and Instacart it stayed within the margin of {TW} in every draw."
+        # the second sentence: bibtex counts only when W0 against N0 at its B* comparison cell is R2 (Instacart's N0 is R3, so it does not count)
+        assert s["InterpStart"] == want + (" " + fd.INTERP_START_DEPENDS if code == "R2" else ""), code
+    # "(at cap 2)" directly after the name and before "(n = k)"; a shared predicate groups the settings ("on {S} it {p'}" once)
+    s = fd.sentences(_v8_cells({("mulan_bibtex", "bstar"): ("R3", 4)}, spec=spec, ic_w=True, n0="R3"))
+    assert s["InterpStart"] == lead.format(p="bibtex and Instacart") + f"on bibtex (at cap 2) (n = 4) and Instacart it stayed within the margin of {TW} in every draw."
+    # a benchmark at W0's own cell (corel5k) carries no mark; enron's B* cell is moved
+    spec2 = {**ic, ("mulan_corel5k", "w0", "Bstar", "map"): "R2", ("mulan_enron", "w0", "Bstar", "map"): "R2"}
+    s = fd.sentences(_v8_cells({("mulan_corel5k", "bstar"): ("R2", 5), ("mulan_enron", "bstar"): ("R1", 3)}, spec=spec2, ic_w=True, n0="R2"))
+    assert s["InterpStart"] == (lead.format(p="two of the four benchmarks (corel5k and enron) and Instacart") + f"on corel5k and Instacart it led {TW} in every draw, "
+                                f"and on enron (at cap 2) it trailed {TW} in every draw (n = 3). " + fd.INTERP_START_DEPENDS)
+    # a benchmark without a same-start twin (bookmarks) and the Santander learners take no clause; without PREREG_v8 in force only Instacart's prints
+    spec3 = {**ic, ("mulan_bookmarks", "w0", "Bstar", "map"): "R2", ("santander_lgbm", "w0", "Bstar", "map"): "R2"}
+    s = fd.sentences(_v8_cells({}, spec=spec3, ic_w=True, bookmarks=True, n0="R3"))
+    assert s["InterpStart"] == lead.format(p="Santander LightGBM, bookmarks and Instacart") + f"on Instacart it stayed within the margin of {TW} in every draw. " + fd.INTERP_START_DEPENDS
+    assert fd.sentences(_v8_cells(None, spec=spec, ic_w=True, n0="R3"))["InterpStart"] == lead.format(p="bibtex and Instacart") + f"on Instacart it stayed within the margin of {TW} in every draw. " + fd.INTERP_START_DEPENDS
+    # C63's abstract clause: the settings kept from the weighted prior (R2 on MAP@7 and R2/R3 on rare) with a same-start twin
+    s = fd.sentences(_v8_cells({("mulan_bibtex", "bstar"): ("R5", 5)}, spec={**spec, ("mulan_bibtex", "w0", "Bstar", "rare"): "R3", ("instacart", "w0", "fixed", "rare"): "R3"}, ic_w=True, n0="incomplete"))
+    assert s["KeepVerdictSameStart"] == s["KeepVerdict"][:-1] + (f"; on bibtex (at cap 2), with both arms started there, the weight trailed or led {TW} depending on the draw, "
+                                                                 f"and on Instacart its comparison with {TW} was analysed in too few draws.")
+    assert "keeps the weight on bibtex and Instacart" in s["KeepVerdict"]
+    # no kept setting with a same-start twin: the abstract's sentence is the keep-weight sentence itself
+    plain = fd.sentences(_v8_cells({}, spec={}, n0="R2"))
+    assert plain["KeepVerdictSameStart"] == plain["KeepVerdict"]
+
+
+def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
+    c, without = v8_cases["v8"], v8_cases["without"]
+    s, s0 = c["s"], without["s"]
+    # the abstract's registered block (C63 (1)): the keep-weight sentence with the clause, then 6 (d)'s sentence or the pointer;
+    # the budget and start sentences and the override are not in it
+    block = fd.abstract_printed(s)
+    assert block == " ".join(x for x in (s["KeepVerdictSameStart"], s["AbstractMild"], s["AbstractPointer"]) if x)
+    assert s["AbstractInterp"] not in block and s["InterpBudget"] not in block and int(re.search(r"\\nFxWordsAbstractCSixtyThree\}\{(\d+)\}", c["macros"]).group(1)) == fd.count_words(block)
+    # the registered sentences' text is not changed by PREREG_v8 being in force: the same inputs without it give the same keep-weight, budget,
+    # utilities and milder-weight sentences and the same S8 statements; only the same-start clause is added to the start sentence
+    same = ("KeepVerdict", "KeepVerdictShort", "InterpBudget", "InterpUtility", "RecipeRule", "MildKeepVerdict", "AbstractMild", "IcNzero", "IcNzeroRare",
+            "Thesis", "ThesisIc", "ThesisRareLead", "ThesisRareIcLead", "RareShort", "OverrideWzeroLead")
+    for k in same:
+        assert s[k] == s0[k], k
+    # without PREREG_v8 a benchmark counts for the second sentence when W at B* is H (bibtex, enron); with it, only when its N0 comparison is R2 (bibtex)
+    assert s0["InterpStart"] == ("From its weighted prior the weight led its twin on two of the five benchmarks (bibtex and enron) and Instacart; on Instacart it trailed "
+                                 + TW + " in every draw. " + fd.INTERP_START_DEPENDS)
+    assert s["InterpStart"].startswith(s0["InterpStart"][:s0["InterpStart"].index("; on Instacart")])
+    assert "KeepVerdictSameStart" in s0 and s0["KeepVerdictSameStart"].endswith("; on Instacart, with both arms started there, the weight trailed " + TW + " in every draw.")
+    # main.tex prints the C63 locations: the abstract KeepVerdictSameStart + mild/pointer; the Conclusion the start sentence and not the keep-weight
+    # sentence; Section 6 the keep-weight sentence; the Introduction's paragraph the budget and start sentences
+    tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
+    abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
+    assert re.findall(r"\\Fx[A-Za-z]+", abstract) == [r"\FxKeepVerdictSameStart", r"\FxAbstractMild", r"\FxAbstractPointer"]
+    conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
+    assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == [r"\FxInterpStart", r"\FxConclMild"]
+    intro = tex[tex.index(r"\section{Introduction}"):tex.index(r"\textbf{Contributions.}")]
+    assert re.findall(r"\\Fx[A-Za-z]+", intro) == [r"\FxInterpBudget", r"\FxInterpStart"]
+    six = tex[tex.index("The factorial: result."):tex.index(r"\section{Discussion")]
+    assert re.findall(r"\\Fx[A-Za-z]+", six) == [r"\FxKeepVerdict", r"\FxMild", r"\FxInterpUtility"]
+    assert tex.count(r"\FxKeepVerdict{}") == 1 and tex.count(r"\FxInterpStart{}") == 2 and r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
+    # the Limitations: PREREG_v8 6 (d)'s sentence verbatim, the timing statement, C60 (8)'s note slot
+    assert ("In the factorial Instacart and the four benchmarks have a twin started at the weighted arm's prior (on the benchmarks at W0's cell, or at cap 2 where W0's cap "
+            "is smaller and a label's first tree can revert to its prior); on Santander and bookmarks a lead from the weighted prior does not separate the weight from the start.") in tex
+    assert "PREREG\\_v8 was filed after opening 1 and before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known" in tex
+    assert r"\FxAbstractOverflowNote{}" in tex and r"\FxCatTableCtwoClause" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
+    # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
+    body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
+    lines = [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)]
+    assert len(lines) == 2 and lines[0].startswith(r"\paragraph{The factorial: design.} Registered in PREREG\_v4 to v6 and v8") and lines[1].startswith(r"\emph{Registration.}")
+
+
+def test_v8_pending_and_partial_states_print_as_incomplete_never_blank(v8_cases):
+    p, s = v8_cases["pending"], v8_cases["pending"]["s"]
+    assert p["v8"] == {k: {"b60": None, "bstar": None} for k in fd.V8_BENCHMARKS} and p["record"]["prereg_v8"]["files"]["mulan_corel5k_n0_b60"].startswith("absent: pending")
+    assert all(v.startswith("incomplete") for by in p["record"]["prereg_v8"]["categories"].values() for v in by.values())
+    # the table: the column group present, every benchmark cell "inc." (with its c2), en dashes elsewhere
+    rows = {ln.split(" & ")[0]: ln[:-3].split(" & ") for ln in p["numeric"].splitlines() if ln.endswith(r" \\") and not ln.startswith(" &")}
+    assert rows["corel5k"][10:12] == ["inc.", "inc."] and rows["bibtex"][10:12] == [r"inc.\textsuperscript{c2}"] * 2 and rows["enron"][10:12] == ["inc.", r"inc.\textsuperscript{c2}"]
+    assert r"bibtex & R1 / R1 & R1 / R1 & R5 / R5 & R2 / R3 & inc.\textsuperscript{c2} & inc.\textsuperscript{c2} &" in p["words"]
+    assert rows["Instacart"][10:12] == [r"\mbox{--}", r"\mbox{--}"] and r"\multicolumn{2}{c}{W0 vs N0}" in p["numeric"]
+    assert r"corel5k & B60 & \multicolumn{4}{c}{incomplete} & \mbox{--} & $\infty$/60 & $\infty$/60 & \mbox{--} \\" in p["body"].split(fd.V8_BODY_GROUP)[1]
+    # the sentences: the incomplete predicate over the four benchmarks, the moved settings named; the clauses in C54 (1)'s incomplete form
+    assert s["VeightNzeroBstar"] == ("With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm was analysed in too few draws "
+                                    "on the four benchmarks (bibtex, corel16k and enron at cap 2).")
+    assert s["VeightNzeroBsixty"] == "With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm was analysed in too few draws on the four benchmarks (bibtex at cap 2)."
+    # two moved benchmarks in one group take C46 (1)'s group name with the moved members named in its parenthesis
+    grp = "two of the five benchmarks (bibtex and enron; bibtex and enron at cap 2)"
+    assert s["InterpStart"] == ("From its weighted prior the weight led its twin on two of the five benchmarks (bibtex and enron) and Instacart; on " + grp
+                                + " its comparison with " + TW + " was analysed in too few draws, and on Instacart it trailed " + TW + " in every draw.")
+    assert s["KeepVerdictSameStart"] == s["KeepVerdict"][:-1] + ("; on " + grp + " its comparison with " + TW + " was analysed in too few draws, and on Instacart, "
+                                                                 "with both arms started there, the weight trailed " + TW + " in every draw.")
+    assert p["record"]["prereg_v8"]["counts"]["SameStartVerb"] == "is registered" and p["record"]["prereg_v8"]["counts"]["NSameStartSettings"] == "five"
+    assert (p["dir"] / fd.V8_MEANS_TABLE).is_file() and p["record"]["prereg_v8"]["w0_level_check"] == {"compared": 0, "mismatches": []}
+    # partial: bibtex's two files present, the rest pending
+    q = v8_cases["v8_partial"]
+    assert sorted(k for k in q["record"]["inputs"] if k in V8_NAMES) == ["mulan_bibtex_n0_b60", "mulan_bibtex_n0_bstar"]
+    assert q["s"]["VeightNzeroBstar"] == ("With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm was analysed in too few draws on three of "
+                                          "the four benchmarks (corel5k, corel16k and enron; corel16k and enron at cap 2), and led its twin in every draw on bibtex (at cap 2).")
+    # without PREREG_v8 in force nothing of it prints
+    w = v8_cases["without"]
+    assert "prereg_v8" not in w["record"] and r"\multicolumn{2}{c}{W0 vs N0}" not in w["numeric"] and not any(k.startswith("Veight") for k in w["s"])
+    assert fd.V8_BODY_GROUP not in w["body"] and not (w["dir"] / fd.V8_MEANS_TABLE).exists()
+    assert r"\newcommand{\nFxNSameStartSettings}{one}" in w["macros"] and r"\newcommand{\nFxNoSameStartSettings}{Santander, corel5k, bibtex, corel16k, enron and bookmarks}" in w["macros"]
+
+
+def test_abstract_overflow_rule_of_c60_8(v8_cases):
+    """C60 (8): over 250 words by registered text alone the abstract prints in full and the Limitations say so; the record
+    names whether the overflow is at the shortest opening (permitted) or not (the opening must be shortened)."""
+    c = v8_cases["v8"]
+    registered = fd.count_words(fd.abstract_c63_mild(c["s"]))
+    fits = _render_v8(c["dir"].parent / "fits", c["inputs"], abstract_free_words=250 - registered)
+    assert fits["s"]["AbstractOverflowNote"] == "" and fits["record"]["abstract"]["overflow_registered"] is False and fits["s"]["AbstractMild"]
+    # one word more: 6 (d)'s sentence moves to the Conclusion first (C54 (2)); still within the limit with the pointer
+    moved = _render_v8(c["dir"].parent / "moved", c["inputs"], abstract_free_words=251 - registered)
+    assert moved["s"]["ConclMild"] and moved["s"]["AbstractOverflowNote"] == "" and moved["record"]["abstract"]["total_words"] <= 250
+    # the registered block with the pointer alone over the limit: the note prints; permitted only at or below the shortest opening
+    tail = fd.count_words(" ".join([c["s"]["KeepVerdictSameStart"], fd.ABSTRACT_TAIL]))
+    over = _render_v8(c["dir"].parent / "over", c["inputs"], abstract_free_words=251 - tail)
+    assert over["s"]["AbstractOverflowNote"] == fd.ABSTRACT_OVERFLOW_NOTE and over["record"]["abstract"]["overflow_registered"] is True
+    assert over["record"]["abstract"]["overflow_permitted"] == (251 - tail <= fd.ABSTRACT_FREE_MIN_WORDS)
+    assert r"\newcommand{\nFxAbstractOverflowNote}{" + fd.ABSTRACT_OVERFLOW_NOTE + "}" in over["macros"]
+
+
+V8_DOC = r"""\documentclass{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\input{factorial_numbers.tex}
+\newsavebox\fxbox
+\begin{document}
+\typeout{FXWIDTH textwidth=\the\textwidth}
+\sbox\fxbox{\input{tab_factorial_numeric_body.tex}}\typeout{FXWIDTH numeric=\the\wd\fxbox}
+\sbox\fxbox{\input{tab_factorial_categories_body.tex}}\typeout{FXWIDTH categories=\the\wd\fxbox}
+\sbox\fxbox{\input{tab_factorial_body.tex}}\typeout{FXWIDTH body=\the\wd\fxbox}
+\sbox\fxbox{\input{tab_factorial_n0_means_supp.tex}}\typeout{FXWIDTH means=\the\wd\fxbox}
+\nFxKeepVerdictSameStart{} \nFxVeightNzeroBstar{} \nFxVeightNzeroRareBstar{} \nFxVeightNzeroBsixty{} \nFxVeightNzeroRareBsixty{} \nFxInterpStart{}
+\nFxCatTableCtwoKey{} \nFxNSameStartSettings{} of \nFxNSettingsByDataset{} (\nFxNoSameStartSettings{}) \nFxSameStartVerb{} \nFxAbstractOverflowNote{}
+\end{document}
+"""
+
+
+@pytest.mark.parametrize("case", ["v8", "pending", "v8_partial"])
+def test_v8_tables_and_macros_compile_within_the_text_width(v8_cases, case, tmp_path):
+    exe = find_pdflatex()
+    if exe is None:
+        pytest.skip("pdflatex not found")
+    d = tmp_path / case
+    shutil.copytree(v8_cases[case]["dir"], d, ignore=shutil.ignore_patterns("inputs"))
+    (d / "doc.tex").write_text(V8_DOC, encoding="utf-8", newline="\n")
+    run = subprocess.run([exe, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"], cwd=d, capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0, run.stdout[-3000:]
+    widths = {k: float(v) for k, v in re.findall(r"FXWIDTH (\w+)=([\d.]+)pt", run.stdout)}
+    lay = v8_cases[case]["record"]["category_table"]["layout"]
+    print(case, {k: f"{v:.1f} pt" for k, v in widths.items()}, "layout", lay["size"], lay["tabcolsep_pt"], lay["estimated_width_pt"])
+    assert all(widths[k] <= widths["textwidth"] for k in ("numeric", "categories", "means")), widths
+    assert widths["body"] <= 506.0, widths  # Supp. Table S-F is a table* of the acmart supplement (7 in); its N0 rows may exceed the LNCS width by a few pt
+    assert lay["fits"] and abs(widths["numeric"] - lay["estimated_width_pt"]) <= 6.0, (widths["numeric"], lay)  # the width model against pdflatex
+    assert "Overfull" not in run.stdout
