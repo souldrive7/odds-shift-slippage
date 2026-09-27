@@ -46,6 +46,7 @@ SETTING_NAMES = {
     "mulan_bookmarks": "bookmarks",
     "instacart": "Instacart",
     "instacart_n0": "Instacart (N0)",
+    "instacart_w": "Instacart (W)",
     "santander_lgbm_mild": "Santander LightGBM, milder weight",
     "mulan_corel5k_mild": "corel5k, milder weight",
     "mulan_bibtex_mild": "bibtex, milder weight",
