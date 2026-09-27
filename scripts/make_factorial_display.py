@@ -1232,12 +1232,13 @@ def abstract_block(sents: dict[str, str]) -> str:
     return " ".join(sents[k] for k in ABSTRACT_BLOCK if sents[k])
 
 
-def sentences(cells: dict, legacy: bool = False, abstract_free_words: int | None = None) -> dict[str, str]:
+def sentences(cells: dict, legacy: bool = False, abstract_free_words: int | None = None, mild_to_conclusion: bool = False) -> dict[str, str]:
     """Every assembled sentence, keyed by its macro name (without the \\nFx prefix). legacy: the forms of 1ce7a66
     (settings one by one, the override lead = the override); the C46/C47 macros are added either way, after them.
     abstract_free_words: the abstract's unregistered words (abstract_free_words() on the .tex source); with it, PREREG_v6
     6 (d)'s sentence moves to the Conclusion (ConclMild) when the abstract would exceed ABSTRACT_WORD_LIMIT words with
-    it (C54 (2), C55 (3)); without it (None) nothing moves and ConclMild is empty."""
+    it (C54 (2), C55 (3)); without it (None) nothing moves and ConclMild is empty. mild_to_conclusion (C69): the same route on
+    the author's authorization while the abstract is within the limit."""
     lay = layout_of_cells(cells)
     namer: Namer = names if legacy else (lambda ms: group_names(ms, lay))
     # the same-start clause's namer (PREREG_v8 6 (c)): the benchmarks compared at a moved B* cell carry " (at cap 2)"
@@ -1286,7 +1287,8 @@ def sentences(cells: dict, legacy: bool = False, abstract_free_words: int | None
         # PREREG_v6 6 (d)'s fallback (C54 (2), C55 (3)): over the limit with 6 (d)'s sentence, it moves to the Conclusion;
         # the abstract's registered block is C63's (the keep-weight sentence with the same-start clause, then 6 (d)'s sentence)
         out["ConclMild"] = ""
-        if out.get("AbstractMild") and abstract_free_words is not None and abstract_free_words + count_words(abstract_c63_mild(out)) > ABSTRACT_WORD_LIMIT:
+        # C69: the same route on the author's authorization while the abstract is within the limit (mild_to_conclusion)
+        if out.get("AbstractMild") and (mild_to_conclusion or (abstract_free_words is not None and abstract_free_words + count_words(abstract_c63_mild(out)) > ABSTRACT_WORD_LIMIT)):
             out["ConclMild"], out["AbstractMild"], out["AbstractPointer"] = out["AbstractMild"], "", ABSTRACT_TAIL
         # C60 (8): the registered sentences alone leave no room under the limit: the abstract prints them in full with the
         # shortest free opening and exceeds 250 words; the Limitations say so (the gate accepts it only at that opening)
@@ -3041,7 +3043,7 @@ def numeric_record(rows: list[dict]) -> dict:
 
 def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy: bool = False, instacart_w: bool = False, v6: dict | None = None,
            abstract_free_words: int | None = None, category_table: str = "numeric", prior_meta: dict[str, Path] | None = None,
-           v8: dict | None = None) -> dict:
+           v8: dict | None = None, mild_to_conclusion: bool = False) -> dict:
     """Every output. v6: load_v6's outputs of PREREG_v6 (their parts only when their files exist; never in legacy).
     abstract_free_words: the abstract's unregistered words, for PREREG_v6 6 (d)'s fallback (sentences()).
     category_table (C55 (1); not in legacy): which form TABLE2 (the body's Table 2) holds, "numeric" (NUMERIC_TABLE, the
@@ -3059,7 +3061,7 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
         check_v8_w0_cells(results, list(v8))
         cells.update(collect_v8(v8))
         w0_levels = check_v8_w0_levels(results, v8)
-    sents = sentences(cells, legacy, abstract_free_words)
+    sents = sentences(cells, legacy, abstract_free_words, mild_to_conclusion)
     for v in sents.values():
         check_words(v)
     out.mkdir(parents=True, exist_ok=True)
@@ -3574,6 +3576,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="the main.tex whose abstract's unregistered words decide PREREG_v6 6 (d)'s fallback (default: publications/ecir/main.tex when it exists)")
     ap.add_argument("--abstract-free-words", type=int, default=None, help="the abstract's unregistered words, in place of --abstract-tex")
     ap.add_argument("--no-abstract", action="store_true", help="decide no fallback (PREREG_v6 6 (d)'s sentence stays in the abstract)")
+    ap.add_argument("--mild-to-conclusion", action="store_true",
+                    help="C69: print PREREG_v6 6 (d)'s sentence in the Conclusion by C54 (2)'s route although the abstract is within the limit")
     ap.add_argument("--category-table", choices=CATEGORY_TABLE_FORMS, default="numeric",
                     help=f"C55 (1): the form of the body's Table 2 ({TABLE2}): numeric (default) or words; both files are written")
     ap.add_argument("--prior-meta", action="append", default=[],
@@ -3631,7 +3635,7 @@ def main(argv: list[str] | None = None) -> int:
             elif args.abstract_tex is not None:
                 ap.error(f"--abstract-tex {tex} not found")
     rec = render(results, inputs, args.out, figures=not args.no_figures, legacy=args.legacy_c45, instacart_w=instacart_w, v6=v6, abstract_free_words=free,
-                 category_table=args.category_table, prior_meta=prior_meta, v8=v8)
+                 category_table=args.category_table, prior_meta=prior_meta, v8=v8, mild_to_conclusion=args.mild_to_conclusion)
     print(f"wrote {args.out}: settings analysed {sum(v is not None for v in results.values())} of {len(results)}; figures {rec['figure_sizes_cm']}")
     if "category_table" in rec:
         ct = rec["category_table"]
