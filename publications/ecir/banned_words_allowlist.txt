@@ -7,3 +7,7 @@
 # meta-review quotes it; restored in the Recipe under the proposed deviation C59). Its registered word "replication"
 # names PREREG_v2's five 90% draws, not the factorial's.
 In our replication the twin met that bar in every draw of every setting, so we would not keep the weight for this utility, for the weight as LightGBM applies it by default; started at its weighted prior the weight was not worse.
+#
+# C59 (1): the registered word "replication" of PREREG_v2's five 90% draws, glossed once in free text in Section 6 (the gloss
+# the deviation requires); the gate otherwise joins this sentence to the preceding rule macro and reads it as the factorial's.
+The registered word replication names five 90\% subsamples of one training set
