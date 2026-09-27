@@ -5,6 +5,10 @@
    "file": "santander_lgbm_factorial.json",
    "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5"
   },
+  "santander_xgb": {
+   "file": "santander_xgb_factorial.json",
+   "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e"
+  },
   "mulan_corel5k": {
    "file": "mulan_corel5k_factorial.json",
    "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa"
@@ -86,9 +90,7 @@
    "sha256": "efec295e321bfc54c908888fbca95cd4eda2dc27ed1555742b161965f07e688a"
   }
  },
- "missing_settings": [
-  "santander_xgb"
- ],
+ "missing_settings": [],
  "categories": {
   "santander_lgbm": {
    "w/B60/own/map": "R1 stable twin advantage",
@@ -109,22 +111,22 @@
    "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
   },
   "santander_xgb": {
-   "w/B60/own/map": "incomplete",
-   "w/B60/own/rare": "incomplete",
-   "w/B60/same_config/map": "incomplete",
-   "w/B60/same_config/rare": "incomplete",
-   "w/Bstar/own/map": "incomplete",
-   "w/Bstar/own/rare": "incomplete",
-   "w/Bstar/same_config/map": "incomplete",
-   "w/Bstar/same_config/rare": "incomplete",
-   "w0/B60/own/map": "incomplete",
-   "w0/B60/own/rare": "incomplete",
-   "w0/B60/same_config/map": "incomplete",
-   "w0/B60/same_config/rare": "incomplete",
-   "w0/Bstar/own/map": "incomplete",
-   "w0/Bstar/own/rare": "incomplete",
-   "w0/Bstar/same_config/map": "incomplete",
-   "w0/Bstar/same_config/rare": "incomplete"
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R4 directional twin advantage",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R4 directional twin advantage",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R4 directional twin advantage",
+   "w/Bstar/same_config/map": "R1 stable twin advantage",
+   "w/Bstar/same_config/rare": "R4 directional twin advantage",
+   "w0/B60/own/map": "R3 practically equivalent",
+   "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/map": "R2 weighted advantage",
+   "w0/B60/same_config/rare": "R2 stable weighted advantage",
+   "w0/Bstar/own/map": "R3 practically equivalent",
+   "w0/Bstar/own/rare": "R1 stable twin advantage",
+   "w0/Bstar/same_config/map": "R2 stable weighted advantage",
+   "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
   },
   "mulan_corel5k": {
    "w/B60/own/map": "R1 stable twin advantage",
@@ -240,22 +242,22 @@
   "SlgbmWzeroBstarOwnRareSentence": "the direction depended on the draw",
   "SlgbmWzeroBstarSameMapSentence": "the weighted arm led in every draw",
   "SlgbmWzeroBstarSameRareSentence": "the weighted arm led in every draw",
-  "SxgbWBsixtyOwnMapSentence": "too few draws were analysed",
-  "SxgbWBsixtyOwnRareSentence": "too few draws were analysed",
-  "SxgbWBsixtySameMapSentence": "too few draws were analysed",
-  "SxgbWBsixtySameRareSentence": "too few draws were analysed",
-  "SxgbWBstarOwnMapSentence": "too few draws were analysed",
-  "SxgbWBstarOwnRareSentence": "too few draws were analysed",
-  "SxgbWBstarSameMapSentence": "too few draws were analysed",
-  "SxgbWBstarSameRareSentence": "too few draws were analysed",
-  "SxgbWzeroBsixtyOwnMapSentence": "too few draws were analysed",
-  "SxgbWzeroBsixtyOwnRareSentence": "too few draws were analysed",
-  "SxgbWzeroBsixtySameMapSentence": "too few draws were analysed",
-  "SxgbWzeroBsixtySameRareSentence": "too few draws were analysed",
-  "SxgbWzeroBstarOwnMapSentence": "too few draws were analysed",
-  "SxgbWzeroBstarOwnRareSentence": "too few draws were analysed",
-  "SxgbWzeroBstarSameMapSentence": "too few draws were analysed",
-  "SxgbWzeroBstarSameRareSentence": "too few draws were analysed",
+  "SxgbWBsixtyOwnMapSentence": "the twin led in every draw",
+  "SxgbWBsixtyOwnRareSentence": "the twin led in every draw",
+  "SxgbWBsixtySameMapSentence": "the twin led in every draw",
+  "SxgbWBsixtySameRareSentence": "the twin led in every draw",
+  "SxgbWBstarOwnMapSentence": "the twin led in every draw",
+  "SxgbWBstarOwnRareSentence": "the twin led in every draw",
+  "SxgbWBstarSameMapSentence": "the twin led in every draw",
+  "SxgbWBstarSameRareSentence": "the twin led in every draw",
+  "SxgbWzeroBsixtyOwnMapSentence": "the two stayed within the margin in every draw",
+  "SxgbWzeroBsixtyOwnRareSentence": "the direction depended on the draw",
+  "SxgbWzeroBsixtySameMapSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBsixtySameRareSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBstarOwnMapSentence": "the two stayed within the margin in every draw",
+  "SxgbWzeroBstarOwnRareSentence": "the twin led in every draw",
+  "SxgbWzeroBstarSameMapSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBstarSameRareSentence": "the weighted arm led in every draw",
   "CorelfivekWBsixtyOwnMapSentence": "the twin led in every draw",
   "CorelfivekWBsixtyOwnRareSentence": "the two stayed within the margin in every draw",
   "CorelfivekWBsixtySameMapSentence": "the twin led in every draw",
@@ -340,48 +342,48 @@
   "IcWFixedOwnRareSentence": "the twin led in every draw",
   "IcWzeroFixedOwnMapSentence": "the weighted arm led in every draw",
   "IcWzeroFixedOwnRareSentence": "the weighted arm led in every draw",
-  "AcrossWBsixtyOwnMap": "the twin led in every draw on Santander LightGBM and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); too few draws were analysed on Santander XGBoost; the direction depended on the draw on enron",
-  "AcrossWBsixtyOwnRare": "the twin led in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on corel5k; the twin led in every draw, by at most the margin at the median on corel16k; the direction depended on the draw on enron",
-  "AcrossWBsixtySameMap": "the twin led in every draw on Santander LightGBM and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); too few draws were analysed on Santander XGBoost; the direction depended on the draw on enron",
-  "AcrossWBsixtySameRare": "the twin led in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron",
-  "AcrossWBstarOwnMap": "the twin led in every draw on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks); too few draws were analysed on Santander XGBoost; the direction depended on the draw on two of the five benchmarks (bibtex and enron)",
-  "AcrossWBstarOwnRare": "the twin led in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the twin led in every draw on bibtex; the direction depended on the draw on enron",
-  "AcrossWBstarSameMap": "the twin led in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); too few draws were analysed on Santander XGBoost; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron)",
-  "AcrossWBstarSameRare": "the twin led in every draw on Santander LightGBM and bibtex; too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw, by at most the margin at the median on bookmarks",
-  "AcrossWzeroBsixtyOwnMap": "the two stayed within the margin in every draw on Santander LightGBM; too few draws were analysed on Santander XGBoost; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw, by at most the margin at the median on bibtex; the twin led in every draw on bookmarks",
-  "AcrossWzeroBsixtyOwnRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (bibtex and enron); too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the twin led in every draw on bookmarks",
-  "AcrossWzeroBsixtySameMap": "the two stayed within the margin in every draw on Santander LightGBM; too few draws were analysed on Santander XGBoost; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the weighted arm led in every draw on bibtex; the twin led in every draw on bookmarks",
-  "AcrossWzeroBsixtySameRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel5k and enron); too few draws were analysed on Santander XGBoost; the weighted arm led in every draw on bibtex; the two stayed within the margin in every draw on corel16k; the twin led in every draw on bookmarks",
-  "AcrossWzeroBstarOwnMap": "the two stayed within the margin in every draw on Santander LightGBM; too few draws were analysed on Santander XGBoost; the twin led in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks); the weighted arm led in every draw on bibtex; the direction depended on the draw on enron",
-  "AcrossWzeroBstarOwnRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on corel5k; the weighted arm led in every draw on bibtex; the twin led in every draw, by at most the margin at the median on bookmarks",
-  "AcrossWzeroBstarSameMap": "the weighted arm led in every draw on Santander LightGBM and bibtex; too few draws were analysed on Santander XGBoost; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw on bookmarks",
-  "AcrossWzeroBstarSameRare": "the weighted arm led in every draw on Santander LightGBM and bibtex; too few draws were analysed on Santander XGBoost; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw on bookmarks",
-  "ThesisWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), was analysed in too few draws on Santander XGBoost, and trailed or led its twin depending on the draw on enron",
-  "ThesisWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), was analysed in too few draws on Santander XGBoost, and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron)",
-  "ThesisWzeroBstar": "Started at its weighted prior it stayed within the margin of its twin in every draw on Santander LightGBM, was analysed in too few draws on Santander XGBoost, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron",
-  "Thesis": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), was analysed in too few draws on Santander XGBoost, and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), was analysed in too few draws on Santander XGBoost, and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron). Started at its weighted prior it stayed within the margin of its twin in every draw on Santander LightGBM, was analysed in too few draws on Santander XGBoost, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron.",
+  "AcrossWBsixtyOwnMap": "the twin led in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); the direction depended on the draw on enron",
+  "AcrossWBsixtyOwnRare": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the two stayed within the margin in every draw on corel5k; the twin led in every draw, by at most the margin at the median on corel16k; the direction depended on the draw on enron",
+  "AcrossWBsixtySameMap": "the twin led in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); the direction depended on the draw on enron",
+  "AcrossWBsixtySameRare": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron",
+  "AcrossWBstarOwnMap": "the twin led in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks); the direction depended on the draw on two of the five benchmarks (bibtex and enron)",
+  "AcrossWBstarOwnRare": "the twin led in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; the twin led in every draw on Santander XGBoost and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron",
+  "AcrossWBstarSameMap": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron)",
+  "AcrossWBstarSameRare": "the twin led in every draw on both Santander learners and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw, by at most the margin at the median on bookmarks",
+  "AcrossWzeroBsixtyOwnMap": "the two stayed within the margin in every draw on both Santander learners; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw, by at most the margin at the median on bibtex; the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtyOwnRare": "the direction depended on the draw on both Santander learners and two of the five benchmarks (bibtex and enron); the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtySameMap": "the two stayed within the margin in every draw on Santander LightGBM; the weighted arm led in every draw on Santander XGBoost and bibtex; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtySameRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel5k and enron); the weighted arm led in every draw on Santander XGBoost and bibtex; the two stayed within the margin in every draw on corel16k; the twin led in every draw on bookmarks",
+  "AcrossWzeroBstarOwnMap": "the two stayed within the margin in every draw on both Santander learners; the twin led in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks); the weighted arm led in every draw on bibtex; the direction depended on the draw on enron",
+  "AcrossWzeroBstarOwnRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); the twin led in every draw on Santander XGBoost; the two stayed within the margin in every draw on corel5k; the weighted arm led in every draw on bibtex; the twin led in every draw, by at most the margin at the median on bookmarks",
+  "AcrossWzeroBstarSameMap": "the weighted arm led in every draw on both Santander learners and bibtex; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw on bookmarks",
+  "AcrossWzeroBstarSameRare": "the weighted arm led in every draw on both Santander learners and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw on bookmarks",
+  "ThesisWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), and trailed or led its twin depending on the draw on enron",
+  "ThesisWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron)",
+  "ThesisWzeroBstar": "Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron",
+  "Thesis": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron). Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron.",
   "ThesisIc": "On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
   "OverrideWzero": "On bibtex and Instacart the weighted arm led its twin when started at its weighted prior.",
   "OverrideWzeroSettings": "bibtex and Instacart",
-  "ThesisRareWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron",
-  "ThesisRareWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); trailed its twin in every draw on bibtex; and trailed or led its twin depending on the draw on enron",
-  "ThesisRareWzeroBstar": "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks",
-  "ThesisRare": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); trailed its twin in every draw on bibtex; and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "ThesisRareWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron",
+  "ThesisRareWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron",
+  "ThesisRareWzeroBstar": "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks",
+  "ThesisRare": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
   "ThesisRareIc": "On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
-  "ThesisRareLead": "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and two of the five benchmarks (bibtex and bookmarks); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); trailed its twin in every draw on bibtex; and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); was analysed in too few draws on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "ThesisRareLead": "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
   "ThesisRareIcLead": "On rare-tercile recall@7 on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
   "OverrideRareWzero": "On bibtex and Instacart the weighted arm led its twin when started at its weighted prior.",
   "OverrideRareWzeroSettings": "bibtex and Instacart",
   "OverrideWzeroLead": "",
-  "InterpBudget": "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and was analysed in too few draws on Santander XGBoost.",
+  "InterpBudget": "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron).",
   "InterpStart": "From its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) it trailed a twin also started at that prior in every draw, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.",
-  "InterpUtility": "On three of the five benchmarks (corel5k, corel16k and bookmarks), from its weighted prior, the weight trailed its twin by more than the margin at the median on MAP@7 but not on rare-tercile recall@7.",
+  "InterpUtility": "On Santander XGBoost, from its weighted prior, the weight trailed its twin by more than the margin at the median on rare-tercile recall@7 but not on MAP@7. On three of the five benchmarks (corel5k, corel16k and bookmarks), from its weighted prior, the weight trailed its twin by more than the margin at the median on MAP@7 but not on rare-tercile recall@7.",
   "RecipeRule": "Keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.",
-  "RareShort": "On rare-tercile recall@7 the same held, except that from the default start with a fixed 60-tree budget the weighted arm stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on corel16k; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed its twin in every draw on bibtex; and started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel16k; stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
-  "KeepVerdict": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost.",
-  "KeepVerdictShort": "Under the registered rule, from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost.",
-  "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.",
-  "AbstractInterp": "On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on Santander LightGBM and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and was analysed in too few draws on Santander XGBoost, and from its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) it trailed a twin also started at that prior in every draw, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.",
+  "RareShort": "On rare-tercile recall@7 the same held, except that from the default start with a fixed 60-tree budget the weighted arm stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on corel16k; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed its twin in every draw on bibtex; and started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel16k; trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "KeepVerdict": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "KeepVerdictShort": "Under the registered rule, from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.",
+  "AbstractInterp": "On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and from its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) it trailed a twin also started at that prior in every draw, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.",
   "AbstractOverride": "",
   "MildKeepVerdict": "With the milder weight $\\sqrt{n_-/n_+}$ (Santander LightGBM and the four benchmarks), from the default start the rule keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM; from the weighted prior it keeps the twin on the four benchmarks, and it is undecided on Santander LightGBM.",
   "MildThesis": "From the default start with a fixed 60-tree budget the weighted arm was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex; with its cap and budget chosen on validation it was analysed in too few draws on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex. Started at its weighted prior it was analysed in too few draws on Santander LightGBM; trailed or led its twin depending on the draw on two of the four benchmarks (corel5k and bibtex); trailed its twin in every draw on corel16k; and led its twin in every draw, by at most the margin at the median on enron.",
@@ -422,7 +424,7 @@
   ]
  },
  "forms": "C45 + C46 + C47 + C49",
- "words_abstract_block": 359,
+ "words_abstract_block": 344,
  "prereg_v5": {
   "plan": "prereg/PREREG_v5_factorial.md",
   "settings": [
@@ -443,8 +445,8 @@
  "abstract": {
   "limit": 250,
   "free_words": 75,
-  "registered_words": 174,
-  "total_words": 249,
+  "registered_words": 142,
+  "total_words": 217,
   "mild_moved_to_conclusion": false,
   "block": "C63 (1)",
   "overflow_registered": false,
@@ -459,8 +461,8 @@
     "w0": "twin"
    },
    "santander_xgb": {
-    "w": "undecided",
-    "w0": "undecided"
+    "w": "twin",
+    "w0": "twin"
    },
    "mulan_corel5k": {
     "w": "twin",
@@ -487,10 +489,10 @@
     "w0": "kept"
    }
   },
-  "sentence": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost.",
-  "sentence_short": "Under the registered rule, from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost."
+  "sentence": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "sentence_short": "Under the registered rule, from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere."
  },
- "words_abstract_c50": 199,
+ "words_abstract_c50": 158,
  "mean_within_draw_se": {
   "santander_lgbm": {
    "w/B60/map": 0.0005839095825261376,
@@ -503,14 +505,14 @@
    "w0/Bstar/rare": 0.02243980650049638
   },
   "santander_xgb": {
-   "w/B60/map": null,
-   "w/B60/rare": null,
-   "w/Bstar/map": null,
-   "w/Bstar/rare": null,
-   "w0/B60/map": null,
-   "w0/B60/rare": null,
-   "w0/Bstar/map": null,
-   "w0/Bstar/rare": null
+   "w/B60/map": 0.0005504825961225683,
+   "w/B60/rare": 0.01978132834546574,
+   "w/Bstar/map": 0.0005511695014389438,
+   "w/Bstar/rare": 0.019260884595298608,
+   "w0/B60/map": 0.00036244472702473394,
+   "w0/B60/rare": 0.018266658389091476,
+   "w0/Bstar/map": 0.00037595020621121163,
+   "w0/Bstar/rare": 0.03169397569380099
   },
   "mulan_corel5k": {
    "w/B60/map": 0.006386769649097348,
@@ -693,7 +695,7 @@
    "w0/fixed/own/rare": "R3 practically equivalent"
   }
  },
- "words_abstract_c50_mild": 236,
+ "words_abstract_c50_mild": 195,
  "prereg_v8": {
   "plan": "prereg/PREREG_v8_factorial.md",
   "in_force": true,
@@ -844,7 +846,7 @@
    "VeightNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k; corel16k at cap 2), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron (at cap 2).",
    "VeightNzeroBsixty": "With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex (at cap 2).",
    "VeightNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron.",
-   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
+   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
   },
   "counts": {
    "NSameStartSettings": "six",
@@ -905,7 +907,7 @@
    "VnineNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.",
    "VnineNzeroBsixty": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
    "VnineNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
-   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
+   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
   },
   "counts": {
    "NSameStartSettings": "six",
@@ -997,7 +999,7 @@
   },
   "median_ln_w": {
    "santander_lgbm": 7.862815501265635,
-   "santander_xgb": null,
+   "santander_xgb": 7.862815501265635,
    "mulan_corel5k": null,
    "mulan_bibtex": null,
    "mulan_corel16k": null,
@@ -1007,7 +1009,7 @@
   },
   "label_counts_source": {
    "santander_lgbm": "run_meta.json",
-   "santander_xgb": null,
+   "santander_xgb": "run_meta.json",
    "mulan_corel5k": null,
    "mulan_bibtex": null,
    "mulan_corel16k": null,
@@ -1121,10 +1123,88 @@
    },
    "santander_xgb": {
     "label": "Santander XGB",
-    "ln_w_median": null,
-    "kept": "?/?",
+    "ln_w_median": 7.862815501265635,
+    "kept": "N/N",
     "mild_kept": "\\mbox{--}",
-    "incomplete": true
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.8285450533833961,
+      "w": 0.80894962695875,
+      "w0": 0.8249140295690129
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.6359999999999999,
+      "w": 0.6119999999999999,
+      "w0": 0.492
+     },
+     "marks": {
+      "w": "\\triangledown",
+      "w0": "\\blacktriangledown"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\triangledown"
+     ],
+     "w0": [
+      "\\approx",
+      "\\diamond"
+     ]
+    }
    },
    "mulan_corel5k": {
     "label": "corel5k",
