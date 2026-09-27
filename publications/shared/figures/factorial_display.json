@@ -452,9 +452,9 @@
  },
  "abstract": {
   "limit": 250,
-  "free_words": 75,
+  "free_words": 77,
   "registered_words": 142,
-  "total_words": 217,
+  "total_words": 219,
   "mild_moved_to_conclusion": false,
   "block": "C63 (1)",
   "overflow_registered": false,
