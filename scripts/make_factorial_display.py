@@ -472,7 +472,7 @@ class Glyph:
 _DASHED = {"face": "#FFFFFF", "edge": "#4D4D4D", "lw": 0.6, "ls": (0, (2.0, 1.2))}
 GLYPH = {
     "R1": Glyph("twin", "#1A1A1A", "#FFFFFF", bold=True, code="R1"),
-    "R4": Glyph("twin", "#6E6E6E", "#FFFFFF", code="R4"),
+    "R4": Glyph("twin", "#8C8C8C", "#FFFFFF", code="R4"),
     "R3": Glyph("≈", "#D6D6D6", code="R3"),
     "R2": Glyph("weight", "#FFFFFF", edge="#000000", lw=0.9, code="R2"),
     "R5+": Glyph("twin", **_DASHED, code="R5"),
@@ -3099,7 +3099,7 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
         sizes["fig_factorial_ecir"] = draw_figure(cells, out, "fig_factorial_ecir", ("map", "rare"), verdicts=not legacy)
         sizes["fig_factorial_map_ecir"] = draw_figure(cells, out, "fig_factorial_map_ecir", ("map",), verdicts=not legacy)
         sizes["fig_factorial_rare_ecir"] = draw_figure(cells, out, "fig_factorial_rare_ecir", ("rare",), verdicts=not legacy)
-        sizes["fig_factorial_verdicts_ecir"] = draw_verdicts(cells, out, kept, mild_kept)
+        sizes["fig_factorial_verdicts_ecir"] = draw_verdicts(cells, out, kept, None if V8_KEY in cells else mild_kept)  # with the same-start block the milder weight's verdicts stay in Table 2 (width, load)
     categories = {s.key: {f"{a}/{b}/{c}/{m}": cell.category for (a, b, c, m), cell in cells[s.key].items()} for s in lay.all}
     record = {"plan": "prereg/PREREG_v4_factorial.md", "inputs": inputs, "missing_settings": [k for k, v in results.items() if v is None],
               "categories": categories, "sentences": sents, "figure_sizes_cm": sizes,
