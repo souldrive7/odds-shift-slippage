@@ -2267,6 +2267,21 @@ VM_KEY_PITCH = 9.6  # the key's line pitch, pt
 N0_LABEL = "Instacart, twin N0"
 IC_LABEL = "Instacart, no cap"
 VM_GROUPS = {**ROW_GROUPS, IC_LABEL: ("Instacart", "no cap"), N0_LABEL: ("Instacart", "twin N0")}
+SS_GROUP = "same-start control: W0 vs twin N0"  # PREREG_v8 / v9: W0 against the twin started at the weighted arm's prior, at the comparison cells
+SS_SUFFIX = "::n0"  # row key suffix of the same-start rows (no kept verdict)
+
+
+def same_start_rows(cells: dict) -> list[tuple[str, str, dict]]:
+    """(row key, row label, {("w0", budget, metric): Cell}) per same-start setting in force (PREREG_v9's Santander LightGBM
+    first, then PREREG_v8's benchmarks), at the B60 and B* comparison cells; empty when neither plan is in force."""
+    if V8_KEY not in cells:
+        return []
+    tag_of = {"B60": "b60", "Bstar": "bstar"}
+    out = []
+    for st in same_start_settings(cells):
+        row = {("w0", b, m): v8_cell(cells, st.key, tag_of[b], m) for b in BUDGETS for m in METRIC_KEYS}
+        out.append((st.key + SS_SUFFIX, st.name + ", twin N0", {k: v for k, v in row.items() if v is not None}))
+    return out
 
 
 def _box(ax, x: float, y: float, w: float, h: float, g: Glyph, rounded: bool = False) -> None:
@@ -2301,6 +2316,7 @@ def verdict_rows(cells: dict, lay: Layout) -> list[tuple[str, dict]]:
     rows.append((IC_LABEL, {(a, "B60", m): ic[(a, FIXED, PRIMARY, m)] for a in lay.ic_arms for m in METRIC_KEYS}))  # a 60-tree cell, as in Fig. 3
     if N0_KEY in cells:
         rows.append((N0_LABEL, {("w0", "B60", m): cells[N0_KEY][("w0", FIXED, PRIMARY, m)] for m in METRIC_KEYS}))
+    rows += [(lab, row) for _key, lab, row in same_start_rows(cells)]
     return rows
 
 
@@ -2321,14 +2337,17 @@ def draw_verdicts(cells: dict, out: Path, kept: dict[str, dict[str, str]] | None
     pt = 1 / 72
     lay = layout_of_cells(cells)
     rows = verdict_rows(cells, lay)
-    row_keys = [s.key for s in lay.settings] + [INSTACART.key] + ([N0_KEY] if N0_KEY in cells else [])
-    drows = display_rows([r[0] for r in rows], VM_GROUPS, gap_before=len(lay.settings))
+    ss_rows = same_start_rows(cells)
+    row_keys = [s.key for s in lay.settings] + [INSTACART.key] + ([N0_KEY] if N0_KEY in cells else []) + [k for k, _l, _r in ss_rows]
+    groups = {**VM_GROUPS, **{lab: (SS_GROUP, lab[: -len(", twin N0")].replace("Santander LightGBM", "Santander")) for _k, lab, _r in ss_rows}}  # LightGBM alone has an N0 on Santander (PREREG_v9); the caption says so
+    tag_of = {"B60": "b60", "Bstar": "bstar"}
+    drows = display_rows([r[0] for r in rows], groups, gap_before=len(lay.settings))
     W = FIG_WIDTH_IN / pt
     fig = plt.figure(figsize=(FIG_WIDTH_IN, 3.0))
     text_w = _text_measure(fig)
 
     # ---- columns (pt, from the left) ----
-    label_w = max([text_w(lab) + 2.0 for kind, lab, _, _ in drows if kind == "row"] + [text_w(lab) + 1.0 for kind, lab, _, _ in drows if kind == "group"])
+    label_w = max([text_w(lab) + 2.0 for kind, lab, _, _ in drows if kind == "row"] + [text_w(lab) + 1.0 for kind, lab, _, _ in drows if kind == "group" and lab != SS_GROUP])  # the same-start group label runs into the empty cell columns of its own row
     g_half, g_budget, g_start, g_verdict, g_mild, g_sub = 0.4, 1.8, 3.0, 3.5, 2.5, 0.8
     vw = max(text_w(g.label, FIG_PT, g.bold) for g in KEEP_GLYPH.values()) + 2.5  # one verdict sub-column
     groups = 1 + (mild_kept is not None) if kept is not None else 0
@@ -2421,6 +2440,8 @@ def draw_verdicts(cells: dict, out: Path, kept: dict[str, dict[str, str]] | None
                     _word(ax, x0 + hw / 2, yc, g, FIG_PT)
                     if c.reduced:
                         _reduced_mark(ax, x0 + hw - 0.3, y0 + VM_CELL_H - 0.3, g)
+                    if row_keys[i].endswith(SS_SUFFIX) and v8_moved(row_keys[i][: -len(SS_SUFFIX)], tag_of[b]):
+                        ax.text(x0 + 0.7, y0 + VM_CELL_H - 0.5, "c2", ha="left", va="top", fontsize=FIG_PT - 2.5, color="#333333", zorder=8)
         for grp, verdicts in (("n", kept), ("mild", mild_kept))[:groups]:
             for a in ARMS:
                 v = (verdicts or {}).get(row_keys[i], {}).get(a)

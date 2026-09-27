@@ -428,7 +428,7 @@
   ],
   "fig_factorial_verdicts_ecir": [
    12.19,
-   5.43
+   7.38
   ]
  },
  "forms": "C45 + C46 + C47 + C49",
@@ -452,9 +452,9 @@
  },
  "abstract": {
   "limit": 250,
-  "free_words": 77,
+  "free_words": 91,
   "registered_words": 142,
-  "total_words": 219,
+  "total_words": 233,
   "mild_moved_to_conclusion": false,
   "block": "C63 (1)",
   "overflow_registered": false,
