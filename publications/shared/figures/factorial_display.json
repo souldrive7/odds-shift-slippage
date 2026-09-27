@@ -395,6 +395,10 @@
   "VeightNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k; corel16k at cap 2), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron (at cap 2).",
   "VeightNzeroBsixty": "With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex (at cap 2).",
   "VeightNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron.",
+  "VnineNzeroBstar": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.",
+  "VnineNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.",
+  "VnineNzeroBsixty": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
+  "VnineNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
   "AbstractPointer": "",
   "ConclMild": "",
   "AbstractOverflowNote": ""
@@ -843,10 +847,71 @@
    "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
   },
   "counts": {
-   "NSameStartSettings": "five",
+   "NSameStartSettings": "six",
    "NSettingsByDataset": "seven",
-   "NoSameStartSettings": "Santander and bookmarks",
-   "SameStartVerb": "exists"
+   "NoSameStartSettings": "Santander XGBoost and bookmarks",
+   "SameStartVerb": "is registered"
+  },
+  "w0_level_check": {
+   "compared": 40,
+   "mismatches": []
+  }
+ },
+ "prereg_v9": {
+  "plan": "prereg/PREREG_v9_factorial.md",
+  "in_force": true,
+  "files": {
+   "santander_lgbm_n0_b60": "absent: pending, printed as incomplete",
+   "santander_lgbm_n0_bstar": "absent: pending, printed as incomplete"
+  },
+  "cells": {
+   "santander_lgbm": {
+    "b60": {
+     "w0": [
+      "5",
+      60
+     ],
+     "comparison": [
+      "5",
+      60
+     ],
+     "moved": false
+    },
+    "bstar": {
+     "w0": [
+      "inf",
+      600
+     ],
+     "comparison": [
+      "inf",
+      600
+     ],
+     "moved": false
+    }
+   }
+  },
+  "categories": {
+   "santander_lgbm_n0_b60": {
+    "w0/fixed/own/map": "incomplete",
+    "w0/fixed/own/rare": "incomplete"
+   },
+   "santander_lgbm_n0_bstar": {
+    "w0/fixed/own/map": "incomplete",
+    "w0/fixed/own/rare": "incomplete"
+   }
+  },
+  "sentences": {
+   "VnineNzeroBstar": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.",
+   "VnineNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.",
+   "VnineNzeroBsixty": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
+   "VnineNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.",
+   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin on Santander LightGBM, the five benchmarks and Instacart, and it is undecided on Santander XGBoost; from the weighted prior it keeps the weight on bibtex and Instacart and the twin on Santander LightGBM and four of the five benchmarks (corel5k, corel16k, enron and bookmarks), and it is undecided on Santander XGBoost; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
+  },
+  "counts": {
+   "NSameStartSettings": "six",
+   "NSettingsByDataset": "seven",
+   "NoSameStartSettings": "Santander XGBoost and bookmarks",
+   "SameStartVerb": "is registered"
   },
   "w0_level_check": {
    "compared": 40,
@@ -1034,6 +1099,24 @@
       "\\approx",
       "\\diamond"
      ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "inc.",
+       "inc."
+      ],
+      "moved": false,
+      "draws": 0
+     },
+     "bstar": {
+      "marks": [
+       "inc.",
+       "inc."
+      ],
+      "moved": false,
+      "draws": 0
+     }
     }
    },
    "santander_xgb": {

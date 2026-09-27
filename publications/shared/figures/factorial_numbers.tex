@@ -1084,6 +1084,10 @@
 \newcommand{\nFxVeightNzeroRareBstar}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k; corel16k at cap 2), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron (at cap 2).}
 \newcommand{\nFxVeightNzeroBsixty}{With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex (at cap 2).}
 \newcommand{\nFxVeightNzeroRareBsixty}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron.}
+\newcommand{\nFxVnineNzeroBstar}{With both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.}
+\newcommand{\nFxVnineNzeroRareBstar}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm was analysed in too few draws.}
+\newcommand{\nFxVnineNzeroBsixty}{With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.}
+\newcommand{\nFxVnineNzeroRareBsixty}{On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm was analysed in too few draws.}
 \newcommand{\nFxAbstractPointer}{}
 \newcommand{\nFxConclMild}{}
 \newcommand{\nFxAbstractOverflowNote}{}
@@ -1104,6 +1108,24 @@
 \newcommand{\nFxBookmarksSeMapBstarMax}{0.0011}
 \newcommand{\nFxIcSeMapFixedMax}{0.0005}
 \newcommand{\nFxSeMapRange}{0.0004--0.0058}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyCap}{5}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyTrees}{60}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyMoved}{0}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyMapCategory}{incomplete}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyMapDraws}{0}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyMapMedian}{\mbox{--}}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyRareCategory}{incomplete}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyRareDraws}{0}
+\newcommand{\nFxSlgbmVnineNzeroBsixtyRareMedian}{\mbox{--}}
+\newcommand{\nFxSlgbmVnineNzeroBstarCap}{\ensuremath{\infty}}
+\newcommand{\nFxSlgbmVnineNzeroBstarTrees}{600}
+\newcommand{\nFxSlgbmVnineNzeroBstarMoved}{0}
+\newcommand{\nFxSlgbmVnineNzeroBstarMapCategory}{incomplete}
+\newcommand{\nFxSlgbmVnineNzeroBstarMapDraws}{0}
+\newcommand{\nFxSlgbmVnineNzeroBstarMapMedian}{\mbox{--}}
+\newcommand{\nFxSlgbmVnineNzeroBstarRareCategory}{incomplete}
+\newcommand{\nFxSlgbmVnineNzeroBstarRareDraws}{0}
+\newcommand{\nFxSlgbmVnineNzeroBstarRareMedian}{\mbox{--}}
 \newcommand{\nFxCorelfivekVeightNzeroBsixtyCap}{\ensuremath{\infty}}
 \newcommand{\nFxCorelfivekVeightNzeroBsixtyTrees}{60}
 \newcommand{\nFxCorelfivekVeightNzeroBsixtyMoved}{0}
@@ -1176,10 +1198,10 @@
 \newcommand{\nFxEnronVeightNzeroBstarRareCategory}{R5}
 \newcommand{\nFxEnronVeightNzeroBstarRareDraws}{5}
 \newcommand{\nFxEnronVeightNzeroBstarRareMedian}{+0.000}
-\newcommand{\nFxNSameStartSettings}{five}
+\newcommand{\nFxNSameStartSettings}{six}
 \newcommand{\nFxNSettingsByDataset}{seven}
-\newcommand{\nFxNoSameStartSettings}{Santander and bookmarks}
-\newcommand{\nFxSameStartVerb}{exists}
+\newcommand{\nFxNoSameStartSettings}{Santander XGBoost and bookmarks}
+\newcommand{\nFxSameStartVerb}{is registered}
 \newcommand{\nFxCatTableKey}{$\blacktriangledown$ R1 and $\triangledown$ R4, the twin ahead; $\blacktriangle$ R2, the arm ahead; $\approx$ R3, within the margin; $\diamond$ R5 ($\diamond\!\downarrow$ / $\diamond\!\uparrow$: the twin / the arm ahead in every draw, within the margin at the median); inc.: fewer than three draws; (k) after a MAP@7 mark or a B60 pair: that comparison's draws, both utilities}
 \newcommand{\nFxCatTableLnWKey}{$\ln w$: the median over labels of $\ln(n_-/n_+)$ on the fitted rows, from the label counts}
 \newcommand{\nFxCatTableKeptKey}{Kept at B$^{*}$ (Instacart: its cell), default / weighted-prior start: N the twin, W or W0 the weight, ? undecided, -- no comparison; the $\sqrt{\cdot}$ column: Wh, W0h}
@@ -1218,3 +1240,6 @@
 % \nFxNSameStartSettings, \nFxNSettingsByDataset, \nFxNoSameStartSettings, \nFxSameStartVerb. C63 (1): \nFxKeepVerdictSameStart (the
 % abstract's keep-weight sentence with the same-start clause; Section 6 prints \nFxKeepVerdict); \nFxWordsAbstractCSixtyThree[Mild].
 % C60 (8): \nFxAbstractOverflowNote prints in the Limitations when the registered sentences alone push the abstract over 250 words.
+% PREREG_v9 (in force when any santander_lgbm_n0_{b60,bstar}_factorial.json exists, or with --with-v9): \nFxVnineNzero{Bstar,Bsixty} and
+% \nFxVnineNzeroRare{Bstar,Bsixty} (6 (b), Supp. S8), \nFxSlgbmVnineNzero<Cell>{Cap,Trees,Moved,MapCategory,...} per comparison cell; Santander
+% LightGBM joins the same-start clauses (6 (c)) and the counts by dataset (6 (e): Santander counted once, with a twin on LightGBM only).

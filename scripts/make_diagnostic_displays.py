@@ -17,6 +17,8 @@ Layout of the opened folder (the working folder of the opening records C60 and C
   <open>/santander_lgbm_slippage_c55_6.json                       C55 (6) on workstation B's arrays
   <open>/eb_diagnostics/<setting>_slippage_c55_6.json             C55 (6) on workstation A's arrays, including the eight
                                                                   PREREG_v8 cells mulan_<ds>_n0_<b60|bstar> (C65 (2))
+  <open>/santander_lgbm_n0_<b60|bstar>_slippage_c55_6.json        C55 (6) on PREREG_v9's two cells (or under eb_diagnostics/;
+                                                                  absent until PREREG_v9's opening record: skipped)
   <open>/label_c64/<setting>_label_c64.json                       C64
   <open>/<setting>_factorial.json                                 the analyses (W0's own selection names the N0 rows' cells)
 
@@ -36,21 +38,26 @@ SCRIPTS = Path(__file__).resolve().parent
 FIGURES = ROOT / "publications" / "shared" / "figures"
 
 # Table S-K's row order: the base weight per setting (Santander, the four benchmarks, Instacart's arms and its N0 row),
-# then the milder weight, then (C65 (2)) W0 against N0 on the four benchmarks, B60 cell before B* cell, in PREREG_v8's order.
+# then the milder weight, then W0 against N0 at the same-start twin's cells, B60 cell before B* cell: Santander LightGBM
+# (PREREG_v9 6 (g); its outputs santander_lgbm_n0_{b60,bstar}_slippage_c55_6.json follow its opening) before the four
+# benchmarks (PREREG_v8 6 (g), C65 (2)), in the plans' order.
 SLIPPAGE_SETTINGS = (
     "santander_lgbm", "santander_xgb", "mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron", "mulan_bookmarks",
     "instacart_w", "instacart", "instacart_n0",
     "santander_lgbm_mild", "mulan_corel5k_mild", "mulan_bibtex_mild", "mulan_corel16k_mild", "mulan_enron_mild",
+    "santander_lgbm_n0_b60", "santander_lgbm_n0_bstar",
     "mulan_corel5k_n0_b60", "mulan_corel5k_n0_bstar", "mulan_bibtex_n0_b60", "mulan_bibtex_n0_bstar",
     "mulan_corel16k_n0_b60", "mulan_corel16k_n0_bstar", "mulan_enron_n0_b60", "mulan_enron_n0_bstar",
 )
-# Table S-O's row order (C64 (4) runs on no PREREG_v8 cell: W0 against N0 shares a start and has no promise to track).
+# Table S-O's row order (C64 (4) runs on no PREREG_v8 or PREREG_v9 cell: W0 against N0 shares a start and has no promise to track).
 LABEL_SETTINGS = (
     "santander_lgbm", "santander_xgb", "mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron", "mulan_bookmarks",
     "instacart_w", "instacart",
     "santander_lgbm_mild", "mulan_corel5k_mild", "mulan_bibtex_mild", "mulan_corel16k_mild", "mulan_enron_mild",
 )
-N0_BASES = ("mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")
+# the settings whose factorial analysis names W0's own selection for the N0 rows' cell names (Santander LightGBM's analysis is at
+# the top of the opened folder, the benchmarks' likewise)
+N0_BASES = ("santander_lgbm", "mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")
 
 
 def _load(name: str):

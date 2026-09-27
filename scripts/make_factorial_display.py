@@ -103,6 +103,12 @@ Stage 2 code (2026-09-26, before any Santander, bookmarks or Instacart result wa
   - PREREG_v6 6 (d) with C54 (2) and C55 (3): \\nFxConclMild carries 6 (d)'s sentence when the abstract would exceed
     250 words with it (the unregistered words counted from --abstract-tex, default publications/ecir/main.tex; then
     \\nFxAbstractMild is empty and \\nFxAbstractPointer prints); \\nFxWordsAbstractFree / Registered / Total.
+PREREG_v8 (2026-09-26, after opening 1) and PREREG_v9 (2026-09-27, after the openings of C60 and C65): the twin started
+at the weighted prior (N0) at W0's registered cells, on the four benchmarks (v8: mulan_<ds>_n0_{b60,bstar}_factorial.json,
+--with-v8) and on Santander LightGBM (v9: santander_lgbm_n0_{b60,bstar}_factorial.json, --with-v9); one same-start table
+(SAME_START_CELLS) drives the "W0 vs N0" column group of Table 2, the "twin N0" rows of Supp. Table S-F and its
+continuation, the S8 sentences (\\nFxVeightNzero..., \\nFxVnineNzero...), the same-start clauses and the counts by dataset
+(\\nFxNSameStartSettings ...). A plan whose files are absent is in force with its flag and prints as pending.
 
   python scripts/make_factorial_display.py --in <dir with *_factorial.json> --out <dir>
   python scripts/make_factorial_display.py --mock clean --out <dir>     # synthetic, for page-fit measurement
@@ -344,21 +350,43 @@ IC_N0_INCOMPLETE = "; on Instacart its comparison with " + IC_N0_TWIN + " was an
 # pending: every cell incomplete), eight files mulan_<ds>_n0_{b60,bstar}_factorial.json (factorial_analysis.py's fixed mode,
 # W0 against N0 at one comparison cell each). Implemented on synthetic mocks before any N0 output is opened (plan section 8).
 PLAN_V8 = "prereg/PREREG_v8_factorial.md"
-V8_KEY = "_v8"  # cells[V8_KEY] = {benchmark key: {cell tag: {("w0", FIXED, PRIMARY, metric): Cell}}}
-V8_BENCHMARKS = ("mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")  # plan section 2, in the plan's order
+# ---- PREREG_v9 (registered 2026-09-27 03:13 UTC, after the openings of C60 and C65 and before any Santander XGBoost or Santander
+# milder-weight result was read): the same twin (N0) on Santander LightGBM, the primary setting, at W0's registered cells (cap 5 at
+# 60 trees; uncapped at 600 trees; both caps 2 or more, so no cell moves), two files santander_lgbm_n0_{b60,bstar}_factorial.json
+# with N0's configurations in their own root (outputs_factorial_lgbm_v9). PREREG_v8 section 6 applies with Santander LightGBM
+# added to its settings (plan section 6): the same column group, S8 items labelled "PREREG_v9 6 (b)", the same-start clauses,
+# the counts by dataset and Table S-F rows. In force when either file exists or with --with-v9 (pending: incomplete).
+# Implemented on synthetic mocks before any output of PREREG_v9 is opened (plan section 8).
+PLAN_V9 = "prereg/PREREG_v9_factorial.md"
+# The same-start table: one entry per setting with a registered twin started at the weighted prior at fixed cells (PREREG_v8's
+# four benchmarks, PREREG_v9's Santander LightGBM), in the plan's order (Santander first); cells[V8_KEY] holds those in force.
+V8_KEY = "_v8"  # cells[V8_KEY] = {same-start setting key: {cell tag: {("w0", FIXED, PRIMARY, metric): Cell}}}
+V8_BENCHMARKS = ("mulan_corel5k", "mulan_bibtex", "mulan_corel16k", "mulan_enron")  # PREREG_v8 section 2, in the plan's order
+V9_SETTINGS = ("santander_lgbm",)  # PREREG_v9 section 2
+SAME_START_SETTINGS = (*V9_SETTINGS, *V8_BENCHMARKS)  # the settings with a registered same-start twin at fixed cells, Santander first
+SAME_START_PLAN = {**{k: PLAN_V9 for k in V9_SETTINGS}, **{k: PLAN_V8 for k in V8_BENCHMARKS}}  # which plan registers each setting's cells
+PLAN_SETTINGS = {PLAN_V8: V8_BENCHMARKS, PLAN_V9: V9_SETTINGS}
+PLAN_STEM = {PLAN_V8: "Veight", PLAN_V9: "Vnine"}  # the macro stems: \nFxVeightNzero..., \nFx<Tag>VnineNzero<Cell>...
+PLAN_SHORT = {PLAN_V8: "v8", PLAN_V9: "v9"}
 V8_LAYOUT = Layout(tuple(s for s in SETTINGS if s.key in V8_BENCHMARKS), ())  # group names over the four ("the four benchmarks")
 V8_TAGS = ("b60", "bstar")  # the two comparison cells per setting: the B60 cell first, the B* cell second
 V8_TAG_TEX = {"b60": "B60", "bstar": r"B$^{*}$"}
 V8_TAG_MACRO = {"b60": "Bsixty", "bstar": "Bstar"}
-# Plan section 2's table, authoritative for the cells and for the "moved" mark: per setting and budget W0's registered cell
+# The plans' section 2 tables, authoritative for the cells and for the "moved" mark: per setting and budget W0's registered cell
 # (cap, trees), which the PREREG_v4 file's selection must show, and the comparison cell, which the analysis file must record;
-# the two differ exactly where W0's cap is below 2 (then both arms are compared at cap 2 with W0's trees: "moved").
-V8_CELLS: dict[str, dict[str, dict[str, tuple[str, int]]]] = {
+# the two differ exactly where W0's cap is below 2 (then both arms are compared at cap 2 with W0's trees: "moved"; PREREG_v8
+# only). Santander LightGBM (PREREG_v9): B60 = cap 5 at 60 trees, B* = uncapped at 600 trees, W0's own cells, no move.
+SAME_START_CELLS: dict[str, dict[str, dict[str, tuple[str, int]]]] = {
+    "santander_lgbm": {"b60": {"w0": ("5", 60), "cell": ("5", 60)}, "bstar": {"w0": ("inf", 600), "cell": ("inf", 600)}},
     "mulan_corel5k": {"b60": {"w0": ("inf", 60), "cell": ("inf", 60)}, "bstar": {"w0": ("5", 600), "cell": ("5", 600)}},
     "mulan_bibtex": {"b60": {"w0": ("1", 60), "cell": ("2", 60)}, "bstar": {"w0": ("0.7", 180), "cell": ("2", 180)}},
     "mulan_corel16k": {"b60": {"w0": ("inf", 60), "cell": ("inf", 60)}, "bstar": {"w0": ("1", 600), "cell": ("2", 600)}},
     "mulan_enron": {"b60": {"w0": ("5", 60), "cell": ("5", 60)}, "bstar": {"w0": ("0.7", 300), "cell": ("2", 300)}},
 }
+V8_CELLS = SAME_START_CELLS  # the name the PREREG_v8 code and its tests use; one table, no parallel copy
+# N0's own output root as the analysis records the twin's cell (<root>/fx_n0_c<cap>_{draw}): PREREG_v8 section 2, "<ds>" per
+# benchmark (v8_ds); PREREG_v9 section 2, outputs_factorial_lgbm_v9 on Santander LightGBM
+N0_ROOT = {"santander_lgbm": "outputs_factorial_lgbm_v9"}
 V8_MOVED_NOTE = " (at cap 2)"  # 6 (b), (c): directly after a moved setting's name and before its "(n = k)"
 V8_MOVED_GROUP = "{s} at cap 2"  # 6 (b): "({S} at cap 2)" after a group name ("the four benchmarks (bibtex, corel16k and enron at cap 2)")
 # 6 (b): Supp. S8, after PREREG_v6 6 (b)'s Instacart sentences, labelled "PREREG_v8 6 (b)"; {p} over the four benchmarks in C45's
@@ -367,6 +395,12 @@ _V8_TAG_FMT = {tag: t.replace("{", "{{").replace("}", "}}") for tag, t in V8_TAG
 V8_TEMPLATE = {tag: "With both arms started at the weighted arm's prior, at the " + _V8_TAG_FMT[tag] + " comparison cells the weighted arm {p}." for tag in V8_TAGS}
 V8_RARE_TEMPLATE = {tag: "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the " + _V8_TAG_FMT[tag] + " comparison cells the weighted arm {p}."
                     for tag in V8_TAGS}
+# PREREG_v9 6 (b): Supp. S8, after PREREG_v6 6 (b)'s Instacart sentences and before PREREG_v8 6 (b)'s, labelled "PREREG_v9 6 (b)":
+# the B* pair first, then the B60 pair; {p} C45's predicate of the one setting with its "(n = k)" after it (printed(), as
+# PREREG_v6 6 (b)'s Instacart sentences carry theirs; the plan: "(n = k)" after the sentence); {name} the setting as the sentences name it
+V9_TEMPLATE = {tag: "With both arms started at the weighted arm's prior, on {name} at the " + _V8_TAG_FMT[tag] + " comparison cell the weighted arm {p}." for tag in V8_TAGS}
+V9_RARE_TEMPLATE = {tag: "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on {name} at the " + _V8_TAG_FMT[tag]
+                    + " comparison cell the weighted arm {p}." for tag in V8_TAGS}
 # 6 (c) as worded by C54 (1), extended from Instacart to the four benchmarks: one clause "; on {S} it {p'}" at the end of the
 # start sentence's first sentence, over the settings it names that have a twin started at the weighted arm's prior (the
 # benchmarks at their B* comparison cell, Instacart at its cell, Instacart last), grouped as predicate_statement(every=False)
@@ -714,48 +748,70 @@ def load_v6(in_dir: Path | None, files: dict[str, Path]) -> tuple[dict, dict[str
 
 
 def v8_setting(key: str, tag: str) -> str:
-    """The analysis --setting (and file stem) of one PREREG_v8 comparison: mulan_<ds>_n0_b60 / _bstar."""
+    """The analysis --setting (and file stem) of one same-start comparison: mulan_<ds>_n0_b60 / _bstar (PREREG_v8),
+    santander_lgbm_n0_b60 / _bstar (PREREG_v9)."""
     return f"{key}_n0_{tag}"
 
 
 def v8_ds(key: str) -> str:
-    """The dataset folder of N0's own output root (plan section 2: <ds>/fx_n0_c<cap>_{draw}), as ref_label records it."""
-    return key.removeprefix("mulan_")
+    """N0's own output root as ref_label records the twin's cell (<root>/fx_n0_c<cap>_{draw}): the dataset folder of the
+    benchmark (PREREG_v8 section 2), outputs_factorial_lgbm_v9 on Santander LightGBM (PREREG_v9 section 2)."""
+    return N0_ROOT.get(key, key.removeprefix("mulan_"))
 
 
 def v8_moved(key: str, tag: str) -> bool:
     """Plan section 2: a comparison cell that is not W0's own cell (cap 2 with W0's trees, where W0's cap is below 2)."""
-    c = V8_CELLS[key][tag]
+    c = SAME_START_CELLS[key][tag]
     return c["cell"] != c["w0"]
 
 
 def v8_moved_keys(tag: str) -> frozenset[str]:
-    return frozenset(k for k in V8_BENCHMARKS if v8_moved(k, tag))
+    return frozenset(k for k in SAME_START_SETTINGS if v8_moved(k, tag))
 
 
 def v8_compared_cell(key: str, tag: str) -> dict[str, str]:
     """What the analysis file must record under compared_cells.fixed.w0.own (the fixed mode with --fixed-checkpoint)."""
-    cap, t = V8_CELLS[key][tag]["cell"]
+    cap, t = SAME_START_CELLS[key][tag]["cell"]
     return {"weighted": f"fx_w0_c{cap}_{{draw}}/T{t}", "twin": f"{v8_ds(key)}/fx_n0_c{cap}_{{draw}}/T{t}"}
 
 
-V8_FILES = tuple(v8_setting(k, tag) for k in V8_BENCHMARKS for tag in V8_TAGS)  # the eight file stems, in the plan's order
+V8_FILES = tuple(v8_setting(k, tag) for k in V8_BENCHMARKS for tag in V8_TAGS)  # PREREG_v8's eight file stems, in the plan's order
+V9_FILES = tuple(v8_setting(k, tag) for k in V9_SETTINGS for tag in V8_TAGS)  # PREREG_v9's two
+SAME_START_FILES = (*V9_FILES, *V8_FILES)
+PLAN_FILES = {PLAN_V8: V8_FILES, PLAN_V9: V9_FILES}
 
 
-def load_v8(in_dir: Path | None, files: dict[str, Path], with_v8: bool = False) -> tuple[dict | None, dict[str, dict]]:
-    """PREREG_v8's analysis outputs: {benchmark key: {tag: output or None}} when any of the eight files exists (or with
-    with_v8: every cell pending), else None; and {setting: {file, sha256}} of the files read. Each file is checked: its
-    setting name, the fixed mode with W0 alone against the twin arm, the registered margins, and that its compared cell is
-    the plan's comparison cell (cap and trees of section 2's table, both arms' names, the T<k> layout). An absent file is
-    a pending comparison (its cells incomplete, printed like the other pending cells), never an error."""
+def same_start_keys(cells: dict) -> list[str]:
+    """The same-start settings in force, in the plan's order (Santander LightGBM first, then the four benchmarks)."""
+    return [k for k in SAME_START_SETTINGS if k in cells.get(V8_KEY, {})]
+
+
+def same_start_settings(cells: dict) -> list[Setting]:
+    return [s for s in SETTINGS if s.key in cells.get(V8_KEY, {})]
+
+
+def plans_in_force(cells: dict) -> list[str]:
+    """The plans whose same-start settings are in force, PREREG_v8 before PREREG_v9."""
+    return [p for p in (PLAN_V8, PLAN_V9) if any(k in cells.get(V8_KEY, {}) for k in PLAN_SETTINGS[p])]
+
+
+def load_v8(in_dir: Path | None, files: dict[str, Path], with_v8: bool = False, with_v9: bool = False) -> tuple[dict | None, dict[str, dict]]:
+    """The same-start analysis outputs of PREREG_v8 (the four benchmarks, eight files) and PREREG_v9 (Santander LightGBM, two
+    files): {setting key: {tag: output or None}} over the settings of the plans in force, else None; and {setting: {file,
+    sha256}} of the files read. A plan is in force when any of its files exists or its flag is given (with_v8 / with_v9:
+    every cell pending). Each file is checked: its setting name, the fixed mode with W0 alone against the twin arm, the
+    registered margins, and that its compared cell is the plan's comparison cell (cap and trees of section 2's table, both
+    arms' names, N0's root, the T<k> layout). An absent file is a pending comparison (its cells incomplete, printed like
+    the other pending cells), never an error."""
     inputs: dict[str, dict] = {}
-    out: dict[str, dict[str, dict | None]] = {k: {} for k in V8_BENCHMARKS}
-    for key in V8_BENCHMARKS:
+    read: dict[str, dict[str, dict | None]] = {k: {} for k in SAME_START_SETTINGS}
+    for key in SAME_START_SETTINGS:
+        plan = SAME_START_PLAN[key]
         for tag in V8_TAGS:
             name = v8_setting(key, tag)
             p = files.get(name) or (in_dir / f"{name}_factorial.json" if in_dir else None)
             if p is None or not p.is_file():
-                out[key][tag] = None
+                read[key][tag] = None
                 continue
             raw = p.read_bytes()
             res = json.loads(raw.decode("utf-8"))
@@ -765,43 +821,47 @@ def load_v8(in_dir: Path | None, files: dict[str, Path], with_v8: bool = False) 
                 raise SystemExit(f"refused: {p.name} was not analysed with the registered margins {EPS}")
             cc = res.get("compared_cells", {}).get(FIXED, {})
             want = v8_compared_cell(key, tag)
-            cap, t = V8_CELLS[key][tag]["cell"]
+            cap, t = SAME_START_CELLS[key][tag]["cell"]
             if res.get("mode") != "fixed" or res.get("arms") != {"weighted": ["w0"], "twin": TWIN} or list(cc) != ["w0"] or cc["w0"].get("own") != want \
                     or res.get("layout") != f"T{t}":
-                raise SystemExit(f"refused: {p.name}: PREREG_v8 analyses W0 against N0 in the fixed mode at the plan's comparison cell "
+                raise SystemExit(f"refused: {p.name}: {plan} analyses W0 against N0 in the fixed mode at the plan's comparison cell "
                                  f"(cap {cap}, {t} trees: {want}, layout T{t}); the file records mode {res.get('mode')!r}, arms {res.get('arms')!r}, "
                                  f"cells {cc!r}, layout {res.get('layout')!r}")
-            out[key][tag] = res
+            read[key][tag] = res
             inputs[name] = {"file": p.name, "sha256": hashlib.sha256(raw).hexdigest()}
-    present = any(r is not None for by in out.values() for r in by.values())
-    return (out if present or with_v8 else None), inputs
+    forced = {PLAN_V8: with_v8, PLAN_V9: with_v9}
+    in_force = {p for p in PLAN_SETTINGS if forced[p] or any(read[k][tag] is not None for k in PLAN_SETTINGS[p] for tag in V8_TAGS)}
+    out = {k: read[k] for k in SAME_START_SETTINGS if SAME_START_PLAN[k] in in_force}
+    return (out if out else None), inputs
 
 
-def check_v8_w0_cells(results: dict[str, dict | None]) -> None:
-    """The PREREG_v4 files' W0 selections must be the cells plan section 2's table calls W0's registered cells (the table is
-    authoritative; a different selection means a wrong or foreign file). A setting without a PREREG_v4 file is not checked."""
-    for key in V8_BENCHMARKS:
+def check_v8_w0_cells(results: dict[str, dict | None], keys: tuple[str, ...] | list[str] = SAME_START_SETTINGS) -> None:
+    """The PREREG_v4 files' W0 selections must be the cells the plans' section 2 tables call W0's registered cells (the table
+    is authoritative; a different selection means a wrong or foreign file). A setting without a PREREG_v4 file is not
+    checked; keys: the same-start settings to check (those in force)."""
+    for key in keys:
         res = results.get(key)
         if res is None:
             continue
         for tag in V8_TAGS:
             sel = res.get("selection", {}).get("w0", {}).get({"b60": "B60", "bstar": "Bstar"}[tag])
             got = None if sel is None else (str(sel["cap"]), int(sel["checkpoint"]))
-            if got != V8_CELLS[key][tag]["w0"]:
-                raise SystemExit(f"refused: {key}: W0's {tag} selection in the PREREG_v4 file is {got}, PREREG_v8 section 2 registers {V8_CELLS[key][tag]['w0']}")
+            if got != SAME_START_CELLS[key][tag]["w0"]:
+                raise SystemExit(f"refused: {key}: W0's {tag} selection in the PREREG_v4 file is {got}, {SAME_START_PLAN[key]} section 2 registers "
+                                 f"{SAME_START_CELLS[key][tag]['w0']}")
 
 
 def collect_v8(v8: dict | None) -> dict:
-    """The cells of PREREG_v8's outputs under V8_KEY: {benchmark key: {tag: {("w0", FIXED, PRIMARY, m): Cell}}}, an absent
-    (pending) output giving incomplete cells; empty when PREREG_v8 is not in force."""
+    """The cells of the same-start outputs under V8_KEY: {setting key: {tag: {("w0", FIXED, PRIMARY, m): Cell}}} over the
+    settings in force, an absent (pending) output giving incomplete cells; empty when neither plan is in force."""
     if v8 is None:
         return {}
     return {V8_KEY: {k: {tag: {("w0", FIXED, PRIMARY, m): read_cell(v8[k].get(tag), FIXED, "w0", PRIMARY, m) for m in METRIC_KEYS} for tag in V8_TAGS}
-                     for k in V8_BENCHMARKS}}
+                     for k in SAME_START_SETTINGS if k in v8}}
 
 
 def v8_cell(cells: dict, key: str, tag: str, m: str = "map") -> Cell | None:
-    """W0 against N0 on a benchmark at one comparison cell, or None when PREREG_v8 is not in force."""
+    """W0 against N0 on a same-start setting at one comparison cell, or None when its plan is not in force."""
     return cells.get(V8_KEY, {}).get(key, {}).get(tag, {}).get(("w0", FIXED, PRIMARY, m))
 
 
@@ -1019,20 +1079,30 @@ def same_start_clause(members: Members, namer: Namer, form: str = SAME_START_CLA
 
 
 def same_start_counts(cells: dict, lay: Layout) -> dict[str, str]:
-    """PREREG_v8 6 (e): the counts Section 6's confound paragraph states, by dataset (Santander once, as the plan counts
-    "seven settings"): \\nFxNSameStartSettings, the datasets with a twin started at the weighted arm's prior (the four
-    benchmarks under PREREG_v8, Instacart under PREREG_v6 (b)); \\nFxNSettingsByDataset, all of them; \\nFxNoSameStartSettings,
-    those where start and weight move together, named; \\nFxSameStartVerb, "exists" once every registered N0 comparison is
-    analysed and "is registered" while any is pending (so the paragraph reads correctly in both states)."""
+    """PREREG_v8 6 (e), extended by PREREG_v9 6 (e): the counts Section 6's confound paragraph states, by dataset (Santander
+    once, as the plans count "seven settings"): \\nFxNSameStartSettings, the datasets with a twin started at the weighted
+    arm's prior (the four benchmarks under PREREG_v8, Santander under PREREG_v9 with LightGBM only, Instacart under PREREG_v6
+    (b)); \\nFxNSettingsByDataset, all of them; \\nFxNoSameStartSettings, the settings where start and weight move together,
+    named (Santander's other learner when one learner has the twin: "Santander XGBoost and bookmarks"); \\nFxSameStartVerb,
+    "exists" once every registered N0 comparison is analysed and "is registered" while any is pending (so the paragraph
+    reads correctly in both states)."""
+    ss = cells.get(V8_KEY, {})
     datasets: list[tuple[str, bool]] = []  # (name, has a same-start twin)
-    if any(s.key in SANTANDER_KEYS for s in lay.settings):
-        datasets.append((SANTANDER_DATASET, False))
+    without: list[str] = []  # the settings named as moving start and weight together
+    sant = [s for s in lay.settings if s.key in SANTANDER_KEYS]
+    if sant:
+        has = [s for s in sant if s.key in ss]
+        datasets.append((SANTANDER_DATASET, bool(has)))
+        without += [s.name for s in sant if s.key not in ss] if has else [SANTANDER_DATASET]
     for s in lay.benchmarks:
-        datasets.append((s.name, V8_KEY in cells and s.key in V8_BENCHMARKS))
+        datasets.append((s.name, s.key in ss))
+        if s.key not in ss:
+            without.append(s.name)
     datasets.append((INSTACART.name, N0_KEY in cells))
+    if N0_KEY not in cells:
+        without.append(INSTACART.name)
     with_twin = [n for n, has in datasets if has]
-    without = [n for n, has in datasets if not has]
-    pending = V8_KEY in cells and any(v8_cell(cells, k, tag).code == "incomplete" for k in V8_BENCHMARKS for tag in V8_TAGS)
+    pending = any(v8_cell(cells, k, tag).code == "incomplete" for k in ss for tag in V8_TAGS)
     return {"NSameStartSettings": NUMBER_WORDS.get(len(with_twin), str(len(with_twin))) if with_twin else "none",
             "NSettingsByDataset": NUMBER_WORDS.get(len(datasets), str(len(datasets))),
             "NoSameStartSettings": join_and(without) if without else "none",
@@ -1231,19 +1301,27 @@ def v8_sentences(cells: dict) -> dict[str, str]:
     in C45's predicate forms grouped as predicate_statement() prints them ("on the four benchmarks" when all four share
     one predicate, with "({S} at cap 2)" naming the moved settings; " (at cap 2)" after a moved setting named on its own,
     before its "(n = k)"). Macros VeightNzero{Bstar,Bsixty} and VeightNzeroRare{Bstar,Bsixty}; nothing when PREREG_v8
-    is not in force."""
-    if V8_KEY not in cells:
-        return {}
+    is not in force.
+    PREREG_v9 6 (b), when in force: "With both arms started at the weighted arm's prior, on Santander LightGBM at the {cell}
+    comparison cell the weighted arm {p}." and the rare-tercile form, the B* pair then the B60 pair, {p} C45's predicate with
+    its "(n = k)" (printed()); macros VnineNzero{Bstar,Bsixty} and VnineNzeroRare{Bstar,Bsixty}."""
     out: dict[str, str] = {}
-    for tag in ("bstar", "b60"):
-        moved = v8_moved_keys(tag)
+    plans = plans_in_force(cells)
+    if PLAN_V8 in plans:
+        for tag in ("bstar", "b60"):
+            moved = v8_moved_keys(tag)
 
-        def namer(ms: Members, moved=moved) -> str:
-            return group_names(ms, V8_LAYOUT, moved)
+            def namer(ms: Members, moved=moved) -> str:
+                return group_names(ms, V8_LAYOUT, moved)
 
-        for m, tpls in (("map", V8_TEMPLATE), ("rare", V8_RARE_TEMPLATE)):
-            members = [(s, v8_cell(cells, s.key, tag, m)) for s in V8_LAYOUT.settings]
-            out[f"VeightNzero{'Rare' if m == 'rare' else ''}{V8_TAG_MACRO[tag]}"] = tpls[tag].format(p=predicate_statement(members, namer, every=False))
+            for m, tpls in (("map", V8_TEMPLATE), ("rare", V8_RARE_TEMPLATE)):
+                members = [(s, v8_cell(cells, s.key, tag, m)) for s in V8_LAYOUT.settings]
+                out[f"VeightNzero{'Rare' if m == 'rare' else ''}{V8_TAG_MACRO[tag]}"] = tpls[tag].format(p=predicate_statement(members, namer, every=False))
+    if PLAN_V9 in plans:
+        for s in (x for x in SETTINGS if x.key in V9_SETTINGS and x.key in cells[V8_KEY]):
+            for tag in ("bstar", "b60"):
+                for m, tpls in (("map", V9_TEMPLATE), ("rare", V9_RARE_TEMPLATE)):
+                    out[f"VnineNzero{'Rare' if m == 'rare' else ''}{V8_TAG_MACRO[tag]}"] = tpls[tag].format(name=s.name, p=printed(v8_cell(cells, s.key, tag, m)))
     return out
 
 
@@ -1536,11 +1614,11 @@ def macros(cells: dict, results: dict, sents: dict[str, str], abstract_free: int
         num["WordsAbstractFree"] = r"\mbox{--}" if abstract_free is None else str(abstract_free)
         num["WordsAbstractTotal"] = r"\mbox{--}" if abstract_free is None else str(abstract_free + count_words(abstract_printed(sents)))
     num.update(se_macros(cells, lay))  # C46 (3)
-    if V8_KEY in cells:  # PREREG_v8: per comparison cell the category, its draws and the median (the sentences come with sents)
-        for s in V8_LAYOUT.settings:
+    if V8_KEY in cells:  # PREREG_v8 / v9: per comparison cell the category, its draws and the median (the sentences come with sents)
+        for s in same_start_settings(cells):
             for tag in V8_TAGS:
-                cap, t = V8_CELLS[s.key][tag]["cell"]
-                k = f"{s.tag}VeightNzero{V8_TAG_MACRO[tag]}"
+                cap, t = SAME_START_CELLS[s.key][tag]["cell"]
+                k = f"{s.tag}{PLAN_STEM[SAME_START_PLAN[s.key]]}Nzero{V8_TAG_MACRO[tag]}"
                 num[k + "Cap"], num[k + "Trees"], num[k + "Moved"] = cap_tex(cap), str(t), "1" if v8_moved(s.key, tag) else "0"
                 for m in METRIC_KEYS:
                     c = v8_cell(cells, s.key, tag, m)
@@ -1553,14 +1631,14 @@ def macros(cells: dict, results: dict, sents: dict[str, str], abstract_free: int
 
 
 def check_v8_w0_levels(results: dict, v8: dict | None) -> dict:
-    """PREREG_v8 files against PREREG_v4's: at a comparison cell that is W0's own cell (not moved), W0's calibrated level
+    """PREREG_v8 / v9 files against PREREG_v4's: at a comparison cell that is W0's own cell (not moved), W0's calibrated level
     per draw in the N0 analysis must equal its level in the PREREG_v4 analysis at that budget (the same arrays, calibrated
     the same way). Reported in factorial_display.json and on stderr, never refused: the registered analyses stand as
     filed, and a difference is a finding about the files, not a reason to print nothing."""
     out: dict = {"compared": 0, "mismatches": []}
     if v8 is None:
         return out
-    for key in V8_BENCHMARKS:
+    for key in (k for k in SAME_START_SETTINGS if k in v8):
         base = results.get(key)
         for tag in V8_TAGS:
             res = v8.get(key, {}).get(tag)
@@ -1641,6 +1719,9 @@ def write_macros(path: Path, num: dict[str, str]) -> None:
         "% \\nFxNSameStartSettings, \\nFxNSettingsByDataset, \\nFxNoSameStartSettings, \\nFxSameStartVerb. C63 (1): \\nFxKeepVerdictSameStart (the",
         "% abstract's keep-weight sentence with the same-start clause; Section 6 prints \\nFxKeepVerdict); \\nFxWordsAbstractCSixtyThree[Mild].",
         "% C60 (8): \\nFxAbstractOverflowNote prints in the Limitations when the registered sentences alone push the abstract over 250 words.",
+        "% PREREG_v9 (in force when any santander_lgbm_n0_{b60,bstar}_factorial.json exists, or with --with-v9): \\nFxVnineNzero{Bstar,Bsixty} and",
+        "% \\nFxVnineNzeroRare{Bstar,Bsixty} (6 (b), Supp. S8), \\nFxSlgbmVnineNzero<Cell>{Cap,Trees,Moved,MapCategory,...} per comparison cell; Santander",
+        "% LightGBM joins the same-start clauses (6 (c)) and the counts by dataset (6 (e): Santander counted once, with a twin on LightGBM only).",
     ]
     lines = head + [f"\\newcommand{{\\nFx{k}}}{{{v}}}" for k, v in num.items()] + tail
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -1716,36 +1797,49 @@ def write_body_table(path: Path, cells: dict, results: dict, kept: dict[str, dic
     L.append(r"\midrule")
     L.append(" & ".join(["Instacart", "fixed", *ic["w"], *ic["w0"], sel_cell(sel[("w", FIXED)]) if "w" in lay.ic_arms else r"\mbox{--}",
                          sel_cell(sel[("w0", FIXED)]), sel_cell(sel[(TWIN, FIXED)]), *([] if kept is None else [keep_cell(kept, INSTACART.key)])]) + r" \\")
-    if V8_KEY in cells:  # PREREG_v8 6 (a), (g): W0 against N0 on the four benchmarks, one row per comparison cell, W0's columns only
+    if V8_KEY in cells:  # PREREG_v8 6 (a), (g) and PREREG_v9 6 (g): W0 against N0, one row per comparison cell, W0's columns only;
+        # Santander LightGBM's two rows (PREREG_v9) before the benchmarks' (PREREG_v8), each setting's name split over its two rows
         L.append(r"\midrule")
         L.append(V8_BODY_COMMENT)
-        L.append(r"\multicolumn{" + str(9 + (0 if kept is None else 1)) + r"}{@{}l}{" + V8_BODY_GROUP + r"} \\")
-        for s in V8_LAYOUT.settings:
+        L.append(r"\multicolumn{" + str(9 + (0 if kept is None else 1)) + r"}{@{}l}{" + body_group_label(cells) + r"} \\")
+        for s in same_start_settings(cells):
+            head = (s.name.split(" ", 1) + [""])[:2]  # "Santander" over "LightGBM", as the settings' rows print it
             for i, tag in enumerate(V8_TAGS):
                 cm, cr = v8_cell(cells, s.key, tag, "map"), v8_cell(cells, s.key, tag, "rare")
                 budget = V8_TAG_TEX[tag] + (V8_BODY_C2 if v8_moved(s.key, tag) else "")
                 two = [table_cell(cm, MEDIAN_DECIMALS["map"]), table_cell(cr, MEDIAN_DECIMALS["rare"])]
                 mid = [r"\multicolumn{4}{c}{incomplete}"] if set(two) == {"incomplete"} else [r"\mbox{--}", r"\mbox{--}", *two]
-                cell = sel_cell(V8_CELLS[s.key][tag]["cell"])
-                L.append(" & ".join([s.name if i == 0 else "", budget, *mid, r"\mbox{--}", cell, cell, *([] if kept is None else [r"\mbox{--}"])]) + r" \\")
+                cell = sel_cell(SAME_START_CELLS[s.key][tag]["cell"])
+                L.append(" & ".join([head[i], budget, *mid, r"\mbox{--}", cell, cell, *([] if kept is None else [r"\mbox{--}"])]) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
-V8_BODY_COMMENT = ("% PREREG_v8: the rows under \"twin N0\": W0 against the unweighted twin started at the weighted arm's prior, at the B60 and B* "
-                   "comparison cells (c2: both arms at cap 2 with W0's trees), W0's columns only; c/T: the comparison cell of both arms.")
-V8_BODY_GROUP = r"twin N0 (PREREG\_v8)"  # the group's label row; the caption explains the rows (a long label would widen the table)
+V8_BODY_COMMENT = ("% PREREG_v8 / PREREG_v9: the rows under \"twin N0\": W0 against the unweighted twin started at the weighted arm's prior, at the B60 and B* "
+                   "comparison cells (c2: both arms at cap 2 with W0's trees; Santander LightGBM at W0's own cells), W0's columns only; c/T: the comparison cell of both arms.")
+V8_BODY_GROUP = r"twin N0 (PREREG\_v8)"  # the group's label row when PREREG_v8 alone is in force; the caption explains the rows (a long label would widen the table)
 V8_BODY_C2 = r"\rlap{" + V8_C2_MARK + "}"  # zero width: the mark hangs into the column gap so the budget column keeps its width
 
 
+def body_group_label(cells: dict) -> str:
+    """Supp. Table S-F's group label over the "twin N0" rows, naming the plans in force: "twin N0 (PREREG\\_v8)", "(PREREG\\_v9)"
+    or "(PREREG\\_v8, v9)"."""
+    plans = plans_in_force(cells)
+    if plans == [PLAN_V8]:
+        return V8_BODY_GROUP
+    return r"twin N0 (PREREG\_" + ", ".join(PLAN_SHORT[p] for p in plans) + ")"
+
+
 def write_v8_means_table(path: Path, cells: dict, v8: dict) -> None:
-    """PREREG_v8 6 (a), (g), for the supplement (Table S-F, continued): per benchmark and comparison cell the cell
-    (cap/trees; c2 when moved), and per utility W0's and N0's calibrated means over the analysed draws (read_levels:
-    W_cal is W0, N_cal is N0), the category and the median difference N0 minus W0; incomplete when pending."""
+    """PREREG_v8 6 (a), (g) and PREREG_v9 6 (g), for the supplement (Table S-F, continued): per same-start setting (Santander
+    LightGBM first, then the benchmarks) and comparison cell the cell (cap/trees; c2 when moved), and per utility W0's and
+    N0's calibrated means over the analysed draws (read_levels: W_cal is W0, N_cal is N0), the category and the median
+    difference N0 minus W0; incomplete when pending."""
     L = [
-        "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. PREREG_v8 6 (a), (g): W0 against N0 on the four benchmarks",
-        "% at the B60 and B* comparison cells (plan section 2; c2: both arms at cap 2 with W0's trees): calibrated means of W0 and N0 over",
-        "% the analysed draws (descriptive), the registered category and the median N0 minus W0, MAP@7 and rare-tercile recall@7.",
+        "% AUTO-GENERATED by scripts/make_factorial_display.py -- do not edit. PREREG_v8 6 (a), (g) and PREREG_v9 6 (g): W0 against N0 on",
+        "% Santander LightGBM (v9, W0's own cells) and the four benchmarks (v8) at the B60 and B* comparison cells (the plans' section 2; c2: both",
+        "% arms at cap 2 with W0's trees): calibrated means of W0 and N0 over the analysed draws (descriptive), the registered category and the",
+        "% median N0 minus W0, MAP@7 and rare-tercile recall@7.",
         r"\begingroup\setlength{\tabcolsep}{2pt}\footnotesize",
         r"\begin{tabular}{@{}llccccccccc@{}}",
         r"\toprule",
@@ -1754,11 +1848,12 @@ def write_v8_means_table(path: Path, cells: dict, v8: dict) -> None:
         r" & cell & $c$/$T$ & W0 & N0 & cat. & median & W0 & N0 & cat. & median \\",
         r"\midrule",
     ]
-    for s in V8_LAYOUT.settings:
+    for s in same_start_settings(cells):
+        head = (s.name.split(" ", 1) + [""])[:2]  # "Santander" over "LightGBM"
         for i, tag in enumerate(V8_TAGS):
             res = v8.get(s.key, {}).get(tag)
             lv = read_levels(res, FIXED, "w0")
-            row = [s.name if i == 0 else "", V8_TAG_TEX[tag] + (V8_C2_MARK if v8_moved(s.key, tag) else ""), sel_cell(V8_CELLS[s.key][tag]["cell"])]
+            row = [head[i], V8_TAG_TEX[tag] + (V8_C2_MARK if v8_moved(s.key, tag) else ""), sel_cell(SAME_START_CELLS[s.key][tag]["cell"])]
             for m in METRIC_KEYS:
                 c = v8_cell(cells, s.key, tag, m)
                 if c is None or c.code == "incomplete":
@@ -1814,7 +1909,7 @@ def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, st
     def v8(key: str) -> str:
         if not with_v8:
             return ""
-        if key not in V8_BENCHMARKS:
+        if key not in cells[V8_KEY]:  # no same-start twin at fixed cells under a plan in force (Santander XGBoost, bookmarks, Instacart's rows)
             return " & " + NO_COMPARISON + " & " + NO_COMPARISON
         return "".join(" & " + pair(v8_cell(cells, key, tag, "map"), v8_cell(cells, key, tag, "rare")).replace(" / ", "/").replace("incomplete", CAT_INCOMPLETE)
                        + (V8_C2_MARK if v8_moved(key, tag) else "") for tag in V8_TAGS)
@@ -1841,8 +1936,9 @@ def write_categories_table(path: Path, cells: dict, kept: dict[str, dict[str, st
     path.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
-V8_COMMENT = ("% PREREG_v8 6 (a): \"W0 vs N0\" = W0 against the unweighted twin started at the weighted arm's prior on the four benchmarks, at the B60 and B* "
-              "comparison cells (MAP@7 / rare); c2: both arms at cap 2 with W0's trees (W0's own cap is below 2); -- elsewhere. The caption must carry the key.")
+V8_COMMENT = ("% PREREG_v8 6 (a), PREREG_v9 6 (a): \"W0 vs N0\" = W0 against the unweighted twin started at the weighted arm's prior on the four benchmarks (v8) and "
+              "Santander LightGBM (v9, W0's own cells), at the B60 and B* comparison cells (MAP@7 / rare); c2: both arms at cap 2 with W0's trees (W0's own cap is "
+              "below 2); -- elsewhere. The caption must carry the key.")
 
 
 N0_ROW_LABEL = r"Instacart, twin N0"
@@ -2696,7 +2792,7 @@ def numeric_rows(cells: dict, results: dict, v6: dict | None, kept: dict[str, di
         for k4, c in cs.items():
             if k4[3] == "map":
                 check_draws_agree(c, cs[(k4[0], k4[1], k4[2], "rare")], f"{key} {k4[1]}/{k4[0]}/{k4[2]}")
-    for key in (V8_BENCHMARKS if V8_KEY in cells else ()):
+    for key in same_start_keys(cells):
         for tag in V8_TAGS:
             check_draws_agree(v8_cell(cells, key, tag, "map"), v8_cell(cells, key, tag, "rare"), f"{v8_setting(key, tag)} fixed/w0/own")
 
@@ -2733,7 +2829,7 @@ def numeric_rows(cells: dict, results: dict, v6: dict | None, kept: dict[str, di
         if not row["incomplete"]:
             row.update(block(s.key, results.get(s.key), KEEP_BUDGET, ARMS))
             row["b60"] = {a: (cs[(a, "B60", PRIMARY, "map")], cs[(a, "B60", PRIMARY, "rare")]) for a in ARMS}
-        if V8_KEY in cells and s.key in V8_BENCHMARKS:  # PREREG_v8 6 (a): W0 against N0 at the two comparison cells
+        if s.key in cells.get(V8_KEY, {}):  # PREREG_v8 6 (a), PREREG_v9 6 (a): W0 against N0 at the two comparison cells
             row["v8"] = {tag: (v8_cell(cells, s.key, tag, "map"), v8_cell(cells, s.key, tag, "rare")) for tag in V8_TAGS}
             row["v8_moved"] = {tag: v8_moved(s.key, tag) for tag in V8_TAGS}
         rows.append(row)
@@ -2827,8 +2923,9 @@ def write_numeric_table(path: Path, rows: list[dict], with_mild: bool, with_v8: 
         "% arms' draws), descriptive; no sd, no bold. The mark after a mean is the arm's registered category (key: \\nFxCatTableKey); (k): k draws;",
         "% inc.: fewer than three draws. B60: the categories at 60 trees, MAP@7 / rare. Kept (C49, C51 (4), C53): default / weighted-prior start;",
         "% the sqrt column: Wh, W0h (PREREG_v6 (a)); -- no comparison. No caption here; the paper supplies it from the macros.",
-        *(["% W0 vs N0 (PREREG_v8 6 (a)): on the four benchmarks W0 against the twin started at the weighted arm's prior, at the B60 and B* comparison",
-           "% cells, MAP@7 mark / rare mark; c2 (before the \"(k)\"): both arms at cap 2 with W0's trees (key: \\nFxCatTableCtwoKey); -- elsewhere."] if with_v8 else []),
+        *(["% W0 vs N0 (PREREG_v8 6 (a); PREREG_v9 6 (a)): on the four benchmarks and Santander LightGBM W0 against the twin started at the weighted arm's",
+           "% prior, at the B60 and B* comparison cells, MAP@7 mark / rare mark; c2 (before the \"(k)\"): both arms at cap 2 with W0's trees (key:",
+           "% \\nFxCatTableCtwoKey); -- elsewhere (Santander XGBoost, bookmarks, Instacart's rows)."] if with_v8 else []),
         f"% FXLAYOUT size={lay['size_pt']:g} sep={lay['tabcolsep_pt']:g} est={lay['estimated_width_pt']:.2f} textwidth={TEXTWIDTH_PT:.2f} fits={int(lay['fits'])}"
         " (the layout the width model chose: pt of the font, \\tabcolsep, the estimated and the LNCS text width)",
         r"\begingroup\setlength{\tabcolsep}{" + f"{lay['tabcolsep_pt']:g}pt" + "}" + lay["size"],
@@ -2938,7 +3035,7 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
         cells.update(collect_v6(v6))
     w0_levels: dict = {"compared": 0, "mismatches": []}
     if not legacy and v8 is not None:
-        check_v8_w0_cells(results)
+        check_v8_w0_cells(results, list(v8))
         cells.update(collect_v8(v8))
         w0_levels = check_v8_w0_levels(results, v8)
     sents = sentences(cells, legacy, abstract_free_words)
@@ -3015,15 +3112,18 @@ def render(results: dict, inputs: dict, out: Path, figures: bool = True, legacy:
             record["words_abstract_c50_mild"] = int(num["WordsAbstractCFiftyMild"])
         if N0_KEY in cells:
             record["prereg_v6"]["n0"] = {f"w0/fixed/own/{m}": cells[N0_KEY][("w0", FIXED, PRIMARY, m)].category for m in METRIC_KEYS}
-    if V8_KEY in cells:  # PREREG_v8: the files read (or pending), the plan's cells, every category, the sentences and counts
-        record["prereg_v8"] = {"plan": PLAN_V8, "in_force": True,
-                               "files": {v8_setting(k, tag): (inputs[v8_setting(k, tag)]["file"] if v8_setting(k, tag) in inputs else "absent: pending, printed as incomplete")
-                                         for k in V8_BENCHMARKS for tag in V8_TAGS},
-                               "cells": {k: {tag: {"w0": list(V8_CELLS[k][tag]["w0"]), "comparison": list(V8_CELLS[k][tag]["cell"]), "moved": v8_moved(k, tag)} for tag in V8_TAGS}
-                                         for k in V8_BENCHMARKS},
-                               "categories": {v8_setting(k, tag): {f"w0/fixed/own/{m}": v8_cell(cells, k, tag, m).category for m in METRIC_KEYS} for k in V8_BENCHMARKS for tag in V8_TAGS},
-                               "sentences": {k: sents[k] for k in ("VeightNzeroBstar", "VeightNzeroRareBstar", "VeightNzeroBsixty", "VeightNzeroRareBsixty", "KeepVerdictSameStart")},
-                               "counts": same_start_counts(cells, lay), "w0_level_check": w0_levels}
+    for plan in plans_in_force(cells):  # PREREG_v8 / PREREG_v9: the files read (or pending), the plan's cells, every category, the sentences and counts
+        keys = [k for k in PLAN_SETTINGS[plan] if k in cells[V8_KEY]]
+        stem = PLAN_STEM[plan]
+        record[f"prereg_{PLAN_SHORT[plan]}"] = {
+            "plan": plan, "in_force": True,
+            "files": {v8_setting(k, tag): (inputs[v8_setting(k, tag)]["file"] if v8_setting(k, tag) in inputs else "absent: pending, printed as incomplete")
+                      for k in keys for tag in V8_TAGS},
+            "cells": {k: {tag: {"w0": list(SAME_START_CELLS[k][tag]["w0"]), "comparison": list(SAME_START_CELLS[k][tag]["cell"]), "moved": v8_moved(k, tag)} for tag in V8_TAGS}
+                      for k in keys},
+            "categories": {v8_setting(k, tag): {f"w0/fixed/own/{m}": v8_cell(cells, k, tag, m).category for m in METRIC_KEYS} for k in keys for tag in V8_TAGS},
+            "sentences": {k: sents[k] for k in (f"{stem}NzeroBstar", f"{stem}NzeroRareBstar", f"{stem}NzeroBsixty", f"{stem}NzeroRareBsixty", "KeepVerdictSameStart")},
+            "counts": same_start_counts(cells, lay), "w0_level_check": w0_levels}
     if cat_rec is not None:  # C55 (1), (5)
         record["category_table"] = cat_rec
     (out / "factorial_display.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -3139,6 +3239,19 @@ MOCK_CASES["v8"] = {
 }
 # PREREG_v8 registered but only bibtex's two files present: the other six comparisons pending (printed as incomplete)
 MOCK_CASES["v8_partial"] = {**MOCK_CASES["v8"], V8_KEY: {k: (MOCK_CASES["v8"][V8_KEY][k] if k == "mulan_bibtex" else {"b60": None, "bstar": None}) for k in V8_BENCHMARKS}}
+# PREREG_v9 on top of the v8 case (synthetic, 2026-09-27, before any output of PREREG_v9 exists): Santander LightGBM's W0 against N0 at
+# W0's own cells, within the margin on both utilities at B60 (R3 / R3) and, in four draws at B* ("(n = 4)"), the weighted arm ahead in
+# every draw within the margin at the median on MAP@7 (R5-) and within the margin on rare-tercile recall@7 (R3). Santander's W0 stays R3
+# against its own-tuned twin (the hybrid case, as opened), so no same-start clause names it (plan 6 (c)); the cells print in Table 2's
+# "W0 vs N0" group, the S8 sentences of 6 (b) and Table S-F. Invented categories for the forms only, not a prediction.
+MOCK_CASES["v9"] = {
+    **MOCK_CASES["v8"],
+    V8_KEY: {"santander_lgbm": {"b60": {("w0", FIXED, "map"): "R3", ("w0", FIXED, "rare"): "R3"},
+                                "bstar": {"draws": 4, ("w0", FIXED, "map"): "R5-", ("w0", FIXED, "rare"): "R3"}},
+             **MOCK_CASES["v8"][V8_KEY]},
+}
+# PREREG_v9 in force with its B* file only (the B60 comparison pending)
+MOCK_CASES["v9_partial"] = {**MOCK_CASES["v9"], V8_KEY: {**MOCK_CASES["v9"][V8_KEY], "santander_lgbm": {"b60": None, "bstar": MOCK_CASES["v9"][V8_KEY]["santander_lgbm"]["bstar"]}}}
 MOCK_CASES["reduced_cell"] = {
     **MOCK_CASES["v6_diff"],
     "santander_lgbm": {("draws", "w0", "Bstar"): 4, ("w0", "Bstar", "map"): "R3", ("w0", "Bstar", "rare"): "R3"},
@@ -3433,6 +3546,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--with-instacart-w", action="store_true", help="PREREG_v5: show Instacart's W cell even when the analysis lacks it (as incomplete)")
     ap.add_argument("--with-v8", action="store_true",
                     help="PREREG_v8 in force without its analysis files: the W0 vs N0 column, rows, sentences and clauses print as pending (incomplete)")
+    ap.add_argument("--with-v9", action="store_true",
+                    help="PREREG_v9 in force without its analysis files: Santander LightGBM's W0 vs N0 cells, rows, sentences and clauses print as pending (incomplete)")
     ap.add_argument("--legacy-c45", action="store_true", help="the forms of 1ce7a66 (settings one by one; the override lead = the override), for comparison only")
     ap.add_argument("--abstract-tex", type=Path, default=None,
                     help="the main.tex whose abstract's unregistered words decide PREREG_v6 6 (d)'s fallback (default: publications/ecir/main.tex when it exists)")
@@ -3449,7 +3564,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     globals()["K_PLACEMENT"] = args.k_placement  # module-level: read by the numeric table's writers
     files = {}
-    known = [s.key for s in KNOWN_SETTINGS] + [INSTACART_W] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING] + list(V8_FILES)
+    known = [s.key for s in KNOWN_SETTINGS] + [INSTACART_W] + [k + MILD_SUFFIX for k in MILD_SETTINGS] + [N0_SETTING] + list(SAME_START_FILES)
     for f in args.file:
         k, sep, v = f.partition("=")
         if not sep or k not in known:
@@ -3472,10 +3587,13 @@ def main(argv: list[str] | None = None) -> int:
     results, inputs = load_results(args.in_dir, files, args.with_bookmarks)
     v6, v6_inputs = load_v6(args.in_dir, files)
     inputs.update(v6_inputs)
-    v8, v8_inputs = load_v8(args.in_dir, files, args.with_v8)  # PREREG_v8: in force when any of its eight files exists or with --with-v8
+    # PREREG_v8 / PREREG_v9: each in force when any of its files exists (eight / two) or with its flag (--with-v8 / --with-v9)
+    v8, v8_inputs = load_v8(args.in_dir, files, args.with_v8, args.with_v9)
     inputs.update(v8_inputs)
-    if v8 is not None and len(v8_inputs) < len(V8_FILES):
-        print(f"note: PREREG_v8: {len(V8_FILES) - len(v8_inputs)} of its {len(V8_FILES)} analysis files are absent: those comparisons print as pending (incomplete)", file=sys.stderr)
+    for plan, names in PLAN_FILES.items():
+        if v8 is not None and any(k in v8 for k in PLAN_SETTINGS[plan]) and sum(n in v8_inputs for n in names) < len(names):
+            print(f"note: {plan}: {len(names) - sum(n in v8_inputs for n in names)} of its {len(names)} analysis files are absent: those comparisons print as pending (incomplete)",
+                  file=sys.stderr)
     # PREREG_v5 is in force when either of its analyses is there (bookmarks; Instacart's W file) or is asked for: then
     # Instacart's W cell has its slots, incomplete (an en dash in the macros) when its file is absent, never a silent blank
     instacart_w = args.with_instacart_w or BOOKMARKS.key in results
@@ -3502,7 +3620,7 @@ def main(argv: list[str] | None = None) -> int:
     keys = (CLAIM, CLAIM + "Ic", "RareShort", "OverrideWzeroLead", CLAIM + "RareLead", CLAIM + "RareIcLead", "OverrideRareWzero",
             "InterpBudget", "InterpStart", "InterpUtility", "RecipeRule", "KeepVerdict", "KeepVerdictShort", "AbstractInterp", "AbstractOverride",
             "MildKeepVerdict", "AbstractMild", "ConclMild", "IcNzero", "IcNzeroRare", "KeepVerdictSameStart", "VeightNzeroBstar", "VeightNzeroRareBstar",
-            "VeightNzeroBsixty", "VeightNzeroRareBsixty", "AbstractOverflowNote")
+            "VeightNzeroBsixty", "VeightNzeroRareBsixty", "VnineNzeroBstar", "VnineNzeroRareBstar", "VnineNzeroBsixty", "VnineNzeroRareBsixty", "AbstractOverflowNote")
     for k in keys:
         if k in rec["sentences"]:
             print(f"  {k}: {rec['sentences'][k]}")

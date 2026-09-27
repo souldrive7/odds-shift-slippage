@@ -452,3 +452,44 @@ def _as_setting_macros(diag: dict, setting: str) -> dict:
     d[setting] = d.pop(old)
     d["_meta"]["setting"] = setting
     return d
+
+
+# (h) the same-start twin's cells of PREREG_v9 (Santander LightGBM at W0's own cells): rows "Santander LightGBM, twin N0" ------------------
+
+_spec_d = importlib.util.spec_from_file_location("make_diagnostic_displays", ROOT / "scripts" / "make_diagnostic_displays.py")
+mdd = importlib.util.module_from_spec(_spec_d)
+sys.modules["make_diagnostic_displays"] = mdd
+_spec_d.loader.exec_module(mdd)
+
+
+def test_santander_n0_rows_of_prereg_v9_print_before_the_benchmarks_without_a_cap_mark(flat_diag, tmp_path):
+    diag_f, _ = flat_diag
+    rows = [_as_n0(diag_f, "santander_lgbm_n0_b60", "5", 60), _as_n0(diag_f, "santander_lgbm_n0_bstar", "inf", 600), _as_n0(diag_f, "mulan_corel5k_n0_b60", "inf", 60)]
+    sel = mst.read_selections([_selection(tmp_path, "santander_lgbm", {"B60": "5", "Bstar": "inf"}), _selection(tmp_path, "mulan_corel5k", {"B60": "inf", "Bstar": "5"})])
+    text = mst.render(rows, sel)
+    body = text.split(r"\midrule")[1].split(r"\bottomrule")[0].strip().splitlines()
+    assert [ln.split(" & ")[:3] for ln in body] == [["Santander LightGBM, twin N0", "W0", "B60 cell"], ["Santander LightGBM, twin N0", "W0", "B$^{*}$ cell"],
+                                                    ["corel5k, twin N0", "W0", "B60 cell"]]
+    assert "PREREG_v9 6 (g)" in text.split(r"\begingroup")[0]
+    # the numbers of a Santander N0 row are the fixed cell's; an output without Santander LightGBM's analysis is refused
+    v = mst.row_values(rows[1]["santander_lgbm_n0_bstar"]["w0"]["fixed"])
+    assert body[1].split(" & ")[3] == f"{v['share_median']:.3f}" and body[1].split(" & ")[9] == r"5 \\"
+    with pytest.raises(SystemExit, match="refused: santander_lgbm_n0_bstar: no selection of W0 at Bstar"):
+        mst.render(rows[1:2], {"mulan_corel5k": sel["mulan_corel5k"]})
+    # the code stays general: a Santander cell that were not W0's own selection would carry the mark (the plan registers none)
+    other = tmp_path / "other"
+    other.mkdir()
+    sel2 = mst.read_selections([_selection(other, "santander_lgbm", {"B60": "2", "Bstar": "inf"})])
+    assert mst.rows_of(rows[:2], sel2)[0][2] == "B60 cell (at cap 5)" and mst.rows_of(rows[:2], sel2)[1][2] == "B* cell"
+    # the macros: Santander LightGBM's tag with the cell, its name, and no place in the ranges
+    assert msm.setting_tag("santander_lgbm_n0_b60") == "SlgbmNzeroBsixty" and msm.setting_tag("santander_lgbm_n0_bstar") == "SlgbmNzeroBstar"
+    assert msm.setting_name("santander_lgbm_n0_b60") == "Santander LightGBM, twin N0 (B60 cell)" and not msm.in_ranges("santander_lgbm_n0_bstar") and msm.in_ranges("santander_lgbm")
+    macros = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", msm.render(rows[:2])))
+    assert macros["nSlipDiagSlgbmNzeroBstarWzeroFixedDraws"] == "5" and "nSlipDiagSlgbmNzeroBsixtyWzeroFixedShare" in macros and macros["nSlipDiagNSettings"] == "2"
+    # the enumerator of the supplement's diagnostic tables lists the two Santander cells right before the benchmarks' N0 cells, names
+    # santander_lgbm among the analyses that give W0's selection, and runs the label-level diagnostic (C64) on no same-start cell
+    i = mdd.SLIPPAGE_SETTINGS.index("santander_lgbm_n0_b60")
+    assert mdd.SLIPPAGE_SETTINGS[i:i + 3] == ("santander_lgbm_n0_b60", "santander_lgbm_n0_bstar", "mulan_corel5k_n0_b60") and mdd.SLIPPAGE_SETTINGS[i - 1] == "mulan_enron_mild"
+    assert "santander_lgbm" in mdd.N0_BASES and not any("_n0_" in s for s in mdd.LABEL_SETTINGS)
+    # an absent Santander output is skipped, not an error
+    assert mdd.present([(s, tmp_path / f"{s}_slippage_c55_6.json") for s in ("santander_lgbm_n0_b60", "santander_lgbm_n0_bstar")], "C55 (6)") == []

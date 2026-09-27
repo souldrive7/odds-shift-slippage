@@ -5,8 +5,9 @@
 % arms' draws), descriptive; no sd, no bold. The mark after a mean is the arm's registered category (key: \nFxCatTableKey); (k): k draws;
 % inc.: fewer than three draws. B60: the categories at 60 trees, MAP@7 / rare. Kept (C49, C51 (4), C53): default / weighted-prior start;
 % the sqrt column: Wh, W0h (PREREG_v6 (a)); -- no comparison. No caption here; the paper supplies it from the macros.
-% W0 vs N0 (PREREG_v8 6 (a)): on the four benchmarks W0 against the twin started at the weighted arm's prior, at the B60 and B* comparison
-% cells, MAP@7 mark / rare mark; c2 (before the "(k)"): both arms at cap 2 with W0's trees (key: \nFxCatTableCtwoKey); -- elsewhere.
+% W0 vs N0 (PREREG_v8 6 (a); PREREG_v9 6 (a)): on the four benchmarks and Santander LightGBM W0 against the twin started at the weighted arm's
+% prior, at the B60 and B* comparison cells, MAP@7 mark / rare mark; c2 (before the "(k)"): both arms at cap 2 with W0's trees (key:
+% \nFxCatTableCtwoKey); -- elsewhere (Santander XGBoost, bookmarks, Instacart's rows).
 % FXLAYOUT size=7 sep=1.5 est=337.16 textwidth=347.12 fits=1 (the layout the width model chose: pt of the font, \tabcolsep, the estimated and the LNCS text width)
 \begingroup\setlength{\tabcolsep}{1.5pt}\tiny
 \begin{tabular}{@{}lrcccccccccccc@{}}
@@ -16,7 +17,7 @@
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(l){13-14}
  & $\ln w$ & N & W & W0 & N & W & W0 & W & W0 & B60 & B$^{*}$ & $n_-/n_+$ & $\sqrt{\cdot}$ Wh / W0h \\
 \midrule
-Santander LGBM & $7.86$ & $.829$ & $.805\,{\blacktriangledown}$ & $.825\,{\approx}$ & $.64$ & $.60\,{\diamond\!\downarrow}$ & $.58\,{\diamond}$ & $\blacktriangledown$/$\triangledown$ & $\approx$/$\diamond$ & \mbox{--} & \mbox{--} & N/N & ?/? \\
+Santander LGBM & $7.86$ & $.829$ & $.805\,{\blacktriangledown}$ & $.825\,{\approx}$ & $.64$ & $.60\,{\diamond\!\downarrow}$ & $.58\,{\diamond}$ & $\blacktriangledown$/$\triangledown$ & $\approx$/$\diamond$ & inc. & inc. & N/N & ?/? \\
 Santander XGB & \mbox{--} & \multicolumn{8}{c}{incomplete} & \mbox{--} & \mbox{--} & ?/? & \mbox{--} \\
 corel5k & \mbox{--} & $.200$ & $.179\,{\blacktriangledown}$ & $.182\,{\triangledown}$ & $.00$ & $.00\,{\approx}$ & $.00\,{\approx}$ & $\blacktriangledown$/$\approx$ & $\diamond$/$\approx$ & $\diamond$/$\approx$ & $\diamond$/$\approx$ & N/N & N/N \\
 bibtex & \mbox{--} & $.479$ & $.470\,{\diamond}$ & $.491\,{\blacktriangle}$ & $.33$ & $.22\,{\blacktriangledown}$ & $.35\,{\blacktriangle}$ & $\triangledown$/$\blacktriangledown$ & $\diamond\!\downarrow$/$\diamond$ & $\triangledown$/$\triangledown$\textsuperscript{c2} & $\triangledown$/$\triangledown$\textsuperscript{c2} & N/W0 & N/N \\

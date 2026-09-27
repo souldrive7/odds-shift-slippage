@@ -9,13 +9,15 @@ draws), the median over draws of the per-draw median score-level slippage in nat
 number in the table is written by this script from the JSON; none is typed by hand. The header comment states the
 label: registered descriptive diagnostic (C55 (6)); enters no rule.
 
-PREREG_v8 6 (g) and C65 (2): the diagnostic also runs on the same-start twin's cells of the four benchmarks (outputs
-whose setting is mulan_<ds>_n0_<b60|bstar>: the weighted arm W0 against N0 in the fixed-cell mode). Those rows print as
-"<ds>, twin N0" with the cell named "B60 cell" or "B* cell", and "(at cap c)" when the comparison cell is not W0's own
-selection (PREREG_v8: cap 2 with W0's trees where W0's cap is below 2). W0's own selection is read from the setting's
-factorial analysis (--selection <setting>_factorial.json ...); an N0 output without its analysis is refused, so that
-no cell is named from memory. Like the row Instacart (N0), these rows compare two arms that share a start: a share
-near zero says that their logits agree, not that a promise was missed.
+PREREG_v8 6 (g) and C65 (2), and PREREG_v9 6 (g): the diagnostic also runs on the same-start twin's cells of the four
+benchmarks (outputs whose setting is mulan_<ds>_n0_<b60|bstar>) and of Santander LightGBM (santander_lgbm_n0_<b60|bstar>,
+W0's own cells: cap 5 at 60 trees, uncapped at 600 trees): the weighted arm W0 against N0 in the fixed-cell mode. Those
+rows print as "<setting>, twin N0" ("corel5k, twin N0", "Santander LightGBM, twin N0") with the cell named "B60 cell" or
+"B* cell", and "(at cap c)" when the comparison cell is not W0's own selection (PREREG_v8: cap 2 with W0's trees where
+W0's cap is below 2; never on Santander LightGBM). W0's own selection is read from the setting's factorial analysis
+(--selection <setting>_factorial.json ...); an N0 output without its analysis is refused, so that no cell is named
+from memory. Like the row Instacart (N0), these rows compare two arms that share a start: a share near zero says that
+their logits agree, not that a promise was missed.
 
 Usage: python scripts/make_slippage_diagnostic_table.py --in <diagnostic json> [<json> ...] [--selection <analysis json> ...] --out <tex>
 """
@@ -53,7 +55,7 @@ SETTING_NAMES = {
 ARM_NAMES = {"w": "W", "w0": "W0", "wh": "Wh", "w0h": "W0h"}
 BUDGET_NAMES = {"B60": "B60", "Bstar": "B*", "fixed": "fixed cell"}
 HEADER_COMMENT = f"% {LABEL}. Written by scripts/make_slippage_diagnostic_table.py; no number is typed by hand."
-N0_SETTING = re.compile(r"^(?P<base>.+)_n0_(?P<budget>b60|bstar)$")  # PREREG_v8: W0 against N0 at a comparison cell
+N0_SETTING = re.compile(r"^(?P<base>.+)_n0_(?P<budget>b60|bstar)$")  # PREREG_v8 (mulan_<ds>) and PREREG_v9 (santander_lgbm): W0 against N0 at a comparison cell
 N0_BUDGET_KEY = {"b60": "B60", "bstar": "Bstar"}
 N0_CELL_NAMES = {"b60": "B60 cell", "bstar": "B* cell"}
 CAP_TAG = re.compile(r"_c(?P<cap>[0-9.]+|inf)_")
@@ -64,7 +66,7 @@ def _tex(s: str) -> str:
 
 
 def n0_of(setting: str) -> tuple[str, str] | None:
-    """(base setting, 'b60' | 'bstar') for a PREREG_v8 same-start output, None otherwise."""
+    """(base setting, 'b60' | 'bstar') for a PREREG_v8 or PREREG_v9 same-start output, None otherwise."""
     m = N0_SETTING.match(setting)
     return (m.group("base"), m.group("budget")) if m else None
 
@@ -156,9 +158,9 @@ def render(diagnostics: list[dict], selections: dict[str, dict[str, str]] | None
         "% columns: realized share (median over draws of the per-draw median over labels; range over draws), its quartiles over labels "
         "(median over draws), labels with an inner cell (min-max over draws, of L), share of the weighted arm's test cells stored at "
         "exactly 1.0 (median over draws), score-level slippage ln w_j (1 - share) in nat (median over labels, median over draws), draws",
-        "% rows 'twin N0' (PREREG_v8 6 (g), C65 (2)): W0 against the twin started at the weighted prior, at the B60 / B* comparison cell; "
-        "'(at cap c)' marks a cell that is not W0's own selection (both arms at that cap with W0's trees); a share near zero says the "
-        "two arms' logits agree",
+        "% rows 'twin N0' (PREREG_v8 6 (g), C65 (2): the four benchmarks; PREREG_v9 6 (g): Santander LightGBM at W0's own cells): W0 against "
+        "the twin started at the weighted prior, at the B60 / B* comparison cell; '(at cap c)' marks a cell that is not W0's own selection "
+        "(both arms at that cap with W0's trees); a share near zero says the two arms' logits agree",
         r"\begingroup\setlength{\tabcolsep}{3pt}\footnotesize",
         r"\begin{tabular}{@{}lllccccccc@{}}",
         r"\toprule",

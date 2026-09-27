@@ -14,11 +14,12 @@ number and the names of the settings the diagnostic has run on, so a sentence ca
 
 Macro names: \\nSlipDiag<Setting><Arm><Budget>Share, ...OnePct, ...Draws with Setting in the tags of
 factorial_numbers.tex (Slgbm, Sxgb, Corelfivek, Bibtex, Corelsixteenk, Enron, Bookmarks, Ic, IcW, IcNzero, ...Mild;
-the PREREG_v8 same-start outputs mulan_<ds>_n0_<b60|bstar> take <Setting>Nzero<Bsixty|Bstar>, e.g. BibtexNzeroBstar),
-Arm in W, Wzero, Wh, Wzeroh and Budget in Bsixty, Bstar, Fixed; \\nSlipDiag{W,Wzero}{Bsixty,Bstar}Share{Min,Max},
-\\nSlipDiagBstarShare{Min,Max}, \\nSlipDiagWOnePctMax and \\nSlipDiagWOnePctMaxSetting; \\nSlipDiagNSettings and
-\\nSlipDiagSettings. Every W0-against-N0 output (Instacart's and the four benchmarks' cells) is left out of the
-ranges: the two arms share a start, so the share is a different quantity from the promise's realized share. The label
+the same-start outputs mulan_<ds>_n0_<b60|bstar> of PREREG_v8 and santander_lgbm_n0_<b60|bstar> of PREREG_v9 take
+<Setting>Nzero<Bsixty|Bstar>, e.g. BibtexNzeroBstar, SlgbmNzeroBsixty), Arm in W, Wzero, Wh, Wzeroh and Budget in
+Bsixty, Bstar, Fixed; \\nSlipDiag{W,Wzero}{Bsixty,Bstar}Share{Min,Max}, \\nSlipDiagBstarShare{Min,Max},
+\\nSlipDiagWOnePctMax and \\nSlipDiagWOnePctMaxSetting; \\nSlipDiagNSettings and \\nSlipDiagSettings. Every
+W0-against-N0 output (Instacart's, the four benchmarks' and Santander LightGBM's cells) is left out of the ranges:
+the two arms share a start, so the share is a different quantity from the promise's realized share. The label
 (registered descriptive diagnostic (C55 (6)); enters no rule) is checked on every input and written in the header
 comment. Every number here is written by this script from the JSON; none is typed by hand.
 
@@ -57,13 +58,13 @@ ARM_TAGS = {"w": "W", "w0": "Wzero", "wh": "Wh", "w0h": "Wzeroh"}
 BUDGET_TAGS = {"B60": "Bsixty", "Bstar": "Bstar", "fixed": "Fixed"}
 BASE_WEIGHT_ARMS = {"w", "w0"}  # the ranges cover the base weight only
 NOT_IN_RANGES = {"instacart_n0"}  # W0 against a twin that already starts at the weighted prior: a different quantity
-N0_SETTING = re.compile(r"^(?P<base>.+)_n0_(?P<budget>b60|bstar)$")  # PREREG_v8: the same comparison on the four benchmarks
+N0_SETTING = re.compile(r"^(?P<base>.+)_n0_(?P<budget>b60|bstar)$")  # PREREG_v8 (the four benchmarks) and PREREG_v9 (Santander LightGBM): the same comparison
 N0_BUDGET_TAGS = {"b60": "Bsixty", "bstar": "Bstar"}
 N0_CELL_NAMES = {"b60": "B60 cell", "bstar": "B* cell"}
 
 
 def setting_tag(setting: str) -> str | None:
-    """The macro tag of a setting; a PREREG_v8 same-start output takes its base setting's tag + Nzero + the cell."""
+    """The macro tag of a setting; a PREREG_v8 / PREREG_v9 same-start output takes its base setting's tag + Nzero + the cell."""
     m = N0_SETTING.match(setting)
     if m is None:
         return SETTING_TAGS.get(setting)
@@ -79,7 +80,7 @@ def setting_name(setting: str) -> str:
 
 
 def in_ranges(setting: str) -> bool:
-    """False for every W0-against-N0 output (Instacart's, PREREG_v6 6 (b); the benchmarks' cells, PREREG_v8)."""
+    """False for every W0-against-N0 output (Instacart's, PREREG_v6 6 (b); the benchmarks' cells, PREREG_v8; Santander LightGBM's, PREREG_v9)."""
     return setting not in NOT_IN_RANGES and N0_SETTING.match(setting) is None
 
 
@@ -158,7 +159,7 @@ def render(diagnostics: list[dict]) -> str:
         "% Per (setting, arm, budget): Share = median over the analysed draws of the per-draw median over labels of the realized share",
         "% of ln w_j (2 decimals); OnePct = the weighted arm's share of test cells stored at exactly 1.0, median over draws, in percent;",
         "% Draws = draws analysed. Ranges (Min/Max): over the settings of the base weight n_-/n_+ (W0 against N0 excluded: Instacart's",
-        "% cell and the four benchmarks' PREREG_v8 cells, tags ...Nzero...), per arm at B60 and at the arm's own selection (B*;",
+        "% cell, the four benchmarks' PREREG_v8 cells and Santander LightGBM's PREREG_v9 cells, tags ...Nzero...), per arm at B60 and at the arm's own selection (B*;",
         "% Instacart's fixed cell counts as its selection), and over both starts at B*.",
         "% Inputs: " + "; ".join(
             f"{d['_meta']['setting']} <- {d['_meta']['inputs']['analysis']['file']} ({d['_meta']['inputs']['analysis']['sha256'][:16]})"
