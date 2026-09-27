@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Registered descriptive diagnostic C65: does score-level slippage predict the ranking consequence, label by label?
+"""Registered descriptive diagnostic C64: does score-level slippage predict the ranking consequence, label by label?
 
 For each opened factorial setting, weighted arm, budget (or fixed cell) and analysed draw, at the same configuration
 as the twin (the same cap and checkpoint; the pairs of C55 (6)), per label j with ln w_j > 0:
@@ -19,8 +19,8 @@ as the twin (the same cap and checkpoint; the pairs of C55 (6)), per label j wit
     recall@K difference among the labels whose bound binds and among the others; the guarantee count; the
     rare-tercile subset (the analysis's rare labels) separately; and the sum over the rare labels reproduced against
     capsel_draws.summarize (a self-check of the implementation, not a result).
-Labelled "registered descriptive diagnostic (C65); enters no rule". It changes no category, verdict or sentence; the
-supplement prints its table and the Discussion quotes one descriptive sentence fixed by C65.
+Labelled "registered descriptive diagnostic (C64); enters no rule". It changes no category, verdict or sentence; the
+supplement prints its table and the Discussion quotes one descriptive sentence fixed by C64.
 
 What is read: exactly what C55 (6)'s diagnostic reads (the analysis JSON, the two cells' predictions.npz, the
 weighted configuration's run_meta.json for ln w_j, the prior meta), plus each cell's p_va and Y_va for the calibrator.
@@ -53,8 +53,8 @@ from run_experiment import atomic_write_json  # noqa: E402
 from twin_shift import pair_ratio  # noqa: E402
 
 _TZ = timezone.utc
-LABEL = "registered descriptive diagnostic (C65); enters no rule"
-CODE_VERSION = "factorial_label_diagnostic 2026-09-27 (C65)"
+LABEL = "registered descriptive diagnostic (C64); enters no rule"
+CODE_VERSION = "factorial_label_diagnostic 2026-09-27 (C64)"
 ETA = 0.05  # the learning rate of every factorial arm (PREREG_v4 section 2)
 GUARANTEE_TOL = 1e-3  # float32 storage of the probabilities and the median over rows
 DEFINITION = ("per label j with ln w_j > 0 at the same configuration as the twin: realized share and slippage as C55 (6); "
@@ -113,7 +113,7 @@ def _median(v: np.ndarray) -> float | None:
 
 
 def diagnose_cell(w: dict, n: dict, ln_w: np.ndarray, prior: np.ndarray, rare: np.ndarray, cap: float, trees: int, start: str, k: int) -> dict:
-    """One weighted cell against its same-configuration twin: the C65 block."""
+    """One weighted cell against its same-configuration twin: the C64 block."""
     qw, q0 = np.asarray(w["p_te"], dtype=np.float32), np.asarray(n["p_te"], dtype=np.float32)
     if qw.shape != q0.shape or not np.array_equal(w["Y_te"], n["Y_te"]):
         _refuse("the weighted arm and the twin differ in shape or test labels")
@@ -244,7 +244,7 @@ def run(analysis_path: Path, arrays: Path, twin_arrays: Path | None, prior_meta:
                 block["cells"] = {"weighted": w_name, "twin": n_name, "ln_w_source": f"{field} of {Path(tpl['weighted']).parts[0]}/run_meta.json"}
                 out.setdefault(arm, {}).setdefault(budget, {})[draw] = block
                 a = block["all_labels"]
-                print(f"[C65] {setting} {arm} {budget} {draw}: n {a['n_labels']}, rho(slippage, d recall) {a['spearman_slippage_vs_delta_recall']}, "
+                print(f"[C64] {setting} {arm} {budget} {draw}: n {a['n_labels']}, rho(slippage, d recall) {a['spearman_slippage_vs_delta_recall']}, "
                       f"rho(ln w, d exposure) {a['spearman_ln_w_vs_delta_exposure']}, guarantee {a['guarantee']['n_met']}/{a['guarantee']['n_checked']}", flush=True)
     meta = {
         "label": LABEL, "code_version": CODE_VERSION, "definition": DEFINITION, "generated_at": datetime.now(_TZ).isoformat(),
@@ -275,7 +275,7 @@ def main(argv: list[str] | None = None) -> None:
     res = run(a.analysis, a.arrays, a.twin_arrays, a.prior_meta, a.setting, arms, a.flat_layout, a.fixed_checkpoint, a.fixed_trees)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(a.out, res)
-    print(f"[C65] wrote {a.out}")
+    print(f"[C64] wrote {a.out}")
 
 
 if __name__ == "__main__":

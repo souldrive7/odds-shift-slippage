@@ -1,4 +1,4 @@
-"""Tests of code/factorial_label_diagnostic.py (the registered descriptive diagnostic C65) on synthetic arrays only.
+"""Tests of code/factorial_label_diagnostic.py (the registered descriptive diagnostic C64) on synthetic arrays only.
 
 The arrays come from code/factorial_analysis.py's synthetic generators ('null': the weighted arm is the twin's logits
 plus ln w_j exactly, w0 plus a further 0.5) and are analysed by its analyse(); no real array or result is read.
@@ -102,7 +102,7 @@ def test_bound_binds_where_ln_w_exceeds_the_budget(null_diag):
 def test_meta_records_inputs_and_label(null_diag):
     res, out = null_diag
     m = res["_meta"]
-    assert m["label"].startswith("registered descriptive diagnostic (C65)") and m["eta"] == 0.05 and m["k"] == 7
+    assert m["label"].startswith("registered descriptive diagnostic (C64)") and m["eta"] == 0.05 and m["k"] == 7
     assert m["inputs"]["hashes_checked_against_analysis"] == len(m["inputs"]["arrays_content_sha256"]) > 0
     assert "tmp" not in json.dumps(m["inputs"]["analysis"]["file"]) or "/" in m["inputs"]["analysis"]["file"]
 
