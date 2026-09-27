@@ -844,7 +844,7 @@
    "size": "\\tiny",
    "size_pt": 7.0,
    "tabcolsep_pt": 1.5,
-   "estimated_width_pt": 332.97,
+   "estimated_width_pt": 333.15,
    "textwidth_pt": 347.12354,
    "fits": true,
    "candidates": [
@@ -852,54 +852,54 @@
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 4.0,
-     "estimated_width_pt": 439.97
+     "estimated_width_pt": 440.17
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 3.0,
-     "estimated_width_pt": 413.97
+     "estimated_width_pt": 414.17
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 2.0,
-     "estimated_width_pt": 387.97
+     "estimated_width_pt": 388.17
     },
     {
      "size": "\\scriptsize",
      "size_pt": 8.0,
      "tabcolsep_pt": 1.5,
-     "estimated_width_pt": 374.97
+     "estimated_width_pt": 375.17
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 4.0,
-     "estimated_width_pt": 397.97
+     "estimated_width_pt": 398.15
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 3.0,
-     "estimated_width_pt": 371.97
+     "estimated_width_pt": 372.15
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 2.0,
-     "estimated_width_pt": 345.97
+     "estimated_width_pt": 346.15
     },
     {
      "size": "\\tiny",
      "size_pt": 7.0,
      "tabcolsep_pt": 1.5,
-     "estimated_width_pt": 332.97
+     "estimated_width_pt": 333.15
     }
    ]
   },
   "median_ln_w": {
-   "santander_lgbm": null,
+   "santander_lgbm": 7.862815501265635,
    "santander_xgb": null,
    "mulan_corel5k": null,
    "mulan_bibtex": null,
@@ -909,7 +909,7 @@
    "instacart": null
   },
   "label_counts_source": {
-   "santander_lgbm": null,
+   "santander_lgbm": "run_meta.json",
    "santander_xgb": null,
    "mulan_corel5k": null,
    "mulan_bibtex": null,
@@ -921,7 +921,7 @@
   "rows": {
    "santander_lgbm": {
     "label": "Santander LGBM",
-    "ln_w_median": null,
+    "ln_w_median": 7.862815501265635,
     "kept": "N/N",
     "mild_kept": "?/?",
     "incomplete": false,
