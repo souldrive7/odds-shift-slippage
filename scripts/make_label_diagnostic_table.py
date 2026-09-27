@@ -140,7 +140,8 @@ def row_values(blocks: dict[str, dict]) -> dict:
 
 def check(diagnostics: list[dict]) -> None:
     for diag in diagnostics:
-        if diag.get("_meta", {}).get("label") != LABEL:
+        # the outputs computed on 2026-09-27 carry the anticipated "(C65)" string (the record was numbered C64 at filing; stage2 0f6f26d)
+        if diag.get("_meta", {}).get("label") not in (LABEL, LABEL.replace("(C64)", "(C65)")):
             raise SystemExit(f"refused: a JSON without the label {LABEL!r} is not an output of the label-level diagnostic")
 
 
