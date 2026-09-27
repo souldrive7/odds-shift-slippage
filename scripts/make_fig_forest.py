@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_factorial_display import SAME_START_CELLS, v8_moved  # noqa: E402
 
 SETTINGS = [("santander_lgbm", "Santander LGBM"), ("santander_xgb", "Santander XGB"), ("mulan_corel5k", "corel5k"), ("mulan_bibtex", "bibtex"),
-            ("mulan_corel16k", "corel16k"), ("mulan_enron", "enron"), ("mulan_bookmarks", "bookmarks"), ("instacart", "Instacart (cell)")]
+            ("mulan_corel16k", "corel16k"), ("mulan_enron", "enron"), ("mulan_bookmarks", "bookmarks"), ("instacart", "Instacart (uncapped cell)")]
 METRICS = [("map_at_k", "MAP@7", 0.005), ("rare_tercile_recall_at_k", "rare-tercile recall@7", 0.02)]
 N0_FILE = {"instacart": "instacart_n0_factorial.json", **{k: f"{k}_n0_bstar_factorial.json" for k in SAME_START_CELLS}}
 BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
