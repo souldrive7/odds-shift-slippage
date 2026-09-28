@@ -330,7 +330,8 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
     # in-axes label: the meaning of 0 (the ceiling is named in the legend)
     ax.text(0.095, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
     ax.set_xlabel("step budget $T\\eta c$ / median $\\ln w_j$ (log scale)", fontsize=FS, labelpad=1)
-    ax.set_ylabel("realized share of $\\ln w_j$\n(median over labels)", fontsize=FS, labelpad=1, linespacing=1.1)
+    # two short lines, each shorter than the 3.6 cm panel (round 4, G2: the longer label was clipped at the top edge)
+    ax.set_ylabel("realized share $r_j$\n(median over labels)", fontsize=FS, labelpad=1, linespacing=1.1)
 
     # two compact key blocks inside the axes, one on each side of the dashed line: the settings (left, under the zero
     # line) and the start and the band (right, bottom); the threshold label sits at the foot of the dashed line
