@@ -17,7 +17,7 @@
 \emph{Class-weight slippage}: $s_{ij}=(f^{N}_{ij}+\ln w_j)-f^{W}_{ij}$, positive for a shortfall; \emph{realized share} $r_j$, the median of $(f^{W}_{ij}-f^{N}_{ij})/\ln w_j$ over test rows; \emph{censored}: a cell stored at $1.0$, where no shift can be read.
 \emph{Ranking consequence}: $M_{\mathrm{sh}}-M_w$, the metric-level term the registered plans call slippage.
 \emph{Margins}: $0.005$ $\mapseven$ and $0.02$ rare-tercile recall@7 (about three Santander test positives). \emph{Categories}: R1 the twin ahead beyond the margin in every draw (intervals above zero); R2 the weighted arm ahead in every draw, median beyond the margin; R3 every draw and its 90\% interval inside the margin; R4 the twin ahead in every draw, median beyond the margin, intervals not all above zero; R5 otherwise.
-\emph{Kept}: the registered rule keeps the weighted arm when one utility is R2 and the other R2 or R3 (superiority on one, non-inferiority on the other); otherwise the twin, by default.
+\emph{Kept}: the registered rule keeps the weighted arm when one utility is R2 and the other R2 or R3 (a lead in every draw's point estimate on one utility; a lead or equivalence within the margin on the other); otherwise the twin, by default.
 \emph{Draws}: five 50\% row subsamples of one training set (the factorial); \emph{replication} names PREREG\_v2's five 90\% subsamples.
 
 \paragraph{Audit card (what a practitioner records for one weighted configuration).}
@@ -42,6 +42,27 @@ R5 at every cell & the margins cannot be resolved with these draws & wider test 
 
 \paragraph{Registered extensions (planned, not run; compute estimates on this study's hardware).}
 (a) A crossed weight $\times$ start design with every arm own-tuned on every setting, including a capped Instacart cell: about the factorial's cost again (two days per Santander learner, hours per benchmark, Instacart the bottleneck at hours per configuration). (b) Independent seeds or non-overlapping folds in place of the 50\% draws: five fits per arm and cell, about 1.5 hours per benchmark and a day on Santander. (c) Competing remedies as arms: the calibrated twin with inference-time prior reweighting, a logit-adjusted loss, and a popularity or repeat-purchase baseline, on a tail utility such as propensity-scored precision at $K$: one sweep per remedy per setting. Each would be filed as a plan before its runs, with the same rule, margins and draws as the factorial unless a plan says otherwise.
+
+\paragraph{The exactness map (Section~3 of the main text).} Table~\ref{tab:exactness} lists each part of slippage, the contrast that reads it here and what else that contrast changes.
+
+{\renewcommand{\thetable}{S-V}%
+\begin{table*}[t]
+\caption{Exactness map: what moves the textbook inverse away from the twin here, the contrast read for each, and what else that contrast changes (single runs unless marked; Definition~1, Theorem~1 and Lemma~S1 of Section~S9).}
+\label{tab:exactness}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.24\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Factor (contrast read) & Also changes & Finding \\
+\midrule
+E1 start term $\ln w_j-a_j$ (W vs W0) & nothing at a fixed cell; at B$^{*}$ cap and trees & capped, W realizes \nSratioCapMin--\nSratioCapMax{} of $\ln w_j$, W0 \nStartWzeroRatioTwoLgbm; at $c=2$ the twin led W beyond the margin, W0 within it (registered) \\
+E2 step budget $T\eta c$ (caps, trees swept) & leaf clipping (Lemma~S1(b)), capacity & at $c\le0.7$ every Santander label's promise exceeds $2T\eta c$; the share rises with the budget (Figure~2 of the main text) \\
+E3 storage at \nmarginThrF{} nat (margins vs probabilities) & nothing & \nSsatOne\% of Santander cells at $1.0$; calibrated on margins, $\nSmarginPlIsoGainMarginD$ $\mapseven$ \\
+E4 the weight at a shared start (W0 vs N0) & nothing; N0 untuned, at W0's cells or cap 2, fixed after W0's results (bibtex's kept cell has none) & no weighted-prior configuration led N0 beyond the margin (registered; mostly R5 on the benchmarks); protocol-dependent (test split: Santander) \\
+E5 unequal misses (inverse vs twin) & all else the weight changed & prevalent labels move up (Theorem~1(c), registered); the inverse helped in \nnInvHelped{} of \nnTwinPoints{} capped runs \\
+\bottomrule
+\end{tabular}
+\end{table*}\addtocounter{table}{-1}}
 
 \paragraph{Evidence map.} Table~\ref{tab:evidence} lists each headline claim of the main text with the contrast behind it, when it was registered relative to the results, what its draws are, and the reading the evidence supports and does not.
 
