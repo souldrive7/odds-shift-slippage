@@ -1719,27 +1719,40 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
                                  + TW + " in every draw. " + fd.INTERP_START_DEPENDS)
     assert s["InterpStart"].startswith(s0["InterpStart"][:s0["InterpStart"].index("; on Instacart")])
     assert "KeepVerdictSameStart" in s0 and s0["KeepVerdictSameStart"].endswith("; on Instacart, with both arms started there, the weight trailed " + TW + " in every draw.")
-    # main.tex prints the C63 locations: the abstract KeepVerdictSameStart + mild/pointer; the Conclusion the start sentence and not the keep-weight
-    # sentence; Section 6 the keep-weight sentence; the Introduction's paragraph the budget and start sentences
+    # main.tex prints the C63 locations as C71 moves them: the abstract KeepVerdictSameStart + mild/pointer (C63 (1), unchanged); Section 6's
+    # result paragraph the keep-weight, milder-weight and utilities sentences (C63 (3)) and, once, the budget and start sentences (C71 (1)-(2));
+    # the Introduction and the Conclusion print no registered factorial sentence (C71); 6 (d)'s sentence prints in Supp. S8 (C71 (2))
     tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
     assert re.findall(r"\\Fx[A-Za-z]+", abstract) == [r"\FxKeepVerdictSameStart", r"\FxAbstractMild", r"\FxAbstractPointer"]
     conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
-    assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == [r"\FxInterpStart", r"\FxConclMild"]
+    assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == []
+    # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small"); C59 (5)'s second clause moved to Section 6
+    assert "a popularity bias that a registered check confirms on Santander" in conclusion
     intro = tex[tex.index(r"\section{Introduction}"):tex.index(r"\textbf{Contributions.}")]
-    assert re.findall(r"\\Fx[A-Za-z]+", intro) == [r"\FxInterpBudget", r"\FxInterpStart"]
+    assert re.findall(r"\\Fx[A-Za-z]+", intro) == []
     six = tex[tex.index("The factorial: result."):tex.index(r"\section{Discussion")]
-    assert re.findall(r"\\Fx[A-Za-z]+", six) == [r"\FxKeepVerdict", r"\FxMild", r"\FxInterpUtility"]
-    assert tex.count(r"\FxKeepVerdict{}") == 1 and tex.count(r"\FxInterpStart{}") == 2 and r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
+    assert re.findall(r"\\Fx[A-Za-z]+", six) == [r"\FxKeepVerdict", r"\FxMild", r"\FxInterpUtility", r"\FxInterpBudget", r"\FxInterpStart"]
+    assert "on the full data the Instacart twin still leads (single runs)." in six  # C59 (5), second clause (C71 (2))
+    assert tex.count(r"\FxKeepVerdict{}") == 1 and tex.count(r"\FxInterpStart{}") == 1 and r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
     # the Limitations: PREREG_v8 6 (d)'s sentence as PREREG_v9 6 (d) rewrites it, verbatim; the timing statement (v8 and v9); C60 (8)'s note slot
     assert ("In the factorial Instacart, Santander LightGBM and the four benchmarks have a twin started at the weighted arm's prior (on the benchmarks at W0's cell, or at "
             "cap 2 where W0's cap is smaller and a label's first tree can revert to its prior); on Santander XGBoost and bookmarks a lead from the weighted prior does not "
             "separate the weight from the start.") in tex
-    # the timing statement (PREREG_v8 6 (d), PREREG_v9 6 (d)): both plans' filing points, what was known at each, in one sentence (page fit)
+    # the timing statement (PREREG_v8 6 (d), PREREG_v9 6 (d)): both plans' filing points, what was known at each, in one sentence; C71 (3)
+    # moved it from the Limitations to the supplement paragraph before Table S-P, completed with PREREG_v10 and C71
+    supp = (ROOT / "publications" / "ecir" / "supplement_extra.tex").read_text(encoding="utf-8")
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
-            "default-start twin's draw scores at both cells known too") in tex
-    assert "PREREG\\_v4--v6, v8 and v9 and deviations C45--C60, C63--C65 and C69 (C59, C63 and C69 move print locations only)" in tex
+            "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69 and C71 (C59, C63, C69 and C71 move print locations only)"
+            in supp)
+    assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
+    # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic
+    limitations = tex[tex.index(r"\section{Limitations}"):tex.index(r"\section{Conclusion}")]
+    assert r"\nCalselLaSentence{}" in limitations and r"\nScustDiff" in limitations
+    assert "A label-level diagnostic, descriptive and fixed after the first opening" in limitations
+    assert "and in our runs a weight shared by every label saturated a booster too" in tex
     assert r"\FxAbstractOverflowNote{}" in tex and r"\FxCatTableCtwoClause" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
     # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
