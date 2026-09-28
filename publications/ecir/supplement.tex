@@ -1062,6 +1062,41 @@ W0, none & \nStartWzeroRatioUncIc & \nStartWzeroSatPctUncIc & $\nStartWzeroDelta
 \label{fig:capsel_draws}
 \end{figure*}
 
+\IfFileExists{../shared/figures/calsel_numbers.tex}{\input{../shared/figures/calsel_numbers.tex}%
+\paragraph{Two sensitivity analyses registered after the results (PREREG\_v10).} Filed after every main-weight result had been read and before any of their quantities was computed (Table~\ref{tab:prereg}, P71); they change no registered category, verdict or sentence, and no model was trained. \emph{E2, calibrated selection}: the validation rows of each setting are split once by a fixed seeded permutation; per-label isotonic regression with the prior fallback is fitted on one half, and every arm's cap and number of trees are chosen on the calibrated $\mapseven$ of the other half; the registered analysis then runs unchanged (the five draws at the selected cells, the deployment protocol, the categories, the margins and the keep-weight rule at B$^{*}$). \nCalselKeepSentence{} \emph{I1, an inference-time adjustment of the calibrated twin}: the twin at its registered B$^{*}$ cell, calibrated, scores label $j$ by the logit of its calibrated probability plus $\alpha\ln w_j$, with $\alpha$ chosen on the same split among six values from $0$ to $1$ (the plan lists them) (the largest rare-tercile recall@7 among the $\alpha$ within the $\mapseven$ margin of $\alpha=0$), and plays the weighted arm against the twin; $\alpha=0$ is the twin itself. \nCalselLaSentence{} Instacart's fixed cell and the milder weight are not re-analysed; on Santander XGBoost, whose draws exist at its registered cells only, a re-selected cell without draws is incomplete by the registered rule (Tables~\ref{tab:calsel} and~\ref{tab:calsel_la}).
+
+{\renewcommand{\thetable}{S-T}%
+\begin{table*}[t]
+\caption{E2 (PREREG\_v10, registered after the results): each weighted arm re-selected with its twin on calibrated validation $\mapseven$, against the twin at the twin's calibrated selection. Cells as cap/trees at B$^{*}$; the registered selection is recomputed by the same code from the raw validation scores (it reproduces the registered cells). $\Delta$: twin minus weighted arm, median over the five draws, deployment protocol. Categories R1 to R5 as in Section~6 of the main text (inc.: fewer than three draws); kept: the keep-weight rule at B$^{*}$ (twin, kept, undecided).}
+\label{tab:calsel}
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccccl@{}}
+\toprule
+setting & arm & registered B$^{*}$ & calibrated B$^{*}$ & twin, calibrated B$^{*}$ & $\Delta$ $\mapseven$ & $\mapseven$ & rare & kept \\
+\midrule
+\inputbody{figures/tab_calsel_body.tex}
+\bottomrule
+\end{tabular}
+\end{table*}\addtocounter{table}{-1}}
+
+{\renewcommand{\thetable}{S-U}%
+\begin{table}[H]
+\caption{I1 (PREREG\_v10, registered after the results): the calibrated twin plus $\alpha\ln w_j$ at serving against the twin, at the twin's registered B$^{*}$ cell. $\Delta$: twin minus adjusted twin, median over the five draws; categories and the keep-weight rule as in Table~S-T.}
+\label{tab:calsel_la}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+setting & $\alpha$ & $\Delta$ $\mapseven$ & $\mapseven$ & $\Delta$ rare & rare & kept \\
+\midrule
+\inputbody{figures/tab_calsel_la_body.tex}
+\bottomrule
+\end{tabular}
+\end{table}\addtocounter{table}{-1}}
+}{}
+\providecommand{\nCalselKeepSentence}{}\providecommand{\nCalselLaSentence}{}
+
 \paragraph{Where the sentences of PREREG\_v1 to v3 and the T checks print (deviation C59).} PREREG\_v1 section 6's registration wording: the main text's Limitations. PREREG\_v2 section 12's R1 and R3 sentences: Section~6 (the paragraph on the repeated draws) and Section~3 (the start-control sentence); its section 11 Recipe verdict with the W0 qualifier: Recipe (2) in Section~7; the Conclusion clause of the case document and the two sentences approved on 2026-09-22 (the control inside the margin in every draw; the full-data Instacart twin): Section~3 and the Conclusion; the per-draw figure with its registered title: Figure~\ref{fig:capsel_draws}. T4's necessary-condition statement: Section~5; T5's note: Recipe (1); T6's rule and its consequence: Recipe (2). PREREG\_v3 with C44: the Conclusion clause with its citation and the sentence with the two Santander quantities in Section~5; Instacart is named only in this supplement.
 
 {\renewcommand{\thetable}{S-P}%
@@ -1171,6 +1206,7 @@ P67 & 2026-09-27 10:07 & prereg/deviations.md & 558d4e25e73c8b36 & deviation C67
 P68 & 2026-09-27 10:11 & prereg/deviations.md & 026937266b37c7d2 & deviation C68: the body's first figure prints the registered primary comparisons draw by draw (the C55 (1)(c) display moved into the body by the author's authorization; the supplement's per-draw figures and Table S-F unchanged) and the single-run diagnostics table moves to this supplement as Table S-Q; no rule, category or number changes \\
 P69 & 2026-09-27 12:53 & prereg/deviations.md & a518a1056421b1e0 & deviation C69: PREREG\_v6 6 (d)'s sentence printed in the Conclusion by C54 (2)'s route on the author's authorization (the abstract within the 250-word limit; C50 (d)'s fixed sentence in its place; not again in Section~6); no rule, category or number changes \\
 P70 & 2026-09-27 13:58 & prereg/deviations.md & 1a0d14d9b8d723a5 & deviation C70: ledger correction of C69 (1) (the abstract prints at 203 words without 6 (d)'s sentence, not 211; 6 (d)'s sentence 45 words, C50 (d)'s 8); nothing else changes \\
+P71 & 2026-09-28 01:36 & prereg/PREREG\_v10\_calsel.md & f73ecb8cea255dd8 & PREREG\_v10: two sensitivity analyses filed after every main-weight result had been read and before any of their quantities was computed (class F; the code, d4ac561 and dd4a844, first): E2, every arm re-selected on a calibrated validation $\mapseven$; I1, the calibrated twin moved by $\alpha\ln w_j$ at serving; no registered category, verdict or sentence changes \\
 \bottomrule
 \end{tabular}
 \end{table*}\addtocounter{table}{-1}}
