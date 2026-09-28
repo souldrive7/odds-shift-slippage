@@ -102,6 +102,9 @@ NEVER = (
     "scripts/pack_arrays_for_zenodo.py",
     "tex/*",
 )
+# tests of what the mirror does not ship (the export, the LaTeX build gates, the abstract extractor), left out of the
+# "tests/" prefix: their fixtures hold the very tokens the anonymous scan catches (2026-09-29)
+SKIP_FILES = {"tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "tests/test_make_abstract.py"}
 
 PKG, PKG_ANON = "oddslip", "wtslip"  # the released package name is searchable; the mirror ships it under a neutral name
 
@@ -365,6 +368,41 @@ Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of 
 REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
 
 
+README_TLDR = (
+    "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
+    "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin tuned and calibrated alike,\n"
+    "under registered analysis plans (`prereg/`; the filing order is the supplement's Table S-P). From the default start no\n"
+    "weighted configuration was kept; from the weighted prior two were, and neither led a twin given the same start. The\n"
+    "finite-booster diagnostics (class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized;\n"
+    "they do not predict the verdict.\n\n"
+)
+README_SHOWS = (
+    "## What the paper shows\n\n"
+    "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
+    "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
+    "registered plans and every deviation are in `prereg/` (`prereg_redaction.txt` lists what this mirror's copies\n"
+    "redact), and the order of filing is the supplement's Table S-P. The repository also holds the single-run diagnostic\n"
+    "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
+)
+
+
+def rewrite_readme_summaries(p: Path) -> bool:
+    """Replace, in the mirror's README, the preprint's TL;DR paragraph with its two figure lines, and its "What the paper
+    shows" section, by README_TLDR and README_SHOWS. Each span must be found exactly once."""
+    s = p.read_text(encoding="utf-8")
+    spans = [("**TL;DR.**", "![MULAN dose-response](publications/shared/figures/fig3_mulan_collapse.png)\n\n", README_TLDR),
+             ("## What the paper shows\n", "## Layout\n", README_SHOWS)]
+    for start, end, new in spans:
+        if s.count(start) != 1 or s.count(end) != 1:
+            sys.stderr.write(f"[export_anonymous_mirror] README.md: the span {start!r} .. {end!r} is not unique\n")
+            return False
+        i, j = s.index(start), s.index(end)
+        j = j + len(end) if end.startswith("![") else j
+        s = s[:i] + new + s[j:]
+    p.write_text(s, encoding="utf-8", newline="\n")
+    return True
+
+
 def redact_timezones(text: str) -> tuple[str, int]:
     """Every time-zone abbreviation of the scan's list replaced by "local time"; the text and the count."""
     return TIMEZONE_RE.subn(TIMEZONE_REPLACEMENT, text)
@@ -512,6 +550,8 @@ def tracked_files() -> list[str]:
 
 
 def allowed(rel: str) -> bool:
+    if rel in SKIP_FILES:
+        return False
     if rel in ALLOW_FILES or rel.startswith(ALLOW_PREFIXES):
         return True
     return any(fnmatch.fnmatch(rel, g) for g in ALLOW_GLOBS)
@@ -575,6 +615,10 @@ def main() -> int:
             sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
             return 1
         p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+    # 3a. the mirror README's two summaries describe the submission, not the earlier preprint (author's approval,
+    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
+    if not rewrite_readme_summaries(out / "README.md"):
+        return 1
     redactions: Redactions = {}  # what the shipped copies of prereg/*.md changed (deviation C58 (10))
     apply_global_rewrites(out, redactions)
     # 3b. the package name: it is searchable and leads to the named public repository

@@ -113,7 +113,7 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "identity",
         re.compile(
             r"goto|akifumi|shiga|souldrive7|s6025131|0009-0004|10\.5281|2271914[89]|22721960|8069900|2609\.13810|10\.48550/arxiv"
-            r"|anthropic|claude|codex|openai|msc-thesis|\"?\bthesis\b\"?|alienware|expertbook|zenodo|github\.com/souldrive7"
+            r"|anthropic|claude|codex|openai|msc-thesis|\"?\bthesis\b(?! sentence)\"?|alienware|expertbook|zenodo|github\.com/souldrive7"
             r"|reweighting-induced|slippage in one-vs-rest rankers|oddslip|odds-shift",  # the arXiv title, its running head and the package name
             re.IGNORECASE,
         ),
