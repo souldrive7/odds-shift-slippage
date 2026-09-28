@@ -328,7 +328,7 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
             printed["clipped"].append({"setting": m["setting"], "arm": m["arm"], "cap": m["cap"], "which": "median", "value": m["y_median"], "text": txt})
 
     # in-axes label: the meaning of 0 (the ceiling is named in the legend)
-    ax.text(0.53, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
+    ax.text(0.095, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
     ax.set_xlabel("step budget $T\\eta c$ / median $\\ln w_j$ (log scale)", fontsize=FS, labelpad=1)
     ax.set_ylabel("realized share of $\\ln w_j$\n(median over labels)", fontsize=FS, labelpad=1, linespacing=1.1)
 
@@ -345,7 +345,9 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
     ]
     common = dict(fontsize=FS, frameon=False, handletextpad=0.3, labelspacing=0.2, borderpad=0.1, borderaxespad=0.15,
                   handlelength=1.0)
-    leg1 = ax.legend(handles=shapes, loc="upper left", bbox_to_anchor=(0.0, y_axes(-0.07)), **common)
+    # the settings key at the lower left, the "below 0" note under the zero line at the left, the start key at the lower
+    # right: three blocks that do not touch (reviewers saw the note and the start key touch)
+    leg1 = ax.legend(handles=shapes, loc="lower left", bbox_to_anchor=(0.0, 0.0), **common)
     ax.add_artist(leg1)
     ax.legend(handles=starts, loc="lower right", bbox_to_anchor=(1.0, 0.0), **common)
 

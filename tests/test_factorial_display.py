@@ -1736,7 +1736,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             "cap 2 where W0's cap is smaller and a label's first tree can revert to its prior); on Santander XGBoost and bookmarks a lead from the weighted prior does not "
             "separate the weight from the start.") in tex
     # the timing statement (PREREG_v8 6 (d), PREREG_v9 6 (d)): both plans' filing points, what was known at each, in one sentence (page fit)
-    assert ("PREREG\\_v8 was filed after opening 1, and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
+    assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in tex
     assert "PREREG\\_v4--v6, v8 and v9 and deviations C45--C60, C63--C65 and C69 (C59, C63 and C69 move print locations only)" in tex
