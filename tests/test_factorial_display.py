@@ -1736,17 +1736,18 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             "cap 2 where W0's cap is smaller and a label's first tree can revert to its prior); on Santander XGBoost and bookmarks a lead from the weighted prior does not "
             "separate the weight from the start.") in tex
     # the timing statement (PREREG_v8 6 (d), PREREG_v9 6 (d)): both plans' filing points, what was known at each, in one sentence (page fit)
-    assert ("PREREG\\_v8 was filed after opening 1, and C63, which moves print locations only, at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
+    assert ("PREREG\\_v8 was filed after opening 1, and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
-            "default-start twin's draw scores at both cells known too.") in tex
-    assert "PREREG\\_v4--v6, v8 and v9 and deviations C45--C60 and C63--C65" in tex
+            "default-start twin's draw scores at both cells known too") in tex
+    assert "PREREG\\_v4--v6, v8 and v9 and deviations C45--C60, C63--C65 and C69 (C59, C63 and C69 move print locations only)" in tex
     assert r"\FxAbstractOverflowNote{}" in tex and r"\FxCatTableCtwoClause" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
     # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
     lines = [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)]
     assert len(lines) == 2 and lines[0].startswith(r"\paragraph{The factorial: design.} Registered in PREREG\_v4 to v6, v8 and v9") and lines[1].startswith(r"\emph{Registration.}")
     # PREREG_v9 6 (e): the confound paragraph's literal list names Santander LightGBM with its timing and keeps the Instacart and benchmark facts
-    confound = tex[tex.index(r"\paragraph{What a verdict can and cannot separate.}"):tex.index(r"\paragraph{Repeated draws")]
+    start = tex.index(r"\paragraph{What a verdict can and cannot separate.}")
+    confound = tex[start:tex.index(r"\paragraph{", start + 1)]  # the paragraph itself, wherever Section 6 places it
     assert ("the one Instacart cell, uncapped at 60 trees and registered after its full-data result was known, the four smaller benchmarks, at cells registered after W0's "
             "draw results were known, and Santander LightGBM, at W0's own cells registered after W0's draw results and the benchmarks' N0 results were known; on "
             r"\FxNoSameStartSettings{} start and weight move together") in confound

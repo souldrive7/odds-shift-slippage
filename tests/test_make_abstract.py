@@ -166,6 +166,6 @@ def test_cli_writes_the_three_files_and_applies_the_word_limit(tmp_path, capsys)
     assert (out / "abstract.txt").read_text(encoding="utf-8") == EXPECTED + "\n"
     assert (out / "title.txt").read_text(encoding="utf-8") == "Does a Class Weight Pay? Top-K Ranking with 7 Settings\n"
     assert (out / "keywords.txt").read_text(encoding="utf-8") == "top-K recommendation\nclass weights\n"
-    assert ma.main([*args, "--out", str(tmp_path / "out2"), "--limit", "50"]) == 1
-    assert "63 words, more than 50" in capsys.readouterr().err
-    assert not (tmp_path / "out2").exists()
+    # C60 (8): over the limit by registered text alone, with an opening at or below the shortest (69 words): permitted, and said
+    assert ma.main([*args, "--out", str(tmp_path / "out2"), "--limit", "50"]) == 0
+    assert "permitted by C60 (8)" in capsys.readouterr().out

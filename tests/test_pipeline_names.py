@@ -44,5 +44,5 @@ def test_titles_agree():
     if (ROOT / "publications/ecir/submission/title.txt").exists():
         titles.append(_read("publications/ecir/submission/title.txt").strip())
     if (ROOT / "scripts/export_anonymous_mirror.py").exists():
-        titles.append(re.search(r'"> \*\*(When Weighted Odds Fail.+?)\*\*\\n"', _read("scripts/export_anonymous_mirror.py")).group(1))
+        titles.append(re.search(r'"> \*\*([^"]+?)\*\*\\n"\s+"> Anonymous submission', _read("scripts/export_anonymous_mirror.py")).group(1))
     assert len(set(titles)) == 1, titles

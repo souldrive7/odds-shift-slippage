@@ -20,8 +20,11 @@ artifacts/results/canonical/; nothing is trained or re-estimated here, x is arit
        SETTINGS; an extra marker that lands on an earlier one of its setting and start moves one more step) so that
        they do not overlap; the sidecar holds the exact x and the drawn x_drawn.
 
-Theorem 1(b) (shared start): |D_j| <= 2 T eta c, so a label with ln w_j > 2 T eta c cannot realize its full shift; the
-dashed line is x = 0.5, where the median label's ln w_j equals 2 T eta c. Band: the promise kept, 1 +/- BAND.
+Theorem 1(b) (shared start): |D_j| <= 2 T eta c, so from the default start a label's realized share is at most
+2 T eta c / ln w_j; the dashed curve is y = 2x, that ceiling for the label with the median ln w_j (the median over labels
+of the per-label ceilings is 2x times kappa = median(ln w_j) median(1/ln w_j), which the script asserts below 1 + 1e-4 and
+records per setting). From the weighted prior the bound is |y - 1| <= 2x, wider than the axis at the plotted budgets; not drawn.
+Band: the promise kept, 1 +/- BAND.
 
 Sources (released result files only):
   twin_realized_shift.json            default-start capped arms with a same-cap twin (the cap sweeps)
@@ -40,7 +43,7 @@ weighted-prior start) and listed in the sidecar with their origin. If source_fil
 source_key names a block with "ratio_median", the values are checked against it.
 
 Outputs: <out-dir>/fig_configmap_ecir.pdf (+ .png preview, + .json sidecar listing every plotted marker), full LNCS text
-width, 4.2 cm high. Prints every number the figure prints.
+width, 3.6 cm high. Prints every number the figure prints.
 Usage:  python publications/shared/make_fig_configmap.py [--extra-markers PATH] [--out-dir DIR]
 """
 
@@ -68,7 +71,7 @@ BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 INK = "#333333"
 FS = 7.0  # every text in the figure, in pt at print size (the figure is placed at its own width)
 BAND = 0.1  # half-width of the "promise kept" band around 1
-THRESHOLD_X = 0.5  # Theorem 1(b): median ln w_j = 2 T eta c
+CEILING_SLOPE = 2.0  # Theorem 1(b) from the default start: y <= 2 T eta c / ln w_j = 2x for the median label
 SPREAD_Q = [25, 75]  # the percentiles over labels drawn as the bar (the stored "ratio_quartiles")
 YLO_DEFAULT, YHI_DEFAULT, YLO_FLOOR = -1.35, 1.25, -3.0
 
@@ -109,7 +112,11 @@ def setting_constants() -> dict:
         assert len(ts) == len(etas) == len(lnws) == 1, f"{fname}: T, eta or ln w_j differ between models"
         lnw = np.asarray(models[model]["ln_w_per_label"], dtype=float)
         assert (lnw > 0).all(), f"{fname}: a label with ln w_j <= 0"
-        out[key] = {"T": ts.pop(), "eta": etas.pop(), "median_ln_w": float(np.median(lnw)),
+        # the median over labels of the per-label ceilings 2 T eta c / ln w_j is 2x times kappa = median(ln w) median(1/ln w)
+        # (1 for an odd label count; with an even count the two middle values make it slightly above 1): drawn as 2x
+        kappa = float(np.median(1.0 / lnw)) * float(np.median(lnw))
+        assert 1.0 <= kappa < 1.0 + 1e-4, f"{fname}: kappa = {kappa}; the curve 2x would misstate the median label's ceiling"
+        out[key] = {"T": ts.pop(), "eta": etas.pop(), "median_ln_w": float(np.median(lnw)), "kappa": kappa,
                     "ln_w_min": float(lnw.min()), "ln_w_max": float(lnw.max()), "n_labels": int(lnw.size),
                     "source": f"{_rel(RES / fname)}#models.{model}.ln_w_per_label"}
     return out
@@ -245,7 +252,7 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
     yhi = max(YHI_DEFAULT, max(ys) + 0.2)
     plt.rcParams.update({"font.size": FS, "pdf.fonttype": 42, "ps.fonttype": 42, "axes.linewidth": 0.6,
                          "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.width": 0.4})
-    W_IN, H_IN = 4.8, 4.2 / 2.54
+    W_IN, H_IN = 4.8, 3.6 / 2.54
     fig = plt.figure(figsize=(W_IN, H_IN))
     left, bottom, top = 0.108, 0.215, 0.975
     main_w, gap, unc_w = 0.690, 0.018, 0.178
@@ -286,9 +293,10 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
     au.tick_params(axis="x", length=0)
     au.tick_params(axis="y", left=False, labelleft=False)
     au.spines["left"].set_visible(False)
-    ax.axvline(THRESHOLD_X, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
+    cx = np.geomspace(XLO, min(XHI, yhi / CEILING_SLOPE), 200)
+    ax.plot(cx, CEILING_SLOPE * cx, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
 
-    printed = {"band": f"1 ± {BAND:g}", "threshold_x": THRESHOLD_X, "clipped": [], "yrange": [ylo, yhi]}
+    printed = {"band": f"1 ± {BAND:g}", "ceiling": f"y = {CEILING_SLOPE:g}x (default start)", "clipped": [], "yrange": [ylo, yhi]}
     marker_size = 20
     for m in markers:
         _, shape, col, *_ = SETTINGS[m["setting"]]
@@ -319,10 +327,8 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
             a.annotate(txt, xy=(xx, yy), xytext=(4, 0), textcoords="offset points", ha="left", va="center", fontsize=FS, color=col)
             printed["clipped"].append({"setting": m["setting"], "arm": m["arm"], "cap": m["cap"], "which": "median", "value": m["y_median"], "text": txt})
 
-    # in-axes labels: the threshold of Theorem 1(b) and the meaning of 0
-    ax.text(THRESHOLD_X / 1.03, ylo + 0.05, "Thm 1(b): median $\\ln w_j > 2T\\eta c$", ha="right", va="bottom", fontsize=FS,
-            color=INK)
-    ax.text(THRESHOLD_X * 1.06, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
+    # in-axes label: the meaning of 0 (the ceiling is named in the legend)
+    ax.text(0.53, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
     ax.set_xlabel("step budget $T\\eta c$ / median $\\ln w_j$ (log scale)", fontsize=FS, labelpad=1)
     ax.set_ylabel("realized share of $\\ln w_j$\n(median over labels)", fontsize=FS, labelpad=1, linespacing=1.1)
 
@@ -335,6 +341,7 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
         Line2D([], [], ls="", marker="o", color=INK, ms=4.0, label="W: default start"),
         Line2D([], [], ls="", marker="o", mfc="white", mec=INK, ms=4.0, label="W0: weighted-prior start"),
         Patch(facecolor=GRAY, alpha=0.16, edgecolor="none", label=f"promise kept: 1 ± {BAND:g}"),
+        Line2D([], [], color=INK, lw=0.7, ls=(0, (3, 2)), label="W's ceiling (Thm 1(b)): $y=2x$"),
     ]
     common = dict(fontsize=FS, frameon=False, handletextpad=0.3, labelspacing=0.2, borderpad=0.1, borderaxespad=0.15,
                   handlelength=1.0)
@@ -385,7 +392,11 @@ def main() -> None:
     print(f"wrote {args.out_dir / (STEM + '.pdf')} (+ .png, .json): {len(markers)} markers, {len(markers) - n_open} filled, {n_open} open")
     for k, c in const.items():
         print(f"  {k}: T={c['T']} eta={c['eta']} median ln w_j={c['median_ln_w']:.4f} over {c['n_labels']} labels")
-    print(f"  band 1 +/- {BAND:g}; threshold x = {THRESHOLD_X:g} (median ln w_j = 2 T eta c); y range {printed['yrange']}")
+    print(f"  band 1 +/- {BAND:g}; ceiling y = {CEILING_SLOPE:g}x from the default start (Theorem 1(b), median label); y range {printed['yrange']}")
+    for m in markers:
+        if m["x"] is not None and m["start"] == "default":
+            assert m["y_median"] <= CEILING_SLOPE * m["x"] + 1e-12, f"{m['setting']} {m['arm']} cap={m['cap']}: above the Theorem 1(b) ceiling"
+    print("  every default-start capped marker lies on or below the ceiling")
     for c in printed["clipped"]:
         print(f"  clipped {c['which']}: {c['setting']} {c['arm']} cap={c['cap']} value {c['value']:.4f} printed as {c['text'].replace(chr(0x2212), '-')}")
     for m in markers:
