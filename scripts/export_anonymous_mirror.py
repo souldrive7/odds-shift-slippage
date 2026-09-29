@@ -205,7 +205,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "SHA256SUMS.txt  hash of every other file in this repository\n",
         "requirements.txt      the pinned versions the result JSON is byte-identical under\n"
         "LICENSE         MIT, code and documentation only\n"
-        "SHA256SUMS.txt  hash of every other file in this mirror\n",
+        "SHA256SUMS.txt  hash of every other file in this mirror (the export marker aside)\n",
         1,
     ),
     (
@@ -352,7 +352,7 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("Fig. 2 of the first version", "the wide-format Fig. 2"),
     ("odds-shift", "promised-shift"),  # the coined phrase of the first version's title
     ("the arXiv v1 file", "the first version's file"),
-    ("2f24467", "an early public commit"),
+    ("2f24467", "an early commit"),
     ("the arXiv release", "the first release"),
     # prereg/deviations.md records the two workstations by their local names and one local path
     (r"environment `C:\dev\msc-thesis\.venv`", "its virtual environment"),
@@ -367,6 +367,12 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("the Drive copy", "the transfer copy"),
     # mirror v2: no sentence says that an earlier public version or its title exists
     ("without the coined compound of the first public version's title, which", "without the coined compound, which"),
+    # mirror v3 (audit F3): the rest of that clause, the pre-push hook sentence, the ledger's snapshot and the P4 heading
+    ("without the coined compound, which the anonymity check screens only in its two-word form;", "without an identifying compound;"),
+    ("a pre-push hook refuses every ref except `main` and release tags on the public remote (the review branch and its tags "
+     "stay on the private remote until the review ends)", "a pre-push hook limits the refs that can be pushed"),
+    ("described its time by reference to a public snapshot", "described its time by reference to a snapshot"),
+    ("the P4 heading no longer uses the compound of the first public title", "the P4 heading no longer uses an identifying compound"),
     ("in which the coined phrase of the first version's title and time-zone abbreviations are", "in which identifying phrases and time-zone abbreviations are"),
     # mirror v2: the survey quotes a third-party write-up; the quotations ship translated
     ('"\u5358\u7d14\u306b binary classification \u00d7 24 \u3068\u8003\u3048\u308b"', '"simply treat it as 24 binary classifications" (translated)'),
@@ -393,6 +399,88 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_release_safety import TIMEZONE_ABBREVIATIONS  # noqa: E402
 
 PREREG_PREFIX = "prereg/"
+
+# mirror v3 (audit F2): the shipped registered copies give every time in UTC. A local clock time next to the UTC time
+# Supp. Table S-P prints for the same commit would reveal the offset. Local time was UTC+9 throughout; a "Filed:" date
+# becomes the UTC date of the registration commit (Table S-P); the commit times are git's.
+PREREG_UTC: list[tuple[str, str, str, int]] = [
+    ("prereg/PREREG_v1.md", "| Time (JST) |", "| Time (UTC) |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 18:03 |", "| 09-15 09:03 |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 19:16 |", "| 09-15 10:16 |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 20:07 |", "| 09-15 11:07 |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 23:11 |", "| 09-15 14:11 |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 23:47 |", "| 09-15 14:47 |", 1),
+    ("prereg/PREREG_v1.md", "| 09-15 19:31 |", "| 09-15 10:31 |", 1),
+    ("prereg/PREREG_v1.md", "2026-09-24 23:59 JST", "2026-09-24 14:59 UTC", 1),
+    ("prereg/PREREG_v3_rpop.md", "Filed: 2026-09-23 (JST)", "Filed: 2026-09-23 (UTC)", 1),
+    ("prereg/PREREG_v3_rpop_ADDENDUM_instacart.md", "Filed: 2026-09-23 (JST)", "Filed: 2026-09-23 (UTC)", 1),
+    ("prereg/PREREG_v4_factorial.md", "Filed: 2026-09-24 (JST)", "Filed: 2026-09-24 (UTC)", 1),
+    ("prereg/PREREG_v4_factorial.md", "2026-10-01 12:00 JST", "2026-10-01 03:00 UTC", 1),
+    ("prereg/PREREG_v5_factorial.md", "Filed: 2026-09-25 (JST)", "Filed: 2026-09-24 (UTC)", 1),
+    ("prereg/PREREG_v5_factorial.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
+    ("prereg/PREREG_v6_factorial.md", "Filed: 2026-09-25 (JST)", "Filed: 2026-09-25 (UTC)", 1),
+    ("prereg/PREREG_v6_factorial.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
+    ("prereg/PREREG_v8_factorial.md", "Filed: 2026-09-27 (JST)", "Filed: 2026-09-26 (UTC)", 1),
+    ("prereg/PREREG_v8_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
+    ("prereg/PREREG_v9_factorial.md", "Filed: 2026-09-27 (JST)", "Filed: 2026-09-27 (UTC)", 1),
+    ("prereg/PREREG_v9_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
+    ("prereg/PREREG_v10_calsel.md", "Filed: 2026-09-28 (JST)", "Filed: 2026-09-28 (UTC)", 1),
+    ("prereg/PREREG_v10_calsel.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
+    ("prereg/deviations.md", "(q) 2026-09-21 local time (the new result files carry 2026-09-20 UTC)",
+     "(q) committed 2026-09-21 03:19 UTC (the new result files carry 2026-09-20 UTC)", 1),
+]
+# mirror v3 (audit F4): a plan amended after registration; Table S-P prints the hash as registered
+REGISTERED_AS = {"prereg/PREREG_v3_rpop.md": "147063e"}
+
+
+def apply_prereg_utc(out: Path, redactions: "Redactions") -> int:
+    """Step 3 (after EXACT): the PREREG_UTC rewrites, exact and counted, recorded in the redaction record."""
+    done = 0
+    for rel, old, new, n in PREREG_UTC:
+        f = out / rel
+        s = f.read_text(encoding="utf-8")
+        c = s.count(old)
+        if c != n:
+            raise SystemExit(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s) of {old!r}, found {c}")
+        f.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+        record_redaction(redactions, rel, "a local time, given in UTC", new, c)
+        done += c
+    return done
+
+
+PDF_DATE_RE = re.compile(rb"/(CreationDate|ModDate)(\s*)\(D:(\d{14})([+-])(\d{2})'(\d{2})'\)")
+
+
+def normalise_pdf_dates(out: Path, keep: set[str]) -> int:
+    """mirror v3 (audit F1): a figure PDF's /CreationDate or /ModDate with a local offset is rewritten to the same instant
+    in UTC ("Z"), padded with spaces after the string so that every byte offset (the xref table) is unchanged. The two
+    submission PDFs (keep) are built with a UTC date and matched against their checksums; they are left alone."""
+    from datetime import datetime, timedelta
+
+    fixed = 0
+    for f in sorted(out.rglob("*.pdf")):
+        rel = f.relative_to(out).as_posix()
+        if rel in keep:
+            continue
+        b = f.read_bytes()
+
+        def sub(m: "re.Match[bytes]") -> bytes:
+            key, ws, stamp, sign, hh, mm = m.groups()
+            if hh == b"00" and mm == b"00":
+                return m.group(0)
+            local = datetime.strptime(stamp.decode(), "%Y%m%d%H%M%S")
+            off = timedelta(hours=int(hh), minutes=int(mm)) * (1 if sign == b"+" else -1)
+            new = b"/" + key + ws + b"(D:" + (local - off).strftime("%Y%m%d%H%M%S").encode() + b"Z)"
+            return new + b" " * (len(m.group(0)) - len(new))
+
+        b2, c = PDF_DATE_RE.subn(sub, b)
+        if b2 != b:
+            assert len(b2) == len(b)
+            f.write_bytes(b2)
+            fixed += 1
+        if re.search(rb"D:\d{14}[+-](?!00'00')\d{2}'\d{2}'", b2):
+            raise SystemExit(f"[export_anonymous_mirror] {rel}: a PDF date with a local offset is left")
+    return fixed
 TIMEZONE_RE = re.compile(r"\b(?:" + "|".join(TIMEZONE_ABBREVIATIONS) + r")\b")
 TIMEZONE_REPLACEMENT = "local time"
 REDACTION_RECORD = "prereg/prereg_redaction.txt"  # the path the supplement names (deviation C58 (10) paragraph)
@@ -415,7 +503,9 @@ README_SHOWS = (
     "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
     "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
     "registered plans and every deviation are in `prereg/` (`prereg/prereg_redaction.txt` lists what this mirror's copies\n"
-    "redact), and the order of filing is the supplement's Table S-P. The repository also holds the single-run diagnostic\n"
+    "redact), and the order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
+    "in the development repository released on de-anonymization; this mirror ships its redacted copy. The repository\n"
+    "also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
 )
 
@@ -691,12 +781,16 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
         "# edited; each shipped copy replaces tokens that could identify the authors or their machines. Per",
         "# file: the SHA-256 of the original as committed (the hash the supplement's Table S-P prints) and of the shipped",
         "# copy, and what was replaced (the class of the token -> its replacement x count). Every other byte is unchanged.",
+        "# A plan amended after its registration also lists its hash as registered (sha256_as_registered).",
         "",
     ]
     prereg = out / "prereg"
     for p in sorted(prereg.glob("*.md")) if prereg.is_dir() else []:
         rel = p.relative_to(out).as_posix()
         lines += [f"file: {rel}", f"  sha256_committed: {committed_sha256(rel, root)}", f"  sha256_shipped: {sha256(p)}"]
+        if rel in REGISTERED_AS:  # amended after registration: Table S-P prints the hash as registered
+            data = subprocess.run(["git", "-C", str(root), "show", f"{REGISTERED_AS[rel]}:{rel}"], check=True, capture_output=True).stdout
+            lines.append(f"  sha256_as_registered: {hashlib.sha256(data).hexdigest()}  (Table S-P; the committed file adds a dated deviation section)")
         reps = redactions.get(rel, {})
         if reps:
             lines += [f'  replaced: {label} -> "{new}" x {c}' for (label, new), c in sorted(reps.items())]
@@ -792,6 +886,8 @@ def main() -> int:
     if not rewrite_readme_summaries(out / "README.md"):
         return 1
     redactions: Redactions = {}  # what the shipped copies of prereg/*.md changed (deviation C58 (10))
+    utc_hits = apply_prereg_utc(out, redactions)
+    print(f"[export_anonymous_mirror] local times given in UTC in the registered copies: {utc_hits}")
     apply_global_rewrites(out, redactions)
     # 3b. the package name: it is searchable and leads to the named public repository
     pkg_hits = apply_package_rewrites(out, redactions)
@@ -857,6 +953,9 @@ def main() -> int:
     (out / ".gitattributes").write_text(
         "# Check out every file byte for byte (the manifest and the listed input hashes are over these bytes).\n* -text\n",
         encoding="utf-8", newline="\n")
+
+    pdf_fixed = normalise_pdf_dates(out, {"publications/ecir/main.pdf", "publications/ecir/supplement.pdf"})
+    print(f"[export_anonymous_mirror] PDF dates with a local offset rewritten to UTC: {pdf_fixed} file(s)")
 
     # 5. NEVER assertion over the output tree
     leaked = [str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file() and never(str(p.relative_to(out)).replace("\\", "/"))]
