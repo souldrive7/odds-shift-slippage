@@ -1,0 +1,906 @@
+{
+  "setting": "mulan_corel16k_n0_b60",
+  "spec_version": "FACTORIAL_SPEC 2026-09-24",
+  "mode": "fixed",
+  "rules": {
+    "delta": "twin minus weighted (positive = the twin leads)",
+    "calibration": "per-label isotonic regression with the prior fallback, fit on each arm's validation rows and applied to its test rows (capsel_draws.calibrate, deployment protocol), identically for both arms",
+    "rare_tercile": "micro recall@K over the positives of the L // 3 labels with the lowest prevalence n_pos / n_train of the prior meta (np.argsort(pi, kind='stable')), rows with at least one positive",
+    "bootstrap": "paired cluster bootstrap (nonseparable_repair.cluster_boot) over test rows with at least one positive; the rare-tercile interval is the ratio of the resampled numerator and denominator sums",
+    "decision": "capsel_draws.summary / categorize unchanged, over the draws, eps per metric",
+    "sign_agreement": "np.sign(delta_map.point) == np.sign(delta_rare.point), per draw",
+    "secondary_metrics": "descriptive; no decision. MAP@k for k in {3, 5, 10} (k capped at L), NDCG@K, P@K and PSP@K (the normalized propensity-scored precision of Jain et al. 2016: tail_utility.propensity and row_prec_psp, propensities from n_pos and n_train of the prior meta), K = the effective K, on the same calibrated arms and test rows (at least one positive) as the primary metrics. Per draw the point difference twin minus weighted; over the draws min / median / max, the numbers of positive and negative draws and of draws whose sign (np.sign) agrees with that draw's MAP@K difference. No bootstrap, interval, category or margin.",
+    "fixed": "fixed cells, no selection: every weighted arm given against the twin arm given ('own' only), budget 'fixed'; config templates with {draw} replaced by h0..h4; the full-data reference only from --fixed-reference"
+  },
+  "k": {
+    "requested": 7,
+    "effective": 7,
+    "n_labels": 153
+  },
+  "eps": {
+    "map_at_k": 0.005,
+    "rare_tercile_recall_at_k": 0.02
+  },
+  "arms": {
+    "weighted": [
+      "w0"
+    ],
+    "twin": "n"
+  },
+  "fixed_cells": {
+    "w0": "fx_w0_cinf_{draw}",
+    "n": "corel16k/fx_n0_cinf_{draw}"
+  },
+  "fixed_reference": null,
+  "layout": "T60",
+  "draws": [
+    "h0",
+    "h1",
+    "h2",
+    "h3",
+    "h4"
+  ],
+  "rare_tercile_labels": [
+    1,
+    2,
+    3,
+    5,
+    9,
+    12,
+    16,
+    18,
+    27,
+    31,
+    35,
+    37,
+    38,
+    39,
+    42,
+    44,
+    51,
+    52,
+    58,
+    63,
+    66,
+    73,
+    74,
+    76,
+    82,
+    87,
+    89,
+    90,
+    93,
+    97,
+    98,
+    100,
+    102,
+    103,
+    105,
+    107,
+    110,
+    115,
+    116,
+    117,
+    120,
+    123,
+    124,
+    131,
+    135,
+    136,
+    140,
+    141,
+    143,
+    151,
+    152
+  ],
+  "run_meta_check": {
+    "fields": [
+      "versions",
+      "omp_num_threads",
+      "machine_code",
+      "lgbm_num_threads",
+      "n_jobs"
+    ],
+    "n_compared": 5,
+    "mismatches": []
+  },
+  "compared_cells": {
+    "fixed": {
+      "w0": {
+        "own": {
+          "weighted": "fx_w0_cinf_{draw}/T60",
+          "twin": "corel16k/fx_n0_cinf_{draw}/T60"
+        }
+      }
+    }
+  },
+  "full_data_reference": {
+    "note": "not computed: no full-data reference was given"
+  },
+  "per_draw": {
+    "h0": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "n_rows_with_positives": 1744,
+            "n_rare_positives": 478,
+            "n_dead": {
+              "weighted": 0,
+              "twin": 0
+            },
+            "arms": {
+              "W_cal": {
+                "map_at_k": 0.21143364551478083,
+                "rare_tercile_recall_at_k": 0.010460251046025104
+              },
+              "N_cal": {
+                "map_at_k": 0.21400402286296782,
+                "rare_tercile_recall_at_k": 0.006276150627615063
+              },
+              "W_raw": {
+                "map_at_k": 0.1397865243192078,
+                "rare_tercile_recall_at_k": 0.04602510460251046
+              },
+              "N_raw": {
+                "map_at_k": 0.20885530435415756,
+                "rare_tercile_recall_at_k": 0.008368200836820083
+              }
+            },
+            "delta_map": {
+              "point": 0.0025703773481869823,
+              "boot_se": 0.002565243794448947,
+              "ci95": [
+                -0.00227323612931411,
+                0.007648300408657342
+              ],
+              "ci90": [
+                -0.0016154309105140521,
+                0.0068397885721566895
+              ]
+            },
+            "delta_rare": {
+              "point": -0.0041841004184100415,
+              "boot_se": 0.004275016272860226,
+              "ci95": [
+                -0.012632245169886744,
+                0.004149377593360997
+              ],
+              "ci90": [
+                -0.011261261261261262,
+                0.002178649237472767
+              ],
+              "n_undefined_replicates": 0
+            },
+            "delta_raw": {
+              "map_at_k": 0.06906878003494976,
+              "rare_tercile_recall_at_k": -0.03765690376569038
+            },
+            "secondary_metrics": {
+              "map_at_3": {
+                "weighted": 0.1840277777777778,
+                "twin": 0.18542940876656472,
+                "delta": 0.0014016309887869517
+              },
+              "map_at_5": {
+                "weighted": 0.19639000382262994,
+                "twin": 0.19820495667686033,
+                "delta": 0.0018149528542303764
+              },
+              "map_at_10": {
+                "weighted": 0.22620197821100918,
+                "twin": 0.22814563006650163,
+                "delta": 0.001943651855492452
+              },
+              "ndcg_at_k": {
+                "weighted": 0.30882076299633593,
+                "twin": 0.3135581671379864,
+                "delta": 0.004737404141650459
+              },
+              "p_at_k": {
+                "weighted": 0.15743774574049801,
+                "twin": 0.1605504587155963,
+                "delta": 0.0031127129750982965
+              },
+              "psp_at_k": {
+                "weighted": 0.30650268090797794,
+                "twin": 0.3137931837055796,
+                "delta": 0.007290502797601743
+              }
+            },
+            "weighted": "fx_w0_cinf_h0/T60",
+            "twin": "corel16k/fx_n0_cinf_h0/T60"
+          }
+        }
+      }
+    },
+    "h1": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "n_rows_with_positives": 1744,
+            "n_rare_positives": 478,
+            "n_dead": {
+              "weighted": 0,
+              "twin": 0
+            },
+            "arms": {
+              "W_cal": {
+                "map_at_k": 0.2221432212028542,
+                "rare_tercile_recall_at_k": 0.012552301255230125
+              },
+              "N_cal": {
+                "map_at_k": 0.22150422764671618,
+                "rare_tercile_recall_at_k": 0.012552301255230125
+              },
+              "W_raw": {
+                "map_at_k": 0.13714526904033783,
+                "rare_tercile_recall_at_k": 0.056485355648535567
+              },
+              "N_raw": {
+                "map_at_k": 0.21431870722295032,
+                "rare_tercile_recall_at_k": 0.0041841004184100415
+              }
+            },
+            "delta_map": {
+              "point": -0.0006389935561380517,
+              "boot_se": 0.0024986874736581126,
+              "ci95": [
+                -0.005430829738240863,
+                0.004356632035459441
+              ],
+              "ci90": [
+                -0.004688497751929517,
+                0.0034125232088248135
+              ]
+            },
+            "delta_rare": {
+              "point": 0.0,
+              "boot_se": 0.0029456669805162836,
+              "ci95": [
+                -0.006135283616614704,
+                0.006224389886215611
+              ],
+              "ci90": [
+                -0.004347826086956523,
+                0.004425269313031022
+              ],
+              "n_undefined_replicates": 0
+            },
+            "delta_raw": {
+              "map_at_k": 0.07717343818261249,
+              "rare_tercile_recall_at_k": -0.05230125523012553
+            },
+            "secondary_metrics": {
+              "map_at_3": {
+                "weighted": 0.19473114169215086,
+                "twin": 0.19345693170234451,
+                "delta": -0.00127420998980632
+              },
+              "map_at_5": {
+                "weighted": 0.2053156855249745,
+                "twin": 0.20494473114169215,
+                "delta": -0.000370954383282365
+              },
+              "map_at_10": {
+                "weighted": 0.236415833120965,
+                "twin": 0.2367281169603417,
+                "delta": 0.00031228383937672877
+              },
+              "ndcg_at_k": {
+                "weighted": 0.3216094871219457,
+                "twin": 0.32195342886550476,
+                "delta": 0.00034394174355904637
+              },
+              "p_at_k": {
+                "weighted": 0.161697247706422,
+                "twin": 0.16349934469200522,
+                "delta": 0.0018020969855832242
+              },
+              "psp_at_k": {
+                "weighted": 0.3161635142654797,
+                "twin": 0.3211072912967741,
+                "delta": 0.00494377703129441
+              }
+            },
+            "weighted": "fx_w0_cinf_h1/T60",
+            "twin": "corel16k/fx_n0_cinf_h1/T60"
+          }
+        }
+      }
+    },
+    "h2": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "n_rows_with_positives": 1744,
+            "n_rare_positives": 478,
+            "n_dead": {
+              "weighted": 0,
+              "twin": 0
+            },
+            "arms": {
+              "W_cal": {
+                "map_at_k": 0.2031055455439056,
+                "rare_tercile_recall_at_k": 0.008368200836820083
+              },
+              "N_cal": {
+                "map_at_k": 0.2066249362895005,
+                "rare_tercile_recall_at_k": 0.0041841004184100415
+              },
+              "W_raw": {
+                "map_at_k": 0.13437745740498033,
+                "rare_tercile_recall_at_k": 0.0502092050209205
+              },
+              "N_raw": {
+                "map_at_k": 0.20203088594000293,
+                "rare_tercile_recall_at_k": 0.012552301255230125
+              }
+            },
+            "delta_map": {
+              "point": 0.0035193907455948743,
+              "boot_se": 0.002565028661918453,
+              "ci95": [
+                -0.0015183850298529189,
+                0.008322497997670016
+              ],
+              "ci90": [
+                -0.0008599324668705397,
+                0.00765742864424057
+              ]
+            },
+            "delta_rare": {
+              "point": -0.0041841004184100415,
+              "boot_se": 0.002957274743211193,
+              "ci95": [
+                -0.010755020642362327,
+                0.0
+              ],
+              "ci90": [
+                -0.00972762645914397,
+                0.0
+              ],
+              "n_undefined_replicates": 0
+            },
+            "delta_raw": {
+              "map_at_k": 0.06765342853502257,
+              "rare_tercile_recall_at_k": -0.03765690376569038
+            },
+            "secondary_metrics": {
+              "map_at_3": {
+                "weighted": 0.1725598878695209,
+                "twin": 0.1774815239551478,
+                "delta": 0.004921636085626911
+              },
+              "map_at_5": {
+                "weighted": 0.18591281218144753,
+                "twin": 0.19042654179408763,
+                "delta": 0.004513729612640163
+              },
+              "map_at_10": {
+                "weighted": 0.21699350532134362,
+                "twin": 0.22197993650186884,
+                "delta": 0.004986431180525218
+              },
+              "ndcg_at_k": {
+                "weighted": 0.30215682771445684,
+                "twin": 0.30585851904586736,
+                "delta": 0.0037016913314105145
+              },
+              "p_at_k": {
+                "weighted": 0.15719200524246393,
+                "twin": 0.1575196592398427,
+                "delta": 0.000327653997378768
+              },
+              "psp_at_k": {
+                "weighted": 0.30759871726558136,
+                "twin": 0.30773170816803486,
+                "delta": 0.00013299090245350593
+              }
+            },
+            "weighted": "fx_w0_cinf_h2/T60",
+            "twin": "corel16k/fx_n0_cinf_h2/T60"
+          }
+        }
+      }
+    },
+    "h3": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "n_rows_with_positives": 1744,
+            "n_rare_positives": 478,
+            "n_dead": {
+              "weighted": 0,
+              "twin": 0
+            },
+            "arms": {
+              "W_cal": {
+                "map_at_k": 0.20767893548856856,
+                "rare_tercile_recall_at_k": 0.016736401673640166
+              },
+              "N_cal": {
+                "map_at_k": 0.21162955530071353,
+                "rare_tercile_recall_at_k": 0.014644351464435146
+              },
+              "W_raw": {
+                "map_at_k": 0.13132406345565747,
+                "rare_tercile_recall_at_k": 0.04602510460251046
+              },
+              "N_raw": {
+                "map_at_k": 0.20444164573321683,
+                "rare_tercile_recall_at_k": 0.006276150627615063
+              }
+            },
+            "delta_map": {
+              "point": 0.003950619812145042,
+              "boot_se": 0.002352812036126604,
+              "ci95": [
+                -0.0007509846685233719,
+                0.008728275857361292
+              ],
+              "ci90": [
+                7.351167722440573e-05,
+                0.007844690867554972
+              ]
+            },
+            "delta_rare": {
+              "point": -0.0020920502092050207,
+              "boot_se": 0.004740297050688373,
+              "ci95": [
+                -0.01209738514173998,
+                0.006652625445063922
+              ],
+              "ci90": [
+                -0.010225996513460055,
+                0.005748787455982989
+              ],
+              "n_undefined_replicates": 0
+            },
+            "delta_raw": {
+              "map_at_k": 0.07311758227755935,
+              "rare_tercile_recall_at_k": -0.0397489539748954
+            },
+            "secondary_metrics": {
+              "map_at_3": {
+                "weighted": 0.1808263251783894,
+                "twin": 0.18049184505606525,
+                "delta": -0.00033448012232415987
+              },
+              "map_at_5": {
+                "weighted": 0.19098337155963302,
+                "twin": 0.19503297018348623,
+                "delta": 0.00404959862385321
+              },
+              "map_at_10": {
+                "weighted": 0.2233477364569681,
+                "twin": 0.22551990422188242,
+                "delta": 0.0021721677649143246
+              },
+              "ndcg_at_k": {
+                "weighted": 0.3068956999332872,
+                "twin": 0.31144822831238506,
+                "delta": 0.00455252837909786
+              },
+              "p_at_k": {
+                "weighted": 0.1566186107470511,
+                "twin": 0.16014089121887284,
+                "delta": 0.0035222804718217553
+              },
+              "psp_at_k": {
+                "weighted": 0.3069551098279677,
+                "twin": 0.3139837700502418,
+                "delta": 0.007028660222274101
+              }
+            },
+            "weighted": "fx_w0_cinf_h3/T60",
+            "twin": "corel16k/fx_n0_cinf_h3/T60"
+          }
+        }
+      }
+    },
+    "h4": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "n_rows_with_positives": 1744,
+            "n_rare_positives": 478,
+            "n_dead": {
+              "weighted": 0,
+              "twin": 0
+            },
+            "arms": {
+              "W_cal": {
+                "map_at_k": 0.2130322102082423,
+                "rare_tercile_recall_at_k": 0.0041841004184100415
+              },
+              "N_cal": {
+                "map_at_k": 0.21319182776321535,
+                "rare_tercile_recall_at_k": 0.0
+              },
+              "W_raw": {
+                "map_at_k": 0.1383996377603029,
+                "rare_tercile_recall_at_k": 0.04811715481171548
+              },
+              "N_raw": {
+                "map_at_k": 0.21483760648754913,
+                "rare_tercile_recall_at_k": 0.012552301255230125
+              }
+            },
+            "delta_map": {
+              "point": 0.0001596175549730581,
+              "boot_se": 0.0028727031280573775,
+              "ci95": [
+                -0.005405628253786224,
+                0.005830972631789718
+              ],
+              "ci90": [
+                -0.004584727000509685,
+                0.005000847577180717
+              ]
+            },
+            "delta_rare": {
+              "point": -0.0041841004184100415,
+              "boot_se": 0.0029872628460547185,
+              "ci95": [
+                -0.010683760683760684,
+                0.0
+              ],
+              "ci90": [
+                -0.010040160642570283,
+                0.0
+              ],
+              "n_undefined_replicates": 0
+            },
+            "delta_raw": {
+              "map_at_k": 0.07643796872724626,
+              "rare_tercile_recall_at_k": -0.03556485355648536
+            },
+            "secondary_metrics": {
+              "map_at_3": {
+                "weighted": 0.18730886850152903,
+                "twin": 0.18452153414882771,
+                "delta": -0.002787334352701325
+              },
+              "map_at_5": {
+                "weighted": 0.19694985983690116,
+                "twin": 0.1963278860856269,
+                "delta": -0.0006219737512742108
+              },
+              "map_at_10": {
+                "weighted": 0.227478831428086,
+                "twin": 0.227443043571914,
+                "delta": -3.5787856172031764e-05
+              },
+              "ndcg_at_k": {
+                "weighted": 0.3111704889403742,
+                "twin": 0.3125226029301571,
+                "delta": 0.001352113989782894
+              },
+              "p_at_k": {
+                "weighted": 0.1572739187418086,
+                "twin": 0.16112385321100914,
+                "delta": 0.0038499344692005237
+              },
+              "psp_at_k": {
+                "weighted": 0.3077393653333046,
+                "twin": 0.3154246268220397,
+                "delta": 0.007685261488735085
+              }
+            },
+            "weighted": "fx_w0_cinf_h4/T60",
+            "twin": "corel16k/fx_n0_cinf_h4/T60"
+          }
+        }
+      }
+    }
+  },
+  "missing_cells": [],
+  "summaries": {
+    "fixed": {
+      "w0": {
+        "own": {
+          "map_at_k": {
+            "draws": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              0.0025703773481869823,
+              -0.0006389935561380517,
+              0.0035193907455948743,
+              0.003950619812145042,
+              0.0001596175549730581
+            ],
+            "median": 0.0025703773481869823,
+            "min": -0.0006389935561380517,
+            "max": 0.003950619812145042,
+            "n_positive": 4,
+            "n_above_eps": 0,
+            "n_below_minus_eps": 0,
+            "sd_draws": 0.0020464327885619817,
+            "mean_within_draw_se": 0.002570895018841899,
+            "decision": {
+              "category": "R5 unresolved (twin not worse by more than eps)",
+              "n": 5,
+              "b": 0.0,
+              "median": 0.0025703773481869823,
+              "n_positive": 4,
+              "rule_trace": [
+                "R1 min-b=-0.00064>eps and all L95>0: False",
+                "R2 all<0 and median<-eps: False",
+                "R3 max|d|+b<eps and all 90% CI inside: False",
+                "R4 all>0 and median>eps: False"
+              ]
+            }
+          },
+          "rare_tercile_recall_at_k": {
+            "draws": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "values": [
+              -0.0041841004184100415,
+              0.0,
+              -0.0041841004184100415,
+              -0.0020920502092050207,
+              -0.0041841004184100415
+            ],
+            "median": -0.0041841004184100415,
+            "min": -0.0041841004184100415,
+            "max": 0.0,
+            "n_positive": 0,
+            "n_above_eps": 0,
+            "n_below_minus_eps": 0,
+            "sd_draws": 0.001871186592050033,
+            "mean_within_draw_se": 0.003581103578666159,
+            "decision": {
+              "category": "R3 practically equivalent",
+              "n": 5,
+              "b": 0.0,
+              "median": -0.0041841004184100415,
+              "rule_trace": [
+                "R1 min-b=-0.00418>eps and all L95>0: False",
+                "R2 all<0 and median<-eps: False",
+                "R3 max|d|+b<eps and all 90% CI inside: True"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "sign_agreement": {
+    "fixed": {
+      "w0": {
+        "own": {
+          "per_draw": {
+            "h0": {
+              "sign_map": 1,
+              "sign_rare": -1,
+              "agree": false
+            },
+            "h1": {
+              "sign_map": -1,
+              "sign_rare": 0,
+              "agree": false
+            },
+            "h2": {
+              "sign_map": 1,
+              "sign_rare": -1,
+              "agree": false
+            },
+            "h3": {
+              "sign_map": 1,
+              "sign_rare": -1,
+              "agree": false
+            },
+            "h4": {
+              "sign_map": 1,
+              "sign_rare": -1,
+              "agree": false
+            }
+          },
+          "n_agree": 0,
+          "n_draws": 5
+        }
+      }
+    }
+  },
+  "decisions": [
+    {
+      "budget": "fixed",
+      "arm": "w0",
+      "comparison": "own",
+      "metric": "map_at_k",
+      "eps": 0.005,
+      "n_draws": 5,
+      "category": "R5 unresolved (twin not worse by more than eps)"
+    },
+    {
+      "budget": "fixed",
+      "arm": "w0",
+      "comparison": "own",
+      "metric": "rare_tercile_recall_at_k",
+      "eps": 0.02,
+      "n_draws": 5,
+      "category": "R3 practically equivalent"
+    }
+  ],
+  "secondary_metrics": {
+    "label": "descriptive; no decision",
+    "k": {
+      "map_at_3": 3,
+      "map_at_5": 5,
+      "map_at_10": 10,
+      "ndcg_at_k": 7,
+      "p_at_k": 7,
+      "psp_at_k": 7
+    },
+    "propensity": {
+      "source": "tail_utility.propensity / row_prec_psp",
+      "A": 0.55,
+      "B": 1.5,
+      "n_train": 3112
+    },
+    "by_comparison": {
+      "fixed": {
+        "w0": {
+          "own": {
+            "map_at_3": {
+              "per_draw": {
+                "h0": 0.0014016309887869517,
+                "h1": -0.00127420998980632,
+                "h2": 0.004921636085626911,
+                "h3": -0.00033448012232415987,
+                "h4": -0.002787334352701325
+              },
+              "n_draws": 5,
+              "min": -0.002787334352701325,
+              "median": -0.00033448012232415987,
+              "max": 0.004921636085626911,
+              "n_positive": 2,
+              "n_negative": 3,
+              "n_sign_agrees_with_map": 3
+            },
+            "map_at_5": {
+              "per_draw": {
+                "h0": 0.0018149528542303764,
+                "h1": -0.000370954383282365,
+                "h2": 0.004513729612640163,
+                "h3": 0.00404959862385321,
+                "h4": -0.0006219737512742108
+              },
+              "n_draws": 5,
+              "min": -0.0006219737512742108,
+              "median": 0.0018149528542303764,
+              "max": 0.004513729612640163,
+              "n_positive": 3,
+              "n_negative": 2,
+              "n_sign_agrees_with_map": 4
+            },
+            "map_at_10": {
+              "per_draw": {
+                "h0": 0.001943651855492452,
+                "h1": 0.00031228383937672877,
+                "h2": 0.004986431180525218,
+                "h3": 0.0021721677649143246,
+                "h4": -3.5787856172031764e-05
+              },
+              "n_draws": 5,
+              "min": -3.5787856172031764e-05,
+              "median": 0.001943651855492452,
+              "max": 0.004986431180525218,
+              "n_positive": 4,
+              "n_negative": 1,
+              "n_sign_agrees_with_map": 3
+            },
+            "ndcg_at_k": {
+              "per_draw": {
+                "h0": 0.004737404141650459,
+                "h1": 0.00034394174355904637,
+                "h2": 0.0037016913314105145,
+                "h3": 0.00455252837909786,
+                "h4": 0.001352113989782894
+              },
+              "n_draws": 5,
+              "min": 0.00034394174355904637,
+              "median": 0.0037016913314105145,
+              "max": 0.004737404141650459,
+              "n_positive": 5,
+              "n_negative": 0,
+              "n_sign_agrees_with_map": 4
+            },
+            "p_at_k": {
+              "per_draw": {
+                "h0": 0.0031127129750982965,
+                "h1": 0.0018020969855832242,
+                "h2": 0.000327653997378768,
+                "h3": 0.0035222804718217553,
+                "h4": 0.0038499344692005237
+              },
+              "n_draws": 5,
+              "min": 0.000327653997378768,
+              "median": 0.0031127129750982965,
+              "max": 0.0038499344692005237,
+              "n_positive": 5,
+              "n_negative": 0,
+              "n_sign_agrees_with_map": 4
+            },
+            "psp_at_k": {
+              "per_draw": {
+                "h0": 0.007290502797601743,
+                "h1": 0.00494377703129441,
+                "h2": 0.00013299090245350593,
+                "h3": 0.007028660222274101,
+                "h4": 0.007685261488735085
+              },
+              "n_draws": 5,
+              "min": 0.00013299090245350593,
+              "median": 0.007028660222274101,
+              "max": 0.007685261488735085,
+              "n_positive": 5,
+              "n_negative": 0,
+              "n_sign_agrees_with_map": 4
+            }
+          }
+        }
+      }
+    }
+  },
+  "inputs": {
+    "arrays_content_sha256": {
+      "corel16k/fx_n0_cinf_h0/T60": "760c70f88c4439e806ba02b66a87b48a16824481ba73dab0ac31f11d07d0fb8d",
+      "corel16k/fx_n0_cinf_h1/T60": "531eedd392090e3cecb0b28a3c6d2ce50e297a642c1433a1dba3e46f8de92724",
+      "corel16k/fx_n0_cinf_h2/T60": "da5a371d33b007cb6229a0ee47bd21efc9e42697197c2a6d7deb8ae25f02c745",
+      "corel16k/fx_n0_cinf_h3/T60": "d988a1517e1807544b4914ee7cf2a1432b5d1971fa1eaa93b510f340a7f7681b",
+      "corel16k/fx_n0_cinf_h4/T60": "f81019d634551dd957d1a4431d1666fa45d338e28810a586c230a438f563e14e",
+      "fx_w0_cinf_h0/T60": "bc273448a4a256db0364518fb2e823ffddac95ba19a7c72f90f2dee3e9d27423",
+      "fx_w0_cinf_h1/T60": "c3b41bb175f94736dbdbee12d4b6dbdddf8d4114c5abfbe27923c6d60088a6a5",
+      "fx_w0_cinf_h2/T60": "2de8d5c1954507d0f3579d23e6ab0cfe65508481833c13f5033998c99d00eb9e",
+      "fx_w0_cinf_h3/T60": "dc3e64ce4c4cc82ce402fde0c95894a9638dd686f3518ce905b1a1ec87eee7a2",
+      "fx_w0_cinf_h4/T60": "0e5a9e04aa1314f05b84174b813f14030a2b5c62d1c70af4881b247cdc974278"
+    },
+    "labels_sha256": "6bfb1d0f21c25a973fb6598647f1d7c292123e9d9b18ed6410de5b82f277dfc8",
+    "prior_meta": {
+      "file": "fx_n_cinf_full/run_meta.json",
+      "sha256": "58c794d9f958ba85deb928b09b8559f938428007b061b8044ec43be17da6e448"
+    },
+    "customer_ids": null
+  },
+  "bootstrap": {
+    "B": 2000,
+    "seed": 42,
+    "unit": "row",
+    "n_clusters": 1744,
+    "paired": true
+  },
+  "plan": {
+    "path": "prereg/PREREG_v8_factorial.md",
+    "commit": "fc5b8070666e2c9b3c420e5032624117dc0319b6",
+    "sha256": "39a0b6ef9faba38fbfa0a72dc94efdcc483c4c8be3a030910db4b1b6b883c198"
+  },
+  "provenance": {
+    "machine_code": "A",
+    "versions": {
+      "python": "3.12.10",
+      "numpy": "2.4.4",
+      "sklearn": "1.8.0",
+      "lightgbm": "4.6.0",
+      "xgboost": "3.2.0"
+    },
+    "logical_cpus": 16,
+    "omp_num_threads": null,
+    "git_commit": "fc5b8070666e2c9b3c420e5032624117dc0319b6",
+    "uncommitted_changes": false,
+    "prereg_commit": "fc5b8070666e2c9b3c420e5032624117dc0319b6",
+    "train_mask_sha256": null,
+    "plan": "prereg/PREREG_v8_factorial.md"
+  },
+  "generated_at": "2026-09-27T00:14:20.318629+00:00"
+}

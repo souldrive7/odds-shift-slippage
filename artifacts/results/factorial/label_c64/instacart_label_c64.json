@@ -1,0 +1,445 @@
+{
+  "_meta": {
+    "label": "registered descriptive diagnostic (C65); enters no rule",
+    "code_version": "factorial_label_diagnostic 2026-09-27 (C65)",
+    "definition": "per label j with ln w_j > 0 at the same configuration as the twin: realized share and slippage as C55 (6); bound 2 T eta c (Theorem 1 (b)), binds when ln w_j > 2 T eta c from the default start; guarantee share_j <= 2 T eta c / ln w_j (default start) or |share_j - 1| <= 2 T eta c / ln w_j (weighted-prior start); recall@K and exposure@K of label j under the registered deployment protocol (calibrated, rows with a positive, stable argsort), weighted minus twin; Spearman correlations and medians over the labels with a test positive",
+    "generated_at": "2026-09-27T01:17:28.992576+00:00",
+    "setting": "instacart",
+    "arms": [
+      "w0"
+    ],
+    "roles": {
+      "w0": "w0"
+    },
+    "budgets": [
+      "fixed"
+    ],
+    "draws_analysed": {
+      "w0/fixed": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    "k": 7,
+    "eta": 0.05,
+    "mode": "fixed",
+    "layout": "flat",
+    "inputs": {
+      "analysis": {
+        "file": "factorial_logs/instacart_factorial.json",
+        "sha256": "dde083b88bd897dd707f2820a86d980016ef352d82a13bfffe3d10291a8373ec",
+        "setting": "instacart",
+        "plan": "prereg/PREREG_v4_factorial.md"
+      },
+      "prior_meta": {
+        "file": "unweighted/run_meta.json",
+        "sha256": "68896646945a82567342914dc2f08e9cb328dc22764659bc3e864722ea874623",
+        "n_labels": 4000
+      },
+      "arrays_root": "instacart_product/outputs_factorial",
+      "twin_arrays_root": "instacart_product/outputs_factorial",
+      "arrays_content_sha256": {
+        "fx_n_cinf_h0": "fe4787cbfede2575a498b2bff36a3b460eeddabf45393411d8f69de7fcc69c15",
+        "fx_n_cinf_h1": "325fc41a21af777608ea85530a8178da68857cb0b2308ca6891de988c66ed2d7",
+        "fx_n_cinf_h2": "20f7ff069ee3a2b6f8abdee53db39993154f3034c513dccd249cc016decc57c9",
+        "fx_n_cinf_h3": "5b8a22b2c2fbce389e8a476de851ed702d3d4a9698ed4235bb37419cc6ced06a",
+        "fx_n_cinf_h4": "5156410cafb70d513fe5c5f37c0e78d6127643d0fc9f6a3de3e3aeee9d4f33e8",
+        "fx_w0_cinf_h0": "1ee37dd10d1a25d3111ec5a38b3a16cf171dfb3004a5c5b7a19706dd662effc5",
+        "fx_w0_cinf_h1": "5cefe900b6e2588f8d3188a4452eae44c6325b16dcf05ab6f54d6ddcaf67b808",
+        "fx_w0_cinf_h2": "27f38c44cd71fcda242a6ab24ec569ef50f9caf0dd7899c0cd12c4ae587fec1a",
+        "fx_w0_cinf_h3": "712d41af18937b724cbb68a79acf4c87291fc26560d5b74bc1af2a672e83d62f",
+        "fx_w0_cinf_h4": "e76e868582e3128f0f3749e92a4002b1e9212fef5de4e6667e6c2ae1762e31e5"
+      },
+      "hashes_checked_against_analysis": 10
+    }
+  },
+  "instacart": {
+    "w0": {
+      "fixed": {
+        "h0": {
+          "cell": {
+            "cap": null,
+            "trees": 60,
+            "start": "weighted_prior",
+            "two_T_eta_c": null,
+            "k": 7
+          },
+          "all_labels": {
+            "n_labels": 4000,
+            "spearman_slippage_vs_delta_recall": -0.3369526340818145,
+            "spearman_share_vs_delta_recall": 0.3354447028644191,
+            "spearman_ln_w_vs_delta_exposure": 0.14650343552348585,
+            "median_delta_recall": 0.01873546575402571,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.6303926629187104,
+            "median_share": 0.9118743630814631,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 4000,
+              "median_delta_recall": 0.01873546575402571,
+              "median_share": 0.9118743630814631
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "rare_tercile": {
+            "n_labels": 1333,
+            "spearman_slippage_vs_delta_recall": -0.39594674705355176,
+            "spearman_share_vs_delta_recall": 0.39401524230181656,
+            "spearman_ln_w_vs_delta_exposure": -0.04746163154795117,
+            "median_delta_recall": 0.03278688524590164,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.3831000507793728,
+            "median_share": 0.9489323558730536,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 1333,
+              "median_delta_recall": 0.03278688524590164,
+              "median_share": 0.9489323558730536
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "calibration": {
+            "n_dead_W": 0,
+            "n_dead_N": 0,
+            "rows_with_a_positive": 127877
+          },
+          "self_check_rare_tercile_recall": {
+            "weighted": 0.14422380055080447,
+            "twin": 0.06876773031288179,
+            "capsel_draws": [
+              0.14422380055080447,
+              0.06876773031288179
+            ]
+          },
+          "per_label": null,
+          "cells": {
+            "weighted": "fx_w0_cinf_h0",
+            "twin": "fx_n_cinf_h0",
+            "ln_w_source": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+          }
+        },
+        "h1": {
+          "cell": {
+            "cap": null,
+            "trees": 60,
+            "start": "weighted_prior",
+            "two_T_eta_c": null,
+            "k": 7
+          },
+          "all_labels": {
+            "n_labels": 4000,
+            "spearman_slippage_vs_delta_recall": -0.31173303142954467,
+            "spearman_share_vs_delta_recall": 0.3026026428317323,
+            "spearman_ln_w_vs_delta_exposure": 0.12671662170184722,
+            "median_delta_recall": 0.015151515151515152,
+            "median_delta_exposure": 6.0,
+            "median_slippage_nat": 0.6357741318086586,
+            "median_share": 0.9114359795492162,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 4000,
+              "median_delta_recall": 0.015151515151515152,
+              "median_share": 0.9114359795492162
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "rare_tercile": {
+            "n_labels": 1333,
+            "spearman_slippage_vs_delta_recall": -0.4419759243718345,
+            "spearman_share_vs_delta_recall": 0.4324853039363129,
+            "spearman_ln_w_vs_delta_exposure": -0.08360095886531632,
+            "median_delta_recall": 0.02564102564102564,
+            "median_delta_exposure": 7.0,
+            "median_slippage_nat": 0.4202513304093627,
+            "median_share": 0.9435892256882634,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 1333,
+              "median_delta_recall": 0.02564102564102564,
+              "median_share": 0.9435892256882634
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "calibration": {
+            "n_dead_W": 0,
+            "n_dead_N": 0,
+            "rows_with_a_positive": 127877
+          },
+          "self_check_rare_tercile_recall": {
+            "weighted": 0.1423291160209554,
+            "twin": 0.07710227155074234,
+            "capsel_draws": [
+              0.1423291160209554,
+              0.07710227155074234
+            ]
+          },
+          "per_label": null,
+          "cells": {
+            "weighted": "fx_w0_cinf_h1",
+            "twin": "fx_n_cinf_h1",
+            "ln_w_source": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+          }
+        },
+        "h2": {
+          "cell": {
+            "cap": null,
+            "trees": 60,
+            "start": "weighted_prior",
+            "two_T_eta_c": null,
+            "k": 7
+          },
+          "all_labels": {
+            "n_labels": 4000,
+            "spearman_slippage_vs_delta_recall": -0.3270113200109911,
+            "spearman_share_vs_delta_recall": 0.32202173221828545,
+            "spearman_ln_w_vs_delta_exposure": 0.1546240252002086,
+            "median_delta_recall": 0.01818181818181818,
+            "median_delta_exposure": 7.0,
+            "median_slippage_nat": 0.633667119345412,
+            "median_share": 0.9114918182652891,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 4000,
+              "median_delta_recall": 0.01818181818181818,
+              "median_share": 0.9114918182652891
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "rare_tercile": {
+            "n_labels": 1333,
+            "spearman_slippage_vs_delta_recall": -0.4055206421266371,
+            "spearman_share_vs_delta_recall": 0.4005958872924865,
+            "spearman_ln_w_vs_delta_exposure": -0.05546053763566064,
+            "median_delta_recall": 0.033333333333333326,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.39834462208177623,
+            "median_share": 0.9468244828698729,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 1333,
+              "median_delta_recall": 0.033333333333333326,
+              "median_share": 0.9468244828698729
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "calibration": {
+            "n_dead_W": 0,
+            "n_dead_N": 0,
+            "rows_with_a_positive": 127877
+          },
+          "self_check_rare_tercile_recall": {
+            "weighted": 0.1427018408464995,
+            "twin": 0.07217402107965958,
+            "capsel_draws": [
+              0.1427018408464995,
+              0.07217402107965958
+            ]
+          },
+          "per_label": null,
+          "cells": {
+            "weighted": "fx_w0_cinf_h2",
+            "twin": "fx_n_cinf_h2",
+            "ln_w_source": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+          }
+        },
+        "h3": {
+          "cell": {
+            "cap": null,
+            "trees": 60,
+            "start": "weighted_prior",
+            "two_T_eta_c": null,
+            "k": 7
+          },
+          "all_labels": {
+            "n_labels": 4000,
+            "spearman_slippage_vs_delta_recall": -0.3478682802084837,
+            "spearman_share_vs_delta_recall": 0.3466273362865435,
+            "spearman_ln_w_vs_delta_exposure": 0.15622426711026766,
+            "median_delta_recall": 0.018067755215543546,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.6245276145970364,
+            "median_share": 0.9128830926427414,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 4000,
+              "median_delta_recall": 0.018067755215543546,
+              "median_share": 0.9128830926427414
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "rare_tercile": {
+            "n_labels": 1333,
+            "spearman_slippage_vs_delta_recall": -0.40686447039969453,
+            "spearman_share_vs_delta_recall": 0.40812368680240746,
+            "spearman_ln_w_vs_delta_exposure": -0.002724555283139522,
+            "median_delta_recall": 0.031746031746031744,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.3870957937747606,
+            "median_share": 0.9483597897354362,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 1333,
+              "median_delta_recall": 0.031746031746031744,
+              "median_share": 0.9483597897354362
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "calibration": {
+            "n_dead_W": 0,
+            "n_dead_N": 0,
+            "rows_with_a_positive": 127877
+          },
+          "self_check_rare_tercile_recall": {
+            "weighted": 0.14088998405566025,
+            "twin": 0.06726647754332926,
+            "capsel_draws": [
+              0.14088998405566025,
+              0.06726647754332926
+            ]
+          },
+          "per_label": null,
+          "cells": {
+            "weighted": "fx_w0_cinf_h3",
+            "twin": "fx_n_cinf_h3",
+            "ln_w_source": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+          }
+        },
+        "h4": {
+          "cell": {
+            "cap": null,
+            "trees": 60,
+            "start": "weighted_prior",
+            "two_T_eta_c": null,
+            "k": 7
+          },
+          "all_labels": {
+            "n_labels": 4000,
+            "spearman_slippage_vs_delta_recall": -0.3358221415671361,
+            "spearman_share_vs_delta_recall": 0.3343960008452158,
+            "spearman_ln_w_vs_delta_exposure": 0.1527170347529636,
+            "median_delta_recall": 0.018943693561913676,
+            "median_delta_exposure": 7.0,
+            "median_slippage_nat": 0.6289939236380451,
+            "median_share": 0.9118950547920879,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 4000,
+              "median_delta_recall": 0.018943693561913676,
+              "median_share": 0.9118950547920879
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "rare_tercile": {
+            "n_labels": 1333,
+            "spearman_slippage_vs_delta_recall": -0.40360671335098763,
+            "spearman_share_vs_delta_recall": 0.40276524427208116,
+            "spearman_ln_w_vs_delta_exposure": 0.007604895845618359,
+            "median_delta_recall": 0.03225806451612903,
+            "median_delta_exposure": 8.0,
+            "median_slippage_nat": 0.39033925627629573,
+            "median_share": 0.947786090603262,
+            "bound_binds": {
+              "n_labels": 0,
+              "median_delta_recall": null,
+              "median_share": null
+            },
+            "bound_free": {
+              "n_labels": 1333,
+              "median_delta_recall": 0.03225806451612903,
+              "median_share": 0.947786090603262
+            },
+            "guarantee": {
+              "n_checked": 0,
+              "n_met": 0
+            }
+          },
+          "calibration": {
+            "n_dead_W": 0,
+            "n_dead_N": 0,
+            "rows_with_a_positive": 127877
+          },
+          "self_check_rare_tercile_recall": {
+            "weighted": 0.14161472677199594,
+            "twin": 0.06833288468308037,
+            "capsel_draws": [
+              0.14161472677199594,
+              0.06833288468308037
+            ]
+          },
+          "per_label": null,
+          "cells": {
+            "weighted": "fx_w0_cinf_h4",
+            "twin": "fx_n_cinf_h4",
+            "ln_w_source": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+          }
+        }
+      }
+    }
+  }
+}

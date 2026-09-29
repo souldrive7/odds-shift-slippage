@@ -1,0 +1,5820 @@
+{
+  "_meta": {
+    "header": "supplement only; every decision, sentence and body table stays at the registered margins 0.005 and 0.02 (deviation C55 (7))",
+    "code_version": "make_margin_sensitivity_table 2026-09-26 (C55 (7))",
+    "generated_at": "2026-09-28T11:53:37.436991+00:00",
+    "margins": {
+      "map": [
+        0.0025,
+        0.005,
+        0.01
+      ],
+      "rare": [
+        0.01,
+        0.02,
+        0.04
+      ]
+    },
+    "registered_margins": {
+      "map": 0.005,
+      "rare": 0.02
+    },
+    "rule": "capsel_draws.categorize, unchanged, re-applied per margin to the per-draw points and 95% / 90% intervals of the primary comparison",
+    "inputs": {
+      "analyses": [
+        {
+          "file": "fx_open_2026-09-27/instacart_factorial.json",
+          "sha256": "dde083b88bd897dd707f2820a86d980016ef352d82a13bfffe3d10291a8373ec",
+          "setting": "instacart",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/instacart_n0_factorial.json",
+          "sha256": "8e990800a19a2368a6f6983146e609ef66c30d472b0f5a136fe6985f77575098",
+          "setting": "instacart_n0",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/instacart_w_factorial.json",
+          "sha256": "d4281844669469e33fdb41601e13fafdd387baa2e4b7f9c6b949c82896971b9a",
+          "setting": "instacart_w",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v5_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_bibtex_factorial.json",
+          "sha256": "ee9d3671824dc6e263dd8c4a6b54e3258831656c6f15521845095c17d4cf757a",
+          "setting": "mulan_bibtex",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_bibtex_mild_factorial.json",
+          "sha256": "f1be4cbfe029c1e83a2b1c45c87cb9ca101d856ee6e81dc72cdc238047c244b7",
+          "setting": "mulan_bibtex_mild",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": {
+            "w": "fx_wh_c{cap}_{draw}",
+            "w0": "fx_w0h_c{cap}_{draw}",
+            "n": "fx_n_c{cap}_{draw}"
+          }
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_bibtex_n0_b60_factorial.json",
+          "sha256": "3d0f107b283fac98d3c075466ebc2fdecaad127fdb5ded2d1d4bf61b661e0322",
+          "setting": "mulan_bibtex_n0_b60",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_bibtex_n0_bstar_factorial.json",
+          "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513",
+          "setting": "mulan_bibtex_n0_bstar",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_bookmarks_factorial.json",
+          "sha256": "209be79beaf71943c84b52af64e6931e80656286cb23e3f73ef665b995378cde",
+          "setting": "mulan_bookmarks",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v5_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel16k_factorial.json",
+          "sha256": "f26ea3f7f8bd58afe806d3fa88652b6f5d6ba8462a0db3c0e450b76b246cf6f4",
+          "setting": "mulan_corel16k",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel16k_mild_factorial.json",
+          "sha256": "0bab25de83334ffcadb0713d4316d599c49076654115976c00b7ff9b11cc7bcb",
+          "setting": "mulan_corel16k_mild",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": {
+            "w": "fx_wh_c{cap}_{draw}",
+            "w0": "fx_w0h_c{cap}_{draw}",
+            "n": "fx_n_c{cap}_{draw}"
+          }
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel16k_n0_b60_factorial.json",
+          "sha256": "1c1c4b66a5943b43c0898867fd137ddec8517ec6bf75a14c631001e3e81b0a60",
+          "setting": "mulan_corel16k_n0_b60",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel16k_n0_bstar_factorial.json",
+          "sha256": "326f3bed91473052b8f95a291ab60a6da342867dd0bc4a6f1e71b7ba86373710",
+          "setting": "mulan_corel16k_n0_bstar",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel5k_factorial.json",
+          "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa",
+          "setting": "mulan_corel5k",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel5k_mild_factorial.json",
+          "sha256": "8ddaa4a4825341df77eb2c22e006383774b3ca07f262e536000c56e8199fe020",
+          "setting": "mulan_corel5k_mild",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": {
+            "w": "fx_wh_c{cap}_{draw}",
+            "w0": "fx_w0h_c{cap}_{draw}",
+            "n": "fx_n_c{cap}_{draw}"
+          }
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel5k_n0_b60_factorial.json",
+          "sha256": "753e4ef8cc8ce3677ee8684f13a1fcb6ca13161704af65076ece372632e2c755",
+          "setting": "mulan_corel5k_n0_b60",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_corel5k_n0_bstar_factorial.json",
+          "sha256": "e7c598e394667c0d68057f8c10bca47d800d16f008a4d03e4f5e8632c370ed2f",
+          "setting": "mulan_corel5k_n0_bstar",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_enron_factorial.json",
+          "sha256": "9456555983e6905234f9a32a5898fa3055ea2e335d489df7939df108cc133902",
+          "setting": "mulan_enron",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_enron_mild_factorial.json",
+          "sha256": "12898cc2cf6a1705781bbc68a990ca0b384d5e076a36c639f1c748e4d2a1b017",
+          "setting": "mulan_enron_mild",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": {
+            "w": "fx_wh_c{cap}_{draw}",
+            "w0": "fx_w0h_c{cap}_{draw}",
+            "n": "fx_n_c{cap}_{draw}"
+          }
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_enron_n0_b60_factorial.json",
+          "sha256": "bf3ab3708c4affb9d3ba357ccb280ce0e8a67d1e3a958d4eb9a22dc36d3c7ce7",
+          "setting": "mulan_enron_n0_b60",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/mulan_enron_n0_bstar_factorial.json",
+          "sha256": "efec295e321bfc54c908888fbca95cd4eda2dc27ed1555742b161965f07e688a",
+          "setting": "mulan_enron_n0_bstar",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v8_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/santander_lgbm_factorial.json",
+          "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5",
+          "setting": "santander_lgbm",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/santander_lgbm_mild_factorial.json",
+          "sha256": "37b71dd43e33e35a568de03aff2c89bbdcd6debca049bc4b866fcbfb73428d35",
+          "setting": "santander_lgbm_mild",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v6_factorial.md",
+          "arm_configs": {
+            "w": "fx_wh_c{cap}_{draw}",
+            "w0": "fx_w0h_c{cap}_{draw}",
+            "n": "fx_n_c{cap}_{draw}"
+          }
+        },
+        {
+          "file": "fx_open_2026-09-27/santander_lgbm_n0_b60_factorial.json",
+          "sha256": "13899b78c87e223ee0788a8936c9c0f88dd41d5a0a32145801fad5a79d801680",
+          "setting": "santander_lgbm_n0_b60",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v9_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/santander_lgbm_n0_bstar_factorial.json",
+          "sha256": "f150d113549bfb59a5926cf8e6df83cf5278a78b90e1dfecc375b63845cd349b",
+          "setting": "santander_lgbm_n0_bstar",
+          "mode": "fixed",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v9_factorial.md",
+          "arm_configs": null
+        },
+        {
+          "file": "fx_open_2026-09-27/santander_xgb_factorial.json",
+          "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e",
+          "setting": "santander_xgb",
+          "mode": "selection",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md",
+          "arm_configs": null
+        }
+      ],
+      "prereg_v2": [
+        {
+          "file": "canonical/santander_lgbm_capsel_draws.json",
+          "sha256": "1fefe9cd2efb01a30dc817c2d86acf899873493f1ad90a5b3bd87b2f0f4e4f2c",
+          "setting": "santander_lgbm",
+          "protocol": "deployment",
+          "label": "chosen after its results"
+        },
+        {
+          "file": "canonical/santander_xgb_capsel_draws.json",
+          "sha256": "e85aedc68a6514d20e2a31a97862cac34b01c08d4248e40609bb2ddf6feae7e0",
+          "setting": "santander_xgb",
+          "protocol": "deployment",
+          "label": "chosen after its results"
+        },
+        {
+          "file": "canonical/instacart_capsel_draws.json",
+          "sha256": "8f89338aca437bfa8c816bf8cf204ad064962ff3a1d1a82fe52ec3c87a92661d",
+          "setting": "instacart",
+          "protocol": "deployment",
+          "label": "chosen after its results"
+        }
+      ],
+      "arrays_root": null
+    }
+  },
+  "factorial": [
+    {
+      "setting": "santander_lgbm",
+      "setting_name": "Santander LightGBM",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02139056700758177,
+            0.02217859059627207,
+            0.02308254313812515,
+            0.021580811565844564,
+            0.021375650756935198
+          ],
+          "boot_se": [
+            0.0005847089545574692,
+            0.0005824057260545139,
+            0.0005915584261400158,
+            0.0005888096911401236,
+            0.0005720651147385658
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0007262965136753596
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02666666666666667,
+            0.06666666666666667,
+            0.04,
+            0.03333333333333333,
+            0.02666666666666667
+          ],
+          "boot_se": [
+            0.016561947959836076,
+            0.022409939213482805,
+            0.015767785296917726,
+            0.02452363978474821,
+            0.024769149502704688
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.016599866130651644
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm",
+      "setting_name": "Santander LightGBM",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.023188332647615592,
+            0.024448318479715177,
+            0.024347830594241913,
+            0.023358713528725095,
+            0.022751696206523068
+          ],
+          "boot_se": [
+            0.0005806568089792999,
+            0.0005962007005339664,
+            0.0006118743455540039,
+            0.0005931412816170473,
+            0.0005874035288972175
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0007457215397287724
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02,
+            0.05333333333333334,
+            0.02,
+            0.02,
+            0.06666666666666667
+          ],
+          "boot_se": [
+            0.015068924343622125,
+            0.018532429912068025,
+            0.011672371688544568,
+            0.015212516618699198,
+            0.022698210179086686
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.022410315085295483
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm",
+      "setting_name": "Santander LightGBM",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0027269196587177405,
+            0.003943800301715807,
+            0.003450127802668792,
+            0.0035850182012165826,
+            0.004043301725525006
+          ],
+          "boot_se": [
+            0.00034873804424277716,
+            0.0003653277288741788,
+            0.00037022316567583653,
+            0.0003840538749749289,
+            0.00037397857119726214
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0005213173481457575
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.006666666666666667,
+            0.06,
+            0.02666666666666667,
+            0.04666666666666667,
+            -0.013333333333333334
+          ],
+          "boot_se": [
+            0.014684153373371655,
+            0.02352751252762146,
+            0.018170059928754954,
+            0.0239481412702151,
+            0.023319524448321177
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.02958978802822953
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm",
+      "setting_name": "Santander LightGBM",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0034204113874499614,
+            0.004241560542397334,
+            0.0031989256368806004,
+            0.0030709982430507637,
+            0.0036540969745269356
+          ],
+          "boot_se": [
+            0.00039514537472527534,
+            0.0003889117897831302,
+            0.00039982656153251226,
+            0.00039620607225286766,
+            0.0003984872766743313
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.00046184456006577066
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.06,
+            0.06666666666666667,
+            -0.006666666666666667,
+            0.05333333333333334,
+            0.1
+          ],
+          "boot_se": [
+            0.02176691839808832,
+            0.024289661835638205,
+            0.020596319988804374,
+            0.020784351119780855,
+            0.024761781160170145
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.038701134063199985
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_xgb",
+      "setting_name": "Santander XGBoost",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.020960633322426644,
+            0.015349116180023045,
+            0.021945568589591995,
+            0.016938691434575506,
+            0.016114850162574496
+          ],
+          "boot_se": [
+            0.0005652886510823896,
+            0.0005260682591590987,
+            0.0005916548130820642,
+            0.0005466405919513858,
+            0.0005227606653379037
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0029873729778621644
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02666666666666667,
+            0.03333333333333333,
+            0.06,
+            0.013333333333333334,
+            0.03333333333333333
+          ],
+          "boot_se": [
+            0.016305351845865006,
+            0.02208145634075484,
+            0.019767929099862844,
+            0.016662746184051364,
+            0.02408915825679465
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.016996731711975948
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_xgb",
+      "setting_name": "Santander XGBoost",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02247447510196677,
+            0.016746599757893048,
+            0.02271882225008288,
+            0.01864357093723037,
+            0.017393664076057438
+          ],
+          "boot_se": [
+            0.0005630734852628669,
+            0.0005377161679625046,
+            0.0005800345756730507,
+            0.0005412612696200598,
+            0.0005337620086762368
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0028246292878237674
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.013333333333333334,
+            0.006666666666666667,
+            0.03333333333333333,
+            0.03333333333333333,
+            0.03333333333333333
+          ],
+          "boot_se": [
+            0.01659172855032891,
+            0.015261701201436929,
+            0.017766325607614226,
+            0.022595509360318327,
+            0.02408915825679465
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.012995725793078616
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_xgb",
+      "setting_name": "Santander XGBoost",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0031069606290029454,
+            0.00416377531351339,
+            0.003627777291836072,
+            0.003450399930024394,
+            0.0038063608689501613
+          ],
+          "boot_se": [
+            0.0003406968862319718,
+            0.0003700095578583848,
+            0.00037441929603577903,
+            0.00036625591916572813,
+            0.000360841975831806
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0003942857426751208
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.013333333333333334,
+            0.05333333333333334,
+            0.04,
+            -0.013333333333333334,
+            0.006666666666666667
+          ],
+          "boot_se": [
+            0.018735150516296473,
+            0.02075569742458993,
+            0.020770428565203374,
+            0.013718510416257733,
+            0.017353505023109863
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.02666666666666667
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_xgb",
+      "setting_name": "Santander XGBoost",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.004163643029382195,
+            0.003752820891605843,
+            0.0029412491077570337,
+            0.003376219848666954,
+            0.003921186194504107
+          ],
+          "boot_se": [
+            0.0003681033030898638,
+            0.0003754428809057955,
+            0.00037651984121152954,
+            0.00037850039122530653,
+            0.00038118461462356267
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0004804753297229458
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.13333333333333333,
+            0.19333333333333333,
+            0.16666666666666666,
+            0.12666666666666668,
+            0.1
+          ],
+          "boot_se": [
+            0.029972749479601334,
+            0.033153262174840936,
+            0.033782455172120744,
+            0.0313776017270204,
+            0.03018380991542152
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R1"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.03639291750388314
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k",
+      "setting_name": "corel5k",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.015487301587301588,
+            0.020263095238095236,
+            0.016615079365079364,
+            0.028392460317460313,
+            0.01965563492063492
+          ],
+          "boot_se": [
+            0.006477710732541063,
+            0.006349979322759006,
+            0.005620205238140023,
+            0.0067160586643230415,
+            0.006769894287723611
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.005059869637542965
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k",
+      "setting_name": "corel5k",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.016209920634920633,
+            0.022268253968253972,
+            0.015190079365079363,
+            0.02633730158730159,
+            0.023899682539682537
+          ],
+          "boot_se": [
+            0.005591841469409587,
+            0.0061937027904754825,
+            0.0051261107392351875,
+            0.006186627794503918,
+            0.006065253339500464
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.004872467356867463
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k",
+      "setting_name": "corel5k",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.005513492063492065,
+            0.00369563492063492,
+            0.002952380952380952,
+            0.0018630952380952355,
+            -0.004734841269841273
+          ],
+          "boot_se": [
+            0.004296255219465519,
+            0.004451843189299735,
+            0.0036087284178850923,
+            0.004328024618622218,
+            0.003978743679109245
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.004417553706400094
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k",
+      "setting_name": "corel5k",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.008213492063492062,
+            0.0176,
+            0.017403174603174604,
+            0.023578571428571428,
+            0.01931238095238095
+          ],
+          "boot_se": [
+            0.005526416487911134,
+            0.005519622451416922,
+            0.00470948653685265,
+            0.005984149958002975,
+            0.004860017389546128
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.005614815562371191
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex",
+      "setting_name": "bibtex",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.013040421867885659,
+            0.019439774054088168,
+            0.008606663871645413,
+            0.013618639636106267,
+            0.007469552300708223
+          ],
+          "boot_se": [
+            0.0037619103181018364,
+            0.0037432566292779855,
+            0.0041725060290048474,
+            0.003960462991128638,
+            0.0038882698635228203
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.004747268328750612
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03502626970227671,
+            0.06304728546409807,
+            0.06217162872154115,
+            0.028896672504378284,
+            0.046409807355516634
+          ],
+          "boot_se": [
+            0.010838351649416097,
+            0.012073936072889431,
+            0.011580538132388936,
+            0.011064830460372632,
+            0.012061600815507592
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R4"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.015484523186607719
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex",
+      "setting_name": "bibtex",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0028890556885444708,
+            0.011565759637188209,
+            0.01590854870775348,
+            0.017759774685222,
+            0.005019445684171614
+          ],
+          "boot_se": [
+            0.0037989993574379733,
+            0.004013386551083289,
+            0.003915548358818944,
+            0.003965106501374456,
+            0.004025110736661149
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.008472324527361363
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.07880910683012259,
+            0.14273204903677758,
+            0.10507880910683012,
+            0.1190893169877408,
+            0.1085814360770578
+          ],
+          "boot_se": [
+            0.012460068703114429,
+            0.013485257500259395,
+            0.011811492675932362,
+            0.012475614959508415,
+            0.012585085975410732
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R1"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.023180934651872924
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex",
+      "setting_name": "bibtex",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.004047477042506864,
+            0.014472698953670269,
+            0.004126891710958738,
+            0.002858493032733306,
+            0.0004201052190259808
+          ],
+          "boot_se": [
+            0.004014878677196014,
+            0.0037827393823988515,
+            0.003925583239572796,
+            0.003845402803733749,
+            0.0035747547520441035
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.005403511828847125
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.021891418563922942,
+            0.03064798598949212,
+            0.03852889667250438,
+            -0.021891418563922942,
+            0.0043782837127845885
+          ],
+          "boot_se": [
+            0.01166541729572693,
+            0.010932922385263583,
+            0.010986584190759954,
+            0.010567202198085312,
+            0.010075005169645565
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.02839073082894493
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex",
+      "setting_name": "bibtex",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.016651372941489388,
+            -0.01578256988680164,
+            -0.0035041835156859303,
+            -0.010191129864802117,
+            -0.011199605090545163
+          ],
+          "boot_se": [
+            0.0041105600311514496,
+            0.004138729623256183,
+            0.0040490433688342865,
+            0.004233154429252997,
+            0.004217626545190338
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R2 weighted advantage",
+            "0.005": "R2 weighted advantage",
+            "0.01": "R2 weighted advantage"
+          },
+          "codes": {
+            "0.0025": "R2",
+            "0.005": "R2",
+            "0.01": "R2"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R2 weighted advantage",
+          "sd_draws": 0.005258508574442552
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.02626970227670753,
+            -0.04816112084063047,
+            -0.01576182136602452,
+            -0.03502626970227671,
+            -0.006129597197898424
+          ],
+          "boot_se": [
+            0.011771479236317817,
+            0.01227821370051013,
+            0.012027788795461621,
+            0.011815755346020463,
+            0.011703040159160552
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R2 weighted advantage",
+            "0.02": "R2 weighted advantage",
+            "0.04": "R5 unresolved"
+          },
+          "codes": {
+            "0.01": "R2",
+            "0.02": "R2",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R2 weighted advantage",
+          "sd_draws": 0.016370331957828298
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k",
+      "setting_name": "corel16k",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.018528264708023885,
+            0.027842967271006266,
+            0.01841115115771079,
+            0.012352669469928643,
+            0.017417540410659675
+          ],
+          "boot_se": [
+            0.0036580203651175374,
+            0.003800197727838592,
+            0.00361853496570496,
+            0.003261894676176784,
+            0.003777910588906478
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.005599519939850525
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.010460251046025104,
+            0.010460251046025104,
+            0.006276150627615063,
+            0.012552301255230125,
+            0.008368200836820083
+          ],
+          "boot_se": [
+            0.004724483605848526,
+            0.004639995570074314,
+            0.0036693122339137617,
+            0.005052010793124779,
+            0.004140523340022601
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R5",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.002385304236609075
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k",
+      "setting_name": "corel16k",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.008120358235037133,
+            0.015915906691422746,
+            0.009247010157273918,
+            0.010172063856123488,
+            0.013692569535459442
+          ],
+          "boot_se": [
+            0.0029661913426931113,
+            0.0030146108923184544,
+            0.0030202497511265807,
+            0.0028877483761968747,
+            0.0031836660927512476
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.003261294048378193
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.008368200836820083,
+            0.0,
+            -0.0020920502092050207,
+            0.006276150627615063,
+            -0.008368200836820083
+          ],
+          "boot_se": [
+            0.004211405488411692,
+            0.005029255409825378,
+            0.005361964724356164,
+            0.0046115727049956525,
+            0.004236572296388397
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.006714144994092557
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k",
+      "setting_name": "corel16k",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0005118456021552353,
+            -0.0003656072520751417,
+            0.004627384592980923,
+            -0.0005999026139507785,
+            0.0011345019659239834
+          ],
+          "boot_se": [
+            0.002394282321850153,
+            0.0025843714211329634,
+            0.002452066810478846,
+            0.0024769188833359363,
+            0.002600798448350931
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0021106797379507563
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            -0.0020920502092050207,
+            -0.0020920502092050207,
+            -0.0041841004184100415,
+            0.0041841004184100415
+          ],
+          "boot_se": [
+            0.0029324583724372544,
+            0.005744647081242793,
+            0.004710217699328535,
+            0.0030162963317170613,
+            0.0028823878331827473
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0031727512318207324
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k",
+      "setting_name": "corel16k",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.008876465341488277,
+            0.015228333879423326,
+            0.007525188401048492,
+            0.01065569480850444,
+            0.016264653414882774
+          ],
+          "boot_se": [
+            0.002869654559525064,
+            0.002960862536231465,
+            0.0028726180034899756,
+            0.002861470086225225,
+            0.0032068238131355924
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0038657685914564133
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            -0.006276150627615063,
+            -0.012552301255230125,
+            -0.006276150627615063,
+            -0.0041841004184100415
+          ],
+          "boot_se": [
+            0.003020175422251965,
+            0.004598216645981613,
+            0.005019202801562787,
+            0.0046505280584953354,
+            0.002914892380299042
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.004535456775874226
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron",
+      "setting_name": "enron",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0005752744390790251,
+            -0.012283327262971972,
+            -0.0008201351928220905,
+            -0.0006880265059391599,
+            0.005709125907127384
+          ],
+          "boot_se": [
+            0.0043010837732648756,
+            0.005164607403158731,
+            0.004334594502343885,
+            0.004559681522992749,
+            0.004570479343461729
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.00658938377741172
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            -0.015151515151515152,
+            0.015151515151515152,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.01588351405114982,
+            0.014813389904030052,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.02297841043651985
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron",
+      "setting_name": "enron",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0002043949416266223,
+            -0.00313815163371048,
+            0.012020598106830524,
+            0.012899204586843373,
+            0.018485082576496347
+          ],
+          "boot_se": [
+            0.004829484033967622,
+            0.005816419520516937,
+            0.00537193736387681,
+            0.005121513054013958,
+            0.005276823104023859
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.00923950908202764
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.015151515151515152,
+            0.015151515151515152,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.015455384466106168,
+            0.015455384466106168,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.018556740475630138
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron",
+      "setting_name": "enron",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0014458425857389592,
+            -0.010664489169300422,
+            0.004927772490688849,
+            -0.004283364468412579,
+            0.0033858223773101633
+          ],
+          "boot_se": [
+            0.004268202699980647,
+            0.005013500023633061,
+            0.0038668550659672414,
+            0.004504713944941478,
+            0.004006586431936784
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.006262150758763461
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.015151515151515152,
+            0.015151515151515152,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.015455384466106168,
+            0.015455384466106168,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.018556740475630138
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron",
+      "setting_name": "enron",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.005266596563783834,
+            0.009980447561868729,
+            0.008898983312380796,
+            -7.723066198269635e-05,
+            0.010740691786213619
+          ],
+          "boot_se": [
+            0.0049704377106900505,
+            0.00573935042691233,
+            0.0048032876236563694,
+            0.005055589246214249,
+            0.005029574016093424
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.007142110988880593
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.015151515151515152,
+            -0.030303030303030304,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.015455384466106168,
+            0.031648610592463794,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.027524094128159014
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bookmarks",
+      "setting_name": "bookmarks",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.021357817399449062,
+            0.02377482322999643,
+            0.020795588473529816,
+            0.02330486004268789,
+            0.022902600366827813
+          ],
+          "boot_se": [
+            0.0012075307320870748,
+            0.00125604344776898,
+            0.0011900908887296838,
+            0.0012271044286831202,
+            0.0012046583938336052
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0012862849926948432
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.04167228590694538,
+            0.0380310182063385,
+            0.04774106540795684,
+            0.0349291975724882,
+            0.03897505057316251
+          ],
+          "boot_se": [
+            0.004171161060679525,
+            0.004313148590650257,
+            0.0043259592480896615,
+            0.004267149327283843,
+            0.004499331356768076
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0048217561057344125
+        }
+      },
+      "n_rare_positives": 7415,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bookmarks",
+      "setting_name": "bookmarks",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.017315748990595466,
+            0.01631032993941465,
+            0.01719938775424171,
+            0.014093364983180102,
+            0.01593842359192036
+          ],
+          "boot_se": [
+            0.0011029774271232816,
+            0.0011580135795319897,
+            0.0011486215539415058,
+            0.0011367216773079487,
+            0.0011915015207874316
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.001299817534120985
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02683749157113958,
+            0.018880647336480108,
+            0.0275118004045853,
+            0.005799055967633176,
+            0.011193526635198922
+          ],
+          "boot_se": [
+            0.005404048783198574,
+            0.004900137208718549,
+            0.004827852525250706,
+            0.005182146929357301,
+            0.004891464199068875
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R5",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.009546365220386783
+        }
+      },
+      "n_rare_positives": 7415,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bookmarks",
+      "setting_name": "bookmarks",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.019085827195518847,
+            0.01809816709119686,
+            0.017284908069790373,
+            0.019158689465086788,
+            0.018998789471651113
+          ],
+          "boot_se": [
+            0.001135009241385268,
+            0.0011734596647104726,
+            0.0011377263582496994,
+            0.0011703141126200114,
+            0.0011017371505444111
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.000815564205114646
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03910991233985165,
+            0.03465947403910991,
+            0.030074173971679028,
+            0.029130141604855022,
+            0.029265003371544168
+          ],
+          "boot_se": [
+            0.004063911807944643,
+            0.004027151390810221,
+            0.003931501595621065,
+            0.004091842587566922,
+            0.004134871654826264
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.004360229208253234
+        }
+      },
+      "n_rare_positives": 7415,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bookmarks",
+      "setting_name": "bookmarks",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.008043987333522778,
+            0.01010882065261764,
+            0.010111328301603046,
+            0.00925025123808044,
+            0.008253655523749128
+          ],
+          "boot_se": [
+            0.0010820036215146793,
+            0.0010923091555209504,
+            0.0011132273708434899,
+            0.0011281849887681593,
+            0.0011472773635401443
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0009849075827548111
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.012407282535401213,
+            0.013486176668914362,
+            0.013621038435603507,
+            0.0024275118004045853,
+            0.0029669588671611597
+          ],
+          "boot_se": [
+            0.005101975577191424,
+            0.004910374264374247,
+            0.004914697368495579,
+            0.005084166818929457,
+            0.005102650220888789
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R5",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0057594027618891284
+        }
+      },
+      "n_rare_positives": 7415,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "instacart",
+      "setting_name": "Instacart",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.030194146401701875,
+            -0.02889893516936635,
+            -0.02865783370311717,
+            -0.029637822454354302,
+            -0.029920240373415802
+          ],
+          "boot_se": [
+            0.0004840881832253213,
+            0.00045075100321696537,
+            0.000457024635253462,
+            0.0004618240154017048,
+            0.0004683217907099557
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R2 stable weighted advantage",
+            "0.005": "R2 stable weighted advantage",
+            "0.01": "R2 stable weighted advantage"
+          },
+          "codes": {
+            "0.0025": "R2",
+            "0.005": "R2",
+            "0.01": "R2"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R2 stable weighted advantage",
+          "sd_draws": 0.0006596706292711632
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.07545607023792268,
+            -0.06522684447021307,
+            -0.07052781976683992,
+            -0.07362350651233097,
+            -0.07328184208891558
+          ],
+          "boot_se": [
+            0.001150485157332797,
+            0.0011526692989760271,
+            0.0011430830775078643,
+            0.001080766927384293,
+            0.0011150016333733158
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R2 stable weighted advantage",
+            "0.02": "R2 stable weighted advantage",
+            "0.04": "R2 stable weighted advantage"
+          },
+          "codes": {
+            "0.01": "R2",
+            "0.02": "R2",
+            "0.04": "R2"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R2 stable weighted advantage",
+          "sd_draws": 0.0039861145210719545
+        }
+      },
+      "n_rare_positives": 96586,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_mild",
+      "setting_name": "Santander LightGBM, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0010849091343002495,
+            0.002165933974560411,
+            0.0014327246103557419,
+            0.0008210476471242509,
+            0.0018069882736866884
+          ],
+          "boot_se": [
+            0.0003370205823888023,
+            0.0003416491378929321,
+            0.00034135873049798474,
+            0.0003293569598571554,
+            0.00033912295481083757
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0005404659848869864
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02666666666666667,
+            0.04,
+            0.03333333333333333,
+            0.03333333333333333,
+            0.02
+          ],
+          "boot_se": [
+            0.013172414916895409,
+            0.020853730507154236,
+            0.017203452831816925,
+            0.02452363978474821,
+            0.023933431058253272
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.0076011695006609195
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_mild",
+      "setting_name": "Santander LightGBM, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.002882674774334071,
+            0.004435661858003514,
+            0.002698012066472506,
+            0.002598949610004784,
+            0.003183033723274556
+          ],
+          "boot_se": [
+            0.0003679342014271984,
+            0.00038099423908894835,
+            0.0003895532641491902,
+            0.00037290358648958227,
+            0.00038741340530750655
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0007471550782098259
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.02,
+            0.02666666666666667,
+            0.013333333333333334,
+            0.02,
+            0.06
+          ],
+          "boot_se": [
+            0.011401586318058654,
+            0.013166685353103015,
+            0.013338183323975355,
+            0.015212516618699198,
+            0.021809588271070234
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.018499249234015476
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_mild",
+      "setting_name": "Santander LightGBM, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0020912031592690145,
+            0.0018810279718844923,
+            0.0017409563548756693,
+            0.002097558736853927,
+            0.002101054817464097
+          ],
+          "boot_se": [
+            0.00032834808450541244,
+            0.0003216061254228341,
+            0.0003293278819331762,
+            0.0003240969562693688,
+            0.0003184217494853275
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0001641264312857127
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.013333333333333334,
+            0.03333333333333333,
+            0.02666666666666667,
+            0.03333333333333333,
+            -0.006666666666666667
+          ],
+          "boot_se": [
+            0.01331176815211883,
+            0.022159876101822358,
+            0.018570657823261515,
+            0.02452363978474821,
+            0.024155101277392246
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.016996731711975948
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_mild",
+      "setting_name": "Santander LightGBM, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -4.984088108790457e-05,
+            0.0005764980232971253,
+            -0.00021589094172263091,
+            -0.0005392457320819795,
+            4.2467525595629545e-05
+          ],
+          "boot_se": [
+            0.0003219537276752467,
+            0.00032499109144020285,
+            0.00033187858672254216,
+            0.00033082819819489737,
+            0.00033762147125520595
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R3 practically equivalent",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R3",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.00040838472670835476
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.02,
+            -0.03333333333333333,
+            0.0,
+            -0.013333333333333334,
+            0.013333333333333334
+          ],
+          "boot_se": [
+            0.014868555417636055,
+            0.01706431415000047,
+            0.016463435737425626,
+            0.015746303477495917,
+            0.009759589350596558
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.01801234144814173
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_mild",
+      "setting_name": "corel5k, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.005124047619047619,
+            0.0046849206349206364,
+            -0.006132777777777777,
+            -0.0030099206349206353,
+            -0.009345952380952384
+          ],
+          "boot_se": [
+            0.004167407557032274,
+            0.0050369109527948555,
+            0.0038594471372649136,
+            0.004376111203753862,
+            0.004058979024198946
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.005257604075145365
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_mild",
+      "setting_name": "corel5k, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.005124047619047619,
+            0.0046849206349206364,
+            -0.006132777777777777,
+            -0.0030099206349206353,
+            -0.009345952380952384
+          ],
+          "boot_se": [
+            0.004167407557032274,
+            0.0050369109527948555,
+            0.0038594471372649136,
+            0.004376111203753862,
+            0.004058979024198946
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.005257604075145365
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_mild",
+      "setting_name": "corel5k, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0034023809523809514,
+            0.006064285714285714,
+            0.0021993650793650796,
+            -0.0006547619047619058,
+            -0.0044892857142857165
+          ],
+          "boot_se": [
+            0.004025090871683726,
+            0.0040718271575471135,
+            0.003295452472652165,
+            0.00446942702772597,
+            0.00384567886140934
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0042940473577978075
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0196078431372549
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.019656184576117973
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.00876889402941094
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_mild",
+      "setting_name": "corel5k, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0034023809523809514,
+            0.006064285714285714,
+            0.0021993650793650796,
+            -0.0006547619047619058,
+            -0.0044892857142857165
+          ],
+          "boot_se": [
+            0.004025090871683726,
+            0.0040718271575471135,
+            0.003295452472652165,
+            0.00446942702772597,
+            0.00384567886140934
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0042940473577978075
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0196078431372549
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.019656184576117973
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.00876889402941094
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_mild",
+      "setting_name": "bibtex, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.011837219314498494,
+            0.015743773188533202,
+            0.0038206204947187623,
+            0.01425064353110363,
+            0.010636426339919665
+          ],
+          "boot_se": [
+            0.003664084814223956,
+            0.003527173891385631,
+            0.004000916250245835,
+            0.0036922455747642993,
+            0.003883545501523003
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.004612877052096228
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0070052539404553416,
+            0.028896672504378284,
+            0.0297723292469352,
+            0.024518388791593695,
+            0.028021015761821366
+          ],
+          "boot_se": [
+            0.010617450936917702,
+            0.01167435822343057,
+            0.011934936915407523,
+            0.010582771271364318,
+            0.010389115230654809
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.009512066980035216
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_mild",
+      "setting_name": "bibtex, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.002128262172993784,
+            0.00382605275377215,
+            0.006210985785964486,
+            0.011766270855592072,
+            0.005753963745869455
+          ],
+          "boot_se": [
+            0.0030879932169962493,
+            0.003135799093594197,
+            0.003020916047387338,
+            0.002901650198590284,
+            0.002997621821732303
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.0036418247913307337
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03239929947460595,
+            -0.0043782837127845885,
+            0.010507880910683012,
+            0.0148861646234676,
+            0.0008756567425569177
+          ],
+          "boot_se": [
+            0.009111714459745845,
+            0.009151547477232612,
+            0.008984467133773516,
+            0.009328539078567143,
+            0.010127308547084069
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.014249278883928539
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_mild",
+      "setting_name": "bibtex, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.003319865388169848,
+            0.008628248648697384,
+            0.007130958016075881,
+            0.005039213697407393,
+            -0.001271229764271514
+          ],
+          "boot_se": [
+            0.0031775709519250056,
+            0.0033030785964289723,
+            0.0033677937342576707,
+            0.003241626258076757,
+            0.003329926284396484
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0038383215577207624
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.002626970227670753,
+            0.02714535901926445,
+            0.016637478108581436,
+            -0.01926444833625219,
+            -0.0017513134851138354
+          ],
+          "boot_se": [
+            0.00940485026927356,
+            0.010314699346627876,
+            0.010759477597242302,
+            0.009369734375098367,
+            0.010089699467128227
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.017788983427816537
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_mild",
+      "setting_name": "bibtex, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.017302353678383217,
+            -0.011669702871208125,
+            0.0043651086677215616,
+            -0.007465443168652485,
+            -0.010970900222249272
+          ],
+          "boot_se": [
+            0.0038575824279376975,
+            0.004031100012168622,
+            0.003886859027550574,
+            0.0037456600279868303,
+            0.003938015992610898
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.008064677462049573
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0008756567425569177,
+            -0.006129597197898424,
+            0.020140105078809107,
+            -0.0043782837127845885,
+            0.021891418563922942
+          ],
+          "boot_se": [
+            0.010833104719919098,
+            0.010968105923438743,
+            0.010905409914198756,
+            0.010613408313942384,
+            0.011545405637625891
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.01373413935320326
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_mild",
+      "setting_name": "corel16k, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0005591734017766128,
+            0.0027510421217416645,
+            0.0014098905999708755,
+            0.0001778205548274371,
+            -0.0002126337920489293
+          ],
+          "boot_se": [
+            0.0024303570609166656,
+            0.0024077132056111463,
+            0.002262640545608576,
+            0.002533368756768492,
+            0.002611826199257287
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0013602308223771636
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0020920502092050207,
+            -0.0041841004184100415,
+            -0.0041841004184100415,
+            -0.0041841004184100415,
+            -0.006276150627615063
+          ],
+          "boot_se": [
+            0.0036311355604589273,
+            0.006042156021754143,
+            0.0042457293160155255,
+            0.00421562657315353,
+            0.0046545771735794035
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0014793028895116057
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_mild",
+      "setting_name": "corel16k, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0005591734017766128,
+            0.0027510421217416645,
+            0.0014098905999708755,
+            0.0001778205548274371,
+            -0.0002126337920489293
+          ],
+          "boot_se": [
+            0.0024303570609166656,
+            0.0024077132056111463,
+            0.002262640545608576,
+            0.002533368756768492,
+            0.002611826199257287
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0013602308223771636
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0020920502092050207,
+            -0.0041841004184100415,
+            -0.0041841004184100415,
+            -0.0041841004184100415,
+            -0.006276150627615063
+          ],
+          "boot_se": [
+            0.0036311355604589273,
+            0.006042156021754143,
+            0.0042457293160155255,
+            0.00421562657315353,
+            0.0046545771735794035
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0014793028895116057
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_mild",
+      "setting_name": "corel16k, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.004199432066404543,
+            -0.0014194926823940582,
+            0.007063742354740061,
+            -0.003102815093927479,
+            0.00022230413572156652
+          ],
+          "boot_se": [
+            0.0023077599984029223,
+            0.00235593549149564,
+            0.002239538400312776,
+            0.002461516704883048,
+            0.002307464811546848
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.004438785947907983
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0020920502092050207,
+            -0.0041841004184100415,
+            -0.0020920502092050207,
+            -0.0020920502092050207,
+            0.0
+          ],
+          "boot_se": [
+            0.0036786790426368778,
+            0.004108169819885725,
+            0.0046725497477232685,
+            0.0021250112607284874,
+            0.0041787168559835304
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0023853042366090748
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_mild",
+      "setting_name": "corel16k, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.007931615880297074,
+            0.01438685470365516,
+            0.00998373106888015,
+            0.009937586464249307,
+            0.016371322994029415
+          ],
+          "boot_se": [
+            0.0027340031278348565,
+            0.0030080302141459307,
+            0.0028416867914885604,
+            0.0028312658340201246,
+            0.0031643723340156996
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0035103552870704214
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0020920502092050207,
+            0.0,
+            -0.006276150627615063,
+            -0.0020920502092050207,
+            -0.0041841004184100415
+          ],
+          "boot_se": [
+            0.002071978375080749,
+            0.002909171511341462,
+            0.0036795816507071495,
+            0.002079683505828369,
+            0.004113939650381274
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.003307821820259811
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_mild",
+      "setting_name": "enron, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.003618052863056566,
+            -0.0044582202483756895,
+            -0.0014129647253259393,
+            0.0004912586796376615,
+            0.004528685394710561
+          ],
+          "boot_se": [
+            0.004417060111103672,
+            0.004437220628608433,
+            0.0034217589775056142,
+            0.0037551770770469445,
+            0.003970540633153743
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.003595758361095576
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.015151515151515152,
+            0.015151515151515152,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.015455384466106168,
+            0.014813389904030052,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.018556740475630138
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_mild",
+      "setting_name": "enron, milder weight",
+      "arm": "w",
+      "arm_name": "Wh",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.003618052863056566,
+            -0.0044582202483756895,
+            -0.0014129647253259393,
+            0.0004912586796376615,
+            0.004528685394710561
+          ],
+          "boot_se": [
+            0.004417060111103672,
+            0.004437220628608433,
+            0.0034217589775056142,
+            0.0037551770770469445,
+            0.003970540633153743
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.003595758361095576
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.015151515151515152,
+            0.015151515151515152,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.015455384466106168,
+            0.014813389904030052,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.018556740475630138
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_mild",
+      "setting_name": "enron, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "B60",
+      "budget_name": "B60",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.002579022397675248,
+            -0.008953234719333906,
+            -0.0001470104449379066,
+            -0.0037360430643184127,
+            0.0043953430537442394
+          ],
+          "boot_se": [
+            0.004623603992644997,
+            0.004301670927900326,
+            0.003621190596392236,
+            0.004187533301118013,
+            0.004234270691526795
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.004894448432070079
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.030303030303030304,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.022056048842979705,
+            0.020733245994223173,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.02142747821777417
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_mild",
+      "setting_name": "enron, milder weight",
+      "arm": "w0",
+      "arm_name": "W0h",
+      "twin_name": "N",
+      "budget": "Bstar",
+      "budget_name": "B*",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0024276256271074936,
+            -0.007020000861599678,
+            -0.0004503229040608778,
+            -0.0036596348383913153,
+            -0.00020848754009376012
+          ],
+          "boot_se": [
+            0.004246110266571159,
+            0.004599087846500969,
+            0.0038366427397256114,
+            0.003849478327301789,
+            0.004081019324645057
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.002779928812157536
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            -0.030303030303030304,
+            0.030303030303030304,
+            0.045454545454545456,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.021887742371879414,
+            0.020733245994223173,
+            0.025435256648247324,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.02953574043881504
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "instacart_n0",
+      "setting_name": "Instacart",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N0",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0036284467179585143,
+            0.003841196464353315,
+            0.0036994024444939886,
+            0.0037190758101113925,
+            0.0029323938729600867
+          ],
+          "boot_se": [
+            0.0004056374287417319,
+            0.0003963825780727437,
+            0.00038792150963813123,
+            0.0003953627392897672,
+            0.00039833481108383543
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.00036135157214538325
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.009069637421572485,
+            0.011109270494688671,
+            0.008800447269790653,
+            0.01067442486488725,
+            0.010291346571966951
+          ],
+          "boot_se": [
+            0.0009465123748529906,
+            0.000988135671557886,
+            0.0009647700543313901,
+            0.0009382424232013007,
+            0.0009810756042813627
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0010092214593623865
+        }
+      },
+      "n_rare_positives": 96586,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "instacart_w",
+      "setting_name": "instacart_w",
+      "arm": "w",
+      "arm_name": "W",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03115858258920398,
+            0.032639833430498345,
+            0.03228181144235522,
+            0.0314899873579978,
+            0.03139636600200267
+          ],
+          "boot_se": [
+            0.0004997289745706066,
+            0.0005014185495105804,
+            0.0004806413288588309,
+            0.0004965326720178607,
+            0.0005034499308618406
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R1 stable twin advantage",
+            "0.005": "R1 stable twin advantage",
+            "0.01": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.0025": "R1",
+            "0.005": "R1",
+            "0.01": "R1"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.0006339723231515976
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.06625183774045929,
+            0.07556995837906115,
+            0.07064170790797838,
+            0.06539249994823267,
+            0.06695587352204253
+          ],
+          "boot_se": [
+            0.0008367189520576003,
+            0.0008677666915215476,
+            0.000864239667096469,
+            0.0008390987697352182,
+            0.0008267177416760303
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R1 stable twin advantage",
+            "0.02": "R1 stable twin advantage",
+            "0.04": "R1 stable twin advantage"
+          },
+          "codes": {
+            "0.01": "R1",
+            "0.02": "R1",
+            "0.04": "R1"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R1 stable twin advantage",
+          "sd_draws": 0.004201112514224592
+        }
+      },
+      "n_rare_positives": 96586,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_n0_b60",
+      "setting_name": "mulan_bibtex_n0_b60",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.01582881621833624,
+            0.015937400540070236,
+            0.00747588392547211,
+            0.014126893965008139,
+            0.01567637034933258
+          ],
+          "boot_se": [
+            0.003965413656820258,
+            0.0038534507114367537,
+            0.004004900278962685,
+            0.0036725579410615944,
+            0.0038121393817399036
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R4 directional twin advantage"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R4"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.003616152451023714
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03677758318739054,
+            0.04203152364273205,
+            0.02714535901926445,
+            0.010507880910683012,
+            0.046409807355516634
+          ],
+          "boot_se": [
+            0.01177334237404817,
+            0.012256858131915403,
+            0.011822099745605791,
+            0.011190507009352927,
+            0.011445553830178264
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.014273473507513111
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_bibtex_n0_bstar",
+      "setting_name": "mulan_bibtex_n0_bstar",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.010308730384135099,
+            0.012204025281418068,
+            0.0039787826330001845,
+            0.00523495985538019,
+            0.004781638964399544
+          ],
+          "boot_se": [
+            0.0034098987956884437,
+            0.0032853329542228537,
+            0.0033460452657016635,
+            0.003432378825164495,
+            0.0034482045628056526
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R4 directional twin advantage",
+            "0.005": "R4 directional twin advantage",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R4",
+            "0.005": "R4",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.003699288010754554
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.03239929947460595,
+            0.02626970227670753,
+            0.028896672504378284,
+            0.03327495621716287,
+            0.01926444833625219
+          ],
+          "boot_se": [
+            0.012134965930184876,
+            0.010817368871560639,
+            0.009687921133360545,
+            0.010523313514975126,
+            0.010620621279456914
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R4 directional twin advantage",
+            "0.02": "R4 directional twin advantage",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R4",
+            "0.02": "R4",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R4 directional twin advantage",
+          "sd_draws": 0.005641023960912926
+        }
+      },
+      "n_rare_positives": 1142,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_n0_b60",
+      "setting_name": "mulan_corel16k_n0_b60",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0025703773481869823,
+            -0.0006389935561380517,
+            0.0035193907455948743,
+            0.003950619812145042,
+            0.0001596175549730581
+          ],
+          "boot_se": [
+            0.002565243794448947,
+            0.0024986874736581126,
+            0.002565028661918453,
+            0.002352812036126604,
+            0.0028727031280573775
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0020464327885619817
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0041841004184100415,
+            0.0,
+            -0.0041841004184100415,
+            -0.0020920502092050207,
+            -0.0041841004184100415
+          ],
+          "boot_se": [
+            0.004275016272860226,
+            0.0029456669805162836,
+            0.002957274743211193,
+            0.004740297050688373,
+            0.0029872628460547185
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.001871186592050033
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel16k_n0_bstar",
+      "setting_name": "mulan_corel16k_n0_bstar",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.001377739551478083,
+            -8.232306684141464e-05,
+            0.0007912616499199064,
+            -1.8316768603466167e-05,
+            0.002682052752293578
+          ],
+          "boot_se": [
+            0.0019046558779357075,
+            0.0021156476029018678,
+            0.00203430270093675,
+            0.002070256086021305,
+            0.002105992862939738
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0014940572014422984
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0041841004184100415,
+            0.0020920502092050207,
+            0.0,
+            -0.0020920502092050207
+          ],
+          "boot_se": [
+            0.0,
+            0.0041805668141397115,
+            0.004614438874512513,
+            0.002989548122252844,
+            0.0021250112607284874
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved (twin not worse by more than eps)",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.002385304236609075
+        }
+      },
+      "n_rare_positives": 478,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_n0_b60",
+      "setting_name": "mulan_corel5k_n0_b60",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0013742063492063505,
+            0.003752380952380953,
+            -0.001776984126984126,
+            0.003987301587301586,
+            0.0007929365079365073
+          ],
+          "boot_se": [
+            0.005111373498897731,
+            0.004993081183917436,
+            0.0039610728682159995,
+            0.0045692694719764474,
+            0.00425756067932448
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0027322996746963315
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_corel5k_n0_bstar",
+      "setting_name": "mulan_corel5k_n0_bstar",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0025515873015873013,
+            0.0007527777777777776,
+            0.00328015873015873,
+            0.00379126984126984,
+            0.003724206349206349
+          ],
+          "boot_se": [
+            0.003807890966114887,
+            0.0037581225562022653,
+            0.0027947793390991167,
+            0.0041163529028129826,
+            0.0037520363258904286
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0027336596318841885
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R3 practically equivalent",
+            "0.02": "R3 practically equivalent",
+            "0.04": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.01": "R3",
+            "0.02": "R3",
+            "0.04": "R3"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0
+        }
+      },
+      "n_rare_positives": 51,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_n0_b60",
+      "setting_name": "mulan_enron_n0_b60",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0007310771170874784,
+            0.004010629006928046,
+            0.008794886405915275,
+            -0.004323379898879528,
+            0.005723753519830499
+          ],
+          "boot_se": [
+            0.004196646665089076,
+            0.005015636730169712,
+            0.004198290313559067,
+            0.0047472689116338776,
+            0.004419509146947893
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.005222750772892042
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.0,
+            0.0,
+            -0.015151515151515152,
+            0.0
+          ],
+          "boot_se": [
+            0.0,
+            0.0,
+            0.022062261203942342,
+            0.01550606455677434,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.00677596356818118
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "mulan_enron_n0_bstar",
+      "setting_name": "mulan_enron_n0_bstar",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -3.851742193710985e-05,
+            -0.0033273315083085617,
+            -0.0009575603413501247,
+            0.00041343077242411025,
+            -0.004145763083586918
+          ],
+          "boot_se": [
+            0.0035289621287427158,
+            0.004383338902493241,
+            0.0035361639714218645,
+            0.003433593953127144,
+            0.004080454945188537
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved",
+            "0.005": "R5 unresolved (twin not worse by more than eps)",
+            "0.01": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R5",
+            "0.01": "R5"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.0020229200691379446
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.015151515151515152,
+            0.0,
+            -0.06060606060606061,
+            0.0,
+            0.0
+          ],
+          "boot_se": [
+            0.014813389904030052,
+            0.0,
+            0.028571822296524378,
+            0.0,
+            0.0
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.026243194054073896
+        }
+      },
+      "n_rare_positives": 66,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_n0_b60",
+      "setting_name": "santander_lgbm_n0_b60",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.001570868118660485,
+            -0.0015268504390213349,
+            -0.001987861176173306,
+            -0.0005195964092147504,
+            -0.0015850284599859398
+          ],
+          "boot_se": [
+            0.00043663730647117155,
+            0.00046028519517916255,
+            0.0004515538641437307,
+            0.00044703729301039905,
+            0.0004506515920009907
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R5 unresolved (twin not worse by more than eps)",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R5",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0005461176992585819
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.0,
+            0.006666666666666667,
+            0.006666666666666667,
+            0.013333333333333334,
+            -0.02
+          ],
+          "boot_se": [
+            0.01317142080470736,
+            0.024047424577932,
+            0.011395830967121734,
+            0.019299183581392466,
+            0.017770883763242918
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved",
+          "sd_draws": 0.012823589374447563
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    },
+    {
+      "setting": "santander_lgbm_n0_bstar",
+      "setting_name": "santander_lgbm_n0_bstar",
+      "arm": "w0",
+      "arm_name": "W0",
+      "twin_name": "N",
+      "budget": "fixed",
+      "budget_name": "fixed cell",
+      "comparison": "own",
+      "metrics": {
+        "map": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            -0.0008003038755470891,
+            0.00016989277966215173,
+            0.0002445064290087762,
+            -0.00014681108854181852,
+            -0.000137277992132064
+          ],
+          "boot_se": [
+            0.0004448180164485224,
+            0.00043045565257869973,
+            0.0004265610788513245,
+            0.0004344087550605421,
+            0.0004382629993908856
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.0025": "R3 practically equivalent",
+            "0.005": "R3 practically equivalent",
+            "0.01": "R3 practically equivalent"
+          },
+          "codes": {
+            "0.0025": "R3",
+            "0.005": "R3",
+            "0.01": "R3"
+          },
+          "registered_margin": 0.005,
+          "registered_category": "R3 practically equivalent",
+          "sd_draws": 0.0004122358736558056
+        },
+        "rare": {
+          "draws": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "points": [
+            0.04666666666666667,
+            0.04666666666666667,
+            -0.013333333333333334,
+            0.02666666666666667,
+            0.013333333333333334
+          ],
+          "boot_se": [
+            0.022181629125100362,
+            0.029049804316212836,
+            0.02188139828162661,
+            0.023103235828284795,
+            0.03466682848244754
+          ],
+          "n_draws": 5,
+          "categories": {
+            "0.01": "R5 unresolved",
+            "0.02": "R5 unresolved (twin not worse by more than eps)",
+            "0.04": "R5 unresolved (twin not worse by more than eps)"
+          },
+          "codes": {
+            "0.01": "R5",
+            "0.02": "R5",
+            "0.04": "R5"
+          },
+          "registered_margin": 0.02,
+          "registered_category": "R5 unresolved (twin not worse by more than eps)",
+          "sd_draws": 0.025210227201585382
+        }
+      },
+      "n_rare_positives": 150,
+      "n_rare_positives_source": "per_draw[...].n_rare_positives of the analysis"
+    }
+  ],
+  "prereg_v2": {
+    "label": "chosen after its results",
+    "rows": [
+      {
+        "setting": "santander_lgbm",
+        "setting_name": "Santander LightGBM",
+        "comparison": "W vs N",
+        "protocol": "deployment",
+        "label": "chosen after its results",
+        "fixed_cap": 2.0,
+        "draws": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "points": [
+          0.022304077482865156,
+          0.021503637543640264,
+          0.02272376481717253,
+          0.02423924961961563,
+          0.016388618381338975
+        ],
+        "n_draws": 5,
+        "categories": {
+          "0.0025": "R1 stable twin advantage",
+          "0.005": "R1 stable twin advantage",
+          "0.01": "R1 stable twin advantage"
+        },
+        "codes": {
+          "0.0025": "R1",
+          "0.005": "R1",
+          "0.01": "R1"
+        },
+        "registered_margin": 0.005,
+        "registered_category": "R1 stable twin advantage",
+        "sd_draws": 0.002989592610619493,
+        "n_rare_positives": "not stored"
+      },
+      {
+        "setting": "santander_lgbm",
+        "setting_name": "Santander LightGBM",
+        "comparison": "W0 vs N",
+        "protocol": "deployment",
+        "label": "chosen after its results",
+        "fixed_cap": 2.0,
+        "draws": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "points": [
+          0.0033871254604297667,
+          0.0031541909232568463,
+          0.003856132638328706,
+          0.004233600277310734,
+          0.003960586348061686
+        ],
+        "n_draws": 5,
+        "categories": {
+          "0.0025": "R1 stable twin advantage",
+          "0.005": "R3 practically equivalent",
+          "0.01": "R3 practically equivalent"
+        },
+        "codes": {
+          "0.0025": "R1",
+          "0.005": "R3",
+          "0.01": "R3"
+        },
+        "registered_margin": 0.005,
+        "registered_category": "R3 practically equivalent",
+        "sd_draws": 0.00043907018484684373,
+        "n_rare_positives": "not stored"
+      },
+      {
+        "setting": "santander_xgb",
+        "setting_name": "Santander XGBoost",
+        "comparison": "W vs N",
+        "protocol": "deployment",
+        "label": "chosen after its results",
+        "fixed_cap": 2.0,
+        "draws": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "points": [
+          0.015560957607525402,
+          0.015294490392932463,
+          0.015036767429379174,
+          0.017618451530554396,
+          0.01537014719714223
+        ],
+        "n_draws": 5,
+        "categories": {
+          "0.0025": "R1 stable twin advantage",
+          "0.005": "R1 stable twin advantage",
+          "0.01": "R1 stable twin advantage"
+        },
+        "codes": {
+          "0.0025": "R1",
+          "0.005": "R1",
+          "0.01": "R1"
+        },
+        "registered_margin": 0.005,
+        "registered_category": "R1 stable twin advantage",
+        "sd_draws": 0.001046888668052321,
+        "n_rare_positives": "not stored"
+      },
+      {
+        "setting": "instacart",
+        "setting_name": "Instacart",
+        "comparison": "W vs N",
+        "protocol": "deployment",
+        "label": "chosen after its results",
+        "fixed_cap": 5.0,
+        "draws": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "points": [
+          0.03951517900288147,
+          0.03923623974902045,
+          0.03902530084136795,
+          0.03910550697127698,
+          0.03947610450922785
+        ],
+        "n_draws": 5,
+        "categories": {
+          "0.0025": "R1 stable twin advantage",
+          "0.005": "R1 stable twin advantage",
+          "0.01": "R1 stable twin advantage"
+        },
+        "codes": {
+          "0.0025": "R1",
+          "0.005": "R1",
+          "0.01": "R1"
+        },
+        "registered_margin": 0.005,
+        "registered_category": "R1 stable twin advantage",
+        "sd_draws": 0.00021831933039693477,
+        "n_rare_positives": "not stored"
+      }
+    ]
+  }
+}
