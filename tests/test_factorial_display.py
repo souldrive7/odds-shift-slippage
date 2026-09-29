@@ -1448,7 +1448,8 @@ def test_abstract_free_words_counts_the_unregistered_words_only():
     with pytest.raises(SystemExit, match="abstract"):
         fd.abstract_free_words(r"\documentclass{llncs}\begin{document}x\end{document}")
     # the real main.tex has an abstract whose free words are counted (a number, not an error)
-    assert fd.abstract_free_words((ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")) > 50
+    if (ROOT / "publications" / "ecir" / "main.tex").is_file():  # the anonymous mirror ships no LaTeX source
+        assert fd.abstract_free_words((ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")) > 50
 
 
 def test_mild_sentence_moves_to_the_conclusion_when_the_abstract_would_exceed_the_limit(v6_cases, tmp_path):
@@ -1722,6 +1723,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # main.tex prints the C63 locations as C71 moves them: the abstract KeepVerdictSameStart + mild/pointer (C63 (1), unchanged); Section 6's
     # result paragraph the keep-weight, milder-weight and utilities sentences (C63 (3)) and, once, the budget and start sentences (C71 (1)-(2));
     # the Introduction and the Conclusion print no registered factorial sentence (C71); 6 (d)'s sentence prints in Supp. S8 (C71 (2))
+    if not (ROOT / "publications" / "ecir" / "main.tex").is_file():
+        pytest.skip("the LaTeX sources are not shipped (anonymous mirror)")
     tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
     assert re.findall(r"\\Fx[A-Za-z]+", abstract) == [r"\FxKeepVerdictSameStart", r"\FxAbstractMild", r"\FxAbstractPointer"]
@@ -1862,7 +1865,7 @@ def test_v8_tables_and_macros_compile_within_the_text_width(v8_cases, case, tmp_
 V9_NAMES = ("santander_lgbm_n0_b60", "santander_lgbm_n0_bstar")
 SL = "Santander LightGBM"
 V9_ROOT = "outputs_factorial_lgbm_v9"
-OPEN_DIR = Path(os.environ.get("FX_OPEN_DIR", "C:/dev/capsel_run_2026-09-24/fx_open_2026-09-27"))  # the opened folder of C60 / C65, when at hand
+OPEN_DIR = Path(os.environ.get("FX_OPEN_DIR", ROOT / "artifacts" / "results" / "factorial"))  # the opened analyses (shipped copies of C60 / C65's folder)
 
 
 @pytest.fixture(scope="module")
