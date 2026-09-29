@@ -609,7 +609,8 @@ exception noted under the table.
 The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
 which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
 comment come out empty or different; every macro and table cell the paper prints is identical. `--abstract-free-words 144`
-stands in for the abstract of the unshipped LaTeX source. The test `tests/test_factorial_display.py` also reads these analyses.
+reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (the
+submitted abstract's 139 free words print the same paper). The test `tests/test_factorial_display.py` also reads these analyses.
 
 """
 GUIDE_SPANS = (
@@ -850,6 +851,12 @@ def main() -> int:
             print(f"[export_anonymous_mirror] PDFs added and matched against {sums.name}")
         else:
             print("[export_anonymous_mirror] PDFs added (no submission checksums to compare with)")
+
+    # 4b. check every file out byte for byte on any platform: with core.autocrlf=true a clone would rewrite LF as CRLF,
+    # and SHA256SUMS.txt and the input hashes that factorial_display.json lists would then fail on the reviewer's machine
+    (out / ".gitattributes").write_text(
+        "# Check out every file byte for byte (the manifest and the listed input hashes are over these bytes).\n* -text\n",
+        encoding="utf-8", newline="\n")
 
     # 5. NEVER assertion over the output tree
     leaked = [str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file() and never(str(p.relative_to(out)).replace("\\", "/"))]
