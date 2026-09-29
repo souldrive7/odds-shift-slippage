@@ -366,9 +366,10 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("C:\\dev\\regpop_inputs\\instacart_weighted_bfa0_mds5\\", "a local read-only folder"),
     ("the Drive copy", "the transfer copy"),
     # mirror v2: no sentence says that an earlier public version or its title exists
+    ("without the coined compound of the first public version's title, which the anonymity check screens only in its "
+     "two-word form;", "without an identifying compound;"),
     ("without the coined compound of the first public version's title, which", "without the coined compound, which"),
     # mirror v3 (audit F3): the rest of that clause, the pre-push hook sentence, the ledger's snapshot and the P4 heading
-    ("without the coined compound, which the anonymity check screens only in its two-word form;", "without an identifying compound;"),
     ("a pre-push hook refuses every ref except `main` and release tags on the public remote (the review branch and its tags "
      "stay on the private remote until the review ends)", "a pre-push hook limits the refs that can be pushed"),
     ("described its time by reference to a public snapshot", "described its time by reference to a snapshot"),
@@ -400,9 +401,10 @@ from check_release_safety import TIMEZONE_ABBREVIATIONS  # noqa: E402
 
 PREREG_PREFIX = "prereg/"
 
-# mirror v3 (audit F2): the shipped registered copies give every time in UTC. A local clock time next to the UTC time
-# Supp. Table S-P prints for the same commit would reveal the offset. Local time was UTC+9 throughout; a "Filed:" date
-# becomes the UTC date of the registration commit (Table S-P); the commit times are git's.
+# mirror v3 (audit F2, re-audit R1-R3): the shipped registered copies give every clock time in UTC; a local clock time
+# next to the UTC time Supp. Table S-P prints for the same commit would give the offset exactly. Calendar dates stay as
+# committed (the supplement prints calendar dates too, so moving them would contradict the plans' own dated events).
+# Local time was UTC+9 throughout; the commit times are git's.
 PREREG_UTC: list[tuple[str, str, str, int]] = [
     ("prereg/PREREG_v1.md", "| Time (JST) |", "| Time (UTC) |", 1),
     ("prereg/PREREG_v1.md", "| 09-15 18:03 |", "| 09-15 09:03 |", 1),
@@ -412,22 +414,13 @@ PREREG_UTC: list[tuple[str, str, str, int]] = [
     ("prereg/PREREG_v1.md", "| 09-15 23:47 |", "| 09-15 14:47 |", 1),
     ("prereg/PREREG_v1.md", "| 09-15 19:31 |", "| 09-15 10:31 |", 1),
     ("prereg/PREREG_v1.md", "2026-09-24 23:59 JST", "2026-09-24 14:59 UTC", 1),
-    ("prereg/PREREG_v3_rpop.md", "Filed: 2026-09-23 (JST)", "Filed: 2026-09-23 (UTC)", 1),
-    ("prereg/PREREG_v3_rpop_ADDENDUM_instacart.md", "Filed: 2026-09-23 (JST)", "Filed: 2026-09-23 (UTC)", 1),
-    ("prereg/PREREG_v4_factorial.md", "Filed: 2026-09-24 (JST)", "Filed: 2026-09-24 (UTC)", 1),
+    ("prereg/PREREG_v1.md", "(first result 09-15 20:07)", "(first result 09-15 11:07 UTC)", 1),
     ("prereg/PREREG_v4_factorial.md", "2026-10-01 12:00 JST", "2026-10-01 03:00 UTC", 1),
-    ("prereg/PREREG_v5_factorial.md", "Filed: 2026-09-25 (JST)", "Filed: 2026-09-24 (UTC)", 1),
     ("prereg/PREREG_v5_factorial.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
-    ("prereg/PREREG_v6_factorial.md", "Filed: 2026-09-25 (JST)", "Filed: 2026-09-25 (UTC)", 1),
     ("prereg/PREREG_v6_factorial.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
-    ("prereg/PREREG_v8_factorial.md", "Filed: 2026-09-27 (JST)", "Filed: 2026-09-26 (UTC)", 1),
     ("prereg/PREREG_v8_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
-    ("prereg/PREREG_v9_factorial.md", "Filed: 2026-09-27 (JST)", "Filed: 2026-09-27 (UTC)", 1),
     ("prereg/PREREG_v9_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
-    ("prereg/PREREG_v10_calsel.md", "Filed: 2026-09-28 (JST)", "Filed: 2026-09-28 (UTC)", 1),
     ("prereg/PREREG_v10_calsel.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
-    ("prereg/deviations.md", "(q) 2026-09-21 local time (the new result files carry 2026-09-20 UTC)",
-     "(q) committed 2026-09-21 03:19 UTC (the new result files carry 2026-09-20 UTC)", 1),
 ]
 # mirror v3 (audit F4): a plan amended after registration; Table S-P prints the hash as registered
 REGISTERED_AS = {"prereg/PREREG_v3_rpop.md": "147063e"}
