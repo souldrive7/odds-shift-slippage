@@ -44,6 +44,9 @@ ALLOW_PREFIXES = (
     "publications/shared/figures/",
     "artifacts/results/canonical/",
     "artifacts/results/regpop/",  # R-POP (PREREG_v3_rpop): the result files behind Supp. Table S-R
+    # mirror v2 (2026-09-29): the opened factorial analyses (their SHA-256 are the inputs factorial_display.json lists),
+    # the C55 (6) and C64 diagnostics and the PREREG_v10 outputs, from which Table 1, Fig. 1 and the body macros regenerate
+    "artifacts/results/factorial/",
 )
 ALLOW_FILES = {
     # deviation C36 points a reader at this log; without it the claim cannot be checked
@@ -75,6 +78,22 @@ ALLOW_FILES = {
     "scripts/check_result_provenance.py",
     # deviation C58 (10): the display the factorial's macros, tables and figures are generated from (Supp. S8, Tables S-F to S-I)
     "scripts/make_factorial_display.py",
+    # mirror v2: the rest of the submitted body's display chain (Table 1, Fig. 1, Fig. 2, the diagnostic and calsel macros)
+    # and the scripts the shipped tests load
+    "scripts/compact_table1.py",
+    "scripts/make_fig_forest.py",
+    "scripts/make_calsel_display.py",
+    "scripts/make_diagnostic_displays.py",
+    "scripts/make_label_diagnostic_table.py",
+    "scripts/make_slippage_diagnostic_table.py",
+    "scripts/make_slippage_macros.py",
+    "scripts/make_margin_sensitivity_table.py",
+    "publications/shared/make_fig_configmap.py",
+    "publications/shared/make_fig1_slippage.py",
+    "publications/shared/make_fig_capsel.py",
+    "publications/shared/make_fig_capsweep.py",
+    "publications/shared/make_fig_mechanism.py",
+    "publications/shared/make_fig_scope.py",
 }
 ALLOW_GLOBS = ("data/*/*/*/run_meta.json",)
 # Paths that must never appear in the mirror, whatever the allowlist says (asserted after the copy).
@@ -342,6 +361,19 @@ GLOBAL_MD: list[tuple[str, str]] = [
     # prereg/PREREG_v3_rpop.md pins its inputs under the local training directories
     (r"Santander (C:\dev\msc-thesis\experiments\santander_product_proxy\)", "Santander (its training output directory)"),
     (r"Instacart (C:\dev\msc-thesis\experiments\instacart_product\)", "Instacart (its training output directory)"),
+    # mirror v2: the local input folder of R-POP's Instacart W0 arm (backticked form first)
+    (r"`C:\dev\regpop_inputs\instacart_weighted_bfa0_mds5\`", "a local read-only folder"),
+    ("C:\\dev\\regpop_inputs\\instacart_weighted_bfa0_mds5\\", "a local read-only folder"),
+    ("the Drive copy", "the transfer copy"),
+    # mirror v2: no sentence says that an earlier public version or its title exists
+    ("without the coined compound of the first public version's title, which", "without the coined compound, which"),
+    ("in which the coined phrase of the first version's title and time-zone abbreviations are", "in which identifying phrases and time-zone abbreviations are"),
+    # mirror v2: the survey quotes a third-party write-up; the quotations ship translated
+    ('"\u5358\u7d14\u306b binary classification \u00d7 24 \u3068\u8003\u3048\u308b"', '"simply treat it as 24 binary classifications" (translated)'),
+    ('"\u9867\u5ba2\u6bce\u306b\u78ba\u7387\u306e\u9ad8\u3044\u4e0a\u4f4d7\u3064\u306eproduct\uff08\u524d\u6708\u5229\u7528\u5206\u306f\u9664\u304f\uff09\u3092submit"', '"submit, per customer, the seven most probable products (excluding those held the previous month)" (translated)'),
+    # mirror v2: the diagnostics' fallback folder was named after a workstation (the mirror keeps them at the top level)
+    ("eb_diagnostics", "diagnostics"),
+    ("The build (publications/ecir/make_ecir.sh) reads", "The build script reads"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
     ("arXiv version", "first version"),
@@ -412,7 +444,7 @@ def rewrite_label(old: str) -> str:
     """The class of a rewritten token, for the redaction record (never the token itself)."""
     low = old.lower()
     if "odds-shift" in low or "odds shift" in low:
-        return "the coined phrase of the first version's title"
+        return "an identifying phrase"
     if "c:\\" in low or "c:/" in low:
         return "a local path"
     if "make_ecir" in low:
@@ -461,7 +493,7 @@ def apply_package_rewrites(out: Path, redactions: Redactions) -> int:
             record_redaction(redactions, rel, "the package name", PKG_ANON, s_pkg.count(PKG) + s_pkg.count(PKG.upper()))
             s_new = s_pkg.replace(PKG, PKG_ANON).replace(PKG.upper(), PKG_ANON.upper())
             for phrase, repl in TITLE_PHRASES:
-                record_redaction(redactions, rel, "the coined phrase of the first version's title", repl, s_new.count(phrase))
+                record_redaction(redactions, rel, "an identifying phrase", repl, s_new.count(phrase))
                 s_new = s_new.replace(phrase, repl)
             if s_new != s_pkg:
                 pkg_hits += 1
@@ -496,6 +528,143 @@ def neutralise_machine_names(out: Path, redactions: Redactions) -> int:
     return machine_hits
 
 
+OFFSET_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})([+-])(\d{2}):(\d{2})")
+TOKEN_RE = re.compile(r"[\w./*-]*[_/.][\w./*-]*")
+MACHINE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])(aw|eb)(?![A-Za-z0-9])")
+MACHINE_TOKEN = {"aw": "wsB", "eb": "wsA"}  # the MACHINE_NAMES map: AW = workstation B, EB = workstation A
+MD_PHRASES = (("odds shift", "promised shift"), ("Odds shift", "Promised shift"))
+
+
+def _to_utc(m: re.Match) -> str:
+    from datetime import datetime, timedelta, timezone
+
+    y, mo, d, h, mi, se, sign, oh, om = m.groups()
+    off = timedelta(hours=int(oh), minutes=int(om)) * (1 if sign == "+" else -1)
+    t = datetime(int(y), int(mo), int(d), int(h), int(mi), int(se), tzinfo=timezone(off)).astimezone(timezone.utc)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def redact_offsets_and_tokens(out: Path, redactions: Redactions) -> tuple[int, int]:
+    """Mirror v2, over every shipped .md and .txt: timestamps with a non-zero UTC offset rewritten in UTC (an offset is a
+    locale hint), and the workstation abbreviations inside file and folder names (fx_queue_eb.sh -> fx_queue_wsA.sh); the
+    counts. Result JSON is never touched (its hashes are cited)."""
+    n_off = n_tok = 0
+    for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in (".md", ".txt")):
+        rel = p.relative_to(out).as_posix()
+        t = p.read_text(encoding="utf-8")
+        t2, c1 = OFFSET_RE.subn(lambda m: m.group(0) if m.group(8) == "00" and m.group(9) == "00" else _to_utc(m), t)
+        c1 = sum(1 for m in OFFSET_RE.finditer(t) if not (m.group(8) == "00" and m.group(9) == "00"))
+        record_redaction(redactions, rel, "a local UTC offset", "the same time in UTC", c1)
+        c2 = 0
+
+        def _tok(m: re.Match) -> str:
+            nonlocal c2
+            new, k = MACHINE_TOKEN_RE.subn(lambda x: MACHINE_TOKEN[x.group(1)], m.group(0))
+            c2 += k
+            return new
+
+        t3 = TOKEN_RE.sub(_tok, t2)
+        record_redaction(redactions, rel, "a workstation name", "wsA/wsB", c2)
+        if t3 != t:
+            p.write_text(t3, encoding="utf-8", newline="\n")
+        n_off += c1
+        n_tok += c2
+    return n_off, n_tok
+
+
+def rewrite_md_phrases(out: Path, redactions: Redactions) -> int:
+    """Mirror v2: the prose phrase shared with an earlier title, in Markdown only (identifiers such as odds_shift_share and
+    the result JSON keep their names); the count."""
+    hits = 0
+    for p in sorted(out.rglob("*.md")):
+        t = p.read_text(encoding="utf-8")
+        t2 = t
+        for old, new in MD_PHRASES:
+            c = t2.count(old)
+            record_redaction(redactions, p.relative_to(out).as_posix(), "an identifying phrase", new, c)
+            t2 = t2.replace(old, new)
+            hits += c
+        if t2 != t:
+            p.write_text(t2, encoding="utf-8", newline="\n")
+    return hits
+
+
+REVIEWER_PATH = """## Reviewer's path: the submitted paper's displays
+
+No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` and compare with
+`publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure PDFs come out byte for byte, with the
+exception noted under the table.
+
+| Submitted element | Shipped inputs | Command (from the repository root) |
+|---|---|---|
+| Table 1; the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | `artifacts/results/factorial/*_factorial.json` (25 analyses; their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
+| Figure 1 (per-draw twin minus weighted) | the same analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
+| Figure 2 (realized share against the step budget) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json` | `python publications/shared/make_fig_configmap.py --out-dir <dir>` |
+| The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
+| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` |
+| Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below) |
+
+The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
+which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
+comment come out empty or different; every macro and table cell the paper prints is identical. `--abstract-free-words 144`
+stands in for the abstract of the unshipped LaTeX source. The test `tests/test_factorial_display.py` also reads these analyses.
+
+"""
+GUIDE_SPANS = (
+    ("README.md",
+     "every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
+     "or a cell of a generated table body, regenerated from the result files by `publications/shared/make_tables.py`\n"
+     "(the typed exceptions are listed in `REPRODUCE.md`).",
+     "their result numbers are macros or table cells generated under `publications/shared/figures/`: `numbers.tex` from\n"
+     "`artifacts/results/canonical/` by `publications/shared/make_tables.py`, and the factorial, diagnostic and calsel macros\n"
+     "and Table 1 from `artifacts/results/factorial/` (\"Reviewer's path\" below; the typed exceptions are listed in `REPRODUCE.md`)."),
+    ("README.md", "python -m pytest tests -q   # 8 tests",
+     "python -m pytest tests/test_wtslip.py tests/test_topk_metrics.py -q   # the library's tests (the full suite needs requirements.txt)"),
+    ("README.md", "## Verify the paper's numbers in one minute\n", REVIEWER_PATH + "## Verify the paper's numbers in one minute\n"),
+    ("README.md",
+     "            make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1);\n"
+     "            --ecir on the first three writes the LNCS-width variants (fig*_ecir.pdf) the submitted version uses\n",
+     "            make_fig_configmap.py (the submission's Fig. 2); make_fig1.py, make_fig2.py, make_fig_capsel.py and the\n"
+     "            rest draw the supplement's figures and those of an earlier layout (REPRODUCE.md, \"Build the paper\")\n"),
+    ("README.md", "tests/      test_wtslip.py, test_topk_metrics.py",
+     "tests/      the test suite (python -m pytest tests -q; one test reads artifacts/results/factorial/)"),
+    ("README.md", "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check)",
+     "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check);\n"
+     "            make_factorial_display.py + compact_table1.py (Table 1), make_fig_forest.py (Fig. 1),\n"
+     "            make_diagnostic_displays.py and make_calsel_display.py (the body's diagnostic and calsel macros)\n"
+     "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)"),
+    ("README.md",
+     "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)",
+     "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)  # earlier-layout and supplement figures\n"
+     "# the submitted body's Table 1, Fig. 1, Fig. 2 and the factorial macros: \"Reviewer's path\" above"),
+    ("REPRODUCE.md",
+     "The figure scripts are named after an older numbering, and the numbering is a trap: the script\n"
+     "called `make_fig2.py` makes the **supplement's** Fig. S1, and `make_fig_regime.py` makes the **main\n"
+     "text's** Fig. 2 of the first version; the ECIR Fig. 2 is `make_fig_mechanism.py` (the ln w_j strip against the step budget, from `santander_ladder.json`) and the ECIR Fig. 3 is `make_fig_capsel.py`. Run all of them.",
+     "The submitted body typesets two figures and one table: Fig. 1 = `scripts/make_fig_forest.py` (`fig_forest_ecir.pdf`),\n"
+     "Fig. 2 = `make_fig_configmap.py` (`fig_configmap_ecir.pdf`), Table 1 = `scripts/make_factorial_display.py` then\n"
+     "`scripts/compact_table1.py` (commands: README, \"Reviewer's path\"). The scripts below are named after an older numbering;\n"
+     "the comment on each line says where its output is used now. Run all of them."),
+    ("REPRODUCE.md", "(ECIR Fig. 1); fig1b_budget_ecir.pdf is no longer typeset", "(a supplement figure); fig1b_budget_ecir.pdf is not typeset"),
+    ("REPRODUCE.md", "= ECIR Fig. 2 (body)", "= not typeset in the submission"),
+    ("REPRODUCE.md", "= ECIR Fig. 3 (body)", "= a supplement figure"),
+    ("REPRODUCE.md", "= the configuration map, candidate for ECIR Fig. 2", "= the submission's Fig. 2 (body)"),
+)
+
+
+def rewrite_reviewer_guides(out: Path) -> bool:
+    """Mirror v2: README's statements about where the numbers come from, the test command, the layout and a
+    "Reviewer's path" table for the submitted body's displays; REPRODUCE's figure map. Each span must occur once."""
+    for rel, old, new in GUIDE_SPANS:
+        p = out / rel
+        t = p.read_text(encoding="utf-8")
+        if t.count(old) != 1:
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected one {old[:70]!r}, found {t.count(old)}\n")
+            return False
+        p.write_text(t.replace(old, new), encoding="utf-8", newline="\n")
+    return True
+
+
 def redact_prereg(out: Path, redactions: Redactions) -> list[str]:
     """Step 3d (deviation C58 (10)): the time-zone abbreviations in the shipped copies of prereg/*.md; the files touched."""
     touched = []
@@ -516,7 +685,7 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
     copy shipped unchanged says so. Written after every rewrite, before the manifest, so that it is listed and scanned."""
     lines = [
         "# The registered files (prereg/) as shipped in this mirror (deviation C58 (10)). The committed originals are never",
-        "# edited; each shipped copy replaces tokens that would identify the authors or another version of the paper. Per",
+        "# edited; each shipped copy replaces tokens that could identify the authors or their machines. Per",
         "# file: the SHA-256 of the original as committed (the hash the supplement's Table S-P prints) and of the shipped",
         "# copy, and what was replaced (the class of the token -> its replacement x count). Every other byte is unchanged.",
         "",
@@ -630,6 +799,12 @@ def main() -> int:
     # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
     touched = redact_prereg(out, redactions)
     print(f"[export_anonymous_mirror] time-zone abbreviations replaced in {len(touched)} registration file(s)")
+    # 3d'. mirror v2: UTC offsets, workstation tokens in file names, the prose phrase, the reviewer guides
+    n_off, n_tok = redact_offsets_and_tokens(out, redactions)
+    n_md = rewrite_md_phrases(out, redactions)
+    print(f"[export_anonymous_mirror] UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_md}")
+    if not rewrite_reviewer_guides(out):
+        return 1
 
     if args.anon_url:
         for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
