@@ -139,8 +139,17 @@
 % twin also started at the weighted prior." (The abstract counters read the source, so the alternative is a comment,
 % not a TeX conditional. The comment stands outside the abstract environment because make_abstract.py reads the
 % environment's source verbatim.)
+% B3 (2026-09-29): the free opening V7-R replaces B1/B2.1's opening (C47 (4): only unregistered text changes; the registered
+% tail and its order are C63 (1)'s). B1/B2.1's opening, kept here for rollback: "One-vs-rest top-$K$ rankers merge scores fitted
+% label by label into one list, so a per-label class weight $w_j$ changes which labels are listed. It promises to shift label
+% $j$'s log-odds by $\ln w_j$, but a finite booster need not keep that promise: started at the default, our 60-tree runs realized
+% part of it under a leaf-step cap and saturated without one. Start, twin tuning and selection metric can also move a keep
+% verdict, so we audit whole configurations against an unweighted twin tuned and calibrated alike: seven tuned dataset-learner
+% settings and one fixed, uncapped Instacart cell, the weighted arm started at the default or the weighted prior (default plus
+% $\ln w_j$), five overlapping subsamples of one training set, fixed margins. Where a twin also started at the weighted prior
+% exists (six settings), no weighted configuration led it beyond the margin at the compared cells."
 \begin{abstract}
-One-vs-rest top-$K$ rankers merge scores fitted label by label into one list, so a per-label class weight $w_j$ changes which labels are listed. It promises to shift label $j$'s log-odds by $\ln w_j$, but a finite booster need not keep that promise: started at the default, our 60-tree runs realized part of it under a leaf-step cap and saturated without one. Start, twin tuning and selection metric can also move a keep verdict, so we audit whole configurations against an unweighted twin tuned and calibrated alike: seven tuned dataset-learner settings and one fixed, uncapped Instacart cell, the weighted arm started at the default or the weighted prior (default plus $\ln w_j$), five overlapping subsamples of one training set, fixed margins. Where a twin also started at the weighted prior exists (six settings), no weighted configuration led it beyond the margin at the compared cells. \FxKeepVerdictSameStart{} \FxAbstractMild{} \FxAbstractPointer{}
+One-vs-rest top-$K$ rankers merge per-label scores into one list, so a per-label class weight $w_j$ reorders labels: is it worth keeping in a boosted ranker? No weighted configuration from the default start was kept, and the weight kept from the weighted prior (two settings) led no twin given the same start. A finite booster need not realize the promised log-odds shift $\ln w_j$; a pre-training step-budget screen marks shifts the budget cannot deliver. We audit whole configurations (weight, start, cap, trees): the weighted arm from the default start or the weighted prior (default plus $\ln w_j$) against an unweighted twin, both calibrated per label by one protocol and tuned alike in seven dataset-learner settings; Instacart enters as one fixed, uncapped, untuned cell. Verdicts rest on five overlapping subsamples of one training set and fixed margins. \FxKeepVerdictSameStart{} \FxAbstractMild{} \FxAbstractPointer{}
 \keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
 \end{abstract}
 
