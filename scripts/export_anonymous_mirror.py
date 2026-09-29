@@ -4,7 +4,7 @@
 The mirror is built as an ALLOWLIST: only the files named below are copied, so nothing that carries the
 author's identity, the public release history or the other paper versions can travel by omission (audit
 round 2, R3/R5). The shipped documents are then rewritten by exact, counted string replacements, the
-registered files' copies are redacted and recorded in prereg_redaction.txt (deviation C58 (10)), the
+registered files' copies are redacted and recorded in prereg/prereg_redaction.txt (deviation C58 (10)), the
 compiled ECIR PDFs are added, a manifest is written, and `check_release_safety.py --anonymous` scans the
 whole tree (PDF text included) for identifying tokens. Any leftover fails the export.
 
@@ -395,16 +395,18 @@ from check_release_safety import TIMEZONE_ABBREVIATIONS  # noqa: E402
 PREREG_PREFIX = "prereg/"
 TIMEZONE_RE = re.compile(r"\b(?:" + "|".join(TIMEZONE_ABBREVIATIONS) + r")\b")
 TIMEZONE_REPLACEMENT = "local time"
-REDACTION_RECORD = "prereg_redaction.txt"
+REDACTION_RECORD = "prereg/prereg_redaction.txt"  # the path the supplement names (deviation C58 (10) paragraph)
 Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of the token, replacement): count}}
 REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
 
 
 README_TLDR = (
     "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
-    "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin tuned and calibrated alike,\n"
+    "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin calibrated alike and,\n"
+    "outside one fixed, untuned Instacart cell, tuned alike,\n"
     "under registered analysis plans (`prereg/`; the filing order is the supplement's Table S-P). From the default start no\n"
-    "weighted configuration was kept; from the weighted prior two were, and neither led a twin given the same start. The\n"
+    "weighted configuration was kept; from the weighted prior two were, and neither led an unweighted twin given the\n"
+    "same start at the compared cells. The\n"
     "finite-booster diagnostics (class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized;\n"
     "they do not predict the verdict.\n\n"
 )
@@ -412,7 +414,7 @@ README_SHOWS = (
     "## What the paper shows\n\n"
     "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
     "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
-    "registered plans and every deviation are in `prereg/` (`prereg_redaction.txt` lists what this mirror's copies\n"
+    "registered plans and every deviation are in `prereg/` (`prereg/prereg_redaction.txt` lists what this mirror's copies\n"
     "redact), and the order of filing is the supplement's Table S-P. The repository also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
 )
@@ -680,7 +682,7 @@ def redact_prereg(out: Path, redactions: Redactions) -> list[str]:
 
 
 def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT) -> Path:
-    """prereg_redaction.txt at the mirror's root (deviation C58 (10)): per shipped registered file, the SHA-256 of the
+    """prereg/prereg_redaction.txt in the mirror (deviation C58 (10); the supplement names this path): per shipped registered file, the SHA-256 of the
     committed original and of the shipped copy, and the replaced tokens by class with their replacement and count; a
     copy shipped unchanged says so. Written after every rewrite, before the manifest, so that it is listed and scanned."""
     lines = [

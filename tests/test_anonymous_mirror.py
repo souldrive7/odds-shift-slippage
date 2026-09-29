@@ -75,7 +75,7 @@ def test_redact_timezones_keeps_the_sentence_grammatical():
     assert ex.redact_timezones("Filed: 2026-09-23 (JST), before any of the metrics") == ("Filed: 2026-09-23 (local time), before any of the metrics", 1)
     assert ex.redact_timezones("| Item | Time (JST) |\nafter 23:59 JST are not reported") == ("| Item | Time (local time) |\nafter 23:59 local time are not reported", 2)
     assert ex.redact_timezones("Times are UTC. PREREG_v4 at 22:00 UTC.") == ("Times are UTC. PREREG_v4 at 22:00 UTC.", 0)
-    assert ex.rewrite_label("odds-shift") == "the coined phrase of the first version's title" and ex.rewrite_label("the arXiv release") == "a version-specific phrase"
+    assert ex.rewrite_label("odds-shift") == "an identifying phrase" and ex.rewrite_label("the arXiv release") == "a version-specific phrase"
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -109,12 +109,12 @@ def test_prereg_redaction_record_on_a_temporary_repository(tmp_path):
     assert "JST" not in shipped and "odds-shift" not in shipped
     assert "Filed: 2026-09-23 (local time), before" in shipped and "12:00 local time; reported: the promised-shift share" in shipped and "Times below are UTC." in shipped
     assert (out / "prereg" / "plain.md").read_text(encoding="utf-8") == "Nothing to replace here. 22:00 UTC.\n"
-    assert redactions == {"prereg/PREREG_x.md": {("a time-zone abbreviation", "local time"): 2, ("the coined phrase of the first version's title", "promised-shift"): 1}}
+    assert redactions == {"prereg/PREREG_x.md": {("a time-zone abbreviation", "local time"): 2, ("an identifying phrase", "promised-shift"): 1}}
     rec_path = ex.write_redaction_record(out, redactions, repo)
-    assert rec_path == out / "prereg_redaction.txt"
+    assert rec_path == out / "prereg" / "prereg_redaction.txt"
     rec = rec_path.read_text(encoding="utf-8")
     assert f"file: prereg/PREREG_x.md\n  sha256_committed: {committed}\n  sha256_shipped: {hashlib.sha256(shipped.encode('utf-8')).hexdigest()}\n" in rec
-    assert '  replaced: a time-zone abbreviation -> "local time" x 2\n' in rec and '  replaced: the coined phrase of the first version\'s title -> "promised-shift" x 1\n' in rec
+    assert '  replaced: a time-zone abbreviation -> "local time" x 2\n' in rec and '  replaced: an identifying phrase -> "promised-shift" x 1\n' in rec
     assert "file: prereg/plain.md\n" in rec and "replaced: nothing (the shipped copy equals the committed file)" in rec
     assert committed != hashlib.sha256(shipped.encode("utf-8")).hexdigest()
     # the record and the shipped copy pass the anonymous scan (the record names token classes, never a token)
