@@ -83,6 +83,16 @@ FACTORIAL_CONFIGS: dict[str, dict] = {
     for draw, (sub, seed) in FX_DRAWS.items()
 }
 CONFIGS.update(FACTORIAL_CONFIGS)
+# PREREG_v13 (b) (code written 2026-09-30, before prereg/PREREG_v13_halves.md is registered): n0 on XGBoost, the unweighted
+# arm started at margin 0 (base_score 0.5 and a zero base margin), which is W0's start: W0's automatic intercept from the
+# weighted labels is 0 for w = n_-/n_+ (every label of the registered fx_w0_cinf_full records intercept_logit 0.0).
+PLAN_V13 = "prereg/PREREG_v13_halves.md"
+FACTORIAL_V13_CONFIGS: dict[str, dict] = {
+    f"fx_n0_c{tag}_{draw}": {**_cfg(False, mds, sub=sub, sub_seed=seed), "margin0": True}
+    for tag, mds in FX_CAPS.items()
+    for draw, (sub, seed) in FX_DRAWS.items()
+}
+CONFIGS.update(FACTORIAL_V13_CONFIGS)
 
 
 def _predict_checkpoints(bst, X: np.ndarray, f0: float, ckpts: list[int], chunk: int = 500_000) -> dict[int, np.ndarray]:
@@ -222,6 +232,8 @@ def main() -> None:
             spw = float(cfg["weight_multiplier"] * ((n - n_pos) / max(n_pos, 1)) ** cfg["weight_power"]) if cfg["weighted"] else 1.0
             pi = min(max(n_pos / n, 1.0 / n), 1.0 - 1.0 / n)  # the intercept must lie strictly inside (0, 1)
             f0 = float(np.log(pi) - np.log1p(-pi))  # F_0 = logit(pi_j), exactly as LightGBM's boost_from_average
+            if cfg.get("margin0"):  # PREREG_v13 (b): N0 starts at margin 0, W0's start
+                f0 = 0.0
             # XGBoost 3.x clamps base_score to [1e-6, 1-1e-6] (measured 2026-09-12: a label with pi < 1e-6
             # would start at logit(1e-6) = -13.8, 2.1 nat above its log-prevalence). The base margin is not
             # clamped, so the intercept is set per row as a base margin and base_score is left at 0 (margin 0).
@@ -265,7 +277,7 @@ def main() -> None:
                 p_va[:, j], m_va[:, j] = _predict(bst, X_va, f0_used)
                 p_te[:, j], m_te[:, j] = _predict(bst, X_te, f0_used)
             dt = time.time() - t0
-            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "intercept_rule": "automatic (base_score as estimated)" if auto_intercept else "base margin logit(pi_j)", "fit_sec": round(dt, 2)})
+            per_label.append({"label": label_names[j], "n_pos": n_pos, "scale_pos_weight": spw, "base_score": pi, "intercept_logit": f0, "intercept_rule": "automatic (base_score as estimated)" if auto_intercept else ("base margin 0 (N0)" if cfg.get("margin0") else "base margin logit(pi_j)"), "fit_sec": round(dt, 2)})
             _log(f"  [{cname}] label {j + 1:2d}/{L} ({label_names[j]:24s}) n_pos={n_pos:>8d} spw={spw:>12.1f} fit {dt:5.1f}s")
             del bst
         fit_sec = time.time() - t_total

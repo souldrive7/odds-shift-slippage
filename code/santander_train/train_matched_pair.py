@@ -22,6 +22,8 @@ Configs:
   weighted_mds0.7   weighted + max_delta_step=0.7
   weighted_mds2     weighted + max_delta_step=2.0
   fx_{w,w0,n}_c{cap}_{draw}    PREREG_v4 factorial (with --checkpoints)
+  fx_n0_c{cap}_{draw}          PREREG_v9 (caps 5, inf on h0..h4) and PREREG_v11 (the rest of the grid; run alone, with
+                               --checkpoints and --plan prereg/PREREG_v11_crossed.md)
   fx_{wh,w0h}_c{cap}_{draw}    PREREG_v6: w = sqrt(n_-/n_+); wh as scale_pos_weight (default start), w0h as per-row
                                sample weights (start at the weighted prior); run alone, with --checkpoints and
                                --plan prereg/PREREG_v6_factorial.md
@@ -146,9 +148,55 @@ FACTORIAL_V6_CONFIGS: dict[str, dict] = {
     for draw, (sub, seed) in FX_DRAWS.items()
 }
 CONFIGS.update(FACTORIAL_V6_CONFIGS)
+# PREREG_v9 (code written 2026-09-27, before prereg/PREREG_v9_factorial.md is registered): n0, the unweighted twin started
+# at margin 0 (boost_from_average=False), which is W0's start for w = n_-/n_+, at caps 2, 5 and uncapped on the draws
+# h0..h4 only (no full-data configuration; below a cap of 2 a label's first tree from margin 0 can revert to its prior,
+# PREREG_v8 0 (vii)). The plan fixes the cells at W0's registered selection; runs record PLAN_V9 (--plan) and run alone.
+PLAN_V9 = "prereg/PREREG_v9_factorial.md"
+FACTORIAL_V9_CONFIGS: dict[str, dict] = {
+    f"fx_n0_c{tag}_{draw}": _cfg(False, FX_CAPS[tag], sub=sub, sub_seed=seed, bfa=False)
+    for tag in ("2", "5", "inf")
+    for draw, (sub, seed) in FX_DRAWS.items()
+    if draw != "full"
+}
+CONFIGS.update(FACTORIAL_V9_CONFIGS)
+# PREREG_v11 (code written 2026-09-29, before prereg/PREREG_v11_crossed.md is registered): n0 tuned like every other arm,
+# i.e. on the full PREREG_v4 grid (every cap, full fit rows and the draws h0..h4), so that its B60 and B* cells are selected
+# by the same rule as W, W0 and N. The ten cells PREREG_v9 ran (caps 5 and uncapped on h0..h4) are reused, not retrained;
+# the fx_n0_c2_h* names, defined in PREREG_v9's code but never run under it, run here under PLAN_V11. Below a cap of 2 a
+# label's first tree from margin 0 can be constant (PREREG_v8 0 (vii)); run_meta records it per label (first_tree_constant).
+PLAN_V11 = "prereg/PREREG_v11_crossed.md"
+V9_RUN = {f"fx_n0_c{tag}_h{s}" for tag in ("5", "inf") for s in range(5)}
+FACTORIAL_V11_CONFIGS: dict[str, dict] = {
+    f"fx_n0_c{tag}_{draw}": CONFIGS.get(f"fx_n0_c{tag}_{draw}") or _cfg(False, mds, sub=sub, sub_seed=seed, bfa=False)
+    for tag, mds in FX_CAPS.items()
+    for draw, (sub, seed) in FX_DRAWS.items()
+    if f"fx_n0_c{tag}_{draw}" not in V9_RUN
+}
+CONFIGS.update(FACTORIAL_V11_CONFIGS)
+# PREREG_v12 (b) as amended by deviation C75 before any configuration was trained: two complementary halves of the fit
+# rows (a permutation with seed FOLD_SEED, half k = every second row of it from position k), each 50% of the rows like the
+# registered draws, for the arms w, w0, n and n0 at any cap; configs fx_{arm}_c{cap}_k{k}. The halves share no training row.
+PLAN_V12 = "prereg/PREREG_v12_folds.md"
+FOLD_SEED, N_FOLDS = 20, 2
+FACTORIAL_V12_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_c{tag}_k{k}": {**_cfg(arm in ("w", "w0"), mds, bfa=arm == "n" or arm == "w"), "fold": k}
+    for arm in ("w", "w0", "n", "n0")
+    for tag, mds in FX_CAPS.items()
+    for k in range(N_FOLDS)
+}
+CONFIGS.update(FACTORIAL_V12_CONFIGS)
+
+
+def fold_mask(n: int, k: int) -> np.ndarray:
+    idx = np.random.default_rng(FOLD_SEED).permutation(n)[k::N_FOLDS]
+    mask = np.zeros(n, dtype=bool)
+    mask[idx] = True
+    return mask
 V2_CONFIGS = ("unweighted", "weighted", "weighted_mds0.7", "weighted_mds2")
 V3_CONFIGS = tuple(c for c in CONFIGS if c not in V2_CONFIGS and c not in CAPSEL_CONFIGS and c not in EXTRA_CONFIGS and c not in FACTORIAL_CONFIGS
-                   and c not in FACTORIAL_V6_CONFIGS)
+                   and c not in FACTORIAL_V6_CONFIGS and c not in FACTORIAL_V9_CONFIGS and c not in FACTORIAL_V11_CONFIGS
+                   and c not in FACTORIAL_V12_CONFIGS)
 
 
 def _log(msg: str) -> None:
@@ -234,6 +282,25 @@ def main() -> None:
         sys.exit(f"{v6[:3]}... belong to PREREG_v6: pass --plan {PLAN_V6}")
     if v6 and not ckpts:
         sys.exit("PREREG_v6 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
+    v12 = [c for c in configs if c in FACTORIAL_V12_CONFIGS]
+    if v12 or args.plan == PLAN_V12:
+        if len(v12) != len(configs) or args.plan != PLAN_V12 or not ckpts:
+            sys.exit(f"the PREREG_v12 configurations (folds) run alone, with --checkpoints and --plan {PLAN_V12}")
+    v11 = [c for c in configs if c in FACTORIAL_V11_CONFIGS]
+    if args.plan == PLAN_V11 or (v11 and any(c not in FACTORIAL_V9_CONFIGS for c in v11)):
+        if len(v11) != len(configs) or args.plan != PLAN_V11:
+            sys.exit(f"the PREREG_v11 configurations (n0 on the full grid) run alone, with --plan {PLAN_V11}")
+        if not ckpts:
+            sys.exit("PREREG_v11 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
+    v9 = [] if args.plan == PLAN_V11 else [c for c in configs if c in FACTORIAL_V9_CONFIGS]
+    if v9 and len(v9) != len(configs):
+        sys.exit(f"{v9[:3]}... belong to PREREG_v9: run them in their own invocation, with --plan {PLAN_V9}")
+    if v9 and args.machine_code and args.plan != PLAN_V9:
+        sys.exit(f"{v9[:3]}... belong to PREREG_v9: pass --plan {PLAN_V9}")
+    if v9 and not ckpts:
+        sys.exit("PREREG_v9 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
+    if not v9 and args.plan == PLAN_V9:
+        sys.exit(f"--plan {PLAN_V9} is the registration of the fx_n0_* configurations only")
 
     if args.features_cache is not None:
         cache = args.features_cache
@@ -321,14 +388,17 @@ def main() -> None:
             continue
         out_dir.mkdir(parents=True, exist_ok=True)
         # 90% train-row draw (v3 "three seeds": LightGBM's seed only re-samples bin boundaries here)
-        if cfg["train_subsample"] is not None:
+        if cfg.get("fold") is not None:  # PREREG_v12 (b): one of five disjoint folds
+            mask = fold_mask(len(tr_idx), int(cfg["fold"]))
+            X_fit, Y_fit = X_tr_t[mask], Y_tr[mask]
+        elif cfg["train_subsample"] is not None:
             mask = np.random.default_rng(int(cfg["subsample_seed"])).random(len(tr_idx)) < float(cfg["train_subsample"])
             X_fit, Y_fit = X_tr_t[mask], Y_tr[mask]
         else:
             mask = None
             X_fit, Y_fit = X_tr_t, Y_tr
         prov = provenance(args.machine_code, args.allow_uncommitted, mask, plan=args.plan) if args.machine_code else None
-        if prov is not None and cname in FACTORIAL_V6_CONFIGS and not prov["prereg_commit"] and not args.allow_uncommitted:
+        if prov is not None and (cname in FACTORIAL_V6_CONFIGS or cname in FACTORIAL_V9_CONFIGS or cname in FACTORIAL_V11_CONFIGS or cname in FACTORIAL_V12_CONFIGS) and not prov["prereg_commit"] and not args.allow_uncommitted:
             sys.exit(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")
         y_tr_pos = Y_fit.sum(0).astype(int)
         w_fixed = common_weight(y_tr_pos, len(X_fit)) if cfg["common_weight"] else None
@@ -394,6 +464,12 @@ def main() -> None:
             _log(f"[{cname}] total fit {fit_sec:.1f}s; predicting val/test at checkpoints {ckpts} ...")
             for j, clf in enumerate(model.models_):
                 per_label[j]["n_trees_fitted"] = int(clf.booster_.current_iteration())
+            if not cfg["boost_from_average"]:  # started at margin 0: is a label's first tree constant (PREREG_v8 0 (vii))?
+                probe = X_va_t[: min(len(X_va_t), 200_000)]
+                for j, clf in enumerate(model.models_):
+                    m1 = clf.booster_.predict(probe, raw_score=True, start_iteration=0, num_iteration=1)
+                    per_label[j]["first_tree_constant"] = bool(np.ptp(m1) < 1e-12)
+                    per_label[j]["first_tree_value_median"] = float(np.median(m1))
             pairs = zip(model.predict_proba_checkpoints(X_va_t, ckpts), model.predict_proba_checkpoints(X_te_t, ckpts))
             for (k, p_va_k), (k_te, p_te_k) in pairs:
                 assert k == k_te
@@ -459,6 +535,8 @@ def main() -> None:
         }
         if ckpts:
             meta["checkpoints"] = ckpts
+        if cfg.get("fold") is not None:
+            meta["fold"] = {"k": int(cfg["fold"]), "n_folds": N_FOLDS, "seed": FOLD_SEED, "rows": "permutation(n)[k::n_folds] of the fit rows"}
         if cname in FACTORIAL_V6_CONFIGS:  # PREREG_v6: how the milder weight enters, and where the trees start
             sw = bool(cfg.get("weight_as_sample_weight", False))
             meta["arm"] = cname.split("_")[1]

@@ -184,7 +184,7 @@ def test_guard_refuses_an_absent_or_uncommitted_plan(tmp_path):
 def test_guard_of_prereg_v5_is_not_met_by_prereg_v4(tmp_path):
     """--plan prereg/PREREG_v5_factorial.md: refused while that file is absent (PREREG_v4 committed beside it),
     untracked, staged or edited; accepted once committed."""
-    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5, fa.PLAN_V6, fa.PLAN_V8)
+    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5, fa.PLAN_V6, fa.PLAN_V8, fa.PLAN_V9, fa.PLAN_V11, fa.PLAN_V12, fa.PLAN_V13)
     assert dict(fa._guard_cases(tmp_path, fa.PLAN_V5)) == {
         "absent": True,
         "untracked": True,
@@ -580,3 +580,38 @@ def test_v6_arguments_are_refused_outside_their_plan(tmp_path, monkeypatch):
         with pytest.raises(SystemExit):
             fa.main()
     assert not (tmp_path / "invocations.log").exists()
+
+
+# PREREG_v11: a role played by another arm from its own root -----------------------------------------------------------
+
+
+def _copy_as(src_root: Path, dst_root: Path, arm: str, new_arm: str) -> None:
+    for d in src_root.glob(f"fx_{arm}_c*"):
+        shutil.copytree(d, dst_root / d.name.replace(f"fx_{arm}_", f"fx_{new_arm}_", 1))
+
+
+def test_v11_roles_read_n0_from_its_own_root_and_select_it_like_the_twin(lead, tmp_path):
+    root, ids, res = lead
+    n0_root = tmp_path / "n0"
+    _copy_as(root, n0_root, "n", "n0")  # an N0 identical to N: every number must equal the plain analysis
+    prior = root / "fx_n_cinf_full" / "run_meta.json"
+    got = fa.analyse(res["setting"], root, prior, ids, 7, CKPT, fa.EPS_MAP, res["eps"]["rare_tercile_recall_at_k"], list(res["draws"]),
+                     arm_names={"n": "n0"}, role_arrays={"n": n0_root})
+    assert got["selection"] == res["selection"]
+    assert got["arm_configs"]["n"] == "fx_n0_c{cap}_{draw}" and got["arrays_roots"]["n"].endswith("n0")
+    assert got["compared_cells"]["Bstar"]["w"]["own"]["twin"] == res["compared_cells"]["Bstar"]["w"]["own"]["twin"].replace("fx_n_", "fx_n0_")
+    for b, a, c in cells():
+        for metric in fa.METRICS:
+            assert got["summaries"][b][a][c][metric]["decision"] == res["summaries"][b][a][c][metric]["decision"], (b, a, c, metric)
+
+
+def test_v11_roles_let_n0_play_a_weighted_role_against_n(lead, tmp_path):
+    root, ids, res = lead
+    n0_root = tmp_path / "n0w"
+    _copy_as(root, n0_root, "w0", "n0")  # N0 := a copy of W0 playing the role w0: equal to the plain analysis
+    prior = root / "fx_n_cinf_full" / "run_meta.json"
+    got = fa.analyse(res["setting"], root, prior, ids, 7, CKPT, fa.EPS_MAP, res["eps"]["rare_tercile_recall_at_k"], list(res["draws"]),
+                     arm_names={"w0": "n0"}, role_arrays={"w0": n0_root})
+    assert got["selection"] == res["selection"]
+    for b, a, c in cells():
+        assert got["summaries"][b][a][c]["map_at_k"]["decision"] == res["summaries"][b][a][c]["map_at_k"]["decision"]

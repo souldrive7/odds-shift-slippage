@@ -203,7 +203,25 @@ def _cfg_v8(cap: str, draw: str) -> dict:
 
 
 V8_CONFIGS: dict[str, dict] = {config_name("n0", c, d): _cfg_v8(c, d) for d in DRAWS if d != "full" for c in V8_CAPS}
-ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **V6_CONFIGS, **V8_CONFIGS}
+# PREREG_v11 (code written 2026-09-29, before prereg/PREREG_v11_crossed.md is registered): n0 tuned like every other arm,
+# i.e. on the whole PREREG_v4 grid (every cap, full fit rows and h0..h4, 36 configurations per dataset), written under its
+# own output root; the cells PREREG_v8 ran are recomputed there (the fits are deterministic, so they must equal PREREG_v8's
+# files byte for byte). Below a cap of 2 a label's first tree from margin 0 can be constant (the comment above);
+# per_label records it (first_tree_constant) for every n0 fit.
+PLAN_V11 = "prereg/PREREG_v11_crossed.md"
+V11_CONFIGS: dict[str, dict] = {config_name("n0", c, d): V8_CONFIGS.get(config_name("n0", c, d)) or _cfg_v8(c, d) for d in DRAWS for c in CAPS}
+ALL_CONFIGS: dict[str, dict] = {**CONFIGS, **V6_CONFIGS, **V11_CONFIGS, **V8_CONFIGS}
+# PREREG_v12 (a) (code written 2026-09-29, before prereg/PREREG_v12_folds.md is registered): the same 36 n0 configurations
+# on bookmarks (PREREG_v5's dataset), under its own output root.
+PLAN_V12 = "prereg/PREREG_v12_folds.md"
+# PREREG_v13 (a) (code written 2026-09-30, before prereg/PREREG_v13_halves.md is registered): every arm (w, w0, n, n0) at
+# any cap on two complementary halves k0, k1 of the fit rows of the four PREREG_v4 benchmarks, under its own output root.
+PLAN_V13 = "prereg/PREREG_v13_halves.md"
+HALF_SEED = 20
+V13_CONFIGS: dict[str, dict] = {
+    config_name(a, c, d): (_cfg_v8(c, d) if a == "n0" else _cfg(a, c, d)) for d in ("k0", "k1") for c in CAPS for a in ("w", "w0", "n", "n0")
+}
+ALL_CONFIGS.update(V13_CONFIGS)
 SCALE_POS_DOC = {  # run_meta's "scale_pos_weight" field of the PREREG_v6 arms (per_label records each label's weight)
     "wh": "sqrt(n_neg / max(n_pos, 1)) on the rows fitted, per label (per_label)",
     "w0h": "not set: sqrt(n_neg / max(n_pos, 1)) on the rows fitted enters as per-row sample weights of the positives (per_label)",
@@ -337,6 +355,10 @@ def draw_mask(draw: str, n_fit: int) -> np.ndarray | None:
     """None for `full`; for `h{s}` the 50% row mask np.random.default_rng(10 + s).random(n_fit) < 0.5."""
     if draw == "full":
         return None
+    if draw.startswith("k"):  # PREREG_v13 (a): two complementary halves, rows permutation(n_fit, seed 20)[k::2]
+        mask = np.zeros(n_fit, dtype=bool)
+        mask[np.random.default_rng(HALF_SEED).permutation(n_fit)[int(draw[1:])::2]] = True
+        return mask
     return np.random.default_rng(DRAW_SEED0 + int(draw[1:])).random(n_fit) < DRAW_FRAC
 
 
@@ -463,6 +485,10 @@ def fit_label(x: np.ndarray, y: np.ndarray, x_evals: Sequence[np.ndarray], arm: 
     t1 = time.perf_counter()
     margins = [checkpoint_margins(clf, xe) for xe in x_evals]
     rec = {"fit_sec": round(t1 - t0, 3), "predict_sec": round(time.perf_counter() - t1, 3), "n_iterations": int(clf.booster_.current_iteration())}
+    if arm == "n0":  # started at margin 0: is the first tree constant (PREREG_v8 0 (vii))? recorded, never used by a rule
+        with _quiet():
+            m1 = clf.predict(x, raw_score=True, start_iteration=0, num_iteration=1)
+        rec.update(first_tree_constant=bool(np.ptp(m1) < 1e-12), first_tree_value_median=float(np.median(m1)))
     return rec, margins
 
 
@@ -523,6 +549,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
             p_te[:, :, j] = sigmoid(m_te)
             p_va[:, :, j] = sigmoid(m_va)
             rec.update(fit_sec=r["fit_sec"], n_iterations=r["n_iterations"])
+            rec.update({k: r[k] for k in ("first_tree_constant", "first_tree_value_median") if k in r})
         per_label.append(rec)
 
     meta = {
@@ -1142,6 +1169,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.n_jobs < 1:
         ap.error("--n-jobs must be at least 1")
     default = V6_CONFIGS if args.plan == PLAN_V6 else CONFIGS  # PREREG_v6: its 72 configurations by default
+    if args.plan == PLAN_V13 and args.configs is None:
+        ap.error(f"{PLAN_V13} names its cells per dataset: pass --configs explicitly")
+    if args.plan == PLAN_V12 and args.configs is None:
+        args.configs = ",".join(V11_CONFIGS)
+    if args.plan == PLAN_V11 and args.configs is None:
+        args.configs = ",".join(V11_CONFIGS)  # PREREG_v11: n0's whole grid by default
     if args.plan == PLAN_V8 and args.configs is None:
         ap.error(f"{PLAN_V8} names its cells per dataset (W0's registered selection): pass --configs fx_n0_c<cap>_h<s>,... explicitly")
     configs = list(default) if args.configs is None else [c.strip() for c in args.configs.split(",") if c.strip()]
@@ -1151,8 +1184,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(set(configs)) != len(configs):
         ap.error("--configs lists a configuration twice")
     v6 = [c for c in configs if c in V6_CONFIGS]
-    v8 = [c for c in configs if c in V8_CONFIGS]
-    if v6:  # PREREG_v6: its arms alone, on the four PREREG_v4 datasets only, under its own plan
+    v8 = [] if args.plan in (PLAN_V11, PLAN_V12, PLAN_V13) else [c for c in configs if c in V8_CONFIGS]
+    v11 = [c for c in configs if c in V11_CONFIGS]
+    if args.plan == PLAN_V13 or any(c in V13_CONFIGS for c in configs):  # PREREG_v13 (a): the halves, four benchmarks
+        if any(c not in V13_CONFIGS for c in configs) or args.plan != PLAN_V13 or any(s not in DATASETS for s in datasets):
+            ap.error(f"the PREREG_v13 halves run alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V13}")
+    elif args.plan == PLAN_V12:  # PREREG_v12 (a): n0's grid alone, on bookmarks only
+        if len(v11) != len(configs) or datasets != ["bookmarks"]:
+            ap.error(f"the PREREG_v12 arm (n0 on the whole grid) runs alone, on bookmarks only, with --plan {PLAN_V12}")
+    elif args.plan == PLAN_V11 or (v11 and any(c not in V8_CONFIGS for c in v11)):  # PREREG_v11: n0's grid alone, four datasets
+        if len(v11) != len(configs) or args.plan != PLAN_V11 or any(s not in DATASETS for s in datasets):
+            ap.error(f"the PREREG_v11 arm (n0 on the whole grid) runs alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V11}")
+    elif v6:  # PREREG_v6: its arms alone, on the four PREREG_v4 datasets only, under its own plan
         if len(v6) != len(configs) or args.plan != PLAN_V6 or any(s not in DATASETS for s in datasets):
             ap.error(f"the PREREG_v6 arms ({', '.join(V6_ARMS)}) run alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V6}")
     elif v8:  # PREREG_v8: n0 alone, on the four PREREG_v4 datasets only, under its own plan

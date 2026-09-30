@@ -93,7 +93,12 @@ PLAN = "prereg/PREREG_v4_factorial.md"
 PLAN_V5 = "prereg/PREREG_v5_factorial.md"  # the extensions (bookmarks; Instacart's W): --plan, recorded instead of PLAN
 PLAN_V6 = "prereg/PREREG_v6_factorial.md"  # the milder weight (--arms wh,w0h --twin-arrays) and Instacart's N0 (fixed mode)
 PLAN_V8 = "prereg/PREREG_v8_factorial.md"  # the four benchmarks' N0 at W0's registered cells (fixed mode, the twin in its own root)
-PLANS = (PLAN, PLAN_V5, PLAN_V6, PLAN_V8)
+PLAN_V9 = "prereg/PREREG_v9_factorial.md"  # Santander LightGBM's N0 at W0's registered cells (fixed mode, the twin in its own root, customer clusters)
+PLAN_V11 = "prereg/PREREG_v11_crossed.md"  # N0 tuned like the other arms (selection mode, --roles/--role-arrays); Instacart's capped cell and the fixed-cell contrasts (fixed mode)
+PLAN_V12 = "prereg/PREREG_v12_folds.md"  # bookmarks' N0 (selection mode, --roles) and Santander's disjoint folds (fixed mode, draws k0..k4)
+PLAN_V13 = "prereg/PREREG_v13_halves.md"  # the four benchmarks on two complementary halves (fixed mode, draws k0, k1)
+PLANS = (PLAN, PLAN_V5, PLAN_V6, PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13)
+V11_ROLE_ARMS = ("w", "w0", "n", "n0")  # --roles: the configuration arms a role may be played by under PREREG_v11
 V6_ARMS = ("wh", "w0h")  # --arms: the configuration arms that play the roles w and w0 under PREREG_v6
 LOG =ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
 ARMS = ("w", "w0", "n")
@@ -419,7 +424,7 @@ def _sha256_file(p: Path) -> str:
 
 
 def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float | None, draws: list[str], selection_only: bool = False,
-            arm_names: dict[str, str] | None = None, twin_arrays: Path | None = None) -> dict:
+            arm_names: dict[str, str] | None = None, twin_arrays: Path | None = None, role_arrays: dict[str, Path] | None = None) -> dict:
     """The whole analysis of one setting, without the plan guard and provenance (added by main).
 
     ``selection_only`` stops after the selection on the validation rows of the full-data fits and returns, besides
@@ -431,11 +436,16 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
     {"w": "wh", "w0": "w0h"}: fx_wh_c2_h0 plays W), and ``twin_arrays`` is the root the twin's configurations are read
     from (PREREG_v4's output root) while the weighted arms come from ``arrays``. Both are recorded in the output
     (roots as parent/name); every result stays keyed by role. Without them the analysis is PREREG_v4's, unchanged.
+
+    PREREG_v11: ``role_arrays`` gives any role its own root (e.g. {"n": <N0 root>} with arm_names {"n": "n0"}: N0 plays
+    the twin, selected by the same rule over its own full-data fits; or {"w0": <N0 root>} with {"w0": "n0"}: N0 against N).
     """
     names = {**{a: a for a in ARMS}, **(arm_names or {})}
     roots = {a: arrays for a in ARMS}
     if twin_arrays is not None:
         roots[TWIN] = twin_arrays
+    if role_arrays:
+        roots.update(role_arrays)
 
     def cfg_of(role: str, cap: str, draw: str) -> str:
         return config_name(names[role], cap, draw)
@@ -463,7 +473,7 @@ def analyse(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | N
         "draws": list(draws),
         "rare_tercile_labels": [int(j) for j in np.flatnonzero(rare)],
     }
-    if arm_names or twin_arrays is not None:  # PREREG_v6: who plays each role, and where each role's arrays are
+    if arm_names or twin_arrays is not None or role_arrays:  # PREREG_v6/v11: who plays each role, and where each role's arrays are
         result["arm_configs"] = {a: f"fx_{names[a]}_c{{cap}}_{{draw}}" for a in ARMS}
         result["arrays_roots"] = {a: ref_label(str(roots[a])) for a in ARMS}
         result["run_meta_check"] = run_meta_check(roots, names)
@@ -1083,6 +1093,9 @@ def main() -> None:
                     "(fixed mode, --fixed-checkpoint, the twin's template a path in its own root)")
     ap.add_argument("--arms", default=None, help=f"PREREG_v6, selection mode: the configuration arms that play W and W0, e.g. {','.join(V6_ARMS)} "
                     "(fx_wh_* plays w, fx_w0h_* plays w0); the twin stays fx_n_*")
+    ap.add_argument("--roles", default=None, help=f"PREREG_v11, selection mode: role=arm pairs, arms from {','.join(V11_ROLE_ARMS)}, e.g. "
+                    "\"w=w,w0=w0,n=n0\" (N0 plays the twin) or \"w=w,w0=n0,n=n\" (N0 against N)")
+    ap.add_argument("--role-arrays", default=None, help="PREREG_v11, with --roles: role=root pairs for roles whose configurations are not under --arrays")
     ap.add_argument("--twin-arrays", type=Path, default=None, help="PREREG_v6, with --arms: the root holding the twin's fx_n_* configurations "
                     "(PREREG_v4's output root); --arrays then holds the weighted arms")
     args = ap.parse_args()
@@ -1107,7 +1120,7 @@ def main() -> None:
         check_fixed(fixed, reference, args.flat_layout, args.fixed_checkpoint)
     if args.setting.startswith("santander") and args.customer_ids is None:
         ap.error("Santander settings are resampled by customer: pass --customer-ids")
-    if "bookmarks" in args.setting and args.plan != PLAN_V5:
+    if "bookmarks" in args.setting and args.plan not in (PLAN_V5, PLAN_V12):
         ap.error(f"bookmarks is registered in {PLAN_V5}: pass --plan {PLAN_V5}")
     arm_names = None
     if args.arms is not None or args.twin_arrays is not None:  # PREREG_v6, selection mode
@@ -1119,16 +1132,35 @@ def main() -> None:
         arm_names = dict(zip(WEIGHTED, got, strict=True))
         if args.plan != PLAN_V6:
             ap.error(f"--arms {args.arms} is registered in {PLAN_V6}: pass --plan {PLAN_V6}")
+    role_arrays = None
+    if args.roles is not None or args.role_arrays is not None:  # PREREG_v11, selection mode
+        if fixed is not None or args.roles is None or arm_names is not None or args.plan not in (PLAN_V11, PLAN_V12, PLAN_V13):
+            ap.error(f"--roles/--role-arrays are the selection mode of {PLAN_V11}, {PLAN_V12} and {PLAN_V13} (not with --fixed or --arms); --role-arrays needs --roles")
+        roles = parse_arm_map(ap, "--roles", args.roles)
+        if set(roles) - set(ARMS) or set(roles.values()) - set(V11_ROLE_ARMS) or len(set(roles.values())) != len(roles):
+            ap.error(f"--roles: roles from {','.join(ARMS)}, arms from {','.join(V11_ROLE_ARMS)}, each arm once; got {args.roles!r}")
+        arm_names = roles
+        role_arrays = {r: Path(v) for r, v in parse_arm_map(ap, "--role-arrays", args.role_arrays).items()} if args.role_arrays else None
+        if role_arrays and set(role_arrays) - set(ARMS):
+            ap.error(f"--role-arrays: roles from {','.join(ARMS)}")
+        if args.prior_meta is None:
+            ap.error(f"{args.plan} needs --prior-meta (the registered analysis's full-data unweighted run_meta.json)")
+    if args.plan == PLAN_V11 and fixed is None and args.roles is None and not args.selection_only:
+        ap.error(f"{PLAN_V11} in the selection mode needs --roles")
     if args.plan == PLAN_V8 and (fixed is None or args.flat_layout or args.fixed_checkpoint is None or not args.setting.startswith("mulan_") or "_n0_" not in args.setting):
         ap.error(f"{PLAN_V8} analyses the four benchmarks' N0 against W0 in the fixed mode at one cell: --setting mulan_<dataset>_n0_<b60|bstar> "
                  "--fixed \"w0=fx_w0_c<cap>_{draw},n=<N0 root>/<dataset>/fx_n0_c<cap>_{draw}\" --fixed-checkpoint <the cell's trees>")
-    if fixed is not None and any(is_path_ref(t) for t in fixed.values()) and args.plan != PLAN_V8:
-        ap.error(f"a --fixed template with a path is registered in {PLAN_V8} only: pass --plan {PLAN_V8}")
+    if args.plan == PLAN_V9 and (fixed is None or args.flat_layout or args.fixed_checkpoint is None or not args.setting.startswith("santander_lgbm_n0_")):
+        ap.error(f"{PLAN_V9} analyses Santander LightGBM's N0 against W0 in the fixed mode at one cell: --setting santander_lgbm_n0_<b60|bstar> "
+                 "--fixed \"w0=fx_w0_c<cap>_{draw},n=<N0 root>/fx_n0_c<cap>_{draw}\" --fixed-checkpoint <the cell's trees> --customer-ids <ids>")
+    if fixed is not None and any(is_path_ref(t) for t in fixed.values()) and args.plan not in (PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13):
+        ap.error(f"a --fixed template with a path is registered in {PLAN_V8}, {PLAN_V9} and {PLAN_V11} only: pass that plan")
     if args.plan == PLAN_V6 and fixed is None and args.arms is None and args.twin_arrays is None:
         ap.error(f"{PLAN_V6} in the selection mode analyses the milder weight: pass --arms {','.join(V6_ARMS)} (and --twin-arrays <PREREG_v4 root>)")
     draws = [d.strip() for d in args.draws.split(",") if d.strip()]
-    if not draws or any(not (d.startswith("h") and d[1:].isdigit()) for d in draws):
-        ap.error(f"--draws must be h<int> names, got {args.draws}")
+    prefixes = ("h", "k") if args.plan in (PLAN_V12, PLAN_V13) else ("h",)  # PREREG_v12 (b): the disjoint folds k0..k4
+    if not draws or any(not (d[:1] in prefixes and d[1:].isdigit()) for d in draws):
+        ap.error(f"--draws must be {'/'.join(prefixes)}<int> names, got {args.draws}")
     checkpoints = [int(t) for t in args.checkpoints.split(",") if t.strip()]
     now = datetime.now(UTC)
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -1138,6 +1170,8 @@ def main() -> None:
         fixed_note = "" if fixed is None else f" fixed={fixed_tpl} flat={args.flat_layout} checkpoint={args.fixed_checkpoint} reference={ref_note}"
         plan_note = "" if args.plan == PLAN else f" plan={args.plan}"  # a PREREG_v4 line stays as it was
         arms_note = "" if arm_names is None else f" arms={args.arms} twin_arrays={None if args.twin_arrays is None else ref_label(str(args.twin_arrays))}"
+        if role_arrays is not None or args.roles is not None:
+            arms_note = f" roles={args.roles} role_arrays={None if role_arrays is None else ','.join(f'{r}={ref_label(str(v))}' for r, v in role_arrays.items())}"
         f.write(f"{now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare}{fixed_note}{plan_note}{arms_note}\n")
     plan = plan_guard(plan=args.plan)  # before any array is read
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)
@@ -1146,7 +1180,7 @@ def main() -> None:
         result = analyse_fixed(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, args.eps_map, args.eps_rare, draws, fixed, reference, args.flat_layout, args.fixed_checkpoint)
     else:
         result = analyse(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws, selection_only=args.selection_only,
-                         arm_names=arm_names, twin_arrays=args.twin_arrays)
+                         arm_names=arm_names, twin_arrays=args.twin_arrays, role_arrays=role_arrays)
     result["plan"] = plan
     result["provenance"] = prov
     result["generated_at"] = now.isoformat()

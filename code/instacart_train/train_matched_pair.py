@@ -100,7 +100,16 @@ CONFIGS.update(FACTORIAL_V5_CONFIGS)
 PLAN_V6 = "prereg/PREREG_v6_factorial.md"
 FACTORIAL_V6_CONFIGS: dict[str, dict] = {f"fx_n0_cinf_h{s}": _cfg(False, 0.0, 0.5, 10 + s, bfa=False) for s in range(5)}
 CONFIGS.update(FACTORIAL_V6_CONFIGS)
-PLAN_OF = {**{c: PLAN_V5 for c in FACTORIAL_V5_CONFIGS}, **{c: PLAN_V6 for c in FACTORIAL_V6_CONFIGS}}  # configurations of later plans
+# PREREG_v11 (code written 2026-09-29, before prereg/PREREG_v11_crossed.md is registered): the capped cell. The unweighted
+# twin (default start) and W0 (started at its weighted prior) at cap 5, the cap PREREG_v2 selected for the weighted arm on
+# validation, 60 trees, on the same five 50% draws (seeds 10-14); no selection. Runs record PLAN_V11 (--plan).
+PLAN_V11 = "prereg/PREREG_v11_crossed.md"
+FACTORIAL_V11_CONFIGS: dict[str, dict] = {
+    f"fx_{arm}_c5_h{s}": _cfg(arm != "n", 5.0, 0.5, 10 + s, bfa=arm != "w0") for arm in ("n", "w0") for s in range(5)
+}
+CONFIGS.update(FACTORIAL_V11_CONFIGS)
+PLAN_OF = {**{c: PLAN_V5 for c in FACTORIAL_V5_CONFIGS}, **{c: PLAN_V6 for c in FACTORIAL_V6_CONFIGS},
+           **{c: PLAN_V11 for c in FACTORIAL_V11_CONFIGS}}  # configurations of later plans
 DEFAULT_CONFIGS = ("unweighted", "weighted", "weighted_mds0.3", "weighted_mds0.7", "weighted_mds1", "weighted_mds2", "weighted_mds5")
 SUBSAMPLE_CONFIGS = tuple(c for c in CONFIGS if "_sub" in c and c not in CAPSEL_CONFIGS)
 TWIN_CONFIGS = tuple(c for c in CONFIGS if c.startswith("unweighted_mds") and c not in CAPSEL_CONFIGS)

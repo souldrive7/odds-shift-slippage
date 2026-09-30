@@ -225,3 +225,47 @@ def test_v6_n0_fits_what_it_says_and_records_its_plan(tmp_path: Path) -> None:
         r = _run(proc, out, configs, plan)
         assert r.returncode != 0 and "PREREG_v" in r.stderr, (configs, plan)
     assert not (out / "fx_n0_cinf_h0").exists()
+
+
+def test_factorial_v11_configs() -> None:
+    v11 = tmp.FACTORIAL_V11_CONFIGS
+    assert sorted(v11) == sorted(f"fx_{a}_c5_h{s}" for a in ("n", "w0") for s in range(5)) and tmp.PLAN_V11 == "prereg/PREREG_v11_crossed.md"
+    for s in range(5):
+        n, w0 = v11[f"fx_n_c5_h{s}"], v11[f"fx_w0_c5_h{s}"]
+        # the registered cell's arms (same draw) with max_delta_step 5, the cap PREREG_v2 selected for the weighted arm
+        assert n == {**tmp.FACTORIAL_CONFIGS[f"fx_n_cinf_h{s}"], "max_delta_step": 5.0}
+        assert w0 == {**tmp.FACTORIAL_CONFIGS[f"fx_w0_cinf_h{s}"], "max_delta_step": 5.0}
+        np.testing.assert_array_equal(tmp.row_mask_for(n, 1000), tmp.row_mask_for(w0, 1000))
+        np.testing.assert_array_equal(tmp.row_mask_for(n, 1000), tmp.row_mask_for(tmp.FACTORIAL_CONFIGS[f"fx_n_cinf_h{s}"], 1000))
+        assert tmp.PLAN_OF[f"fx_n_c5_h{s}"] == tmp.PLAN_OF[f"fx_w0_c5_h{s}"] == tmp.PLAN_V11
+    assert not set(v11) & (set(tmp.FACTORIAL_CONFIGS) | set(tmp.FACTORIAL_V5_CONFIGS) | set(tmp.FACTORIAL_V6_CONFIGS))
+
+
+def test_v11_capped_cell_fits_what_it_says_and_records_its_plan(tmp_path: Path) -> None:
+    proc, out = tmp_path / "processed", tmp_path / "out"
+    proc.mkdir()
+    _processed(proc)
+    r = _run(proc, out, "fx_n_c5_h1,fx_w0_c5_h1", tmp.PLAN_V11)
+    assert r.returncode == 0, r.stderr[-2000:]
+    from build_features import load_csr_bundle
+
+    f = load_csr_bundle(proc / "features.npz")
+    lab = load_csr_bundle(proc / "labels_topN.npz")
+    mask = np.random.default_rng(11).random(600) < 0.5
+    Xtr, Ytr = f["X_tr"][mask], np.asarray(lab["Y_tr"][mask].todense())
+    metas = {c: json.loads((out / c / "run_meta.json").read_text(encoding="utf-8")) for c in ("fx_n_c5_h1", "fx_w0_c5_h1")}
+    assert all(m["provenance"]["plan"] == tmp.PLAN_V11 and m["max_delta_step"] == 5.0 and m["n_trees"] == 60 for m in metas.values())
+    assert metas["fx_n_c5_h1"]["provenance"]["train_mask_sha256"] == metas["fx_w0_c5_h1"]["provenance"]["train_mask_sha256"]
+    assert metas["fx_n_c5_h1"]["boost_from_average"] is True and metas["fx_w0_c5_h1"]["boost_from_average"] is False
+    with np.load(out / "fx_n_c5_h1" / "predictions.npz") as z:
+        p_te = z["p_te"]
+    base = {"objective": "binary", "num_leaves": 31, "learning_rate": 0.05, "seed": 42, "verbose": -1, "force_row_wise": True, "num_threads": 1}
+    ds = lgb.Dataset(Xtr, label=np.zeros(Xtr.shape[0], np.float32), params=dict(base), free_raw_data=False).construct()
+    for j in range(Ytr.shape[1]):
+        ds.set_label(Ytr[:, j].astype(np.float32))
+        bst = lgb.train({**base, "max_delta_step": 5.0}, ds, num_boost_round=60)
+        np.testing.assert_allclose(p_te[:, j], bst.predict(f["X_te"], num_threads=1).astype(np.float32), rtol=0, atol=1e-6)
+    for configs, plan in (("fx_n_c5_h0", "prereg/PREREG_v4_factorial.md"), ("fx_n_c5_h0", tmp.PLAN_V6), ("fx_n_c5_h0,fx_n_cinf_h0", tmp.PLAN_V11)):
+        r = _run(proc, out, configs, plan)
+        assert r.returncode != 0 and "PREREG_v" in r.stderr, (configs, plan)
+    assert not (out / "fx_n_c5_h0").exists()

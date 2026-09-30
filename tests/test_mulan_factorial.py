@@ -213,3 +213,44 @@ def test_command_line_runs_the_v6_arms_alone_under_their_plan(tmp_path: Path, mo
         with pytest.raises(SystemExit):
             mf.main([*base, *bad])
     assert len(calls) == 3
+
+
+def test_v11_config_names_cover_n0s_whole_grid() -> None:
+    """PREREG_v11: n0 on every cap and draw of the PREREG_v4 grid; the PREREG_v8 cells keep their objects; each
+    configuration equals PREREG_v4's n at the same cell except for its name and its start."""
+    assert set(mf.V11_CONFIGS) == {mf.config_name("n0", c, d) for c in mf.CAPS for d in mf.DRAWS} and len(mf.V11_CONFIGS) == 36
+    assert set(mf.V8_CONFIGS) < set(mf.V11_CONFIGS) and not set(mf.V11_CONFIGS) & (set(mf.CONFIGS) | set(mf.V6_CONFIGS))
+    skip = ("arm", "boost_from_average")
+    for name, cfg in mf.V11_CONFIGS.items():
+        n = mf.CONFIGS[name.replace("fx_n0_", "fx_n_", 1)]
+        assert {k: cfg[k] for k in n if k not in skip} == {k: v for k, v in n.items() if k not in skip}, name
+        assert cfg["arm"] == "n0" and cfg["boost_from_average"] is False and cfg["weighted"] is False
+        assert mf.ALL_CONFIGS[name] is (mf.V8_CONFIGS.get(name) or cfg)
+
+
+def test_command_line_runs_v11_alone_under_its_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[list[str], list[str], str]] = []
+    monkeypatch.setattr(mf, "run", lambda datasets, configs, *a, **k: calls.append((list(datasets), list(configs), k["plan"])))
+    monkeypatch.setattr(mf, "provenance", lambda *a, **k: {"prereg_commit": "0" * 40})
+    base = ["--machine-code", "A", "--data-dir", str(tmp_path), "--out-root", str(tmp_path / "out")]
+    assert mf.main([*base, "--plan", mf.PLAN_V11]) == 0  # the four datasets, n0's 36 configurations
+    assert calls == [(list(mf.DATASETS), list(mf.V11_CONFIGS), mf.PLAN_V11)]
+    assert mf.main([*base, "--plan", mf.PLAN_V8, "--configs", "fx_n0_c2_h3"]) == 0 and calls[-1][2] == mf.PLAN_V8  # PREREG_v8 unchanged
+    for bad in (["--plan", mf.PLAN_V11, "--configs", "fx_n0_c1_full,fx_n_c1_full"],  # mixed with PREREG_v4
+                ["--plan", mf.PLAN_V11, "--datasets", "bookmarks"],  # not in the plan
+                ["--plan", mf.PLAN_V8, "--configs", "fx_n0_c1_h0"],  # a PREREG_v11 cell under PREREG_v8
+                ["--configs", "fx_n0_c0.3_full"]):  # under PREREG_v4
+        with pytest.raises(SystemExit):
+            mf.main([*base, *bad])
+    assert len(calls) == 2
+
+
+@needs_lgbm
+def test_v11_n0_records_the_first_tree(tmp_path: Path) -> None:
+    x_tr, y_tr, x_te, y_te, names = mf.synthetic_dataset()
+    cfgs = ("fx_n0_c0.3_full", "fx_n0_c2_h3")
+    assert mf.run_prepared(mf.prepare(x_tr, y_tr, x_te, y_te, names), "synthetic", cfgs, tmp_path, files={}, n_jobs=1) == list(cfgs)
+    for cname in cfgs:
+        meta = json.loads((tmp_path / "synthetic" / cname / "run_meta.json").read_text(encoding="utf-8"))
+        fitted = [r for r in meta["per_label"] if not r["constant"]]
+        assert fitted and all(isinstance(r["first_tree_constant"], bool) for r in fitted)
