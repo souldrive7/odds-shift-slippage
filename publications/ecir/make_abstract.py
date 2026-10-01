@@ -1,11 +1,11 @@
 """EasyChair fields for the ECIR submission, from the ECIR main.tex and the generated macros.
 
 Reads the title, the abstract and the keywords of ``publications/ecir/main.tex``; resolves the registered fill
-slots of the abstract (since C63: ``\\FxKeepVerdictSameStart{}`` ``\\FxAbstractMild{}`` ``\\FxAbstractPointer{}``) the way the PDF does -- each ``\\Fx<Name>``
+slots of the abstract (from C63 until C101: ``\\FxKeepVerdictSameStart{}`` ``\\FxAbstractMild{}`` ``\\FxAbstractPointer{}``; since C101 the abstract holds none) the way the PDF does -- each ``\\Fx<Name>``
 through ``fx_text.tex`` to its ``\\nFx<Name>`` macro, whose text comes from
 ``publications/shared/figures/factorial_numbers.tex`` (empty when the macro is undefined or empty; ``\\FxOpt{...}``
 prints its argument or nothing, ``\\unskip`` prints nothing), and every display macro of
-``publications/shared/figures/default_cost_numbers.tex`` (deviation C106: ``\\nFxDefaultMapLead...``, written by
+``publications/shared/figures/default_cost_numbers.tex`` (deviations C106 and C110: ``\\nFxDefaultMapLead...``, written by
 scripts/make_default_cost_macros.py) the same way; expands every other ``\\n<Name>`` macro from
 ``publications/shared/figures/numbers.json`` (so the plain text carries the same numbers as the PDF); turns the TeX
 markup into readable plain text (``$\\sqrt{n_-/n_+}$`` -> ``sqrt(n−/n+)``, ``\\mapseven`` -> ``MAP@7``); normalises the

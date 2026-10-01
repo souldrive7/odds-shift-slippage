@@ -82,7 +82,7 @@ echo "== body ends on page $BODY_LAST_PAGE"
 END=$(sed -n 's/^\\newlabel{end:body}{{[^}]*}{\([0-9][0-9]*\)}.*/\1/p' main.aux | head -1)
 [ -n "$END" ] || fail "no \\label{end:body} in main.aux (put \\label{end:body} on the last body line of main.tex)"
 [ "$END" = "$BODY_LAST_PAGE" ] || fail "body ends on page $END, not $BODY_LAST_PAGE"
-pdftotext -f "$BODY_LAST_PAGE" -l "$BODY_LAST_PAGE" main.pdf - | grep -q 'Reproducibility' || fail "the Reproducibility line is not on page $BODY_LAST_PAGE"
+pdftotext -f "$BODY_LAST_PAGE" -l "$BODY_LAST_PAGE" main.pdf - | grep -q 'Supplement and code' || fail "the closing line (Supplement and code) is not on page $BODY_LAST_PAGE"
 NEXT=$((BODY_LAST_PAGE + 1))
 pdftotext -f "$NEXT" -l "$NEXT" main.pdf - | grep -q '^References' || fail "References does not start on page $NEXT"
 echo "  ok: body on page $END, References from page $NEXT"
@@ -102,6 +102,24 @@ for doc in main supplement; do
     fail "a macro name reached the text of $doc.pdf"
   fi
 done
+echo "  ok"
+
+# deviation C113 (5): every row of Supp. Table S-P prints (a float that overflows its page drops rows silently); CC2_b781 3.4 (5):
+# no display-macro fallback ("--", printed as an en dash) reaches the main text
+echo "== every Table S-P row prints; no display-macro fallback in the main text"
+"$PY" - <<'PYEOF'
+import re, subprocess
+src = open("supplement_extra.tex", encoding="utf-8").read()
+rows = re.findall(r"^(P\d+) & ([^&]+?) &", src, flags=re.M)
+txt = subprocess.run(["pdftotext", "-layout", "supplement.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+missing = [p for p, t in rows if not re.search(r"(?<![A-Za-z0-9])" + p + r"\s+" + r"\s*".join(map(re.escape, t.strip())), txt)]
+print(f"  Table S-P: {len(rows)} rows in the source, {len(rows) - len(missing)} printed")
+main = subprocess.run(["pdftotext", "main.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+fallback = re.findall(r"(?:\bto|Instacart:|\bbut)\s+(?:--|\u2013)(?![\w.])", main)
+if missing or fallback:
+    print("  missing S-P rows:", missing, "| fallbacks in main.pdf:", fallback)
+raise SystemExit(1 if missing or fallback else 0)
+PYEOF
 echo "  ok"
 
 echo "== anonymity (sources and PDF text)"
@@ -151,4 +169,5 @@ cp main.pdf "submission/ecir27_full_$DATE.pdf"
 cp supplement.pdf "submission/ecir27_supplement_$DATE.pdf"
 ( cd submission && sha256sum ecir27_full_$DATE.pdf ecir27_supplement_$DATE.pdf | tee SHA256SUMS.txt && ls -la *.pdf )
 "$PY" make_abstract.py
+"$PY" -c "import re, sys; t = open('submission/abstract.txt', encoding='utf-8').read(); sys.exit(1 if re.search(r'(?:\bto|Instacart:|\bbut)\s+(?:--|\u2013)(?![\w.])', t) else 0)" || fail "a display-macro fallback (--) in submission/abstract.txt"
 echo "== all checks passed"

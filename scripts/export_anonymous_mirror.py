@@ -92,6 +92,12 @@ ALLOW_FILES = {
     "scripts/make_slippage_diagnostic_table.py",
     "scripts/make_slippage_macros.py",
     "scripts/make_margin_sensitivity_table.py",
+    # deviation C113 (5): the seed-check merge C98 (1) names, and the display scripts of C99 and C106 (their outputs ship already)
+    "scripts/merge_seed_checks.py",
+    "scripts/make_halves_macros.py",
+    "scripts/make_keep_interval_macros.py",
+    "scripts/make_default_cost_macros.py",
+    "scripts/make_margin_summary_macros.py",  # deviation C110 (2)
     "publications/shared/make_fig_configmap.py",
     "publications/shared/make_fig1_slippage.py",
     "publications/shared/make_fig_capsel.py",

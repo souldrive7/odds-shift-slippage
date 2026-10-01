@@ -1728,32 +1728,40 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # longer prints C50 (d)'s pointer or the empty 6 (d) slot (C101); both registered sentences print verbatim once in Supp. S8. The Conclusion
     # scopes the popularity clause to its registered direction (C102; the clause verbatim once in S8). The Introduction gives PREREG_v10 6 (a)'s
     # E2 clause in plain words (C103; verbatim once in S8's PREREG_v10 paragraph). Section 6 points to S8 for C46 (4)'s utilities sentence (C104).
+    # C109-C113 (B7.8.1): locations and wording moved, not loosened. The abstract names the eight settings and prints the tuned range with
+    # Instacart's value apart (C110 (1)); bibtex's extension facts are scoped to the selected cells (B*) in the abstract, the Introduction,
+    # Section 6 and the Conclusion (C109 (2)); R5 prints as "unresolved" (C109 (3)); the E2 clause keeps its label (C109 (5)).
     if not (ROOT / "publications" / "ecir" / "main.tex").is_file():
         pytest.skip("the LaTeX sources are not shipped (anonymous mirror)")
     tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
     supp = (ROOT / "publications" / "ecir" / "supplement_extra.tex").read_text(encoding="utf-8")
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
     assert re.findall(r"\\Fx[A-Za-z]+", abstract) == []  # C101 (was: \FxKeepVerdictSameStart, \FxAbstractMild, \FxAbstractPointer)
-    assert re.findall(r"\\nFx[A-Za-z]+", abstract) == [r"\nFxDefaultMapLeadMin", r"\nFxDefaultMapLeadMax", r"\nFxDefaultMapLeadNRone", r"\nFxDefaultMapLeadNSettings"]  # C106 display macros
+    assert re.findall(r"\\nFx[A-Za-z]+", abstract) == [r"\nFxDefaultMapLeadNSettings", r"\nFxDefaultMapLeadTunedMin", r"\nFxDefaultMapLeadTunedMax",
+                                                       r"\nFxDefaultMapLeadIc", r"\nFxDefaultMapLeadNRone"]  # C106 and C110 (1) display macros
     for m in ("FxKeepVerdictSameStart", "FxAbstractMild", "FxAbstractPointer"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     # C101: the abstract's same-start clauses and categories in plain words, unchanged in substance
-    for phrase in ("the twin was kept in every setting from the default start", "the rule kept the weight only on bibtex and Instacart",
+    for phrase in (r"the twin was kept in all \nFxDefaultMapLeadNSettings{} settings from the default start", "the rule kept the weight only on bibtex and Instacart",
                    "at the compared cells: on bibtex (at cap 2) the weight trailed it in every draw, on Instacart it stayed within the margin in every draw",
-                   "In extensions planned after the results"):
+                   "In extensions planned after the results", "at the selected cells unresolved in the draws", "moved the Instacart lead to it"):
         assert phrase in abstract, phrase
     conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
     assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == []
+    assert r"(bibtex at B$^{*}$: unresolved in the draws" in conclusion and "in extensions planned after the results" in conclusion  # C109 (2), (3)
     # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small") prints verbatim once in Supp. S8; the Conclusion
     # scopes it to its registered direction (C102); C59 (5)'s second clause moved to Section 6
     registered_pop = "a popularity bias that a registered check confirms on Santander"
-    assert "a popularity bias whose direction a registered check confirms on Santander" in conclusion and registered_pop not in tex
+    assert r"a popularity bias~\cite{Abdollahpouri2017PopBias} whose direction a registered check confirms on Santander" in conclusion  # C112 (8)
+    assert registered_pop not in tex
     assert supp.count(registered_pop) == 1 and supp.index(registered_pop) > supp.index(r"\paragraph{The registered sentences, verbatim")
     intro = tex[tex.index(r"\section{Introduction}"):tex.index(r"\textbf{Contributions.}")]
     assert re.findall(r"\\Fx[A-Za-z]+", intro) == []
     # C103: PREREG_v10 6 (a)'s clause leaves main.tex (its \providecommand fallback stays) and prints verbatim once in Supp. S8
     assert re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", tex) == []
-    assert "the rule keeps the twin from both starts in the six settings with draws, bibtex included; Santander XGBoost has no draws" in intro
+    assert ("(registered after the results), the rule keeps the twin from both starts in the six tuned settings with draws, bibtex included; "
+            "Santander XGBoost lacks draws at some re-selected cells") in intro  # C109 (5), with its label
+    assert "at the selected cells unresolved in the draws" in intro  # C109 (2): bibtex's extension facts at B*
     calsel_hits = re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", supp)
     assert len(calsel_hits) == 1
     six = tex[tex.index("The factorial: result ("):tex.index(r"\section{Discussion")]
@@ -1761,6 +1769,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert r"Per-utility splits: \Supp{S8}." in six  # C104: the utilities sentence leaves the body; verbatim in S8 (below)
     planned = six[six.index(r"\paragraph{Planned after the results"):]
     assert "on the full data the Instacart twin still leads (single runs)." in planned  # C59 (5), second clause (C71 (2); C100 (4))
+    assert r"(bibtex: draws unresolved), although at B$^{*}$ W0 was ahead" in planned and "W0 stayed within the margin of N in every draw" in planned  # C109 (2), (4)
     for m in ("FxKeepVerdict", "FxMild", "FxInterpUtility", "FxInterpBudget", "FxInterpStart"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     assert r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
@@ -1780,8 +1789,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69 and C71 (C59, C63, C69 and C71 move print locations only)"
-            in supp)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C113 (C59, C63, C69, C71, C99, C100, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only" in supp)  # C113 (7) (was: C45--C60 ... C69 and C71)
+    assert "(the main text's Section~3 gives them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
     # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic
     limitations = tex[tex.index(r"\section{Limitations}"):tex.index(r"\section{Conclusion}")]

@@ -41,6 +41,12 @@ def test_regenerated_file_equals_the_committed_one(tmp_path):
     meds = [float(printed[r["printed_macro"]]) for r in side["rows"]]
     assert side["macros"]["nFxDefaultMapLeadMin"] == f"{min(meds):.4f}" and side["macros"]["nFxDefaultMapLeadMax"] == f"{max(meds):.4f}"
     assert dc.NUM[sum(r["category"].startswith("R1") for r in side["rows"])] == side["macros"]["nFxDefaultMapLeadNRone"]
+    # C110 (1): the tuned settings alone and Instacart's fixed cell, from the same printed medians
+    tuned = [r for r in side["rows"] if r["tag"] != dc.INSTACART[0]]
+    tmeds = [float(printed[r["printed_macro"]]) for r in tuned]
+    assert len(tuned) == 7 and side["macros"]["nFxDefaultMapLeadTunedMin"] == f"{min(tmeds):.4f}" and side["macros"]["nFxDefaultMapLeadTunedMax"] == f"{max(tmeds):.4f}"
+    assert side["macros"]["nFxDefaultMapLeadTunedNRone"] == dc.NUM[sum(r["category"].startswith("R1") for r in tuned)]
+    assert side["macros"]["nFxDefaultMapLeadIc"] == f"{float(printed['nFxIcWFixedOwnMapMedian']):.4f}"
 
 
 def _fixture(tmp_path: Path, medians: dict[str, float], printed_override: dict[str, str] | None = None) -> tuple[Path, Path]:
@@ -73,6 +79,8 @@ def test_fixture_range_and_count(tmp_path):
     tex = (fig / dc.TEX).read_text(encoding="utf-8")
     assert r"\newcommand{\nFxDefaultMapLeadMin}{0.0102}" in tex and r"\newcommand{\nFxDefaultMapLeadMax}{0.0315}" in tex
     assert r"\newcommand{\nFxDefaultMapLeadNRone}{five}" in tex and r"\newcommand{\nFxDefaultMapLeadNSettings}{eight}" in tex
+    assert r"\newcommand{\nFxDefaultMapLeadTunedMin}{0.0102}" in tex and r"\newcommand{\nFxDefaultMapLeadTunedMax}{0.0234}" in tex  # C110 (1)
+    assert r"\newcommand{\nFxDefaultMapLeadTunedNRone}{four}" in tex and r"\newcommand{\nFxDefaultMapLeadIc}{0.0315}" in tex
 
 
 def test_a_median_that_differs_from_its_printed_macro_fails(tmp_path):

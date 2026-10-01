@@ -1,0 +1,86 @@
+{
+ "generator": "scripts/make_margin_summary_macros.py",
+ "deviation": "C110",
+ "input": "artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json",
+ "input_sha256": "19f7b5c50af037498155451863f107f93a20007db49c759e33c8db7edda0df65",
+ "n_comparisons": 26,
+ "registered_margins": {
+  "map": "0.005",
+  "rare": "0.02"
+ },
+ "kept_at_registered_margins": [
+  [
+   "instacart",
+   "W0"
+  ],
+  [
+   "mulan_bibtex",
+   "W0"
+  ]
+ ],
+ "flips": [
+  [
+   "mulan_bibtex",
+   "W0",
+   "0.0025",
+   "0.04"
+  ],
+  [
+   "mulan_bibtex",
+   "W0",
+   "0.005",
+   "0.04"
+  ],
+  [
+   "mulan_bibtex",
+   "W0",
+   "0.01",
+   "0.04"
+  ]
+ ],
+ "flip_setting": "mulan_bibtex",
+ "flip_arm": "W0",
+ "flip_rare_margins": [
+  "0.04"
+ ],
+ "every_draw_favours_weight": {
+  "map": [
+   [
+    "instacart",
+    "W0"
+   ],
+   [
+    "mulan_bibtex",
+    "W0"
+   ],
+   [
+    "mulan_enron_mild",
+    "W0h"
+   ]
+  ],
+  "rare": [
+   [
+    "instacart",
+    "W0"
+   ],
+   [
+    "mulan_bibtex",
+    "W0"
+   ],
+   [
+    "mulan_corel16k_mild",
+    "Wh"
+   ]
+  ]
+ },
+ "full_weight_every_draw_favours_weight": [
+  [
+   "instacart",
+   "W0"
+  ],
+  [
+   "mulan_bibtex",
+   "W0"
+  ]
+ ]
+}

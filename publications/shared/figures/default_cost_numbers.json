@@ -5,7 +5,11 @@
   "nFxDefaultMapLeadMin": "0.0102",
   "nFxDefaultMapLeadMax": "0.0315",
   "nFxDefaultMapLeadNRone": "six",
-  "nFxDefaultMapLeadNSettings": "eight"
+  "nFxDefaultMapLeadNSettings": "eight",
+  "nFxDefaultMapLeadTunedMin": "0.0102",
+  "nFxDefaultMapLeadTunedMax": "0.0234",
+  "nFxDefaultMapLeadTunedNRone": "five",
+  "nFxDefaultMapLeadIc": "0.0315"
  },
  "min_setting": "corel16k",
  "max_setting": "Instacart (fixed cell)",
