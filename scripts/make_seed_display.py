@@ -103,17 +103,18 @@ def sentence(s: dict) -> str:
     Supp. S-AA, the body's parenthesis names only the determinism). Prints only what was run."""
     bench_ok = s["bench"] is not None and s["bench"]["n_compared"] > 0
     all_id = bench_ok and s["bench"]["n_identical"] == s["bench"]["n_compared"]
-    paren = ""
-    if bench_ok:
-        paren = (r" (the other fits are deterministic given their rows" + ("" if all_id else r" except as " + SUPP + " lists") + "; " + SUPP + ")")
+    only = r"LightGBM's bin-boundary sample on Santander"
+    if bench_ok and not all_id:  # C93: a differing benchmark fit is named in the lead, never contradicted by the parenthesis
+        lead, paren = r"A second learner seed changes " + only + " and some benchmark fits", " (" + SUPP + ")"
+    else:
+        lead = r"A second learner seed changes nothing but " + only
+        paren = (" (the other boosted fits do not use the seed; " + SUPP + ")") if all_id else (" (" + SUPP + ")")
     if not s["santander_done"]:
-        return (r"The fits are deterministic given their rows except for LightGBM's bin-boundary sample on Santander" + paren
-                + "; a second seed there was not run.")
-    head = r"A second learner seed changes nothing but LightGBM's bin-boundary sample on Santander" + paren
+        return lead + paren + "; a second seed on Santander was not run."
     if s["n_categories_same"] == s["n_categories"] and s["n_keeps_same"] == s["n_keeps"]:
-        return head + r", and there it left every registered category and keep verdict unchanged."
-    return (head + r", and there it left \nSeedCatSame{} of \nSeedCategories{} registered categories and \nSeedKeepSame{} of \nSeedKeeps{} "
-            r"keep verdicts unchanged.")
+        return lead + paren + r", and there it left every registered category and keep verdict unchanged."
+    return (lead + paren + r", and there it left \nSeedCatSame{} of \nSeedCategories{} registered categories and \nSeedKeepSame{} of "
+            r"\nSeedKeeps{} keep verdicts unchanged.")
 
 
 def write(out: Path, rows: list[dict], s: dict) -> None:
@@ -211,7 +212,7 @@ def selftest() -> None:
         assert s["santander_done"] and s["n_categories"] == 12 and s["n_categories_same"] == 12 and s["n_keeps_same"] == 2
         assert [k["registered"] for k in s["keeps"]] == ["twin", "twin"]
         assert r["sentence"].startswith("A second learner seed changes nothing but") and "every registered category and keep verdict unchanged" in r["sentence"]
-        assert "deterministic given their rows; " in r["sentence"] and "except as" not in r["sentence"] and "nSeedBench" not in r["sentence"]
+        assert "(the other boosted fits do not use the seed; " in r["sentence"] and "nSeedBench" not in r["sentence"] and r["sentence"].count("S-AA") == 1
         tex = (out / "seed_numbers.tex").read_text(encoding="utf-8")
         assert r"\newcommand{\nSeedCatSame}{12}" in tex and r"\newcommand{\nSeedBenchCells}{150}" in tex and r"\newcommand{\nSeedSentence}{" in tex
         assert (out / "tab_seed_supp.tex").read_text(encoding="utf-8").count(r"\\") == 6 + 2
@@ -220,15 +221,15 @@ def selftest() -> None:
         r = build(in_dir, reg_dir, root / "b" / "mulan_v15_seed_check.json", out)
         s = r["summary"]
         assert s["n_categories_same"] == 10 and s["n_keeps_same"] == 1 and s["keeps"][0]["seed2"] == "kept" and s["keeps"][0]["registered"] == "twin"
-        assert r"\nSeedCatSame{} of \nSeedCategories{}" in r["sentence"] and "except as" in r["sentence"]
+        assert r"\nSeedCatSame{} of \nSeedCategories{}" in r["sentence"] and "and some benchmark fits" in r["sentence"] and "nothing but" not in r["sentence"] and r["sentence"].count("S-AA") == 1
         # Santander not run: the determinism half only
         in_dir, reg_dir, out = mock(root / "c", santander=False)
         r = build(in_dir, reg_dir, root / "c" / "mulan_v15_seed_check.json", out)
-        assert not r["summary"]["santander_done"] and r["sentence"].startswith("The fits are deterministic") and "was not run" in r["sentence"]
+        assert not r["summary"]["santander_done"] and r["sentence"].startswith("A second learner seed changes nothing but") and r["sentence"].endswith("a second seed on Santander was not run.") and r["sentence"].count("S-AA") == 1
         assert "not run" in (out / "tab_seed_supp.tex").read_text(encoding="utf-8")
         # no benchmark file: no parenthesis
         r = build(in_dir, reg_dir, None, out)
-        assert "(the other fits" not in r["sentence"] and r["summary"]["bench"] is None
+        assert "(the other boosted" not in r["sentence"] and r["summary"]["bench"] is None and r["sentence"].count("S-AA") == 1
     print("selftest ok")
 
 
