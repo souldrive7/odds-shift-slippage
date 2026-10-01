@@ -342,7 +342,7 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
         Line2D([], [], ls="", marker="o", color=INK, ms=4.0, label="W: default start"),
         Line2D([], [], ls="", marker="o", mfc="white", mec=INK, ms=4.0, label="W0: weighted-prior start"),
         Patch(facecolor=GRAY, alpha=0.16, edgecolor="none", label=f"promise kept: 1 ± {BAND:g}"),
-        Line2D([], [], color=INK, lw=0.7, ls=(0, (3, 2)), label="W's ceiling (Thm 1(b)): $y=2x$"),
+        Line2D([], [], color=INK, lw=0.7, ls=(0, (3, 2)), label="W's ceiling (Theorem 1(b)): $y=2x$"),
     ]
     common = dict(fontsize=FS, frameon=False, handletextpad=0.3, labelspacing=0.2, borderpad=0.1, borderaxespad=0.15,
                   handlelength=1.0)
