@@ -1738,17 +1738,19 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
     assert re.findall(r"\\Fx[A-Za-z]+", abstract) == []  # C101 (was: \FxKeepVerdictSameStart, \FxAbstractMild, \FxAbstractPointer)
     assert re.findall(r"\\nFx[A-Za-z]+", abstract) == [r"\nFxDefaultMapLeadNSettings", r"\nFxDefaultMapLeadTunedMin", r"\nFxDefaultMapLeadTunedMax",
-                                                       r"\nFxDefaultMapLeadIc", r"\nFxDefaultMapLeadNRone"]  # C106 and C110 (1) display macros
+                                                       r"\nFxDefaultMapLeadIc", r"\nFxDefaultMapLeadNRone", r"\nFxDefaultMapLeadNSettings"]  # C106, C110 (1), C114 (3)
     for m in ("FxKeepVerdictSameStart", "FxAbstractMild", "FxAbstractPointer"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     # C101: the abstract's same-start clauses and categories in plain words, unchanged in substance
     for phrase in (r"the twin was kept in all \nFxDefaultMapLeadNSettings{} settings from the default start", "the rule kept the weight only on bibtex and Instacart",
                    "at the compared cells: on bibtex (at cap 2) the weight trailed it in every draw, on Instacart it stayed within the margin in every draw",
-                   "In extensions planned after the results", "at the selected cells unresolved in the draws", "moved the Instacart lead to it"):
+                   "In extensions planned after the results", "at the selected cells unresolved in the draws", "moved the Instacart lead to it",
+                   r"in \nFxDefaultMapLeadNRone{} of the \nFxDefaultMapLeadNSettings.", "on Instacart its default-start twin capped alike;"):  # C114 (2), (3)
         assert phrase in abstract, phrase
     conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
     assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == []
     assert r"(bibtex at B$^{*}$: unresolved in the draws" in conclusion and "in extensions planned after the results" in conclusion  # C109 (2), (3)
+    assert "the rule kept the tuned N0 or the capped N instead" in conclusion and r"\mbox{\url{\anonurl}}" in conclusion  # C114 (2), (9)
     # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small") prints verbatim once in Supp. S8; the Conclusion
     # scopes it to its registered direction (C102); C59 (5)'s second clause moved to Section 6
     registered_pop = "a popularity bias that a registered check confirms on Santander"
@@ -1762,6 +1764,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("(registered after the results), the rule keeps the twin from both starts in the six tuned settings with draws, bibtex included; "
             "Santander XGBoost lacks draws at some re-selected cells") in intro  # C109 (5), with its label
     assert "at the selected cells unresolved in the draws" in intro  # C109 (2): bibtex's extension facts at B*
+    assert "Instacart: its default-start twin capped alike)" in intro  # C114 (2): the Instacart extension's twin is N (PREREG_v11 2 (b))
     calsel_hits = re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", supp)
     assert len(calsel_hits) == 1
     six = tex[tex.index("The factorial: result ("):tex.index(r"\section{Discussion")]
@@ -1769,7 +1772,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert r"Per-utility splits: \Supp{S8}." in six  # C104: the utilities sentence leaves the body; verbatim in S8 (below)
     planned = six[six.index(r"\paragraph{Planned after the results"):]
     assert "on the full data the Instacart twin still leads (single runs)." in planned  # C59 (5), second clause (C71 (2); C100 (4))
-    assert r"(bibtex: draws unresolved), although at B$^{*}$ W0 was ahead" in planned and "W0 stayed within the margin of N in every draw" in planned  # C109 (2), (4)
+    assert r"(bibtex at B$^{*}$: draws unresolved), although there W0 was ahead" in planned and "W0 stayed within the margin of N in every draw" in planned  # C109 (2), (4); C114 (1)
+    assert "(where N scores above its registered uncapped cell;" in planned  # C114 (1)
     for m in ("FxKeepVerdict", "FxMild", "FxInterpUtility", "FxInterpBudget", "FxInterpStart"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     assert r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
@@ -1789,8 +1793,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C113 (C59, C63, C69, C71, C99, C100, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only" in supp)  # C113 (7) (was: C45--C60 ... C69 and C71)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C114 (C59, C63, C69, C71, C100, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C114 were filed" in supp)  # C113 (7); C114 (10): C99 adds displays
     assert "(the main text's Section~3 gives them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
     # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic
@@ -1798,6 +1802,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert r"\nCalselLaSentence{}" in limitations and r"\nScustDiff" in limitations
     assert "A label-level diagnostic, descriptive and fixed after the first opening" in limitations
     assert "and in our runs a weight shared by every label saturated a booster too" in tex
+    assert (r"apply the registered rule of \cref{sec:decision} (own-tuned twin). In the first registered draws (same-cap twin), for one weighted arm"
+            in tex)  # C114 (4): the Recipe's twin labels (C112 (3) had removed them)
     assert r"\FxAbstractOverflowNote{}" in tex and r"\FxCatTableCtwoClause" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
     # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
