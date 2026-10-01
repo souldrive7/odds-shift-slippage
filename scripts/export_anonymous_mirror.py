@@ -75,6 +75,10 @@ ALLOW_FILES = {
     "scripts/check_result_provenance.py",
     # deviation C58 (10): the display the factorial's macros, tables and figures are generated from (Supp. S8, Tables S-F to S-I)
     "scripts/make_factorial_display.py",
+    "scripts/make_crossed_display.py",  # PREREG_v11-v13: the extension's display macros (crossed_numbers.tex)
+    "scripts/make_halves_display.py",
+    "scripts/make_calsel_display.py",  # PREREG_v10
+    "scripts/forensic_v13.py",  # C79
 }
 ALLOW_GLOBS = ("data/*/*/*/run_meta.json",)
 # Paths that must never appear in the mirror, whatever the allowlist says (asserted after the copy).

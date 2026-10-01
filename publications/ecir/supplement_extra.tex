@@ -928,7 +928,7 @@ P40 & 2026-09-24 10:04 & -- & -- & result R-POP on Instacart (case A of the adde
 
 {\renewcommand{\thetable}{S-P}%
 \begin{table*}[t]
-\caption{Register of the analysis plans, continued (rows P41 onward; columns, categories and time convention as in the first part).}
+\caption{Register of the analysis plans, continued (rows P41 to P60; columns, categories and time convention as in the first part).}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llllp{7.2cm}@{}}
@@ -955,6 +955,19 @@ P57 & 2026-09-26 07:56 & prereg/deviations.md & f1476592727dab4b & deviation C59
 P58 & 2026-09-26 19:17 & prereg/deviations.md & aa0f0ba138fe383e & deviation C60: the opening of group 1 (times and hashes from the ledger), the (k) placement, the abstract rule, the correction of C58 (10); written before any opened file was read \\
 P59 & 2026-09-26 19:17 & -- & -- & results opened, group 1: Santander LightGBM (PREREG\_v4), Instacart W0 against the twin (PREREG\_v4), Instacart N0 (PREREG\_v6 (b)), the four benchmarks with the milder weight (PREREG\_v6 (a)), Instacart W (PREREG\_v5 (b)), bookmarks (PREREG\_v5 (a)) \\
 P60 & 2026-09-26 23:38 & prereg/PREREG\_v8\_factorial.md & 39a0b6ef9faba38f & plan: the twin started at the weighted prior (N0) on the four benchmarks at W0's registered cells (cap 2 with W0's trees where W0's cap is below 2; below cap 2 a label's first tree from margin 0 can revert to its prior), after opening 1 and before any Santander XGBoost or Santander milder-weight result \\
+\bottomrule
+\end{tabular}
+\end{table*}\addtocounter{table}{-1}}
+
+{\renewcommand{\thetable}{S-P}%
+\begin{table*}[t]
+\caption{Register of the analysis plans, continued (rows P61 onward; columns, categories and time convention as in the first part).}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllp{7.2cm}@{}}
+\toprule
+\# & time (UTC) & plan file & SHA-256 & content \\
+\midrule
 P61 & 2026-09-26 23:40 & prereg/deviations.md & 8a1f73d0cc4f2412 & deviation C63: where the two registered outcome sentences print (the keep-weight sentence in the abstract and Section 6, the budget and start sentences in the Introduction and the Conclusion; no registered sentence three times), after the blind panel of the opening-1 build \\
 P62 & 2026-09-27 00:52 & prereg/deviations.md & 71112c258145a7ef & deviation C64: a descriptive label-level diagnostic of the opened factorial arms (score-level slippage against the recall@7 and exposure@7 differences at the same configuration; the step-budget guarantee per label), supplement only, entering no rule; written after opening 1, before any value of it was computed \\
 P63 & 2026-09-27 01:08 & prereg/deviations.md & 3dd73df53922ebbe & deviation C65: the opening of the PREREG\_v8 results (eight fixed-cell analyses; times and hashes from the ledger), after the display code that implements PREREG\_v8 and C63 was committed and before any of the files was read \\
@@ -973,6 +986,7 @@ P75 & 2026-09-29 12:35 & prereg/PREREG\_v12\_folds.md & 13722eb003f9fc39 & PRERE
 P76 & 2026-09-29 22:07 & prereg/PREREG\_v13\_halves.md & be1f804cf9031d87 & PREREG\_v13: the four benchmarks on two complementary halves and Santander XGBoost's N0 tuned like every other arm, filed after the openings of C73, C76 and C77, before any of its configurations was trained (the code first) \\
 P77 & 2026-09-30 04:04 & prereg/deviations.md & 4d12a6147335feee & deviations C73--C81: the openings of PREREG\_v11's three groups, of PREREG\_v12 (b) and of PREREG\_v13 (a), each filed before its files were read; C74 (a standby rule, not used), C75 (halves instead of smaller folds, before any training), C79 (a descriptive check of the bibtex sign change, filed before it was computed), C80 (PREREG\_v13 (b) stopped by its kill condition and resumed later) \\
 P78 & 2026-09-30 16:13 & prereg/deviations.md & 11cefd1cb9b63bac & deviations C82--C84: the analysis guard fix of PREREG\_v13 (b) before its selection, and the openings of PREREG\_v13 (b) (Santander XGBoost) and PREREG\_v12 (a) (bookmarks), each filed before its files were read \\
+P79 & 2026-09-30 23:39 & prereg/deviations.md & 899bb1e7b9cec243 & deviation C90: print locations recorded after the fact for the ECIR revision (the PREREG\_v13 (a) clause in the Limitations; PREREG\_v11's two result sentences in a Section~6 paragraph of their own), filed after every result of PREREG\_v11--v13 had been opened and after the revision was built; no registered sentence, macro, Table~1 value, margin, rule or category changed \\
 \bottomrule
 \end{tabular}
 \end{table*}\addtocounter{table}{-1}}
