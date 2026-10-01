@@ -184,7 +184,7 @@ def test_guard_refuses_an_absent_or_uncommitted_plan(tmp_path):
 def test_guard_of_prereg_v5_is_not_met_by_prereg_v4(tmp_path):
     """--plan prereg/PREREG_v5_factorial.md: refused while that file is absent (PREREG_v4 committed beside it),
     untracked, staged or edited; accepted once committed."""
-    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5, fa.PLAN_V6, fa.PLAN_V8, fa.PLAN_V9, fa.PLAN_V11, fa.PLAN_V12, fa.PLAN_V13)
+    assert fa.PLAN_V5 == "prereg/PREREG_v5_factorial.md" and fa.PLANS == (fa.PLAN, fa.PLAN_V5, fa.PLAN_V6, fa.PLAN_V8, fa.PLAN_V9, fa.PLAN_V11, fa.PLAN_V12, fa.PLAN_V13, fa.PLAN_V15)
     assert dict(fa._guard_cases(tmp_path, fa.PLAN_V5)) == {
         "absent": True,
         "untracked": True,

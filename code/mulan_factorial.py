@@ -217,6 +217,9 @@ PLAN_V12 = "prereg/PREREG_v12_folds.md"
 # PREREG_v13 (a) (code written 2026-09-30, before prereg/PREREG_v13_halves.md is registered): every arm (w, w0, n, n0) at
 # any cap on two complementary halves k0, k1 of the fit rows of the four PREREG_v4 benchmarks, under its own output root.
 PLAN_V13 = "prereg/PREREG_v13_halves.md"
+# PREREG_v15 (code written 2026-10-01, before prereg/PREREG_v15_seed.md is registered): registered cells of any dataset
+# retrained under a second learner seed (--seed, not RANDOM_STATE); a determinism check, no new configuration.
+PLAN_V15 = "prereg/PREREG_v15_seed.md"
 HALF_SEED = 20
 V13_CONFIGS: dict[str, dict] = {
     config_name(a, c, d): (_cfg_v8(c, d) if a == "n0" else _cfg(a, c, d)) for d in ("k0", "k1") for c in CAPS for a in ("w", "w0", "n", "n0")
@@ -417,13 +420,13 @@ def _quiet() -> Iterator[None]:
         yield
 
 
-def lgbm_params(arm: str, cap: float, num_threads: int | None = None) -> dict:
+def lgbm_params(arm: str, cap: float, num_threads: int | None = None, seed: int = RANDOM_STATE) -> dict:
     """LGBMClassifier arguments shared by every label of a config (scale_pos_weight is added per label)."""
     params: dict[str, Any] = {
         "n_estimators": T_MAX,
         "learning_rate": LEARNING_RATE,
         "num_leaves": NUM_LEAVES,
-        "random_state": RANDOM_STATE,
+        "random_state": int(seed),
         "force_row_wise": True,
         "verbose": -1,
     }
@@ -446,12 +449,12 @@ def label_weight(arm: str, y: np.ndarray) -> float:
     return math.sqrt(r) if arm in V6_ARMS else r
 
 
-def train_label(x: np.ndarray, y: np.ndarray, arm: str, cap: float, num_threads: int | None = None) -> Any:
+def train_label(x: np.ndarray, y: np.ndarray, arm: str, cap: float, num_threads: int | None = None, seed: int = RANDOM_STATE) -> Any:
     """w, w0, wh: the weight as scale_pos_weight; w0h: as per-row sample weights (positives w, negatives 1), so that
     boost_from_average starts the trees at the weighted prior logit(pi) + ln w."""
     from lightgbm import LGBMClassifier
 
-    params = lgbm_params(arm, cap, num_threads)
+    params = lgbm_params(arm, cap, num_threads, seed)
     if arm == "w0h":
         return LGBMClassifier(**params).fit(x, y, sample_weight=np.where(y == 1, label_weight(arm, y), 1.0))
     if arm not in ("n", "n0"):
@@ -478,10 +481,10 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(-z))
 
 
-def fit_label(x: np.ndarray, y: np.ndarray, x_evals: Sequence[np.ndarray], arm: str, cap: float, num_threads: int | None) -> tuple[dict, list[np.ndarray]]:
+def fit_label(x: np.ndarray, y: np.ndarray, x_evals: Sequence[np.ndarray], arm: str, cap: float, num_threads: int | None, seed: int = RANDOM_STATE) -> tuple[dict, list[np.ndarray]]:
     """Train one label; returns its timing record and the checkpoint margins on every evaluation set."""
     t0 = time.perf_counter()
-    clf = train_label(x, y, arm, cap, num_threads)
+    clf = train_label(x, y, arm, cap, num_threads, seed)
     t1 = time.perf_counter()
     margins = [checkpoint_margins(clf, xe) for xe in x_evals]
     rec = {"fit_sec": round(t1 - t0, 3), "predict_sec": round(time.perf_counter() - t1, 3), "n_iterations": int(clf.booster_.current_iteration())}
@@ -495,13 +498,13 @@ def fit_label(x: np.ndarray, y: np.ndarray, x_evals: Sequence[np.ndarray], arm: 
 _WORKER: dict[str, Any] = {}
 
 
-def _init_worker(x: np.ndarray, y: np.ndarray, x_evals: tuple[np.ndarray, ...], arm: str, cap: float) -> None:
-    _WORKER.update(x=x, y=y, x_evals=x_evals, arm=arm, cap=cap)
+def _init_worker(x: np.ndarray, y: np.ndarray, x_evals: tuple[np.ndarray, ...], arm: str, cap: float, seed: int = RANDOM_STATE) -> None:
+    _WORKER.update(x=x, y=y, x_evals=x_evals, arm=arm, cap=cap, seed=seed)
 
 
 def _pool_task(j: int) -> tuple[dict, list[np.ndarray]]:
     w = _WORKER
-    return fit_label(w["x"], w["y"][:, j], w["x_evals"], w["arm"], w["cap"], num_threads=1)
+    return fit_label(w["x"], w["y"][:, j], w["x_evals"], w["arm"], w["cap"], num_threads=1, seed=w["seed"])
 
 
 # ---------------------------------------------------------------- one config
@@ -510,7 +513,7 @@ def config_done(out_dir: Path) -> bool:
     return (last / "predictions.npz").exists() and (last / "run_meta.json").exists()
 
 
-def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool, plan: str = PLAN) -> dict:
+def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files: dict, load_sec: float, n_jobs: int, machine_code: str | None, allow_uncommitted: bool, plan: str = PLAN, seed: int = RANDOM_STATE) -> dict:
     """Train every label of one config, then write run_meta.json and the checkpoint directories (T600 last)."""
     cfg = ALL_CONFIGS[cname]
     arm, cap = cfg["arm"], CAPS[cfg["cap"]]
@@ -526,10 +529,10 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
 
     t0 = time.perf_counter()
     if n_jobs == 1 or len(trained) <= 1:
-        results = [fit_label(x, y[:, j], evals, arm, cap, num_threads) for j in trained]
+        results = [fit_label(x, y[:, j], evals, arm, cap, num_threads, seed) for j in trained]
     else:
         workers = min(n_jobs, 61, len(trained))  # 61: the Windows ceiling of ProcessPoolExecutor
-        with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(x, y, evals, arm, cap)) as ex:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(x, y, evals, arm, cap, seed)) as ex:
             results = list(ex.map(_pool_task, trained))
     wall = time.perf_counter() - t0
 
@@ -562,8 +565,8 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
         "n_estimators": T_MAX,
         "learning_rate": LEARNING_RATE,
         "num_leaves": NUM_LEAVES,
-        "random_state": RANDOM_STATE,
-        "lgbm_params": lgbm_params(arm, cap, num_threads),
+        "random_state": int(seed),
+        "lgbm_params": lgbm_params(arm, cap, num_threads, seed),
         "scale_pos_weight": None if arm in ("n", "n0") else SCALE_POS_DOC.get(arm, "n_neg / max(n_pos, 1) on the rows fitted, per label (per_label)"),
         "api": "lightgbm.LGBMClassifier per label; probabilities = sigmoid of raw margins accumulated block by block",
         "features": "raw ARFF values (mulan_io.parse_mulan_arff_raw, no z-score)",
@@ -597,7 +600,7 @@ def run_config(cname: str, data: Prepared, out_dir: Path, *, dataset: str, files
     return meta
 
 
-def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root: Path, *, files: dict, load_sec: float = 0.0, n_jobs: int = 1, machine_code: str | None = None, allow_uncommitted: bool = False, plan: str = PLAN) -> list[str]:
+def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root: Path, *, files: dict, load_sec: float = 0.0, n_jobs: int = 1, machine_code: str | None = None, allow_uncommitted: bool = False, plan: str = PLAN, seed: int = RANDOM_STATE) -> list[str]:
     """Every config of one dataset that is not finished yet; returns the configs trained in this call."""
     done = []
     for cname in configs:
@@ -605,12 +608,12 @@ def run_prepared(data: Prepared, dataset: str, configs: Sequence[str], out_root:
         if config_done(out_dir):
             _log(f"[{dataset}] {cname}: T{CHECKPOINTS[-1]} exists, skipped")
             continue
-        run_config(cname, data, out_dir, dataset=dataset, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan)
+        run_config(cname, data, out_dir, dataset=dataset, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan, seed=seed)
         done.append(cname)
     return done
 
 
-def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_root: Path, *, n_jobs: int, machine_code: str, allow_uncommitted: bool, plan: str = PLAN) -> None:
+def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_root: Path, *, n_jobs: int, machine_code: str, allow_uncommitted: bool, plan: str = PLAN, seed: int = RANDOM_STATE) -> None:
     for name in datasets:
         todo = [c for c in configs if not config_done(out_root / name / c)]
         if not todo:
@@ -620,7 +623,7 @@ def run(datasets: Sequence[str], configs: Sequence[str], data_dir: Path, out_roo
         data, files = load_dataset(data_dir, name)
         load_sec = time.perf_counter() - t0
         _log(f"[{name}] fit {data.x_fit.shape}, val {data.x_va.shape}, test {data.x_te.shape}, {len(data.label_names)} labels; {len(todo)} of {len(configs)} configs to train")
-        run_prepared(data, name, todo, out_root, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan)
+        run_prepared(data, name, todo, out_root, files=files, load_sec=load_sec, n_jobs=n_jobs, machine_code=machine_code, allow_uncommitted=allow_uncommitted, plan=plan, seed=seed)
 
 
 # ---------------------------------------------------------------- self-tests (synthetic data only)
@@ -1149,6 +1152,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--n-jobs", type=int, default=1, help="labels trained in parallel processes (LightGBM then uses one thread each)")
     ap.add_argument("--fetch-only", action="store_true", help="download and verify the cache, compute nothing")
     ap.add_argument("--selftest", action="store_true", help="synthetic data only")
+    ap.add_argument("--seed", type=int, default=RANDOM_STATE, help=f"every label's LightGBM random_state (default {RANDOM_STATE}, the registered value; PREREG_v15 runs with another)")
     args = ap.parse_args(argv)
 
     if args.selftest:
@@ -1184,9 +1188,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(set(configs)) != len(configs):
         ap.error("--configs lists a configuration twice")
     v6 = [c for c in configs if c in V6_CONFIGS]
-    v8 = [] if args.plan in (PLAN_V11, PLAN_V12, PLAN_V13) else [c for c in configs if c in V8_CONFIGS]
+    v8 = [] if args.plan in (PLAN_V11, PLAN_V12, PLAN_V13, PLAN_V15) else [c for c in configs if c in V8_CONFIGS]
     v11 = [c for c in configs if c in V11_CONFIGS]
-    if args.plan == PLAN_V13 or any(c in V13_CONFIGS for c in configs):  # PREREG_v13 (a): the halves, four benchmarks
+    if args.plan != PLAN_V15 and int(args.seed) != RANDOM_STATE:  # every other plan runs at the registered seed
+        ap.error(f"--seed {args.seed}: a learner seed other than {RANDOM_STATE} is registered in {PLAN_V15} only")
+    if args.plan == PLAN_V15:  # PREREG_v15: registered cells of any dataset under a second learner seed; nothing else
+        if int(args.seed) == RANDOM_STATE or args.configs is None or any(c in V13_CONFIGS or c in V6_CONFIGS for c in configs):
+            ap.error(f"{PLAN_V15} retrains registered PREREG_v4 / v5 / v8 / v11 cells under a second seed: pass --seed (not {RANDOM_STATE}) and --configs explicitly")
+    elif args.plan == PLAN_V13 or any(c in V13_CONFIGS for c in configs):  # PREREG_v13 (a): the halves, four benchmarks
         if any(c not in V13_CONFIGS for c in configs) or args.plan != PLAN_V13 or any(s not in DATASETS for s in datasets):
             ap.error(f"the PREREG_v13 halves run alone, on {', '.join(DATASETS)} only, with --plan {PLAN_V13}")
     elif args.plan == PLAN_V12:  # PREREG_v12 (a): n0's grid alone, on bookmarks only
@@ -1209,7 +1218,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)  # refuse a dirty tree before any data is read
     if not prov["prereg_commit"] and not args.allow_uncommitted:
         ap.error(f"{args.plan} has no commit: training starts after the plan is registered (smoke runs: --allow-uncommitted)")
-    run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted, plan=args.plan)
+    run(datasets, configs, args.data_dir, args.out_root, n_jobs=args.n_jobs, machine_code=args.machine_code, allow_uncommitted=args.allow_uncommitted, plan=args.plan, seed=int(args.seed))
     return 0
 
 

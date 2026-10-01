@@ -178,6 +178,10 @@ CONFIGS.update(FACTORIAL_V11_CONFIGS)
 # rows (a permutation with seed FOLD_SEED, half k = every second row of it from position k), each 50% of the rows like the
 # registered draws, for the arms w, w0, n and n0 at any cap; configs fx_{arm}_c{cap}_k{k}. The halves share no training row.
 PLAN_V12 = "prereg/PREREG_v12_folds.md"
+# PREREG_v15 (code written 2026-10-01, before prereg/PREREG_v15_seed.md is registered): the registered cells of PREREG_v4, v9
+# and v11 retrained under a second learner seed (--seed, not 42) in one invocation, each to its cell's checkpoint; no new
+# configuration, no selection. The plan-ownership guards below stay for every other plan.
+PLAN_V15 = "prereg/PREREG_v15_seed.md"
 FOLD_SEED, N_FOLDS = 20, 2
 FACTORIAL_V12_CONFIGS: dict[str, dict] = {
     f"fx_{arm}_c{tag}_k{k}": {**_cfg(arm in ("w", "w0"), mds, bfa=arm == "n" or arm == "w"), "fold": k}
@@ -282,17 +286,25 @@ def main() -> None:
         sys.exit(f"{v6[:3]}... belong to PREREG_v6: pass --plan {PLAN_V6}")
     if v6 and not ckpts:
         sys.exit("PREREG_v6 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
+    v15 = args.plan == PLAN_V15  # PREREG_v15: registered PREREG_v4 / v9 / v11 cells under a second seed, in one invocation
+    if args.machine_code and not v15 and int(args.seed) != 42:  # registered runs of every other plan keep the registered seed
+        sys.exit(f"--seed {args.seed}: a learner seed other than 42 is registered in {PLAN_V15} only")
+    if v15:
+        if int(args.seed) == 42 or not ckpts:
+            sys.exit(f"{PLAN_V15} retrains registered cells under a second learner seed: pass --seed (not 42) and --checkpoints")
+        if any(c in FACTORIAL_V6_CONFIGS or c in FACTORIAL_V12_CONFIGS for c in configs):
+            sys.exit(f"{PLAN_V15} covers the PREREG_v4, v9 and v11 configurations only")
     v12 = [c for c in configs if c in FACTORIAL_V12_CONFIGS]
     if v12 or args.plan == PLAN_V12:
         if len(v12) != len(configs) or args.plan != PLAN_V12 or not ckpts:
             sys.exit(f"the PREREG_v12 configurations (folds) run alone, with --checkpoints and --plan {PLAN_V12}")
     v11 = [c for c in configs if c in FACTORIAL_V11_CONFIGS]
-    if args.plan == PLAN_V11 or (v11 and any(c not in FACTORIAL_V9_CONFIGS for c in v11)):
+    if not v15 and (args.plan == PLAN_V11 or (v11 and any(c not in FACTORIAL_V9_CONFIGS for c in v11))):
         if len(v11) != len(configs) or args.plan != PLAN_V11:
             sys.exit(f"the PREREG_v11 configurations (n0 on the full grid) run alone, with --plan {PLAN_V11}")
         if not ckpts:
             sys.exit("PREREG_v11 configurations run with --checkpoints (60,120,...,600), as PREREG_v4's")
-    v9 = [] if args.plan == PLAN_V11 else [c for c in configs if c in FACTORIAL_V9_CONFIGS]
+    v9 = [] if args.plan in (PLAN_V11, PLAN_V15) else [c for c in configs if c in FACTORIAL_V9_CONFIGS]
     if v9 and len(v9) != len(configs):
         sys.exit(f"{v9[:3]}... belong to PREREG_v9: run them in their own invocation, with --plan {PLAN_V9}")
     if v9 and args.machine_code and args.plan != PLAN_V9:

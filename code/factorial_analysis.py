@@ -97,7 +97,8 @@ PLAN_V9 = "prereg/PREREG_v9_factorial.md"  # Santander LightGBM's N0 at W0's reg
 PLAN_V11 = "prereg/PREREG_v11_crossed.md"  # N0 tuned like the other arms (selection mode, --roles/--role-arrays); Instacart's capped cell and the fixed-cell contrasts (fixed mode)
 PLAN_V12 = "prereg/PREREG_v12_folds.md"  # bookmarks' N0 (selection mode, --roles) and Santander's disjoint folds (fixed mode, draws k0..k4)
 PLAN_V13 = "prereg/PREREG_v13_halves.md"  # the four benchmarks on two complementary halves (fixed mode, draws k0, k1)
-PLANS = (PLAN, PLAN_V5, PLAN_V6, PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13)
+PLAN_V15 = "prereg/PREREG_v15_seed.md"  # the registered cells under a second learner seed (fixed mode, --flat-layout, the cell's T directory in the template)
+PLANS = (PLAN, PLAN_V5, PLAN_V6, PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13, PLAN_V15)
 V11_ROLE_ARMS = ("w", "w0", "n", "n0")  # --roles: the configuration arms a role may be played by under PREREG_v11
 V6_ARMS = ("wh", "w0h")  # --arms: the configuration arms that play the roles w and w0 under PREREG_v6
 LOG =ROOT / "artifacts" / "results" / "factorial_invocations.log"  # every invocation, appended before any check
@@ -1153,7 +1154,7 @@ def main() -> None:
     if args.plan == PLAN_V9 and (fixed is None or args.flat_layout or args.fixed_checkpoint is None or not args.setting.startswith("santander_lgbm_n0_")):
         ap.error(f"{PLAN_V9} analyses Santander LightGBM's N0 against W0 in the fixed mode at one cell: --setting santander_lgbm_n0_<b60|bstar> "
                  "--fixed \"w0=fx_w0_c<cap>_{draw},n=<N0 root>/fx_n0_c<cap>_{draw}\" --fixed-checkpoint <the cell's trees> --customer-ids <ids>")
-    if fixed is not None and any(is_path_ref(t) for t in fixed.values()) and args.plan not in (PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13):
+    if fixed is not None and any(is_path_ref(t) for t in fixed.values()) and args.plan not in (PLAN_V8, PLAN_V9, PLAN_V11, PLAN_V12, PLAN_V13, PLAN_V15):
         ap.error(f"a --fixed template with a path is registered in {PLAN_V8}, {PLAN_V9} and {PLAN_V11} only: pass that plan")
     if args.plan == PLAN_V6 and fixed is None and args.arms is None and args.twin_arrays is None:
         ap.error(f"{PLAN_V6} in the selection mode analyses the milder weight: pass --arms {','.join(V6_ARMS)} (and --twin-arrays <PREREG_v4 root>)")
