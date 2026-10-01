@@ -169,3 +169,18 @@ def test_cli_writes_the_three_files_and_applies_the_word_limit(tmp_path, capsys)
     # C60 (8): over the limit by registered text alone, with an opening at or below the shortest (69 words): permitted, and said
     assert ma.main([*args, "--out", str(tmp_path / "out2"), "--limit", "50"]) == 0
     assert "permitted by C60 (8)" in capsys.readouterr().out
+
+
+def test_default_cost_display_macros_resolve_from_their_file(tmp_path):
+    # deviation C106: the abstract's default-start lead macros (\nFxDefaultMapLead...) come from default_cost_numbers.tex, not from
+    # factorial_numbers.tex; without that file they print nothing and are reported, as any undefined \nFx macro
+    free = FREE + r" Its median \mapseven{} lead was \nFxDefaultMapLeadMin{} to \nFxDefaultMapLeadMax, in \nFxDefaultMapLeadNRone{} of the \nFxDefaultMapLeadNSettings."
+    p = make_sources(tmp_path, free=free)
+    dcost = p["factorial"].parent / "default_cost_numbers.tex"
+    dcost.write_text("% AUTO-GENERATED\n" + "\n".join([r"\newcommand{\nFxDefaultMapLeadMin}{0.0102}", r"\newcommand{\nFxDefaultMapLeadMax}{0.0315}",
+                                                      r"\newcommand{\nFxDefaultMapLeadNRone}{six}", r"\newcommand{\nFxDefaultMapLeadNSettings}{eight}"]) + "\n",
+                     encoding="utf-8", newline="\n")
+    f = ma.build(p["main"], p["fx_text"], p["factorial"], p["numbers"], dcost)
+    assert "Its median MAP@7 lead was 0.0102 to 0.0315, in six of the eight." in f.abstract and f.undefined == [] and f.problems() == []
+    g = ma.build(p["main"], p["fx_text"], p["factorial"], p["numbers"], tmp_path / "absent.tex")
+    assert g.undefined == ["nFxDefaultMapLeadMax", "nFxDefaultMapLeadMin", "nFxDefaultMapLeadNRone", "nFxDefaultMapLeadNSettings"]

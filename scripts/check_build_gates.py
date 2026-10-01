@@ -61,6 +61,7 @@ fd = _load("make_factorial_display")  # tex_words(), count_words(), ABSTRACT_TAI
 crs = _load("check_release_safety")  # TIMEZONE_ABBREVIATIONS
 
 MAIN, FX, SUPP, NUMBERS = "main.tex", "fx_text.tex", "supplement_extra.tex", "factorial_numbers.tex"
+DEFAULT_COST = "default_cost_numbers.tex"  # deviation C106: the abstract's default-start MAP@7 lead macros (\nFxDefaultMapLead...)
 FX_DEFINED_WHEN_NUMBERS = "nFxThesis"  # fx_text.tex: \ifdefined\nFxThesis (the macro file was read) ... \else placeholders \fi
 GATES = ("D1", "D2", "D3", "D4")
 
@@ -211,6 +212,8 @@ def load_sources(ecir: Path, figures: Path) -> Sources:
     defs: dict[str, str] = {}
     if numbers is not None:
         parse_commands(strip_comments(numbers), defs)
+    if (figures / DEFAULT_COST).is_file():  # C106: read like factorial_numbers.tex, so D3 resolves the abstract's display macros
+        parse_commands(strip_comments((figures / DEFAULT_COST).read_text(encoding="utf-8")), defs)
     parse_commands(fx, defs)
     parse_commands(supp, defs)
     return Sources(ecir, figures, main, fx, supp, numbers, defs)

@@ -4,7 +4,9 @@ Reads the title, the abstract and the keywords of ``publications/ecir/main.tex``
 slots of the abstract (since C63: ``\\FxKeepVerdictSameStart{}`` ``\\FxAbstractMild{}`` ``\\FxAbstractPointer{}``) the way the PDF does -- each ``\\Fx<Name>``
 through ``fx_text.tex`` to its ``\\nFx<Name>`` macro, whose text comes from
 ``publications/shared/figures/factorial_numbers.tex`` (empty when the macro is undefined or empty; ``\\FxOpt{...}``
-prints its argument or nothing, ``\\unskip`` prints nothing); expands every other ``\\n<Name>`` macro from
+prints its argument or nothing, ``\\unskip`` prints nothing), and every display macro of
+``publications/shared/figures/default_cost_numbers.tex`` (deviation C106: ``\\nFxDefaultMapLead...``, written by
+scripts/make_default_cost_macros.py) the same way; expands every other ``\\n<Name>`` macro from
 ``publications/shared/figures/numbers.json`` (so the plain text carries the same numbers as the PDF); turns the TeX
 markup into readable plain text (``$\\sqrt{n_-/n_+}$`` -> ``sqrt(n−/n+)``, ``\\mapseven`` -> ``MAP@7``); normalises the
 whitespace; and writes
@@ -55,6 +57,7 @@ FX_TEXT = HERE / "fx_text.tex"
 FIGURES = HERE.parent / "shared" / "figures"
 NUMBERS = FIGURES / "numbers.json"
 FACTORIAL = FIGURES / "factorial_numbers.tex"
+DEFAULT_COST = FIGURES / "default_cost_numbers.tex"  # deviation C106: the default-start MAP@7 lead macros of the abstract
 OUT = HERE / "submission"
 WORD_LIMIT = 250  # PREREG_v6 section 6 (d), C47 (4)
 
@@ -147,10 +150,13 @@ def resolve_ifdefined(text: str, defined: set[str]) -> str:
     return pat.sub(lambda m: (m.group(2) if m.group(1) in defined else m.group(3) or ""), text)
 
 
-def load_fx_defs(fx_text: Path, factorial: Path | None) -> dict[str, str]:
-    """Every macro the abstract's slots can reach: factorial_numbers.tex (when it exists), then fx_text.tex with its
-    \\ifdefined branch chosen as pdflatex chooses it (\\providecommand yielding to the generated file)."""
+def load_fx_defs(fx_text: Path, factorial: Path | None, default_cost: Path | None = None) -> dict[str, str]:
+    """Every macro the abstract's slots can reach: factorial_numbers.tex (when it exists), default_cost_numbers.tex (when it
+    exists; deviation C106), then fx_text.tex with its \\ifdefined branch chosen as pdflatex chooses it (\\providecommand
+    yielding to the generated files)."""
     defs = parse_commands(strip_comments(factorial.read_text(encoding="utf-8"))) if factorial is not None and factorial.is_file() else {}
+    if default_cost is not None and default_cost.is_file():
+        parse_commands(strip_comments(default_cost.read_text(encoding="utf-8")), defs)
     fx = strip_comments(resolve_ifdefined(fx_text.read_text(encoding="utf-8"), set(defs)))
     parse_commands(fx, defs)
     return defs
@@ -238,11 +244,12 @@ class Fields:
         return bad
 
 
-def build(main: Path = MAIN, fx_text: Path = FX_TEXT, factorial: Path | None = FACTORIAL, numbers: Path = NUMBERS) -> Fields:
+def build(main: Path = MAIN, fx_text: Path = FX_TEXT, factorial: Path | None = FACTORIAL, numbers: Path = NUMBERS,
+          default_cost: Path | None = DEFAULT_COST) -> Fields:
     """The three fields as plain text, with the abstract's slots resolved as the PDF prints them."""
     tex = main.read_text(encoding="utf-8")
     nums = json.loads(numbers.read_text(encoding="utf-8"))
-    defs = load_fx_defs(fx_text, factorial)
+    defs = load_fx_defs(fx_text, factorial, default_cost)
     title = re.search(r"^\\title\{(.*)\}\s*$", tex, re.M).group(1)
     abstract = strip_comments(re.search(r"\\begin\{abstract\}\n(.*?)\n\\keywords", tex, re.S).group(1))
     keywords = re.search(r"\\keywords\{(.*?)\}\s*$", tex, re.M | re.S).group(1)
@@ -266,9 +273,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fx-text", type=Path, default=FX_TEXT)
     ap.add_argument("--factorial", type=Path, default=FACTORIAL, help="the generated macro file (its absence selects fx_text.tex's placeholders, which are refused)")
     ap.add_argument("--numbers", type=Path, default=NUMBERS)
+    ap.add_argument("--default-cost", type=Path, default=DEFAULT_COST, help="the C106 display macros (default_cost_numbers.tex)")
     a = ap.parse_args(argv)
     try:
-        f = build(a.main, a.fx_text, a.factorial, a.numbers)
+        f = build(a.main, a.fx_text, a.factorial, a.numbers, a.default_cost)
     except KeyError as e:
         sys.stderr.write(f"[make_abstract] FAIL: {e.args[0]}\n")
         return 1

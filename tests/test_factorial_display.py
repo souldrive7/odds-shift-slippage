@@ -1724,20 +1724,41 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # result paragraph gives the keep-weight, milder-weight, utilities, budget and start sentences in plain words and Supp. S8 prints each verbatim
     # once (C100 (3)); the Introduction and the Conclusion print no registered factorial sentence (C71); 6 (d)'s sentence prints in Supp. S8 (C71 (2))
     # C100: locations moved, not loosened
+    # C101-C108: locations moved, not loosened. The abstract gives the keep-weight sentence with its same-start clauses in plain words and no
+    # longer prints C50 (d)'s pointer or the empty 6 (d) slot (C101); both registered sentences print verbatim once in Supp. S8. The Conclusion
+    # scopes the popularity clause to its registered direction (C102; the clause verbatim once in S8). The Introduction gives PREREG_v10 6 (a)'s
+    # E2 clause in plain words (C103; verbatim once in S8's PREREG_v10 paragraph). Section 6 points to S8 for C46 (4)'s utilities sentence (C104).
     if not (ROOT / "publications" / "ecir" / "main.tex").is_file():
         pytest.skip("the LaTeX sources are not shipped (anonymous mirror)")
     tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
     supp = (ROOT / "publications" / "ecir" / "supplement_extra.tex").read_text(encoding="utf-8")
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
-    assert re.findall(r"\\Fx[A-Za-z]+", abstract) == [r"\FxKeepVerdictSameStart", r"\FxAbstractMild", r"\FxAbstractPointer"]
+    assert re.findall(r"\\Fx[A-Za-z]+", abstract) == []  # C101 (was: \FxKeepVerdictSameStart, \FxAbstractMild, \FxAbstractPointer)
+    assert re.findall(r"\\nFx[A-Za-z]+", abstract) == [r"\nFxDefaultMapLeadMin", r"\nFxDefaultMapLeadMax", r"\nFxDefaultMapLeadNRone", r"\nFxDefaultMapLeadNSettings"]  # C106 display macros
+    for m in ("FxKeepVerdictSameStart", "FxAbstractMild", "FxAbstractPointer"):
+        assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
+    # C101: the abstract's same-start clauses and categories in plain words, unchanged in substance
+    for phrase in ("the twin was kept in every setting from the default start", "the rule kept the weight only on bibtex and Instacart",
+                   "at the compared cells: on bibtex (at cap 2) the weight trailed it in every draw, on Instacart it stayed within the margin in every draw",
+                   "In extensions planned after the results"):
+        assert phrase in abstract, phrase
     conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
     assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == []
-    # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small"); C59 (5)'s second clause moved to Section 6
-    assert "a popularity bias that a registered check confirms on Santander" in conclusion
+    # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small") prints verbatim once in Supp. S8; the Conclusion
+    # scopes it to its registered direction (C102); C59 (5)'s second clause moved to Section 6
+    registered_pop = "a popularity bias that a registered check confirms on Santander"
+    assert "a popularity bias whose direction a registered check confirms on Santander" in conclusion and registered_pop not in tex
+    assert supp.count(registered_pop) == 1 and supp.index(registered_pop) > supp.index(r"\paragraph{The registered sentences, verbatim")
     intro = tex[tex.index(r"\section{Introduction}"):tex.index(r"\textbf{Contributions.}")]
     assert re.findall(r"\\Fx[A-Za-z]+", intro) == []
+    # C103: PREREG_v10 6 (a)'s clause leaves main.tex (its \providecommand fallback stays) and prints verbatim once in Supp. S8
+    assert re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", tex) == []
+    assert "the rule keeps the twin from both starts in the six settings with draws, bibtex included; Santander XGBoost has no draws" in intro
+    calsel_hits = re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", supp)
+    assert len(calsel_hits) == 1
     six = tex[tex.index("The factorial: result ("):tex.index(r"\section{Discussion")]
     assert re.findall(r"\\Fx[A-Za-z]+", six) == []  # C100 (3): the registered forms print in plain words here, verbatim in Supp. S8
+    assert r"Per-utility splits: \Supp{S8}." in six  # C104: the utilities sentence leaves the body; verbatim in S8 (below)
     planned = six[six.index(r"\paragraph{Planned after the results"):]
     assert "on the full data the Instacart twin still leads (single runs)." in planned  # C59 (5), second clause (C71 (2); C100 (4))
     for m in ("FxKeepVerdict", "FxMild", "FxInterpUtility", "FxInterpBudget", "FxInterpStart"):
@@ -1745,7 +1766,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
     # C100 (3): each of the five registered result sentences prints verbatim exactly once, in Supp. S8's "The registered sentences, verbatim"
     s8 = supp.index(r"\paragraph{The registered sentences, verbatim")
-    for m in ("nFxKeepVerdict", "nFxInterpUtility", "nFxInterpBudget", "nFxInterpStart", "nFxMildKeepVerdict"):
+    for m in ("nFxKeepVerdict", "nFxInterpUtility", "nFxInterpBudget", "nFxInterpStart", "nFxMildKeepVerdict",
+              "nFxKeepVerdictSameStart", "nFxAbstractPointer"):  # the last two: C101 (they left the abstract)
         hits = [h.start() for h in re.finditer(r"(?<!\\providecommand\{)\\" + m + r"(?![A-Za-z])", supp)]
         assert len(hits) == 1 and hits[0] > s8, (m, hits)
     # PREREG_v8 6 (d)'s sentence as PREREG_v9 6 (d) rewrites it (lock 15), verbatim: in Supp. S8, no longer in the main text (C100 (8))

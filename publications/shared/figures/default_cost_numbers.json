@@ -1,0 +1,102 @@
+{
+ "generator": "scripts/make_default_cost_macros.py",
+ "deviation": "C106",
+ "macros": {
+  "nFxDefaultMapLeadMin": "0.0102",
+  "nFxDefaultMapLeadMax": "0.0315",
+  "nFxDefaultMapLeadNRone": "six",
+  "nFxDefaultMapLeadNSettings": "eight"
+ },
+ "min_setting": "corel16k",
+ "max_setting": "Instacart (fixed cell)",
+ "rows": [
+  {
+   "tag": "Slgbm",
+   "setting": "Santander LightGBM",
+   "file": "artifacts/results/factorial/santander_lgbm_factorial.json",
+   "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.023358713528725095,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxSlgbmWBstarOwnMapMedian",
+   "printed_value": "+0.0234"
+  },
+  {
+   "tag": "Sxgb",
+   "setting": "Santander XGBoost",
+   "file": "artifacts/results/factorial/santander_xgb_factorial.json",
+   "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.01864357093723037,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxSxgbWBstarOwnMapMedian",
+   "printed_value": "+0.0186"
+  },
+  {
+   "tag": "Corelfivek",
+   "setting": "corel5k",
+   "file": "artifacts/results/factorial/mulan_corel5k_factorial.json",
+   "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.022268253968253972,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxCorelfivekWBstarOwnMapMedian",
+   "printed_value": "+0.0223"
+  },
+  {
+   "tag": "Bibtex",
+   "setting": "bibtex",
+   "file": "artifacts/results/factorial/mulan_bibtex_factorial.json",
+   "sha256": "ee9d3671824dc6e263dd8c4a6b54e3258831656c6f15521845095c17d4cf757a",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.011565759637188209,
+   "category": "R5 unresolved (twin not worse by more than eps)",
+   "printed_macro": "nFxBibtexWBstarOwnMapMedian",
+   "printed_value": "+0.0116"
+  },
+  {
+   "tag": "Corelsixteenk",
+   "setting": "corel16k",
+   "file": "artifacts/results/factorial/mulan_corel16k_factorial.json",
+   "sha256": "f26ea3f7f8bd58afe806d3fa88652b6f5d6ba8462a0db3c0e450b76b246cf6f4",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.010172063856123488,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxCorelsixteenkWBstarOwnMapMedian",
+   "printed_value": "+0.0102"
+  },
+  {
+   "tag": "Enron",
+   "setting": "enron",
+   "file": "artifacts/results/factorial/mulan_enron_factorial.json",
+   "sha256": "9456555983e6905234f9a32a5898fa3055ea2e335d489df7939df108cc133902",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.012020598106830524,
+   "category": "R5 unresolved (twin not worse by more than eps)",
+   "printed_macro": "nFxEnronWBstarOwnMapMedian",
+   "printed_value": "+0.0120"
+  },
+  {
+   "tag": "Bookmarks",
+   "setting": "bookmarks",
+   "file": "artifacts/results/factorial/mulan_bookmarks_factorial.json",
+   "sha256": "209be79beaf71943c84b52af64e6931e80656286cb23e3f73ef665b995378cde",
+   "summary": "summaries.Bstar.w.own.map_at_k",
+   "median": 0.01631032993941465,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxBookmarksWBstarOwnMapMedian",
+   "printed_value": "+0.0163"
+  },
+  {
+   "tag": "Ic",
+   "setting": "Instacart (fixed cell)",
+   "file": "artifacts/results/factorial/instacart_w_factorial.json",
+   "sha256": "d4281844669469e33fdb41601e13fafdd387baa2e4b7f9c6b949c82896971b9a",
+   "summary": "summaries.fixed.w.own.map_at_k",
+   "median": 0.0314899873579978,
+   "category": "R1 stable twin advantage",
+   "printed_macro": "nFxIcWFixedOwnMapMedian",
+   "printed_value": "+0.0315"
+  }
+ ]
+}
