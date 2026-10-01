@@ -99,21 +99,21 @@ def summarize(rows: list[dict], reg: dict[str, dict[str, str]], bench: dict | No
 
 
 def sentence(s: dict) -> str:
-    """The Limitations sentence (plan section 3), from macros; prints only what was run."""
+    """The Limitations sentence (plan section 3 as amended by C92 before any result was read: the benchmark counts print in
+    Supp. S-AA, the body's parenthesis names only the determinism). Prints only what was run."""
     bench_ok = s["bench"] is not None and s["bench"]["n_compared"] > 0
     all_id = bench_ok and s["bench"]["n_identical"] == s["bench"]["n_compared"]
     paren = ""
     if bench_ok:
-        paren = (r" (the other fits are deterministic given their rows: \nSeedBenchIdentical{} of \nSeedBenchCells{} registered benchmark "
-                 r"cells reproduced byte for byte" + ("" if all_id else r"; the rest: " + SUPP) + ")")
+        paren = (r" (the other fits are deterministic given their rows" + ("" if all_id else r" except as " + SUPP + " lists") + "; " + SUPP + ")")
     if not s["santander_done"]:
         return (r"The fits are deterministic given their rows except for LightGBM's bin-boundary sample on Santander" + paren
                 + "; a second seed there was not run.")
     head = r"A second learner seed changes nothing but LightGBM's bin-boundary sample on Santander" + paren
     if s["n_categories_same"] == s["n_categories"] and s["n_keeps_same"] == s["n_keeps"]:
-        return head + r", and there it left every registered category and keep verdict unchanged (" + SUPP + ")."
+        return head + r", and there it left every registered category and keep verdict unchanged."
     return (head + r", and there it left \nSeedCatSame{} of \nSeedCategories{} registered categories and \nSeedKeepSame{} of \nSeedKeeps{} "
-            r"keep verdicts unchanged (" + SUPP + ").")
+            r"keep verdicts unchanged.")
 
 
 def write(out: Path, rows: list[dict], s: dict) -> None:
@@ -211,7 +211,7 @@ def selftest() -> None:
         assert s["santander_done"] and s["n_categories"] == 12 and s["n_categories_same"] == 12 and s["n_keeps_same"] == 2
         assert [k["registered"] for k in s["keeps"]] == ["twin", "twin"]
         assert r["sentence"].startswith("A second learner seed changes nothing but") and "every registered category and keep verdict unchanged" in r["sentence"]
-        assert r"\nSeedBenchIdentical{} of \nSeedBenchCells{}" in r["sentence"] and "the rest" not in r["sentence"]
+        assert "deterministic given their rows; " in r["sentence"] and "except as" not in r["sentence"] and "nSeedBench" not in r["sentence"]
         tex = (out / "seed_numbers.tex").read_text(encoding="utf-8")
         assert r"\newcommand{\nSeedCatSame}{12}" in tex and r"\newcommand{\nSeedBenchCells}{150}" in tex and r"\newcommand{\nSeedSentence}{" in tex
         assert (out / "tab_seed_supp.tex").read_text(encoding="utf-8").count(r"\\") == 6 + 2
@@ -220,7 +220,7 @@ def selftest() -> None:
         r = build(in_dir, reg_dir, root / "b" / "mulan_v15_seed_check.json", out)
         s = r["summary"]
         assert s["n_categories_same"] == 10 and s["n_keeps_same"] == 1 and s["keeps"][0]["seed2"] == "kept" and s["keeps"][0]["registered"] == "twin"
-        assert r"\nSeedCatSame{} of \nSeedCategories{}" in r["sentence"] and "the rest: " in r["sentence"]
+        assert r"\nSeedCatSame{} of \nSeedCategories{}" in r["sentence"] and "except as" in r["sentence"]
         # Santander not run: the determinism half only
         in_dir, reg_dir, out = mock(root / "c", santander=False)
         r = build(in_dir, reg_dir, root / "c" / "mulan_v15_seed_check.json", out)
@@ -228,7 +228,7 @@ def selftest() -> None:
         assert "not run" in (out / "tab_seed_supp.tex").read_text(encoding="utf-8")
         # no benchmark file: no parenthesis
         r = build(in_dir, reg_dir, None, out)
-        assert "deterministic given their rows:" not in r["sentence"] and r["summary"]["bench"] is None
+        assert "(the other fits" not in r["sentence"] and r["summary"]["bench"] is None
     print("selftest ok")
 
 
