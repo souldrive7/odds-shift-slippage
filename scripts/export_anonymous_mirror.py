@@ -80,7 +80,9 @@ ALLOW_FILES = {
     "scripts/make_factorial_display.py",
     "scripts/make_crossed_display.py",  # PREREG_v11-v13: the extension's display macros (crossed_numbers.tex)
     "scripts/make_halves_display.py",
-    "scripts/make_seed_display.py",  # PREREG_v15: a second learner seed at the registered cells (seed_numbers.tex, Supp. Table S-AA)
+    "scripts/make_seed_display.py",
+    "scripts/make_halves_macros.py",  # C99: the halves sentence macros (halves_numbers.tex)
+    "scripts/make_keep_interval_macros.py",  # C99: the keep-interval counts (keep_interval_numbers.tex)  # PREREG_v15: a second learner seed at the registered cells (seed_numbers.tex, Supp. Table S-AA)
     "scripts/forensic_v13.py",  # C79
     # mirror v2: the rest of the submitted body's display chain (Table 1, Fig. 1, Fig. 2, the diagnostic and calsel macros)
     # and the scripts the shipped tests load
@@ -692,6 +694,7 @@ exception noted under the table.
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
 | The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`; `python scripts/forensic_v13.py` (inputs: the halves and the opened bibtex analyses) |
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
+| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py` and `python scripts/make_keep_interval_macros.py` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` |
 | Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` |
 | Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below) |
 
