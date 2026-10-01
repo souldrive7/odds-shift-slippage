@@ -136,8 +136,8 @@
    }
   ],
   "bench": {
-   "n_compared": 1380,
-   "n_identical": 1380
+   "n_compared": 1390,
+   "n_identical": 1390
   }
  },
  "sentence": "A second learner seed changes nothing but LightGBM's bin-boundary sample on Santander (the other boosted fits do not use the seed; \\Supp{S-AA}), and there it left \\nSeedCatSame{} of \\nSeedCategories{} registered categories and \\nSeedKeepSame{} of \\nSeedKeeps{} keep verdicts unchanged."

@@ -8,6 +8,6 @@
 | W0 - N0 (B*) | R3 | R3 | R5 | R4 | +0.0038 [+0.0031, +0.0041] | +0.0400 [+0.0267, +0.1200] |
 
 keeps: [{'start': 'W', 'registered': 'twin', 'seed2': 'twin', 'same': True}, {'start': 'W0', 'registered': 'twin', 'seed2': 'twin', 'same': True}]
-benchmark check: {'n_compared': 1380, 'n_identical': 1380}
+benchmark check: {'n_compared': 1390, 'n_identical': 1390}
 
 sentence: A second learner seed changes nothing but LightGBM's bin-boundary sample on Santander (the other boosted fits do not use the seed; \Supp{S-AA}), and there it left \nSeedCatSame{} of \nSeedCategories{} registered categories and \nSeedKeepSame{} of \nSeedKeeps{} keep verdicts unchanged.
