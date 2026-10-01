@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "label": "registered descriptive diagnostic (C55 (6)); enters no rule",
+    "code_version": "factorial_slippage_diagnostic 2026-09-26 (C55 (6))",
+    "definition": "per label j with ln w_j > 0: the median over the test cells with both stored float32 probabilities strictly inside (0, 1) of (logit p_W - logit p_N) / ln w_j (twin_shift.pair_ratio); the twin at the same cap and checkpoint; median and quartiles over labels; score-level slippage per label = ln w_j (1 - realized share); share_exact_one = share of an arm's test cells stored at exactly 1.0",
+    "generated_at": "2026-09-27T01:18:00.065421+00:00",
+    "setting": "mulan_bibtex_n0_bstar",
+    "arms": [
+      "w0"
+    ],
+    "roles": {
+      "w0": "w0"
+    },
+    "budgets": [
+      "fixed"
+    ],
+    "draws_analysed": {
+      "w0/fixed": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    "full_data_reference": "not computed: the full-data fits are a reference, not a draw",
+    "mode": "fixed",
+    "layout": "T180",
+    "ln_w_source": {
+      "w0/fixed": "scale_pos_weight of fx_w0_c2_{draw}/run_meta.json"
+    },
+    "inputs": {
+      "analysis": {
+        "file": "factorial_logs/mulan_bibtex_n0_bstar_factorial.json",
+        "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513",
+        "setting": "mulan_bibtex_n0_bstar",
+        "spec_version": "FACTORIAL_SPEC 2026-09-24",
+        "plan": "prereg/PREREG_v8_factorial.md"
+      },
+      "prior_meta": {
+        "file": "fx_n_cinf_full/run_meta.json",
+        "sha256": "d9eda97c41b2c35c244c73dd7d5706e954cac8a53deefec1a4a5ef6405c4a5f4",
+        "n_labels": 159
+      },
+      "arrays_root": "outputs/bibtex",
+      "twin_arrays_root": "mulan_factorial/outputs_v8",
+      "arrays_content_sha256": {
+        "bibtex/fx_n0_c2_h0/T180": "c8a841b2855999784a3bb6e4b6046fa462ac68600e7ba09da0e4c109c7ba2828",
+        "bibtex/fx_n0_c2_h1/T180": "3fd60f6b8dc62ecb34453ceb64c727f59b1e3d5fe4628e26397d9746fc4949e7",
+        "bibtex/fx_n0_c2_h2/T180": "1a7d8bf4061daf5a1319550f79b30859237a1108901667bf224fa84c57ef1c4e",
+        "bibtex/fx_n0_c2_h3/T180": "4800ebda0cd1fb5fe9bfed7c628a1ecb017975c225575891540f9dfadf3d94a8",
+        "bibtex/fx_n0_c2_h4/T180": "b9f9961f525647a724e3adce7b83cff3844e7911a8b8c74cb1f509e39047adf6",
+        "fx_w0_c2_h0/T180": "17f847ecfdd12bfa756792896f433b9d13d14a82bad4c0e9b6a4f8450fe44896",
+        "fx_w0_c2_h1/T180": "4ca69fcba7afdfdf4638278a0dd3464fa1753f55c5bddf45d04448413f0fe666",
+        "fx_w0_c2_h2/T180": "5355326529a526bebb4d45715e9fe6fe7d2c795a1da57c5cc0f4b77517c776de",
+        "fx_w0_c2_h3/T180": "2456d769654aa138126fd3fbd2d30d29ec1d14b276c2fc2fd3156ba9725fcc65",
+        "fx_w0_c2_h4/T180": "272bb74eb8e031750db84042d6343ee25e337df664dd81f14bdd3634cd465c7a"
+      },
+      "hashes_checked_against_analysis": 10
+    },
+    "warnings": []
+  },
+  "mulan_bibtex_n0_bstar": {
+    "w0": {
+      "fixed": {
+        "h0": {
+          "realized_share": {
+            "median": -0.003669624230339801,
+            "quartiles": [
+              -0.012892587062140373,
+              -0.00010539148353901831
+            ],
+            "n_labels_with_inner_cells": 159,
+            "n_labels": 159,
+            "n_labels_ln_w_positive": 159,
+            "inner_cells_min": 2515,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.538780265316733,
+            "quartiles": [
+              4.146088658294566,
+              4.817699597941469
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.475999021636547,
+            "min": 1.7963998487845572,
+            "max": 5.707774495925738,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_c2_h0/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 2515,
+          "cells": {
+            "weighted": "fx_w0_c2_h0/T180",
+            "twin": "bibtex/fx_n0_c2_h0/T180",
+            "cap": null,
+            "checkpoint": 180
+          },
+          "arrays_content_sha256": {
+            "fx_w0_c2_h0/T180": "17f847ecfdd12bfa756792896f433b9d13d14a82bad4c0e9b6a4f8450fe44896",
+            "bibtex/fx_n0_c2_h0/T180": "c8a841b2855999784a3bb6e4b6046fa462ac68600e7ba09da0e4c109c7ba2828"
+          }
+        },
+        "h1": {
+          "realized_share": {
+            "median": -0.0023560041719425354,
+            "quartiles": [
+              -0.017395562995284025,
+              -5.665263994514309e-05
+            ],
+            "n_labels_with_inner_cells": 159,
+            "n_labels": 159,
+            "n_labels_ln_w_positive": 159,
+            "inner_cells_min": 2515,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.534161614741435,
+            "quartiles": [
+              4.1168364452036705,
+              4.816831883023874
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.525856379268366,
+            "min": 1.7723715024920796,
+            "max": 5.5134287461649825,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_c2_h1/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 2515,
+          "cells": {
+            "weighted": "fx_w0_c2_h1/T180",
+            "twin": "bibtex/fx_n0_c2_h1/T180",
+            "cap": null,
+            "checkpoint": 180
+          },
+          "arrays_content_sha256": {
+            "fx_w0_c2_h1/T180": "4ca69fcba7afdfdf4638278a0dd3464fa1753f55c5bddf45d04448413f0fe666",
+            "bibtex/fx_n0_c2_h1/T180": "3fd60f6b8dc62ecb34453ceb64c727f59b1e3d5fe4628e26397d9746fc4949e7"
+          }
+        },
+        "h2": {
+          "realized_share": {
+            "median": -0.002123723688298405,
+            "quartiles": [
+              -0.011583937821919419,
+              -0.00014604388426590998
+            ],
+            "n_labels_with_inner_cells": 159,
+            "n_labels": 159,
+            "n_labels_ln_w_positive": 159,
+            "inner_cells_min": 2515,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.575009982734336,
+            "quartiles": [
+              4.139118702122257,
+              4.85522002912702
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.570578741218473,
+            "min": 1.867081475766654,
+            "max": 5.676068636088686,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_c2_h2/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 2515,
+          "cells": {
+            "weighted": "fx_w0_c2_h2/T180",
+            "twin": "bibtex/fx_n0_c2_h2/T180",
+            "cap": null,
+            "checkpoint": 180
+          },
+          "arrays_content_sha256": {
+            "fx_w0_c2_h2/T180": "5355326529a526bebb4d45715e9fe6fe7d2c795a1da57c5cc0f4b77517c776de",
+            "bibtex/fx_n0_c2_h2/T180": "1a7d8bf4061daf5a1319550f79b30859237a1108901667bf224fa84c57ef1c4e"
+          }
+        },
+        "h3": {
+          "realized_share": {
+            "median": -0.0027349100997813036,
+            "quartiles": [
+              -0.01457079451489068,
+              -1.1078909470406518e-05
+            ],
+            "n_labels_with_inner_cells": 159,
+            "n_labels": 159,
+            "n_labels_ln_w_positive": 159,
+            "inner_cells_min": 2515,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.573491677596397,
+            "quartiles": [
+              4.076398673811334,
+              4.806969438889218
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.571958051781978,
+            "min": 1.833768877305598,
+            "max": 5.677438499316599,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_c2_h3/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 2515,
+          "cells": {
+            "weighted": "fx_w0_c2_h3/T180",
+            "twin": "bibtex/fx_n0_c2_h3/T180",
+            "cap": null,
+            "checkpoint": 180
+          },
+          "arrays_content_sha256": {
+            "fx_w0_c2_h3/T180": "2456d769654aa138126fd3fbd2d30d29ec1d14b276c2fc2fd3156ba9725fcc65",
+            "bibtex/fx_n0_c2_h3/T180": "4800ebda0cd1fb5fe9bfed7c628a1ecb017975c225575891540f9dfadf3d94a8"
+          }
+        },
+        "h4": {
+          "realized_share": {
+            "median": -0.0024578739817928265,
+            "quartiles": [
+              -0.01861993727297686,
+              -1.3316894366394747e-05
+            ],
+            "n_labels_with_inner_cells": 159,
+            "n_labels": 159,
+            "n_labels_ln_w_positive": 159,
+            "inner_cells_min": 2515,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.511859756471981,
+            "quartiles": [
+              4.057584132385619,
+              4.766449424888689
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.508796941330502,
+            "min": 1.8418912269380956,
+            "max": 5.903316160331277,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_c2_h4/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 2515,
+          "cells": {
+            "weighted": "fx_w0_c2_h4/T180",
+            "twin": "bibtex/fx_n0_c2_h4/T180",
+            "cap": null,
+            "checkpoint": 180
+          },
+          "arrays_content_sha256": {
+            "fx_w0_c2_h4/T180": "272bb74eb8e031750db84042d6343ee25e337df664dd81f14bdd3634cd465c7a",
+            "bibtex/fx_n0_c2_h4/T180": "b9f9961f525647a724e3adce7b83cff3844e7911a8b8c74cb1f509e39047adf6"
+          }
+        }
+      }
+    }
+  }
+}

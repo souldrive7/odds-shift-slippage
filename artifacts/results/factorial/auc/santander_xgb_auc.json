@@ -1,0 +1,331 @@
+{
+  "_meta": {
+    "label": "descriptive diagnostic (C46 (6)); no decision",
+    "code_version": "factorial_auc_diagnostic 2026-09-26 (C46 (6))",
+    "definition": "within-label AUC = Mann-Whitney AUC of the stored test scores against the test labels over all stored test rows, average ranks for ties, undefined without both classes; terciles by training prevalence n_pos / n_train of the prior meta (argsort stable): rare = the L // 3 lowest (the analysis's rare tercile), middle = the next L // 3, common = the rest; arms W, W0, N at their B* selections on the full-data fits; the released pair at c = 2 beside them; no decision",
+    "generated_at": "2026-09-27T06:00:35.739681+00:00",
+    "inputs": {
+      "factorial": {
+        "analysis": {
+          "file": "fx_open_2026-09-27/santander_xgb_factorial.json",
+          "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e",
+          "setting": "santander_xgb",
+          "spec_version": "FACTORIAL_SPEC 2026-09-24",
+          "plan": "prereg/PREREG_v4_factorial.md"
+        },
+        "prior_meta": {
+          "file": "fx_n_cinf_full/run_meta.json",
+          "sha256": "b9b99ab4841ae00d2312f085ddbdf7931b5b5e7cec76de3991cc283b5bc7c61b",
+          "n_labels": 24
+        },
+        "arrays_root": "santander_product_proxy/outputs_factorial_xgb",
+        "twin_arrays_root": "santander_product_proxy/outputs_factorial_xgb",
+        "arrays_content_sha256": {
+          "fx_n_c0.7_full/T300": "f3e185904c45fa1a1f9e09331fbc1b233db4e622d1c9dddcf13479d4d4b65b66",
+          "fx_w0_cinf_full/T300": "5196f6d5f537fd98b1c75812e65c2c20cb412c04704980452fa56f033820ae7c",
+          "fx_w_c2_full/T60": "0ba489ab3f6da4a959cf32183da73d7c9e0e4e5a6728ba80975f28692e6e8bc3"
+        },
+        "hashes_checked_against_analysis": 3
+      }
+    }
+  },
+  "factorial": {
+    "setting": "santander_xgb",
+    "mode": "selection",
+    "budget": "Bstar",
+    "fits": "full-data fits, test rows",
+    "cells": {
+      "w": {
+        "config_arm": "w",
+        "cap": "2",
+        "checkpoint": 60,
+        "cell": "fx_w_c2_full/T60",
+        "sha256": "0ba489ab3f6da4a959cf32183da73d7c9e0e4e5a6728ba80975f28692e6e8bc3"
+      },
+      "w0": {
+        "config_arm": "w0",
+        "cap": "inf",
+        "checkpoint": 300,
+        "cell": "fx_w0_cinf_full/T300",
+        "sha256": "5196f6d5f537fd98b1c75812e65c2c20cb412c04704980452fa56f033820ae7c"
+      },
+      "n": {
+        "config_arm": "n",
+        "cap": "0.7",
+        "checkpoint": 300,
+        "cell": "fx_n_c0.7_full/T300",
+        "sha256": "f3e185904c45fa1a1f9e09331fbc1b233db4e622d1c9dddcf13479d4d4b65b66"
+      }
+    },
+    "n_test_rows": 2538132,
+    "n_labels": 24,
+    "terciles": {
+      "rare": [
+        0,
+        1,
+        23,
+        14,
+        3,
+        18,
+        11,
+        5
+      ],
+      "middle": [
+        17,
+        8,
+        7,
+        9,
+        13,
+        22,
+        6,
+        19
+      ],
+      "common": [
+        10,
+        12,
+        4,
+        16,
+        21,
+        2,
+        15,
+        20
+      ]
+    },
+    "prevalence": {
+      "source": "fx_n_cinf_full/run_meta.json",
+      "min": 1.2122780000758885e-07,
+      "median": 0.00038483765112409086,
+      "max": 0.012580051262387511
+    },
+    "auc": {
+      "w": {
+        "by_tercile": {
+          "rare": {
+            "mean": 0.8261938192803459,
+            "median": 0.8483287783562721,
+            "min": 0.6369775693888621,
+            "max": 0.9993886989402251,
+            "n_defined": 6,
+            "n_labels": 8
+          },
+          "middle": {
+            "mean": 0.8354558861112933,
+            "median": 0.8666541564653525,
+            "min": 0.6741107291939183,
+            "max": 0.9057355248498172,
+            "n_defined": 7,
+            "n_labels": 8
+          },
+          "common": {
+            "mean": 0.9362849045298101,
+            "median": 0.9387347761636312,
+            "min": 0.9121073172227818,
+            "max": 0.9592491418458745,
+            "n_defined": 8,
+            "n_labels": 8
+          },
+          "all": {
+            "mean": 0.8712206359380767,
+            "median": 0.8991711785327892,
+            "min": 0.6369775693888621,
+            "max": 0.9993886989402251,
+            "n_defined": 21,
+            "n_labels": 24
+          }
+        },
+        "per_label": [
+          0.8753659681080291,
+          null,
+          0.9592491418458745,
+          0.724967912107655,
+          0.9481930093146226,
+          0.9993886989402251,
+          0.9057355248498172,
+          0.8666541564653525,
+          0.8790449471545614,
+          null,
+          0.9121073172227818,
+          null,
+          0.9220644393067912,
+          0.8237001962070372,
+          0.8991711785327892,
+          0.9496757538937064,
+          0.9515003651706299,
+          0.6741107291939183,
+          0.6369775693888621,
+          0.8742801857077065,
+          0.9182126664714342,
+          0.9292765430126398,
+          0.8246654632006603,
+          0.8212915886045149
+        ],
+        "n_undefined_labels": 3
+      },
+      "w0": {
+        "by_tercile": {
+          "rare": {
+            "mean": 0.7928932995115902,
+            "median": 0.8602495428571055,
+            "min": 0.49982467414014486,
+            "max": 0.8990572373478527,
+            "n_defined": 6,
+            "n_labels": 8
+          },
+          "middle": {
+            "mean": 0.9085358816748575,
+            "median": 0.9036643336272024,
+            "min": 0.8050303209155085,
+            "max": 0.9699810733857164,
+            "n_defined": 7,
+            "n_labels": 8
+          },
+          "common": {
+            "mean": 0.9416756590463655,
+            "median": 0.9427195129844422,
+            "min": 0.9232658161469571,
+            "max": 0.9619044920860031,
+            "n_defined": 8,
+            "n_labels": 8
+          },
+          "all": {
+            "mean": 0.8881198210078319,
+            "median": 0.9232658161469571,
+            "min": 0.49982467414014486,
+            "max": 0.9699810733857164,
+            "n_defined": 21,
+            "n_labels": 24
+          }
+        },
+        "per_label": [
+          0.49982467414014486,
+          null,
+          0.9619044920860031,
+          0.8915363526383384,
+          0.9513899131900021,
+          0.744518124848088,
+          0.9699810733857164,
+          0.9498296856024765,
+          0.9517948763225179,
+          null,
+          0.9267594684595682,
+          null,
+          0.9289236400743374,
+          0.9036643336272024,
+          0.8289627330758726,
+          0.9525711168756803,
+          0.9545417127594937,
+          0.8050303209155085,
+          0.8934606750192449,
+          0.8892993178664895,
+          0.9232658161469571,
+          0.9340491127788824,
+          0.8901515640040916,
+          0.8990572373478527
+        ],
+        "n_undefined_labels": 3
+      },
+      "n": {
+        "by_tercile": {
+          "rare": {
+            "mean": 0.9438450632229106,
+            "median": 0.9324960781089939,
+            "min": 0.9001400182233433,
+            "max": 0.9996592086133613,
+            "n_defined": 6,
+            "n_labels": 8
+          },
+          "middle": {
+            "mean": 0.9175507845601116,
+            "median": 0.9029113232754212,
+            "min": 0.8467967549121276,
+            "max": 0.9793390224360359,
+            "n_defined": 7,
+            "n_labels": 8
+          },
+          "common": {
+            "mean": 0.9417024559917062,
+            "median": 0.9423389706221451,
+            "min": 0.9232840269999536,
+            "max": 0.9618970158305835,
+            "n_defined": 8,
+            "n_labels": 8
+          },
+          "all": {
+            "mean": 0.9342640723424712,
+            "median": 0.9334792424800218,
+            "min": 0.8467967549121276,
+            "max": 0.9996592086133613,
+            "n_defined": 21,
+            "n_labels": 24
+          }
+        },
+        "per_label": [
+          0.9793801029182497,
+          null,
+          0.9618970158305835,
+          0.918898893364521,
+          0.9511986987642684,
+          0.9996592086133613,
+          0.9793390224360359,
+          0.9558296503070517,
+          0.9524510221468656,
+          null,
+          0.9292781400993108,
+          null,
+          0.9274462328660672,
+          0.9029113232754212,
+          0.9363967925891663,
+          0.9526019500695526,
+          0.9544343408238917,
+          0.8467967549121276,
+          0.9001400182233433,
+          0.893526947121334,
+          0.9232840269999536,
+          0.9334792424800218,
+          0.8920007717219459,
+          0.9285953636288214
+        ],
+        "n_undefined_labels": 3
+      }
+    },
+    "differences": {
+      "w_minus_n": {
+        "rare": {
+          "mean": -0.11765124394256464,
+          "n_labels": 6
+        },
+        "middle": {
+          "mean": -0.08209489844881836,
+          "n_labels": 7
+        },
+        "common": {
+          "mean": -0.005417551461896153,
+          "n_labels": 8
+        },
+        "all": {
+          "mean": -0.06304343640439457,
+          "n_labels": 21
+        }
+      },
+      "w0_minus_n": {
+        "rare": {
+          "mean": -0.15095176371132027,
+          "n_labels": 6
+        },
+        "middle": {
+          "mean": -0.009014902885254148,
+          "n_labels": 7
+        },
+        "common": {
+          "mean": -2.679694534064858e-05,
+          "n_labels": 8
+        },
+        "all": {
+          "mean": -0.04614425133463933,
+          "n_labels": 21
+        }
+      }
+    }
+  },
+  "released_pair": "not computed: no --released-weighted / --released-twin was given"
+}

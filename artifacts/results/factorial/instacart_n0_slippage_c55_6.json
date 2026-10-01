@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "label": "registered descriptive diagnostic (C55 (6)); enters no rule",
+    "code_version": "factorial_slippage_diagnostic 2026-09-26 (C55 (6))",
+    "definition": "per label j with ln w_j > 0: the median over the test cells with both stored float32 probabilities strictly inside (0, 1) of (logit p_W - logit p_N) / ln w_j (twin_shift.pair_ratio); the twin at the same cap and checkpoint; median and quartiles over labels; score-level slippage per label = ln w_j (1 - realized share); share_exact_one = share of an arm's test cells stored at exactly 1.0",
+    "generated_at": "2026-09-26T21:03:00.066869+00:00",
+    "setting": "instacart_n0",
+    "arms": [
+      "w0"
+    ],
+    "roles": {
+      "w0": "w0"
+    },
+    "budgets": [
+      "fixed"
+    ],
+    "draws_analysed": {
+      "w0/fixed": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    "full_data_reference": "not computed: the full-data fits are a reference, not a draw",
+    "mode": "fixed",
+    "layout": "flat",
+    "ln_w_source": {
+      "w0/fixed": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+    },
+    "inputs": {
+      "analysis": {
+        "file": "factorial_logs/instacart_n0_factorial.json",
+        "sha256": "8e990800a19a2368a6f6983146e609ef66c30d472b0f5a136fe6985f77575098",
+        "setting": "instacart_n0",
+        "spec_version": "FACTORIAL_SPEC 2026-09-24",
+        "plan": "prereg/PREREG_v6_factorial.md"
+      },
+      "prior_meta": {
+        "file": "unweighted/run_meta.json",
+        "sha256": "68896646945a82567342914dc2f08e9cb328dc22764659bc3e864722ea874623",
+        "n_labels": 4000
+      },
+      "arrays_root": "instacart_product/outputs_factorial",
+      "twin_arrays_root": "instacart_product/outputs_factorial",
+      "arrays_content_sha256": {
+        "fx_n0_cinf_h0": "04b57c40584190aff3b534ac4561a068f31954234f551a61b7bab21d36f6928f",
+        "fx_n0_cinf_h1": "fb6cc26de82ffd21ae49bd816db0e8e6840c6b29a0c696d4e7ff3e52f4cabdf1",
+        "fx_n0_cinf_h2": "876c6d165d3c8b3eddd1a5dc698b745ba79ec4a1451ecaf40619c4ab0440b508",
+        "fx_n0_cinf_h3": "2d90cd1fb21fb4349ee03ca83e9c6bbd3a414cc37314f99ce06c78cbda78032c",
+        "fx_n0_cinf_h4": "f54f94253150ed77052cb6ce96d6f8b2683a1e3f0f0d3a1b7ace479b062796fd",
+        "fx_w0_cinf_h0": "1ee37dd10d1a25d3111ec5a38b3a16cf171dfb3004a5c5b7a19706dd662effc5",
+        "fx_w0_cinf_h1": "5cefe900b6e2588f8d3188a4452eae44c6325b16dcf05ab6f54d6ddcaf67b808",
+        "fx_w0_cinf_h2": "27f38c44cd71fcda242a6ab24ec569ef50f9caf0dd7899c0cd12c4ae587fec1a",
+        "fx_w0_cinf_h3": "712d41af18937b724cbb68a79acf4c87291fc26560d5b74bc1af2a672e83d62f",
+        "fx_w0_cinf_h4": "e76e868582e3128f0f3749e92a4002b1e9212fef5de4e6667e6c2ae1762e31e5"
+      },
+      "hashes_checked_against_analysis": 10
+    },
+    "warnings": []
+  },
+  "instacart_n0": {
+    "w0": {
+      "fixed": {
+        "h0": {
+          "realized_share": {
+            "median": -0.0007013990777744632,
+            "quartiles": [
+              -0.0029039092328695167,
+              9.448695612551974e-06
+            ],
+            "n_labels_with_inner_cells": 4000,
+            "n_labels": 4000,
+            "n_labels_ln_w_positive": 4000,
+            "inner_cells_min": 131209,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 7.014652857856779,
+            "quartiles": [
+              6.347215505970732,
+              7.4325160578766205
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 7.001017909441827,
+            "min": 1.8009388137211495,
+            "max": 8.151545784220598,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h0/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 131209,
+          "cells": {
+            "weighted": "fx_w0_cinf_h0",
+            "twin": "fx_n0_cinf_h0",
+            "cap": null,
+            "checkpoint": null
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h0": "1ee37dd10d1a25d3111ec5a38b3a16cf171dfb3004a5c5b7a19706dd662effc5",
+            "fx_n0_cinf_h0": "04b57c40584190aff3b534ac4561a068f31954234f551a61b7bab21d36f6928f"
+          }
+        },
+        "h1": {
+          "realized_share": {
+            "median": -0.0006756555402388311,
+            "quartiles": [
+              -0.0028588697422580705,
+              1.1886640290446522e-05
+            ],
+            "n_labels_with_inner_cells": 4000,
+            "n_labels": 4000,
+            "n_labels_ln_w_positive": 4000,
+            "inner_cells_min": 131209,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 7.007090392413488,
+            "quartiles": [
+              6.342689672441486,
+              7.428892640645502
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 6.987860110102428,
+            "min": 1.8087927301066329,
+            "max": 8.146663311082806,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h1/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 131209,
+          "cells": {
+            "weighted": "fx_w0_cinf_h1",
+            "twin": "fx_n0_cinf_h1",
+            "cap": null,
+            "checkpoint": null
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h1": "5cefe900b6e2588f8d3188a4452eae44c6325b16dcf05ab6f54d6ddcaf67b808",
+            "fx_n0_cinf_h1": "fb6cc26de82ffd21ae49bd816db0e8e6840c6b29a0c696d4e7ff3e52f4cabdf1"
+          }
+        },
+        "h2": {
+          "realized_share": {
+            "median": -0.0006773914302392315,
+            "quartiles": [
+              -0.002798806699146139,
+              8.403015687968457e-06
+            ],
+            "n_labels_with_inner_cells": 4000,
+            "n_labels": 4000,
+            "n_labels_ln_w_positive": 4000,
+            "inner_cells_min": 131209,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 7.007811454486646,
+            "quartiles": [
+              6.337235304982315,
+              7.429739421675847
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 6.9985096422506015,
+            "min": 1.8145828530463473,
+            "max": 8.097730573664219,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h2/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 131209,
+          "cells": {
+            "weighted": "fx_w0_cinf_h2",
+            "twin": "fx_n0_cinf_h2",
+            "cap": null,
+            "checkpoint": null
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h2": "27f38c44cd71fcda242a6ab24ec569ef50f9caf0dd7899c0cd12c4ae587fec1a",
+            "fx_n0_cinf_h2": "876c6d165d3c8b3eddd1a5dc698b745ba79ec4a1451ecaf40619c4ab0440b508"
+          }
+        },
+        "h3": {
+          "realized_share": {
+            "median": -0.0006702569032402564,
+            "quartiles": [
+              -0.0029341000309197536,
+              1.2144350761783728e-05
+            ],
+            "n_labels_with_inner_cells": 4000,
+            "n_labels": 4000,
+            "n_labels_ln_w_positive": 4000,
+            "inner_cells_min": 131209,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 7.017944207412632,
+            "quartiles": [
+              6.346680237418548,
+              7.432591983491699
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 7.000273686626666,
+            "min": 1.8333917080989093,
+            "max": 8.150802024557283,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h3/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 131209,
+          "cells": {
+            "weighted": "fx_w0_cinf_h3",
+            "twin": "fx_n0_cinf_h3",
+            "cap": null,
+            "checkpoint": null
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h3": "712d41af18937b724cbb68a79acf4c87291fc26560d5b74bc1af2a672e83d62f",
+            "fx_n0_cinf_h3": "2d90cd1fb21fb4349ee03ca83e9c6bbd3a414cc37314f99ce06c78cbda78032c"
+          }
+        },
+        "h4": {
+          "realized_share": {
+            "median": -0.0007105117053462396,
+            "quartiles": [
+              -0.0028321325769285655,
+              7.08107641649908e-06
+            ],
+            "n_labels_with_inner_cells": 4000,
+            "n_labels": 4000,
+            "n_labels_ln_w_positive": 4000,
+            "inner_cells_min": 131209,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 7.0157943685507504,
+            "quartiles": [
+              6.346808374988464,
+              7.4287744616511935
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 6.995338714537282,
+            "min": 1.8243508920050464,
+            "max": 8.199952613019164,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h4/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 131209,
+          "cells": {
+            "weighted": "fx_w0_cinf_h4",
+            "twin": "fx_n0_cinf_h4",
+            "cap": null,
+            "checkpoint": null
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h4": "e76e868582e3128f0f3749e92a4002b1e9212fef5de4e6667e6c2ae1762e31e5",
+            "fx_n0_cinf_h4": "f54f94253150ed77052cb6ce96d6f8b2683a1e3f0f0d3a1b7ace479b062796fd"
+          }
+        }
+      }
+    }
+  }
+}

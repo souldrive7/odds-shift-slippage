@@ -131,12 +131,7 @@ def choose_alpha(vals: dict[float, dict], eps_map: float) -> float:
     return min(a for a in ok if (vals[a]["rare_tercile_recall_at_k"] or 0.0) == best)
 
 
-def analyse_calsel(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float, draws: list[str],
-                   role_names: dict[str, str] | None = None, role_roots: dict[str, Path] | None = None) -> dict:
-    """role_names / role_roots (PREREG_v14): a role played by another arm from its own root, as factorial_analysis --roles
-    (e.g. {"n": "n0"} with N0's root: E2 with N0 as the twin); with them I1 is not computed."""
-    names = {**{a: a for a in ARMS}, **(role_names or {})}
-    roots = {**{a: arrays for a in ARMS}, **(role_roots or {})}
+def analyse_calsel(setting: str, arrays: Path, prior_meta: Path, customer_ids: Path | None, k: int, checkpoints: list[int], eps_map: float, eps_rare: float, draws: list[str]) -> dict:
     checkpoints = sorted(int(t) for t in checkpoints)
     if B60_CHECKPOINT not in checkpoints:
         raise SystemExit(f"refused: checkpoint {B60_CHECKPOINT} (budget B60) is not among {checkpoints}")
@@ -159,10 +154,10 @@ def analyse_calsel(setting: str, arrays: Path, prior_meta: Path, customer_ids: P
         raw_vals: dict[tuple[str, int], float] = {}
         cal_vals: dict[tuple[str, int], float] = {}
         for cap in CAP_TAGS:
-            check_run_meta(roots[arm], config_name(names[arm], cap, "full"), checkpoints)
+            check_run_meta(arrays, config_name(arm, cap, "full"), checkpoints)
             for t in checkpoints:
                 try:
-                    a = reader.get_dir(cell_name((names[arm], cap, t), "full"), roots[arm] / config_name(names[arm], cap, "full") / f"T{t}")
+                    a = reader.get(arm, cap, "full", t)
                 except MissingCell as e:
                     raise SystemExit(f"refused: full-data cell {e} is missing; the selection needs every cell") from e
                 if fit is None:
@@ -190,15 +185,12 @@ def analyse_calsel(setting: str, arrays: Path, prior_meta: Path, customer_ids: P
     cells = sorted({c for pair in pid_of for c in pair}, key=lambda c: (ARMS.index(c[0]), CAP_TAGS.index(c[1]), c[2]))
 
     def resolve(c: tuple, draw: str) -> tuple[str, Path]:
-        return cell_name((names[c[0]], c[1], c[2]), draw), roots[c[0]] / config_name(names[c[0]], c[1], draw) / f"T{c[2]}"
+        return cell_name(c, draw), arrays / config_name(c[0], c[1], draw) / f"T{c[2]}"
 
     result = _score(result, reader, pairs_plan, pid_of, cells, resolve, draws, True, prior, rare, k_eff, prior_meta, customer_ids, eps_map, eps_rare)
     result["keep"] = {arm: keep_verdict(result["summaries"]["Bstar"][arm]["own"]["map_at_k"]["decision"]["category"],
                                         result["summaries"]["Bstar"][arm]["own"]["rare_tercile_recall_at_k"]["decision"]["category"]) for arm in WEIGHTED}
     _log(f"E2 keep at Bstar: {result['keep']}")
-    if role_names or role_roots:  # PREREG_v14: E2 with another twin; I1 is not part of it
-        result["roles"] = {"names": names, "roots": {r: str(Path(v).name) for r, v in roots.items()}}
-        return result
 
     # I1: the twin at its registered Bstar cell, adjusted by alpha * ln w_j at serving
     tc = cell_of(sel_raw, TWIN, "Bstar")
@@ -344,9 +336,6 @@ def main() -> None:
     ap.add_argument("--allow-uncommitted", action="store_true", help="smoke runs only; recorded in the provenance")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--plan", default=PLAN_V10, help="the registration guarded and recorded (PREREG_v14 for --roles)")
-    ap.add_argument("--roles", default=None, help='PREREG_v14: role=arm pairs, e.g. "n=n0" (N0 plays the twin)')
-    ap.add_argument("--role-arrays", default=None, help="PREREG_v14: role=root pairs for roles whose configurations are not under --arrays")
     args = ap.parse_args()
     if args.selftest:
         selftest()
@@ -363,16 +352,11 @@ def main() -> None:
     now = datetime.now(UTC)
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8", newline="\n") as f:
-        f.write(f"calsel {now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare} plan={args.plan} roles={args.roles}\n")
-    role_names = dict(x.split("=", 1) for x in args.roles.split(",")) if args.roles else None
-    role_roots = {r: Path(v) for r, v in (x.split("=", 1) for x in args.role_arrays.split(","))} if args.role_arrays else None
-    if (role_names or role_roots) and args.plan == PLAN_V10:
-        ap.error("--roles/--role-arrays are PREREG_v14's: pass --plan prereg/PREREG_v14_calsel_n0.md")
-    plan = plan_guard(plan=args.plan)  # before any array is read
-    prov = provenance(args.machine_code, args.allow_uncommitted, plan=args.plan)
+        f.write(f"calsel {now.isoformat()} setting={args.setting} out={args.out.name} eps_map={args.eps_map} eps_rare={args.eps_rare} plan={PLAN_V10}\n")
+    plan = plan_guard(plan=PLAN_V10)  # before any array is read
+    prov = provenance(args.machine_code, args.allow_uncommitted, plan=PLAN_V10)
     prior_meta = args.prior_meta or args.arrays / config_name(TWIN, "inf", "full") / "run_meta.json"
-    result = analyse_calsel(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws,
-                            role_names=role_names, role_roots=role_roots)
+    result = analyse_calsel(args.setting, args.arrays, prior_meta, args.customer_ids, args.k, checkpoints, args.eps_map, args.eps_rare, draws)
     result["plan"] = plan
     result["provenance"] = prov
     result["generated_at"] = now.isoformat()
