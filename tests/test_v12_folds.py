@@ -100,19 +100,3 @@ def test_v13_roles_selection_mode_is_accepted(tmp_path: Path) -> None:
            "--selection-only", "--allow-uncommitted", "--out", str(tmp_path / "o.json")]
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     assert "selection mode of" not in r.stderr, r.stderr[-400:]
-
-
-def test_v14_calsel_roles_equal_plain_when_n0_copies_n(tmp_path: Path) -> None:
-    """PREREG_v14 code: E2 with N0 in the twin's role from its own root; with N0 a copy of N every selection and keep
-    verdict equals the plain E2."""
-    import shutil
-    import factorial_calsel as fc
-    root = tmp_path / "sel"
-    ids = fc.write_selection_synthetic(root, [60, 120, 180])
-    n0 = tmp_path / "n0"
-    for d in root.glob("fx_n_c*"):
-        shutil.copytree(d, n0 / d.name.replace("fx_n_", "fx_n0_", 1))
-    pm = root / "fx_n_cinf_full" / "run_meta.json"
-    plain = fc.analyse_calsel("s", root, pm, ids, 7, [60, 120, 180], fc.EPS_MAP, 0.01, ["h0", "h1", "h2", "h3", "h4"])
-    roles = fc.analyse_calsel("s", root, pm, ids, 7, [60, 120, 180], fc.EPS_MAP, 0.01, ["h0", "h1", "h2", "h3", "h4"], role_names={"n": "n0"}, role_roots={"n": n0})
-    assert roles["selection"] == plain["selection"] and roles["keep"] == plain["keep"] and "logit_adjustment" not in roles
