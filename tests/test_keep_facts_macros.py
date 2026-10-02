@@ -81,8 +81,9 @@ def test_a_changed_category_is_refused(tmp_path):
 
 
 def test_instacart_levels_in_section_6_come_from_one_protocol():
-    """Section 6 prints the calibrated Instacart levels of the twin and of W0 without a cap and at c = 5; all four macros are the
-    deployment-protocol values of the two start-control files (never the test-split ones), and W0's two values print as one."""
+    """Section 3.1 (Section 6 until deviation C124) prints the calibrated Instacart levels of the twin and of W0 without a cap and at
+    c = 5; all four macros are the deployment-protocol values of the two start-control files (never the test-split ones), and W0's
+    two values print as one. The test keeps its name; since C124 the sentence names W0 'the weight from the weighted prior'."""
     numbers = FIGURES / "numbers.tex"
     files = [CANONICAL / "instacart_start_control.json", CANONICAL / "instacart_start_control_c5.json"]
     if not numbers.is_file() or not all(p.is_file() for p in files):
@@ -97,6 +98,10 @@ def test_instacart_levels_in_section_6_come_from_one_protocol():
     main_tex = ROOT / "publications" / "ecir" / "main.tex"
     if main_tex.is_file():
         tex = main_tex.read_text(encoding="utf-8")
-        assert (r"calibrated under the deployment protocol (single full-data runs, not registered), the twin scores \nStartTwinCalUncIc{} $\mapseven$ without a cap, "
-                r"its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for W; W0 scores \nStartWzeroCalUncIc{} "
-                r"at both.") in tex
+        keeps = tex[tex.index(r"\subsection{After the Results: The Two Keeps Revisited}"):tex.index(r"\subsection{Robustness}")]
+        assert (r"Calibrated under the deployment protocol (single full-data runs, not registered), the twin scores \nStartTwinCalUncIc{} $\mapseven$ without a cap, "
+                r"its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for the default-start weight; the weight "
+                r"from the weighted prior scores \nStartWzeroCalUncIc{} at both.") in keeps
+        # the four levels print once each in the main text, all in this sentence (no test-split level beside them)
+        for m in ("nStartTwinCalUncIc", "nStartTwinCalFiveIc", "nStartWzeroCalUncIc"):
+            assert len(re.findall(r"\\" + m + r"(?![A-Za-z])", re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{document}"):]))) == 1, m

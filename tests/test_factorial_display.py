@@ -1731,88 +1731,141 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # C109-C113 (B7.8.1): locations and wording moved, not loosened. The abstract names the eight settings and prints the tuned range with
     # Instacart's value apart (C110 (1)); bibtex's extension facts are scoped to the selected cells (B*) in the abstract, the Introduction,
     # Section 6 and the Conclusion (C109 (2)); R5 prints as "unresolved" (C109 (3)); the E2 clause keeps its label (C109 (5)).
+    # C124 (revision B9, the author's rulings of 2026-10-02 night): locations and wording moved, not loosened. Sections renumbered (B8.0.2's 6 is 3,
+    # with 3.1 the extensions after the results and 3.2 the robustness checks; 3-5 are 4; 7 is 5; 9 is 7; 10 is 8). Every registered sentence of
+    # the B8.0.2 release that B9 rewords or moves prints verbatim once in Supp. S8 (moved_verbatim below), and B9's plain words keep each one's
+    # content and scope (the scope words of C101, C109 and audit D: "only", "at the compared cap and trees (bibtex: cap 2)", "at the tuned
+    # configurations"; the verification audit VERIFY_rev1's V1-V4 and R1-R11).
     if not (ROOT / "publications" / "ecir" / "main.tex").is_file():
         pytest.skip("the LaTeX sources are not shipped (anonymous mirror)")
     tex = (ROOT / "publications" / "ecir" / "main.tex").read_text(encoding="utf-8")
     supp = (ROOT / "publications" / "ecir" / "supplement_extra.tex").read_text(encoding="utf-8")
+    s8 = supp.index(r"\paragraph{The registered sentences, verbatim")
+
+    def moved_verbatim(text: str) -> None:  # C124: printed verbatim once in Supp. S8's block, after its head, and not in the main text
+        assert supp.count(text) == 1 and supp.index(text) > s8 and text not in tex, text
+
     abstract = re.search(r"\\begin\{abstract\}(.*?)\\keywords", tex, re.S).group(1)
     assert re.findall(r"\\Fx[A-Za-z]+", abstract) == []  # C101 (was: \FxKeepVerdictSameStart, \FxAbstractMild, \FxAbstractPointer)
-    # C118 (B8.0): the abstract of the blind test (199 words): the registered clauses unchanged, the unregistered text around them cut (the
-    # count "six of the eight", the step-budget and calibration sentence), the default start defined, the scope clause added
     assert re.findall(r"\\nFx[A-Za-z]+", abstract) == [r"\nFxDefaultMapLeadNSettings", r"\nFxDefaultMapLeadTunedMin", r"\nFxDefaultMapLeadTunedMax",
                                                        r"\nFxDefaultMapLeadIc"]  # C106, C110 (1); C118 (was: ... NRone, NSettings too)
     for m in ("FxKeepVerdictSameStart", "FxAbstractMild", "FxAbstractPointer"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
-    # C101: the abstract's same-start clauses and categories in plain words, unchanged in substance (C118: locations moved, not loosened)
-    for phrase in (r"from the default start (each label's prior log-odds) the twin was kept in all \nFxDefaultMapLeadNSettings{} settings",
-                   "Under the registered two-utility rule ($\\mapseven$, rare-tercile recall@7)", "the rule kept the weight only on bibtex and Instacart",
-                   "at the compared cells: on bibtex (at cap 2) the weight trailed it in every draw; on Instacart it stayed within the margin in every draw",
-                   "Against a twin given the same start the weight led in neither, at the compared cells:",  # C120: the comparator first
-                   "In extensions planned after the results the rule kept the twin in both: on Instacart its default-start twin, capped alike; on bibtex a tuned same-start twin.",
-                   "On bibtex, at the selected cells, the draws were unresolved and the weight was ahead on $\\mapseven$ on both training halves.",  # C119: the scope before both facts
-                   "one fixed, untuned Instacart cell", "under self-registered plans",
-                   "show stability, not significance; none shows that a class weight cannot help."):  # C109 (1)-(4), C114 (2); C118
+    # C124 (ruling 1): the abstract in plain words; each registered clause keeps its content and scope (the rule as one utility fixed in advance,
+    # VERIFY_rev1 R1; the twin's median lead, R2; "only" and the compared cap and trees, V1; the tuned configurations before both bibtex facts, V2)
+    for phrase in (r"A registered rule keeps the weight only if it wins on one utility fixed in advance ($\mapseven$ or rare-tercile recall@7) and is within "
+                   r"the margin or ahead on the other.",
+                   r"Started at the default (each label's prior log-odds), the weight was dropped in all \nFxDefaultMapLeadNSettings{} settings; the twin's "
+                   r"median $\mapseven$ lead was \nFxDefaultMapLeadTunedMin{} to \nFxDefaultMapLeadTunedMax{} (Instacart: \nFxDefaultMapLeadIc).",
+                   "Started at the weighted prior, the weight was kept only on bibtex and Instacart; in neither did it lead an unweighted control given the "
+                   "same start, compared at the same cap and trees.",
+                   "Analyses filed after the results kept an unweighted model in both, although on bibtex, at the tuned configurations, the draws were "
+                   r"unresolved and the weight was ahead on $\mapseven$ on both training halves.",
+                   "one fixed, untuned Instacart cell", "A self-registered audit", "on five overlapping subsamples of one training set",
+                   "show stability, not significance; none shows that a class weight cannot help."):  # C109 (1)-(4), C114 (2); C118; C124
         assert phrase in abstract, phrase
-    assert "moved the Instacart lead to it" not in abstract and "calibrating only the weighted arm reversed which arm led on Instacart" in tex  # the fact stays in contribution (2)
+    # the abstract's registered sentences as C101, C109, C110, C114 and C118-C120 worded them (locks 16-18 of the B8.0.2 release)
+    moved_verbatim(r"Under the registered two-utility rule ($\mapseven$, rare-tercile recall@7), from the default start (each label's prior log-odds) the twin "
+                   r"was kept in all \nFxDefaultMapLeadNSettings{} settings (median $\mapseven$ lead \nFxDefaultMapLeadTunedMin{} to \nFxDefaultMapLeadTunedMax; "
+                   r"Instacart: \nFxDefaultMapLeadIc).")
+    moved_verbatim("From the weighted prior the rule kept the weight only on bibtex and Instacart. Against a twin given the same start the weight led in neither, "
+                   "at the compared cells: on bibtex (at cap 2) the weight trailed it in every draw; on Instacart it stayed within the margin in every draw.")
+    moved_verbatim("In extensions planned after the results the rule kept the twin in both: on Instacart its default-start twin, capped alike; on bibtex a tuned "
+                   r"same-start twin. On bibtex, at the selected cells, the draws were unresolved and the weight was ahead on $\mapseven$ on both training halves.")
+    assert "moved the Instacart lead to it" not in abstract and "calibrating only the weighted ranker reversed which model led on Instacart" in tex  # contribution (2)
     conclusion = tex[tex.index(r"\section{Conclusion}"):tex.index(r"\label{end:body}")]
     assert re.findall(r"\\Fx[A-Za-z]+", conclusion) == []
-    assert r"(bibtex at B$^{*}$: unresolved in the draws" in conclusion and "in extensions planned after the results" in conclusion  # C109 (2), (3)
-    assert "the rule kept the tuned N0 or the capped N instead" in conclusion and r"\mbox{\url{\anonurl}}" in conclusion  # C114 (2), (9)
+    # C109 (2), (3); C114 (2); C124 (VERIFY_rev1 V1, V2): the Conclusion's weighted-prior and extension clauses with their scope words
+    assert ("From the weighted prior the weight was kept only on bibtex and Instacart but, at the compared cap and trees (bibtex: cap 2), led the "
+            "start-matched control in neither; extensions filed after the results kept an unweighted model in both (on bibtex at the tuned cap and trees, by "
+            r"the rule's default: unresolved in the draws, the weight ahead on $\mapseven$ on both halves)") in conclusion
+    assert r"\mbox{\url{\anonurl}}" in conclusion  # C114 (9)
     # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small") prints verbatim once in Supp. S8; the Conclusion
-    # scopes it to its registered direction (C102); C59 (5)'s second clause moved to Section 6
+    # scopes it to its registered direction (C102); PREREG_v3 section 8's sentence with the two Santander quantities prints in Section 4 (VERIFY_rev1 R10)
     registered_pop = "a popularity bias that a registered check confirms on Santander"
     assert r"a popularity bias~\cite{Abdollahpouri2017PopBias} whose direction a registered check confirms on Santander" in conclusion  # C112 (8)
     assert registered_pop not in tex
-    assert supp.count(registered_pop) == 1 and supp.index(registered_pop) > supp.index(r"\paragraph{The registered sentences, verbatim")
+    assert supp.count(registered_pop) == 1 and supp.index(registered_pop) > s8
+    four = tex[tex.index(r"\section{Why the Promised Shift Slips}"):tex.index(r"\section{Recipe}")]
+    assert (r"A registered check measured the mean training prevalence of the inverse's listed labels \nRpopSArpGainPct\% above the same-cap reference's on "
+            r"Santander at $c=\nScapSelected$, with no slot for the rarest third, a small effect") in four
     intro = tex[tex.index(r"\section{Introduction}"):tex.index(r"\textbf{Contributions.}")]
     assert re.findall(r"\\Fx[A-Za-z]+", intro) == []
     # C103: PREREG_v10 6 (a)'s clause leaves main.tex (its \providecommand fallback stays) and prints verbatim once in Supp. S8
     assert re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", tex) == []
     calsel_hits = re.findall(r"(?<!\\providecommand\{)\\nCalselKeepClause(?![A-Za-z])", supp)
     assert len(calsel_hits) == 1
-    six = tex[tex.index("The factorial: result ("):tex.index(r"\section{Discussion")]
-    # C118: the E2 clause with its label (C109 (5)) prints in Section 6's "Planned after the results"; the Introduction points to it and says
-    # of the extensions only that the rule kept the twin in both (their facts, scoped to the selected cells, are in the abstract and Section 6)
-    assert ("(registered after the results), the rule keeps the twin from both starts in the six tuned settings with draws, bibtex included; "
-            "Santander XGBoost lacks draws at some re-selected cells") in six and "re-selected cells" not in intro
-    assert r"for a calibrated re-selection see \cref{sec:decision}." in intro
-    assert r"Extensions planned after the results revisit both keeps; in both the rule kept the twin (\cref{sec:decision})." in intro  # C119, C121
-    assert "unresolved" not in intro and "halves" not in intro  # C109 (2): no bibtex extension fact in the Introduction without its B* scope
-    assert re.findall(r"\\Fx[A-Za-z]+", six) == []  # C100 (3): the registered forms print in plain words here, verbatim in Supp. S8
-    # C104 removed the utilities sentence for page reasons; C115 prints its plain-words form again (C115: locations moved, not loosened)
-    assert (r"Its twin led by more than the margin at the median (R1 or R4) on rare-tercile recall@7 but not $\mapseven$ on Santander XGBoost, and on $\mapseven$ "
-            r"but not rare-tercile recall@7 on corel5k, corel16k and bookmarks.") in six and "Per-utility splits" not in six
-    planned = six[six.index(r"\paragraph{Planned after the results"):]
-    assert "on the full data the Instacart twin still leads (single runs)." in planned  # C59 (5), second clause (C71 (2); C100 (4))
-    # C109 (2), (4); C114 (1); C118: the bibtex extension's facts at the selected cells, with their sizes (keep_facts_numbers.tex)
-    # C119: "there" and the utility restored (C114 (1)); the median inside the margin named as the reason for R5
-    # C120: "led W0 by a median of only ... over the five draws" (the legend keeps "in every draw" for the ahead categories)
-    assert (r"was ahead of W0 by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin: the draws at the selected cells are "
-            r"unresolved (R5), so the rule keeps the twin by default, although there, on the two complementary training halves, W0 was ahead on $\mapseven$ "
-            r"beyond the margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo{} (descriptive; \Supp{Table~S-Y})") in planned
-    assert (r"W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin (median $\mapseven$ lead "
-            r"$\Unsigned{\nXcIcMapMedian}$, below the full-data lead).") in planned
-    # C114 (1)'s parenthesis "(where N scores above its registered uncapped cell; Section 1)" is replaced by the two levels themselves (C120):
-    # the sentence before names the uncapped level as the registered cell and the level at W's cap
-    assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for W; W0 scores "
-            r"\nStartWzeroCalUncIc{} at both. So with both arms at that cap, on the full data the Instacart twin still leads (single runs).") in planned
-    assert "calibrated under the deployment protocol (single full-data runs, not registered)" in planned  # C118: one protocol in the sentence
-    assert r"corel5k labels with a training positive (\nKfCorelfiveLabels{} in all)" in planned  # C118: the first-tree counts' denominator
-    # C115 (fix iv): bibtex's weighted-prior keep is a B* keep (W0 against its own-tuned twin at 60 trees: R5 / R5, Supp. Table S-AB's B60 marks);
-    # C118: the per-draw intervals are drawn in the supplement's per-draw figures, Table S-E holds their counts
-    assert (r"(R2 on both utilities, bibtex at B$^{*}$ only: unresolved at 60 trees, \Supp{Table~S-AB}; per-draw intervals: \Supp{Figs.~S6, S7}, "
-            r"their counts: \Supp{Table~S-E})") in six
-    assert (r"by a median \nKfBibtexCtlMedian{} $\mapseven$ (\nKfBibtexCtlMin{} to \nKfBibtexCtlMax; W0's cap is below \nKfBibtexCtlCap, where the twin's first tree "
-            "from that start can be constant)") in six  # C119: the plan's "margin 0" is that start
+    three = tex[tex.index(r"\section{The Audit and Its Answer}"):tex.index(r"\section{Why the Promised Shift Slips}")]
+    keeps = tex[tex.index(r"\subsection{After the Results: The Two Keeps Revisited}"):tex.index(r"\subsection{Robustness}")]
+    robust = tex[tex.index(r"\subsection{Robustness}"):tex.index(r"\section{Why the Promised Shift Slips}")]
+    # C118: the E2 clause with its label (C109 (5)); C124: Section 3.1 under the subsection's label (after the results), the C118 form verbatim in S8;
+    # the Introduction names the selection metric as a choice that can move a verdict and points to Section 3.1
+    assert (r"Re-selected on calibrated validation $\mapseven$, the rule keeps the twin from both starts in the six tuned settings with draws, bibtex "
+            r"included (Santander XGBoost lacks draws at some re-selected configurations; \Supp{S8}).") in keeps and "re-selected" not in intro
+    moved_verbatim(r"Re-selected on calibrated validation $\mapseven$ (registered after the results), the rule keeps the twin from both starts in the six tuned "
+                   "settings with draws, bibtex included; Santander XGBoost lacks draws at some re-selected cells (this section).")
+    assert (r"Two further choices can move a keep verdict (\cref{sec:keeps}): the twin's tuning (on Instacart no model is tuned, and capping the registered "
+            r"twin at $c=\nIScapSelected$ raises its full-data $\mapseven$ by $\nStartTwinCapGapIc$) and the selection metric (caps and trees are chosen on raw "
+            r"validation $\mapseven$, which the weight distorts).") in intro
+    # C119, C121; C124 (VERIFY_rev1 V1): the Introduction's answer, the same-start comparison with its scope
+    assert (r"In neither did that weight lead the \emph{start-matched control}, an unweighted model given the same start, at the compared cap and trees "
+            r"(bibtex: cap 2), and analyses filed after the results kept an unweighted model in both (\cref{sec:keeps}).") in intro
+    assert "unresolved" not in intro and "halves" not in intro  # C109 (2): no bibtex extension fact in the Introduction without its scope
+    assert "fail" not in intro  # VERIFY_rev1 V4: PREREG_v4 section 6 ("fails" without "from the default start")
+    assert re.findall(r"\\Fx[A-Za-z]+", three[three.index(r"\paragraph{From the default start.}"):]) == []  # C100 (3): plain words, verbatim in S8
+    # C104 / C115: the utilities sentence in plain words; since C124 Table 2's columns "ahead on" carry its content (tests/test_verdict_ladder_table.py)
+    # and the registered sentence prints verbatim in S8 (\nFxInterpUtility, below)
+    assert "Its twin led by more than the margin at the median (R1 or R4)" not in tex and "Per-utility splits" not in tex
+    assert "Table~2's columns ``ahead on'' give the utilities sentence's content" in supp
+    # C59 (5), second clause (C71 (2); C100 (4); C120 (2)): since C124 Section 3.1 in plain words, the C120 sentence verbatim in S8 (locks 7, 35)
+    assert "So with both models at that cap, on the full data the twin still leads." in keeps
+    moved_verbatim("So with both arms at that cap, on the full data the Instacart twin still leads (single runs).")
+    # C109 (2), (4); C114 (1); C118-C121: the bibtex extension's facts with their sizes (keep_facts_numbers.tex); C124 (VERIFY_rev1 V2, R4): steps
+    # (ii)-(iv) of Section 3.1, each with its label and scope; the B8.0.2 sentence verbatim in S8 (lock 25)
+    assert r"(ii)~Registered: the untuned start-matched control, both models at cap 2, was ahead of the weight in every draw." in keeps
+    assert (r"(iii)~After the results, at the tuned caps and trees: the control tuned (\nKfBibtexExtNzeroCap, \nKfBibtexExtNzeroTrees{} trees) was ahead of "
+            r"the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin; "
+            r"the draws are unresolved, so the rule keeps the control by default. (iv)~After the results, descriptive, at the same tuned caps and trees: on the "
+            r"two complementary halves of the training set the weight was ahead of the tuned control on $\mapseven$ beyond the margin, by \nKfBibtexHalfOne{} and "
+            r"\nKfBibtexHalfTwo{} (\Supp{Table~S-Y}).") in keeps
+    moved_verbatim(r"On bibtex the tuned N0 (\nKfBibtexExtNzeroCap, \nKfBibtexExtNzeroTrees{} trees) was ahead of W0 by a median of only \nKfBibtexExtMedian{} "
+                   r"$\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin: the draws at the selected cells are unresolved "
+                   r"(R5), so the rule keeps the twin by default, although there, on the two complementary training halves, W0 was ahead on $\mapseven$ beyond the "
+                   r"margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo{} (descriptive; Table~S-Y).")
+    assert (r"An extension repeated this on the five draws, both capped at \nIScapSelected: the weight stayed within the margin of the twin in every draw on "
+            r"both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$, below the full-data lead).") in keeps
+    # C114 (1)'s parenthesis is replaced by the two levels themselves (C120): the uncapped level is the registered cell, the other the earlier stage's cap
+    assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for the default-start "
+            r"weight; the weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So with both models at that cap") in keeps
+    assert "Calibrated under the deployment protocol (single full-data runs, not registered)" in keeps  # C118: one protocol in the sentence
+    # C118: the first-tree counts' denominator; since C124 the counts with their denominators print in S8's PREREG_v11 paragraph, the body points there
+    assert (r"(On corel5k and bookmarks its tuned cap, \nXcCorelfiveNzeroCapBstar, leaves its first tree constant for most labels, so there it differs little "
+            r"from an unweighted model from the default start; counts: \Supp{S8}.)") in keeps
+    assert r"(corel5k: \nKfCorelfiveFitted{} of \nKfCorelfiveLabels{}, the other \nKfCorelfiveUntrained{} have none and get a constant prediction" in supp
+    # C115 (fix iv): bibtex's weighted-prior keep is a B* keep (unresolved at 60 trees, Supp. Table S-AB's B60 marks); C124: at its tuned cap and trees
+    assert (r"From the weighted prior the rule keeps the weight on bibtex and Instacart, where it was ahead of the twin on both utilities (bibtex at its tuned "
+            r"cap and trees only: unresolved at 60 trees, \Supp{Table~S-AB}; per-draw intervals: \Supp{Figs.~S6, S7}).") in three
+    # C119: the plan's "margin 0" is the weighted prior; C124: the comparison against the start-matched control at cap 2, with its size
+    assert (r"On bibtex, compared at cap 2 with the weighted ranker's trees (its own cap is below 2, where the control's first tree can be constant), the "
+            r"weight trailed the control in every draw, by a median of \nKfBibtexCtlMedian{} $\mapseven$ (\nKfBibtexCtlMin{} to \nKfBibtexCtlMax); on Instacart "
+            r"it stayed within the margin of the control in every draw.") in three
     for m in ("FxKeepVerdict", "FxMild", "FxInterpUtility", "FxInterpBudget", "FxInterpStart"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     assert r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
     # C100 (3): each of the five registered result sentences prints verbatim exactly once, in Supp. S8's "The registered sentences, verbatim"
-    s8 = supp.index(r"\paragraph{The registered sentences, verbatim")
     for m in ("nFxKeepVerdict", "nFxInterpUtility", "nFxInterpBudget", "nFxInterpStart", "nFxMildKeepVerdict",
               "nFxKeepVerdictSameStart", "nFxAbstractPointer"):  # the last two: C101 (they left the abstract)
         hits = [h.start() for h in re.finditer(r"(?<!\\providecommand\{)\\" + m + r"(?![A-Za-z])", supp)]
         assert len(hits) == 1 and hits[0] > s8, (m, hits)
+    # C124: the block's head names the registered sentences the main text prints verbatim, with their sections, and the main text prints them
+    opener = supp[s8:supp.index(r"\SuppFxItem", s8)]
+    for where in (r"the rule of C46 (5) (Section~3", r"C46 (7)'s name of the Instacart cell with its note (Section~3",
+                  "so the weight and its initial score have to be reported together'' (Section~3", r"PREREG\_v10 I1's sentence (Section~3.2)",
+                  r"C64 (3)'s sentence (Section~4", r"PREREG\_v1 section 6's four registration sentences (Section~7)"):
+        assert where in opener, where
+    assert r"\FxRecipeRule{}" in three and r"\FxLabelDiagSentence{}" in four and r"\nCalselLaSentence{}" in robust
+    assert (r"the one registered cell on the \nInLabels-label data (Instacart): both weighted rankers against the twin, all uncapped at 60 trees, untuned, "
+            "whose full-data result was known at filing, so its draws check stability") in three  # C46 (7), C121 (1)(b)
     # PREREG_v8 6 (d)'s sentence as PREREG_v9 6 (d) rewrites it (lock 15), verbatim: in Supp. S8, no longer in the main text (C100 (8))
     lock15 = ("In the factorial Instacart, Santander LightGBM and the four benchmarks have a twin started at the weighted arm's prior (on the benchmarks at W0's cell, or at "
               "cap 2 where W0's cap is smaller and a label's first tree can revert to its prior); on Santander XGBoost and bookmarks a lead from the weighted prior does not "
@@ -1823,8 +1876,10 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C123 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C123 were filed after every result and after internal reader panels)" in supp)
+    # C124 is the deviation that records this revision (drafted in the records folder; appended to prereg/deviations.md with the author's
+    # approval, with row P106 of Table S-P, whose assertion joins the P98-P105 ones below then)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C124 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C124 were filed after every result and after internal reader panels)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
     # C117 (3): "the plan's first results" (was "its"); row P99 lists deviations.md as committed with C117
@@ -1838,39 +1893,79 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P103 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C121: ", supp, flags=re.M)  # C121
     assert re.search(r"^P104 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C122: ", supp, flags=re.M)  # C122
     assert re.search(r"^P105 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C123: ", supp, flags=re.M)  # C123
-    assert (r"One exception touches a headline utility; the values it refers to are those of the first registered draws (\cref{sec:decision}), "
-            r"not those of \cref{tab:factorial}: rare-tercile recall@7 was made co-primary") in tex  # C123
-    assert "it was kept over the weight in every setting (on bibtex by the rule's default)." in tex  # C122
-    # C121: C46 (7)'s name of the Instacart cell prints in Section 6; C59 (6)'s T4 statement prints verbatim in Supp. S8
-    assert r"the one registered cell on the \nInLabels-label data (Instacart)" in tex
-    assert supp.count(r"a threshold (the inverse helped in \nnInvHelped{} of \nnTwinPoints{}).") == 1
-    # C119: C59 (1)'s start-control sentences and the cap sentence print in Section 6 as registered (C118 had joined them)
-    assert ("A registered start control ran W0 in the same Santander LightGBM draws. Started at its own weighted prior the weighted arm was within $0.005$ "
-            r"$\mapseven$ of the twin (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together. "
-            "The cap was chosen for W, not W0.") in tex
+    # C123: the co-primary disclosure's values are those of the earlier stage, not those of Table 2; since C124 the sentence says so itself; the
+    # registered sentence (C59, C71; lock 22) verbatim but for its pointers in S8's list of the exceptions
+    assert (r"One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage "
+            r"(\cref{sec:decision}) had been seen, where the same-cap reference led both weighted rankers on it in every draw (\Supp{S8}); on $\mapseven$ alone "
+            r"every keep verdict is the same (\cref{tab:factorial}).") in tex
+    assert supp.count("rare-tercile recall@7 was made co-primary after PREREG\\_v2's values had been seen (the twin led both W0 and W on it in every draw); "
+                      "on $\\mapseven$ alone every keep verdict is the same.") == 1
+    # C122: the tuned control's keep on bibtex is the rule's default; C124: Section 3.1 in plain words, the C118/C122 form verbatim in S8 (lock 30)
+    assert "the rule kept it over the weight in every setting; on bibtex only by default, the draws being unresolved." in keeps
+    moved_verbatim(r"The registered same-start twin N0 was untuned. Tuned like every other arm in an extension planned after the results (all \nXcSettingsDone{} "
+                   r"tuned settings, the two without a registered N0 too), it was kept over the weight in every setting (on bibtex by the rule's default).")
+    # C121: C59 (6)'s T4 statement prints verbatim in Supp. S8 (since C124 only there; lock 3)
+    assert supp.count(r"a threshold (the inverse helped in \nnInvHelped{} of \nnTwinPoints{}).") == 1 and "A registered third reading" not in tex
+    # C119: C59 (1)'s start-control sentences (locks 36, 4); C124: Section 3 in plain words (the weighted-prior arm against the same-cap reference),
+    # their last clause verbatim; the registered form and C113 (7)'s two sentences of the full-data contrast (locks 1, 2) verbatim in S8
+    assert (r"A registered start control ran the weight from the weighted prior in the same Santander LightGBM draws: it was within $0.005$ $\mapseven$ of that "
+            r"reference (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together. (The weighted-prior "
+            r"arm ran at that cap, which was chosen for the default-start weight, not for it.)") in three
+    moved_verbatim(r"A registered start control ran W0 in the same Santander LightGBM draws. Started at its own weighted prior the weighted arm was within $0.005$ "
+                   r"$\mapseven$ of the twin (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together.")
+    moved_verbatim(r"On Santander LightGBM at $c=2$, calibrated, the twin leads W0 by $\SuppUnsigned{\nStartWzeroDeltaZeroTwoLgbmPoint}$ on the full data, inside "
+                   r"the margin. The two also stayed inside the registered margin in every draw of the start control (the main text's Section~3), so the initial "
+                   r"score is part of what the comparison measures.")
     assert supp.count("The full-data runs are a reference, not draws.") == 1 and supp.count("The cap was chosen for W, not W0.") == 1  # the second: quoted in the item's label only
-    # C117 (2): S8's label of PREREG_v9 6 (d)'s sentence names Table S-AB's c2 key, where the reason for cap 2 prints
-    assert "Table~2's same-start column and dagger key, and Table~S-AB's c2 key (why cap 2) carry its content" in supp  # C118: Table 2, dagger
-    assert "(the main text's Section~3 gives them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
+    # C117 (2): S8's label of PREREG_v9 6 (d)'s sentence names Table S-AB's c2 key, where the reason for cap 2 prints; C124: and B9's control displays
+    assert ("since deviation C124 Section~3's paragraph on the start-matched control, Table~1, Table~2's control column and caption, and Table~S-AB's c2 key "
+            "(why cap 2) carry its content") in supp
+    assert "(the main text's first diagnostic section, Section~3 until deviation C124, gave them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
-    # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic
+    # C71 (4), (5): I1's sentence; T3's number; C64 (3)'s naming of the label-level diagnostic; the T5 note. C124: I1's sentence verbatim in Section 3.2
+    # under "filed after the results" and the Limitations' form verbatim in S8 (lock 10); C64 (3)'s naming beside its fixed sentence in Section 4 and
+    # the Limitations' form in S8 (lock 11; VERIFY_rev1 R5); the T5 note only in S8 (lock 8; ruling 4), which says the main text no longer carries it
     limitations = tex[tex.index(r"\section{Limitations}"):tex.index(r"\section{Conclusion}")]
-    assert r"\nCalselLaSentence{}" in limitations and r"\nScustDiff" in limitations
-    assert "A label-level diagnostic, descriptive and fixed after the first opening" in limitations
-    assert "and in our runs a weight shared by every label saturated a booster too" in tex
-    # C118: Recipe (2) gives PREREG_v2 section 11's verdict in plain words; the registered verdict (the analysis day's hand wording) and T6's
-    # rule print verbatim once in Supp. S8, and the registered word of those draws no longer prints in the main text
-    assert (r"apply the registered rule of \cref{sec:decision} (own-tuned twin). In the earlier registered stage the twin was ahead in every draw on all three "
-            "settings; started at its weighted prior the weight was within the margin (Santander LightGBM).") in tex
+    assert r"\nScustDiff" in limitations and r"\nCalselLaSentence" not in limitations
+    assert "The other checks were filed after the results." in robust and r"was run as a sensitivity analysis: \nCalselLaSentence{}" in robust
+    moved_verbatim(r"One competing remedy, post-hoc logit adjustment~\cite{Menon2021LogitAdjust} of the twin at serving, was run as a sensitivity analysis "
+                   r"registered after the results: \nCalselLaSentence{}")
+    assert (r"A second diagnostic, descriptive and fixed after the first results were opened, pairs slippage with the recall@7 difference: "
+            r"\FxLabelDiagSentence{}") in four
+    moved_verbatim(r"A label-level diagnostic, descriptive and fixed after the first opening of sealed results, pairs slippage with the recall@7 difference "
+                   r"(Table~S-O).")
+    moved_verbatim("Estimate marginals with an unweighted proper loss first: it is the twin every weight must beat, and in our runs a weight shared by every "
+                   "label saturated a booster too (this section, T5).")
+    assert "the main text no longer carries this consequence" in supp
+    # C58 (4): the start handicap of the control in plain words (Section 3), the two sentences verbatim in S8 (lock 9)
+    assert (r"The control has a handicap of its own: started at the weighted prior, it begins $\ln w_j$ away from the best constant of its own loss, as the "
+            r"weighted ranker does from the default start, so the comparison exchanges one start handicap for the other.") in three
+    moved_verbatim(r"A twin started at the weighted prior begins $\ln w_j$ away from the best constant of its own loss, as the weighted arm does at the default "
+                   r"start; W0 against N0 therefore exchanges one start handicap for the other. On Instacart the registered cell is uncapped, where the unweighted "
+                   r"arm scores $\nStartTwinCapGapIc$ $\mapseven$ below its capped self while W0 does not move (this section), so an N0 lead or trail there is "
+                   r"read with both facts.")
+    # C46 (5): the rule verbatim, its reading's timing in plain words beside it (VERIFY_rev1 R1); the B8.0.2 frame verbatim in S8 (lock 13)
+    assert (r"The rule, registered before any result of the audit: \FxRecipeRule{} The plan did not say which utility is the one fixed in advance; that either "
+            r"may serve was settled after the four smaller benchmarks' results, and no verdict depends on it, since both weighted-prior keeps win on both "
+            r"utilities.") in three
+    moved_verbatim(r"The rule, fixed before any factorial result: \nFxRecipeRule{} Its reading that either utility can serve was fixed after the four "
+                   r"benchmarks' results; both weight keeps below are R2 on both utilities, so either reading keeps them.")
+    # C118: PREREG_v2 section 11's verdict (the analysis day's hand wording) and T6's rule print verbatim once in Supp. S8; C124: Recipe (2) applies the
+    # rule of Section 3 and Section 3 states the earlier stage's draws; the registered word of those draws does not print in the main text
+    recipe = tex[tex.index(r"\section{Recipe}"):tex.index(r"\section{Related Work}")]
+    assert (r"(2)~\textbf{Tune each model's cap and trees on validation and calibrate both alike} (\cref{tab:protocol}); keep the weight only under the "
+            r"registered rule of \cref{sec:decision}.") in recipe
+    assert (r"The reference, calibrated alike, led by more than $0.005$ $\mapseven$ in every draw on Santander LightGBM (\nCapselSlgbmMin{} to "
+            r"\nCapselSlgbmMax), Santander XGBoost (\nCapselSxgbMin{} to \nCapselSxgbMax) and Instacart (\nCapselIcMin{} to \nCapselIcMax).") in three
     recipe_verdict = ("In our replication the twin met that bar in every draw of every setting, so we would not keep the weight for this utility, for the weight as "
                       "LightGBM applies it by default; started at its weighted prior the weight was not worse.")
     assert supp.count(recipe_verdict) == 1 and supp.index(recipe_verdict) > s8 and recipe_verdict not in tex
     assert "the cap is the one with the best validation-period raw $\\mapseven$ of the weighted arm" in supp and "best validation-period raw" not in tex
     assert "replication" not in re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
-    assert r"\FxAbstractOverflowNote{}" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
+    assert r"\FxAbstractOverflowNote{}" in tex and r"\FxNSameStartSettings{}" in tex and re.search(r"\\FxNoSameStartSettings(?![A-Za-z])", tex)
     # C115: locations moved, not loosened. The category table, with PREREG_v8 6 (a)'s verbatim c2 key (\nFxCatTableCtwoClause), the mark key
     # (\nFxCatTableKey), the kept key (\nFxCatTableKeptKey) and the SE range (\nFxSeMapRange), prints in the supplement as Table S-AB; the
-    # body's Table 1 (the registered verdicts in words, tab_verdict_ladder_body.tex) keys c2 in Fig. 1's short form and keeps the SE range
+    # body's Table 2 is since C124 the plain decision table (tab_verdict_plain_body.tex; tests/test_verdict_ladder_table.py)
     sab = supp[supp.index(r"\renewcommand{\thetable}{S-AB}"):]
     sab = sab[:sab.index(r"\end{table*}")]
     for m in (r"\nFxCatTableCtwoClause; c2 cells are not the kept cell", r"\nFxCatTableKeptKey{}", r"\nFxCatTableKey.", r"\nFxSeMapRange{}",
@@ -1880,35 +1975,47 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     for m in ("FxCatTableCtwoClause", "FxCatTableKeptKey", "FxCatTableKey"):
         assert re.search(r"\\n?" + m + r"(?![A-Za-z])", tex_code) is None, m
     assert "tab_factorial_table2_body.tex" not in tex_code
-    t1 =tex[tex.index(r"\caption{\textbf{The registered verdicts in words"):tex.index(r"\label{tab:factorial}")]
-    assert r"\nFxSeMapRange" in t1 and r"Means; marks at 60 trees: \Supp{\mbox{Table~S-AB}}" in t1 and r"\input{../shared/figures/tab_verdict_ladder_body.tex}" in tex
-    # C118: the category words, the star, the cap-2 key (a dagger), the dash and the status letters are defined in a legend under the table
-    legend = tex[tex.index(r"\input{../shared/figures/tab_verdict_ladder_body.tex}"):tex.index(r"\paragraph{What a verdict can and cannot separate.}")]
-    for phrase in (r"\emph{twin ahead*} (R1), every draw beyond the margin and every 95\% interval above zero",
-                   r"\emph{weight ahead} (R2), all point estimates below zero, median beyond the margin",
-                   r"\emph{within margin} (R3), every draw and its 90\% interval inside the margin",
-                   r"\emph{twin ahead} (R4), all point estimates above zero, median beyond the margin", r"\emph{unresolved} (R5), otherwise",
-                   "``trailed (led) its twin in every draw'' means twin ahead, starred or not (weight ahead)",  # C46 (2)'s statement
-                   r"$^{\dagger}$: both arms at cap 2 with W0's trees, not W0's cell",
-                   r"Plan known, what was known when W and W0 against N were registered: \emph{none} of the plan's runs (single runs on another split "
-                   r"existed for the four smaller benchmarks), \emph{related} results of the setting, or the \emph{same} contrast's full-data result."):  # C119-C121
-        assert phrase in legend, phrase
+    t2 = tex[tex.index(r"\caption{\textbf{The registered verdicts: which model the rule keeps.}"):tex.index(r"\label{tab:factorial}")]
+    assert r"Five draws, both models calibrated, each at its own tuned cap and trees (Instacart: the fixed, untuned cell)." in t2  # VERIFY_rev1 R11
+    assert r"(categories per utility: \Supp{Tables S-AB, S-Z})" in t2
+    assert (r"Control: the start-matched control, untuned, outside the rule, registered once related results were known; both models at cap 2 with W0's "
+            r"trees on \nVtCapTwoSettings; \mbox{--}: none registered.") in t2
+    assert r"\input{../shared/figures/tab_verdict_plain_body.tex}" in tex and "tab_verdict_ladder_body" not in tex_code
+    # C118-C121's legend under the table: since C124 the category words are defined where the rule is (Section 3), the column "plan known" is
+    # Supp. Table S-E's classes (the author's ruling 3), the dagger is the caption's list of the cap-2 settings
+    for phrase in (r"\emph{twin ahead} (all five differences above zero, the median beyond the margin)",
+                   r"\emph{weight ahead} (all five below zero, the median beyond the margin)",
+                   r"\emph{within margin} (every draw and its 90\% interval inside the margin)", r"\emph{unresolved} (otherwise)"):
+        assert phrase in three, phrase
+    assert "plan known" not in tex_code and "Table~S-E's classes A, B and C" in supp and r"\dagger" not in tex_code
     assert supp.count("name R1 or R4 only (an R5 median can lie beyond it), and ``led its twin'' names R2.") == 1 and "an R5 median can lie beyond it" not in tex
-    # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
+    # C63 (5); C124 (ruling 3): no plan or deviation code in the body's running text (the plan names are in Supp. Tables S-E and S-P)
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
-    lines = [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)]
-    assert len(lines) == 2 and lines[0].startswith(r"\paragraph{The factorial: design.} Registered in PREREG\_v4 to v6, v8 and v9") and lines[1].startswith(r"\emph{Registration.}")
-    # PREREG_v9 6 (e): the confound paragraph's literal list names Santander LightGBM with its timing and keeps the Instacart and benchmark facts
-    start = tex.index(r"\paragraph{What a verdict can and cannot separate.}")
-    confound = tex[start:tex.index(r"\paragraph{", start + 1)]  # the paragraph itself, wherever Section 6 places it
-    # C118: the main text says where the same-start twin exists and that each was registered after related results; the literal list with the
+    assert [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)] == []
+    # VERIFY_rev1 R6: the labels, defined once (Section 2)
+    setup = tex[tex.index(r"\section{Setup: Data, Starts and the Twin}"):tex.index(r"\section{The Audit and Its Answer}")]
+    assert r"\emph{Single run}: one full-data run per model, not registered unless marked." in setup and r"\emph{After the results}: filed, or for a count chosen" in setup
+    # PREREG_v9 6 (e): where the control exists and that each was registered once related results were known (Section 3); the literal list with the
     # filing points prints verbatim once in Supp. S8
-    assert (r"Such a twin \FxSameStartVerb{} on \FxNSameStartSettings{} settings (Instacart's cell counted as one), each registered after related results were "
-            r"known (\cref{tab:factorial}; filing order: \Supp{S8}); on \FxNoSameStartSettings{} start and weight move together") in confound
+    start = tex.index(r"\paragraph{The start-matched control.}")
+    confound = tex[start:tex.index("\n\n", start)]
+    assert (r"It exists on \FxNSameStartSettings{} settings (Instacart's cell counted as one; not on \FxNoSameStartSettings), each registered once related "
+            r"results were known; it is untuned and outside the rule.") in confound
     literal = ("the one Instacart cell, uncapped at 60 trees and registered after its full-data result was known, the four smaller benchmarks, at cells registered after W0's "
                "draw results were known, and Santander LightGBM, at W0's own cells registered after W0's draw results and the benchmarks' N0 results were known; on "
                r"\nFxNoSameStartSettings{} start and weight move together")
     assert supp.count(literal) == 1 and supp.index(literal) > s8 and "at W0's own cells registered after" not in tex
+    # C124 (VERIFY_rev1 R12): the supplement's statements about the main text follow B9's sections, names and tables
+    for stmt in ("in one sentence of its Section~4 and one clause", "The main text's Table~3 gives the same released runs under the deployment protocol",
+                 "From the default start the rule keeps the twin in every setting (abstract; Sections 3, 8)", r"\emph{The same-cap reference}, R:",
+                 r"\emph{The start-matched control}, N0:", r"\emph{The twin}, N:", "the main text's ``earlier registered stage''",
+                 r"\paragraph{The exactness map (Section~4 of the main text).}", "The main text's Section~4 prints its one fixed sentence",
+                 "Rows filed before deviation C124 name the main text's sections as numbered then"):
+        assert stmt in supp, stmt
+    for stale in ("Table~2's last column (``plan known'')", "main text's Table~3, row (4), recurs", "the statement stands in Section~5 of the main text",
+                  "The main text's Discussion prints its one fixed sentence", "which the main text's Limitations give with the label",
+                  "Section~5 of the main text reports the sign", "The main text (Section~3) quotes"):
+        assert stale not in supp, stale
 
 
 def test_v8_pending_and_partial_states_print_as_incomplete_never_blank(v8_cases):
