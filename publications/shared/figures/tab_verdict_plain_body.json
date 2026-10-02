@@ -312,5 +312,5 @@
   "corel16k",
   "enron"
  ],
- "main_tex_clauses": "skipped: no main.tex (the anonymous mirror ships no LaTeX source)"
+ "main_tex_clauses": "ok"
 }
