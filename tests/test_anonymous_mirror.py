@@ -500,14 +500,13 @@ def _todo_rows(text: str) -> list[str]:
     return [line for line in text.splitlines() if "TODO(lead)" in line]
 
 
-def test_the_placeholder_for_the_paper_branch_stops_an_export(guides, tmp_path):
-    """T6: the exporter's README text leaves one table row for the paper branch to fill (the first-tree label counts).
-    While it is there the anonymous scan fails, so the placeholder cannot reach a reviewer. When the row is filled
-    in, this test is the place to drop the expectation."""
+def test_no_placeholder_is_left_in_the_guides_and_a_placeholder_would_stop_an_export(guides, tmp_path):
+    """T6 left one table row of the exporter's README text for the paper branch (the first-tree label counts); B8.0 filled it.
+    No guide carries a marker now, and the anonymous scan still fails on one, so a placeholder cannot reach a reviewer."""
     readme = (guides / "README.md").read_text(encoding="utf-8")
-    assert _todo_rows(readme) == ["| TODO(lead): first-tree label counts | TODO(lead): the summary JSON of the two counts | TODO(lead): the command of its generator |"]
-    assert [h for h in _anon_scan(guides / "README.md")] == [("todo_marker", readme.splitlines().index(_todo_rows(readme)[0]) + 1, "TODO(lead)")] * 3
+    assert _todo_rows(readme) == [] and "python scripts/make_keep_facts_macros.py --out <dir>" in readme
     assert all(not _todo_rows((guides / rel).read_text(encoding="utf-8")) for rel in ("REPRODUCE.md", "DATA.md", "prereg/README.md"))
+    assert [h[0] for h in _scan_text(tmp_path, "| TODO(lead): a row | to fill |\n")] == ["todo_marker"]
     assert _scan_text(tmp_path, "a TODO(v3) line reserves a macro; a todo list\n") == []
 
 

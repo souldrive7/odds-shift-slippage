@@ -137,7 +137,8 @@ BEFORE, AFTER, AFTER_FULL = "before", "after", "after, full data"
 # C118: the status letter of Supp. Table S-E's classes (A: filed before any result of the setting; B: filed before its own results,
 # with related results of the same setting known; C: filed with the full-data result of the same contrast known). Until B7.9 the
 # column spelled the timing out ("before its runs", "after related results", "after its full-data result").
-REG_WORDS = {BEFORE: "A", AFTER: "B", AFTER_FULL: "C"}
+# C120: words instead of the letters A, B, C (two readers of the cold read could not map the letters): what was known at filing
+REG_WORDS = {BEFORE: "none", AFTER: "related", AFTER_FULL: "same"}
 REG_SPELLED = {BEFORE: "before its runs", AFTER: "after related results", AFTER_FULL: "after its full-data result"}
 REG_WIDTH = "12pt"  # one letter
 
@@ -492,6 +493,11 @@ def bold(s: str, on: bool) -> str:
     return r"\textbf{" + s + "}" if on else s
 
 
+def lower(s: str, m: str) -> str:
+    """The rare-tercile line in italics (the MAP@7 line upright): the caption names the two."""
+    return r"\textit{" + s + "}" if m == "rare" else s
+
+
 def para(width: str, text: str) -> str:
     """One top-aligned paragraph of fixed width that runs over the row's lines; \\smash keeps the row's line pitch."""
     return r"\smash{\parbox[t]{" + width + r"}{\raggedright " + text + "}}"
@@ -511,7 +517,7 @@ def row_lines(r: dict, medians: bool, width: str, reg_width: str) -> list[str]:
                 cols.append("")
                 continue
             e = r["comparisons"][comp]["metrics"][m]
-            word = bold(e["word"], comp == "w0" and r["kept"]["w0"] == "W0")
+            word = lower(bold(e["word"], comp == "w0" and r["kept"]["w0"] == "W0"), m)
             if medians and m == "map":  # the macro's value without the leading zero, before the word
                 word = r"$" + e["median"] + "$ " + word
             cols.append(word)
@@ -521,7 +527,7 @@ def row_lines(r: dict, medians: bool, width: str, reg_width: str) -> list[str]:
         elif n0 is None:
             cols.append(DASH if i == 0 else "")
         else:
-            cols.append((C2_PREFIX if (n0["moved"] and i == 0) else "") + n0["metrics"][m]["word"])
+            cols.append((C2_PREFIX if (n0["moved"] and i == 0) else "") + lower(n0["metrics"][m]["word"], m))
         if i == 0:  # one phrase, one paragraph across the row's lines
             cols.append(DASH if ext["phrase"] is None else para(width, ext["phrase"]))
         else:
@@ -545,8 +551,8 @@ def write_table(path: Path, rows: list[dict], size: str, gap: float, medians: bo
         r"\begingroup" + size + r"\setlength{\tabcolsep}{0pt}%",
         r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllr@{}}",  # the status letter flush right (it touched the phrase)
         r"\toprule",
-        r"setting & default start & weighted prior & same start & after the & status \\",
-        r" & W vs N & W0 vs N & W0 vs N0 & extensions &  \\",
+        r"setting & default start & weighted prior & same start & after the & earlier \\",
+        r" & W vs N & W0 vs N & W0 vs N0 & extensions & results \\",
         r"\midrule",
     ]
     for i, r in enumerate(rows):

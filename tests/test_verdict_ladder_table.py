@@ -59,9 +59,10 @@ def test_words_stars_medians_and_bold(regenerated):
     # deviation C118: the registration prints as Supp. Table S-E's class letter (A before any result of the setting, B with related results
     # known, C with the full-data result of the same contrast known); the sidecar keeps the spelled-out timing
     rows = {r["setting"]: r["registered"] for r in side["rows"]}
-    assert {k: v["printed"] for k, v in rows.items()} == {"santander_lgbm": "B", "santander_xgb": "B", "mulan_corel5k": "A", "mulan_bibtex": "A",
-                                                           "mulan_corel16k": "A", "mulan_enron": "A", "mulan_bookmarks": "A", "instacart": "C"}
-    assert {v["printed"]: v["spelled"] for v in rows.values()} == {"A": "before its runs", "B": "after related results", "C": "after its full-data result"}
-    assert re.findall(r" & ([ABC]) \\\\$", body, flags=re.M) == ["B", "B", "A", "A", "A", "A", "A", "C"]
+    # deviation C120: the letters are spelled as the earlier results known at filing (none / related / same: classes A / B / C of Table S-E)
+    assert {k: v["printed"] for k, v in rows.items()} == {"santander_lgbm": "related", "santander_xgb": "related", "mulan_corel5k": "none", "mulan_bibtex": "none",
+                                                           "mulan_corel16k": "none", "mulan_enron": "none", "mulan_bookmarks": "none", "instacart": "same"}
+    assert {v["printed"]: v["spelled"] for v in rows.values()} == {"none": "before its runs", "related": "after related results", "same": "after its full-data result"}
+    assert re.findall(r" & (none|related|same) \\\\$", body, flags=re.M) == ["related", "related", "none", "none", "none", "none", "none", "same"]
     # the cap-2 comparison cells carry a dagger (the legend under the table keys it), on bibtex, corel16k and enron only
     assert body.count(r"$^{\dagger}$") == 3 and "c2:" not in body.split(r"\midrule", 1)[1]

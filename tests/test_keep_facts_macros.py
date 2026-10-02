@@ -97,5 +97,6 @@ def test_instacart_levels_in_section_6_come_from_one_protocol():
     main_tex = ROOT / "publications" / "ecir" / "main.tex"
     if main_tex.is_file():
         tex = main_tex.read_text(encoding="utf-8")
-        assert (r"calibrated under the deployment protocol (single full-data runs, not registered), the twin scores \nStartTwinCalUncIc{} $\mapseven$ without a cap "
-                r"and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, W0 \nStartWzeroCalUncIc{} at both.") in tex
+        assert (r"calibrated under the deployment protocol (single full-data runs, not registered), the twin scores \nStartTwinCalUncIc{} $\mapseven$ without a cap, "
+                r"its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for W; W0 scores \nStartWzeroCalUncIc{} "
+                r"at both.") in tex

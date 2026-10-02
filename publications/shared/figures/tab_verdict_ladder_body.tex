@@ -10,32 +10,32 @@
 \begingroup\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{0pt}%
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllr@{}}
 \toprule
-setting & default start & weighted prior & same start & after the & status \\
- & W vs N & W0 vs N & W0 vs N0 & extensions &  \\
+setting & default start & weighted prior & same start & after the & earlier \\
+ & W vs N & W0 vs N & W0 vs N0 & extensions & results \\
 \midrule
-Santander & $+.0234$ twin ahead* & $+.0034$ within margin & within margin & \mbox{--} & B \\
-LightGBM & unresolved & unresolved & unresolved &  &  \\
+Santander & $+.0234$ twin ahead* & $+.0034$ within margin & within margin & \mbox{--} & related \\
+LightGBM & \textit{unresolved} & \textit{unresolved} & \textit{unresolved} &  &  \\
 \addlinespace[1.5pt]
-Santander & $+.0186$ twin ahead* & $+.0038$ within margin & \mbox{--} & \mbox{--} & B \\
-XGBoost & twin ahead & twin ahead* &  &  &  \\
+Santander & $+.0186$ twin ahead* & $+.0038$ within margin & \mbox{--} & \mbox{--} & related \\
+XGBoost & \textit{twin ahead} & \textit{twin ahead*} &  &  &  \\
 \addlinespace[1.5pt]
-corel5k & $+.0223$ twin ahead* & $+.0176$ twin ahead & unresolved & \mbox{--} & A \\
- & within margin & within margin & within margin &  &  \\
+corel5k & $+.0223$ twin ahead* & $+.0176$ twin ahead & unresolved & \mbox{--} & none \\
+ & \textit{within margin} & \textit{within margin} & \textit{within margin} &  &  \\
 \addlinespace[1.5pt]
-bibtex & $+.0116$ unresolved & $-.0112$ \textbf{weight ahead} & $^{\dagger}$twin ahead & \smash{\parbox[t]{78pt}{\raggedright twin kept (unresolved; tuned~N0)}} & A \\
- & twin ahead* & \textbf{weight ahead} & twin ahead &  &  \\
+bibtex & $+.0116$ unresolved & $-.0112$ \textbf{weight ahead} & $^{\dagger}$twin ahead & \smash{\parbox[t]{78pt}{\raggedright twin kept (unresolved; tuned~N0)}} & none \\
+ & \textit{twin ahead*} & \textit{\textbf{weight ahead}} & \textit{twin ahead} &  &  \\
 \addlinespace[1.5pt]
-corel16k & $+.0102$ twin ahead* & $+.0107$ twin ahead* & $^{\dagger}$unresolved & \mbox{--} & A \\
- & within margin & unresolved & within margin &  &  \\
+corel16k & $+.0102$ twin ahead* & $+.0107$ twin ahead* & $^{\dagger}$unresolved & \mbox{--} & none \\
+ & \textit{within margin} & \textit{unresolved} & \textit{within margin} &  &  \\
 \addlinespace[1.5pt]
-enron & $+.0120$ unresolved & $+.0089$ unresolved & $^{\dagger}$unresolved & \mbox{--} & A \\
- & unresolved & unresolved & unresolved &  &  \\
+enron & $+.0120$ unresolved & $+.0089$ unresolved & $^{\dagger}$unresolved & \mbox{--} & none \\
+ & \textit{unresolved} & \textit{unresolved} & \textit{unresolved} &  &  \\
 \addlinespace[1.5pt]
-bookmarks & $+.0163$ twin ahead* & $+.0093$ twin ahead* & \mbox{--} & \mbox{--} & A \\
- & unresolved & unresolved &  &  &  \\
+bookmarks & $+.0163$ twin ahead* & $+.0093$ twin ahead* & \mbox{--} & \mbox{--} & none \\
+ & \textit{unresolved} & \textit{unresolved} &  &  &  \\
 \addlinespace[1.5pt]
-Instacart & $+.0315$ twin ahead* & $-.0296$ \textbf{weight ahead} & within margin & \smash{\parbox[t]{78pt}{\raggedright twin kept (both capped alike at~5)}} & C \\
-cell & twin ahead* & \textbf{weight ahead} & within margin &  &  \\
+Instacart & $+.0315$ twin ahead* & $-.0296$ \textbf{weight ahead} & within margin & \smash{\parbox[t]{78pt}{\raggedright twin kept (both capped alike at~5)}} & same \\
+cell & \textit{twin ahead*} & \textit{\textbf{weight ahead}} & \textit{within margin} &  &  \\
 \bottomrule
 \end{tabular*}%
 \endgroup%

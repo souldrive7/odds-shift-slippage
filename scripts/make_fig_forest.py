@@ -125,7 +125,8 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                     ax.text(0.98, y, "kept", ha="right", va="center", fontsize=FS - 0.5, color=BLUE, transform=ax.get_yaxis_transform())
             ax.set_xlim(lo - pad, hi + pad)
             ax.set_xticks(XTICKS[mi])
-            ax.set_xticklabels(XTICKLABELS[mi])
+            # lower panels: the leftmost label of the second and third panel ran into the neighbour's rightmost one
+            ax.set_xticklabels(XTICKLABELS[mi] if (mi == 0 or ci == 0) else ("",) + XTICKLABELS[mi][1:])
             ax.set_yticks(range(len(SETTINGS)))
             if ci == 0:
                 ax.set_yticklabels([lab for _k, lab in SETTINGS][::-1])

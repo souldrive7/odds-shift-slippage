@@ -110,6 +110,7 @@ ALLOW_FILES = {
     "scripts/merge_seed_checks.py",
     "scripts/make_halves_macros.py",
     "scripts/make_keep_interval_macros.py",
+    "scripts/make_keep_facts_macros.py",  # deviation C118: the sizes behind the two keeps, the first-tree counts' denominators
     "scripts/make_default_cost_macros.py",
     "scripts/make_margin_summary_macros.py",  # deviation C110 (2)
     "scripts/make_verdict_ladder_table.py",  # deviation C115: the body's Table 1 in words (tab_verdict_ladder_body.tex and .json)
@@ -611,9 +612,9 @@ Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of 
 REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
 
 
-# ================================================================ TODO(lead): the TL;DR of the mirror's README
-# README_TLDR is the one paragraph of the mirror's README that restates the paper. Its scientific sentences below are
-# those of the B7.9 abstract; replace them with the wording of the new abstract (mirror v11 leaves them untouched).
+# ================================================================ the TL;DR of the mirror's README
+# README_TLDR is the one paragraph of the mirror's README that restates the paper: the sentences of the abstract of
+# deviations C118-C120 (the 200-word abstract), with the paper's closing statement on the diagnostics.
 # Do not type a result number here. The numbers of the default-start lead come in as format fields, read at export
 # time from the shipped publications/shared/figures/default_cost_numbers.tex (the export fails if that file or one of
 # the macros is missing):
@@ -631,15 +632,18 @@ TLDR_FIELDS = {
 TLDR_NUMBERS = "publications/shared/figures/default_cost_numbers.tex"
 README_TLDR = (
     "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
-    "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin calibrated alike and,\n"
-    "outside one fixed, untuned Instacart cell, tuned alike,\n"
-    "under registered analysis plans (`prereg/`; the filing order is the supplement's Table S-P). From the default start no\n"
-    "weighted configuration was kept; from the weighted prior two were, and neither led an unweighted twin given the\n"
-    "same start at the compared cells. In extensions planned after the results the rule kept the twin: on Instacart its\n"
-    "default-start twin capped alike; on bibtex a tuned same-start twin, at the selected cells unresolved in the draws, the\n"
-    "weight ahead on MAP@7 on both halves. The\n"
-    "finite-booster diagnostics (class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized;\n"
-    "they do not predict the verdict.\n\n"
+    "weighted configurations (a weight with its start, leaf-step cap and tree count) against an unweighted twin tuned\n"
+    "and calibrated alike, in seven dataset-learner settings and one fixed, untuned Instacart cell, under self-registered\n"
+    "analysis plans (`prereg/`; the filing order is the supplement's Table S-P). Under the registered two-utility rule\n"
+    "(MAP@7, rare-tercile recall@7), from the default start the twin was kept in all {n_settings} settings (median MAP@7\n"
+    "lead {tuned_min} to {tuned_max}; Instacart: {instacart}). From the weighted prior the rule kept the weight only on\n"
+    "bibtex and Instacart. Against a twin given the same start the weight led in neither, at the compared cells. In\n"
+    "extensions planned after the results the rule kept the twin in both: on Instacart its default-start twin, capped\n"
+    "alike; on bibtex a tuned same-start twin (at the selected cells the draws were unresolved and the weight was ahead\n"
+    "on MAP@7 on both training halves). The five draws are overlapping subsamples of one training set: they show\n"
+    "stability, not significance, and none shows that a class weight cannot help. The finite-booster diagnostics\n"
+    "(class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized; they do not predict\n"
+    "the verdict.\n\n"
 )
 README_SHOWS = (
     "## What the paper shows\n\n"
@@ -1321,19 +1325,19 @@ PDFs come out byte for byte, with the exception noted under the table.
 | Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | the same 25 analyses (their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
 | The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Section 6 of the main text and in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`. `forensic_v13.json` is shipped as computed: `scripts/forensic_v13.py` reads the prediction arrays and `run_meta.json` files of the training runs, which are not shipped, so it cannot be re-run here |
-| TODO(lead): first-tree label counts | TODO(lead): the summary JSON of the two counts | TODO(lead): the command of its generator |
+| The sizes behind the two keeps and the first-tree label counts with their denominators (Section 6; deviation C118; `keep_facts_numbers.tex`) | `artifacts/results/factorial/mulan_bibtex_n0_bstar_factorial.json`, `crossed/mulan_bibtex_v11_n0twin.json`, `crossed/mulan_bibtex_v11_n0_vs_n.json`, `halves/mulan_bibtex_v13_halves_bstar_w0_vs_n0.json`, `calsel/calsel_mulan_bibtex.json`, and `first_tree/first_tree_counts.json` (labels in all, labels fitted and labels whose first tree was constant, on corel5k and bookmarks: a summary of the N0 training outputs' `run_meta.json`, which are not shipped; it records their SHA-256) | `python scripts/make_keep_facts_macros.py --out <dir>` (it checks each value against the category or the macro the paper already prints) |
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
-| The default-start MAP@7 lead: range, Instacart's value and the count of settings beyond the margin in every draw ("six of the eight") (abstract, Section 1; deviations C106, C110 (1); `default_cost_numbers.tex`) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
+| The default-start MAP@7 lead: range and Instacart's value (abstract, Section 1; deviations C106, C110 (1), C118; `default_cost_numbers.tex`, which also holds the count of settings beyond the margin in every draw, printed in the abstract until C118) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
 | The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
 | The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py --out <dir>` and `python scripts/make_keep_interval_macros.py --out <dir>` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` (without `--out` they write over the shipped files) |
-| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
+| Calibrated re-selection and the serving adjustment (Sections 6, 9 and 10; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
 | Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below; it has no output folder and rewrites `publications/shared/figures/numbers.tex`, `numbers.json` and every `tab_*.tex` in place) |
 
 The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
 which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
 comment come out empty or different; every macro and table cell the paper prints is identical. `--abstract-free-words 144`
-reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (the
-submitted abstract's 139 free words print the same paper). The test `tests/test_factorial_display.py` also reads these analyses.
+reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (they
+count an earlier abstract and enter no display). The test `tests/test_factorial_display.py` also reads these analyses.
 
 """ + TESTS_NOTE
 GUIDE_SPANS = (

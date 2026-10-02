@@ -163,9 +163,9 @@
   "R5": "unresolved"
  },
  "registered_words": {
-  "before": "A",
-  "after": "B",
-  "after, full data": "C"
+  "before": "none",
+  "after": "related",
+  "after, full data": "same"
  },
  "printed_medians": [
   {
@@ -388,7 +388,7 @@
    },
    "registered": {
     "flag": "after",
-    "printed": "B",
+    "printed": "related",
     "spelled": "after related results",
     "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
     "control": "PREREG_v9 (filed 2026-09-27) after W0's draw results and the benchmarks' N0 results: 0 (ii), (iii); lock 10; S-E row 3: B"
@@ -489,7 +489,7 @@
    },
    "registered": {
     "flag": "after",
-    "printed": "B",
+    "printed": "related",
     "spelled": "after related results",
     "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
     "control": "no control (no same-start twin)"
@@ -626,7 +626,7 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "A",
+    "printed": "none",
     "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
@@ -763,7 +763,7 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "A",
+    "printed": "none",
     "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
@@ -900,7 +900,7 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "A",
+    "printed": "none",
     "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
@@ -1037,7 +1037,7 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "A",
+    "printed": "none",
     "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
@@ -1138,7 +1138,7 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "A",
+    "printed": "none",
     "spelled": "before its runs",
     "source": "PREREG_v5 (filed 2026-09-25) before any configuration was trained and before any PREREG_v4 result was read: 0 (iv); Supp. Table S-E row 1: A",
     "control": "no control (no same-start twin)"
@@ -1275,7 +1275,7 @@
    },
    "registered": {
     "flag": "after, full data",
-    "printed": "C",
+    "printed": "same",
     "spelled": "after its full-data result",
     "source": "W: PREREG_v5 (b) with the released full-data weighted arm from the default start known, 0 (v); W0: PREREG_v4 with the full-data W0 result known, 0 (i); lock 9; Supp. Table S-E rows 1-2: C",
     "control": "PREREG_v6 (b) with W0's full-data result known: 0 (i)-(iv); lock 10; S-E row 3: B"
