@@ -59,3 +59,71 @@ def test_extra_marker_is_added(tmp_path):
 def test_extra_marker_is_rejected(tmp_path, over):
     r = _run(tmp_path, "--extra-markers", str(_extra(tmp_path, **over)))
     assert r.returncode != 0 and "AssertionError" in r.stderr
+
+
+# --plain: candidate B9's layout, written as fig_configmap_plain.* (its asserts run inside the script: macros, layout)
+@pytest.fixture(scope="module")
+def both_layouts(tmp_path_factory):
+    out = tmp_path_factory.mktemp("configmap")
+    for extra in ((), ("--plain",)):
+        r = _run(out, *extra)
+        assert r.returncode == 0, r.stderr
+    load = lambda stem: json.loads((out / f"{stem}.json").read_text(encoding="utf-8"))  # noqa: E731
+    return out, load("fig_configmap_ecir"), load("fig_configmap_plain")
+
+
+def test_plain_writes_its_own_files(tmp_path):
+    r = _run(tmp_path, "--plain")
+    assert r.returncode == 0, r.stderr
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["fig_configmap_plain.json", "fig_configmap_plain.pdf", "fig_configmap_plain.png"]
+
+
+def test_plain_draws_the_same_values(both_layouts):
+    _, default, plain = both_layouts
+    key = lambda x: (x["setting"], x["start"], x["cap"])  # noqa: E731
+    d, p = {key(x): x for x in default["markers"]}, {key(x): x for x in plain["markers"]}
+    assert d.keys() == p.keys()
+    for k, x in p.items():  # the same inputs, no number changed
+        for f in ("y_median", "spread", "T", "eta", "median_ln_w", "source_file", "source_key"):
+            assert x[f] == d[k][f], (k, f)
+        assert x["x_budget"] == d[k]["x"]
+
+
+def test_plain_censors_the_uncapped_default_start(both_layouts):
+    _, _, plain = both_layouts
+    m = plain["markers"]
+    hidden = {(x["setting"], x["arm"]) for x in m if not x["drawn"]}
+    assert hidden == {("santander_lgbm", "W"), ("santander_xgb", "W"), ("instacart_lgbm", "W")}
+    assert all(x["cap"] is None and x["start"] == "default" and x["saturation_frac_exact_1"] > 0 and x["x_drawn"] is None
+               for x in m if not x["drawn"])
+    assert all(x["saturation_frac_exact_1"] == 0.0 for x in m if x["drawn"])  # every drawn ranker stores no score at 1.0
+    assert plain["printed"]["n_drawn"] == 18 and len(plain["not_drawn"]) == 3
+    checks = plain["macro_checks"]
+    for name in ("nSsatOne", "nIStieCellsExactOne", "nXSsatOne"):  # asserted in the script against numbers.tex
+        assert checks[name]["printed"] == checks[name]["macro"]
+
+
+def test_plain_layout(both_layouts):
+    out, _, plain = both_layouts
+    pr = plain["printed"]
+    assert pr["figure_cm"] == [12.19, 2.9] and min(pr["layout"]["fonts_pt"]) >= 6.5
+    assert pr["x_ticks"][1:] == ["0.7", "1", "2", "5"] and pr["y_range"] == [-0.05, 1.2]
+    for x in plain["markers"]:
+        if not x["drawn"]:
+            continue
+        st = plain["settings"][x["setting"]]
+        assert x["panel"] == st["panel"]
+        if x["cap"] is None:
+            assert x["x_drawn"] == st["x_no_cap"]
+        else:
+            assert x["x_drawn"] == pytest.approx(x["cap"] * st["dodge"])
+            if x["start"] == "default":  # Theorem 1(b) for the median label
+                assert x["y_median"] <= st["ceiling_slope"] * x["cap"]
+        assert -0.05 <= x["spread"][0] <= x["y_median"] <= x["spread"][1] <= 1.2
+    assert all(g["clear_of_marks_and_lines_pt"] > 0 for t, g in pr["layout"].items() if t.startswith(("shape key", "note", "full")))
+    assert (out / "fig_configmap_plain.pdf").stat().st_size > 0
+
+
+def test_plain_rejects_extra_markers(tmp_path):
+    r = _run(tmp_path, "--plain", "--extra-markers", str(_extra(tmp_path)))
+    assert r.returncode != 0 and "not accepted" in r.stderr

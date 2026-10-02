@@ -1,0 +1,966 @@
+{
+ "figure": "fig_configmap_plain.pdf",
+ "definition": {
+  "y_median": "median over labels of r_j = median over the test cells strictly inside (0,1) in both arms of (logit p_arm - logit p_twin) / ln w_j; twin = the unweighted arm with the same cap (the same-cap reference)",
+  "spread": "percentiles [25, 75] of r_j over the labels with inner cells (numpy linear interpolation); a spread over labels, not an uncertainty",
+  "x_drawn": "the cap c times the setting's dodge factor (capped), or the position in the panel's 'no cap' column (x range -1 to 1)",
+  "x_budget": "T * eta * cap / median_j ln w_j of the setting (not drawn; null = uncapped)",
+  "colour": "the start: orange = W (default start), blue = W0 (weighted prior), as in Figure 1",
+  "shape": "the learner: circle = LightGBM, square = XGBoost",
+  "ceiling": "Theorem 1(b) from the default start for the median label: y = ceiling_slope * c, ceiling_slope = 2 T eta / median_j ln w_j (kappa asserted < 1 + 1e-4), drawn from c = 0.22 up to y = 1",
+  "drawn": "false for the uncapped default-start rankers: they store part of their scores at exactly 1.0 (saturation_frac_exact_1), so r_j is censored (Definition 1)",
+  "one_run": "every marker is one trained full-data run, not registered"
+ },
+ "panels": {
+  "Santander": {
+   "settings": [
+    "santander_lgbm",
+    "santander_xgb"
+   ],
+   "ceiling_slope": 0.7630854366396125,
+   "axes_capped": [
+    0.078,
+    0.318
+   ],
+   "axes_no_cap": [
+    0.404,
+    0.105
+   ]
+  },
+  "Instacart": {
+   "settings": [
+    "instacart_lgbm"
+   ],
+   "ceiling_slope": 0.8565902467803028,
+   "axes_capped": [
+    0.544,
+    0.318
+   ],
+   "axes_no_cap": [
+    0.87,
+    0.105
+   ]
+  }
+ },
+ "settings": {
+  "santander_lgbm": {
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "kappa": 1.000016560093281,
+   "ln_w_min": 4.362983102744302,
+   "ln_w_max": 15.925594295385446,
+   "n_labels": 24,
+   "source": "artifacts/results/canonical/santander_capsweep.json#models.S_lgbm_spw.ln_w_per_label",
+   "label": "Santander, LightGBM",
+   "shape": "o",
+   "panel": "Santander",
+   "dodge": 0.91,
+   "x_no_cap": -0.3,
+   "ceiling_slope": 0.7630854366396125
+  },
+  "santander_xgb": {
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "kappa": 1.000016560093281,
+   "ln_w_min": 4.362983102744302,
+   "ln_w_max": 15.925594295385446,
+   "n_labels": 24,
+   "source": "artifacts/results/canonical/santander_xgb_capsweep.json#models.S_xgb_spw.ln_w_per_label",
+   "label": "Santander, XGBoost",
+   "shape": "s",
+   "panel": "Santander",
+   "dodge": 1.1,
+   "x_no_cap": 0.3,
+   "ceiling_slope": 0.7630854366396125
+  },
+  "instacart_lgbm": {
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "kappa": 1.0,
+   "ln_w_min": 1.8179042213193968,
+   "ln_w_max": 7.741060967058262,
+   "n_labels": 4000,
+   "source": "artifacts/results/canonical/instacart_capsweep.json#models.S_lgbm_spw.ln_w_per_label",
+   "label": "Instacart, LightGBM",
+   "shape": "o",
+   "panel": "Instacart",
+   "dodge": 1.0,
+   "x_no_cap": 0.0,
+   "ceiling_slope": 0.8565902467803028
+  }
+ },
+ "printed": {
+  "figure_cm": [
+   12.19,
+   2.9
+  ],
+  "font_pt": 7.0,
+  "x_ticks": [
+   "$c$ = 0.3",
+   "0.7",
+   "1",
+   "2",
+   "5"
+  ],
+  "x_ticks_no_cap": [
+   "no cap"
+  ],
+  "y_ticks": [
+   "0",
+   "0.5",
+   "1"
+  ],
+  "y_ticks_minor_unlabelled": [
+   0.25,
+   0.75
+  ],
+  "y_range": [
+   -0.05,
+   1.2
+  ],
+  "x_range_cap": [
+   0.22,
+   7.0
+  ],
+  "y_label": "realized share",
+  "texts": {
+   "title_Santander": "Santander:  ● LightGBM  ■ XGBoost",
+   "note_Santander": "W:\nsaturated",
+   "title_Instacart": "Instacart:  ● LightGBM",
+   "note_Instacart": "W:\nsaturated",
+   "full_promise": "full promise"
+  },
+  "key": [
+   "W: default start",
+   "W0: weighted prior",
+   "W's ceiling (Theorem 1(b))"
+  ],
+  "ceiling": {
+   "Santander": {
+    "slope": 0.7630854366396125,
+    "c_at_full_promise": 1.310469250210939,
+    "drawn_from_c": 0.22
+   },
+   "Instacart": {
+    "slope": 0.8565902467803028,
+    "c_at_full_promise": 1.1674193160133877,
+    "drawn_from_c": 0.22
+   }
+  },
+  "layout": {
+   "shape key Santander": {
+    "clear_of_marks_and_lines_pt": 2.05,
+    "width_pt": 128.97,
+    "room_pt": 148.95
+   },
+   "note Santander": {
+    "clear_of_marks_and_lines_pt": 11.7,
+    "width_pt": 34.02,
+    "room_pt": 36.29
+   },
+   "shape key Instacart": {
+    "clear_of_marks_and_lines_pt": 2.05,
+    "width_pt": 80.46,
+    "room_pt": 148.95
+   },
+   "note Instacart": {
+    "clear_of_marks_and_lines_pt": 11.7,
+    "width_pt": 34.02,
+    "room_pt": 36.29
+   },
+   "full promise": {
+    "clear_of_marks_and_lines_pt": 1.2
+   },
+   "key": {
+    "clear_of_tick_labels_and_y_label_pt": 1.12,
+    "width_cm": 9.85
+   },
+   "y label": {
+    "clear_of_tick_labels_pt": 1.0
+   },
+   "fonts_pt": [
+    7.0
+   ]
+  },
+  "n_markers": 21,
+  "n_drawn": 18,
+  "n_not_drawn": 3,
+  "n_drawn_default": 12,
+  "n_drawn_weighted_prior": 6
+ },
+ "macro_checks": {
+  "source": "publications/shared/figures/numbers.tex",
+  "nSsatOne": {
+   "value": 0.16567225095726568,
+   "printed": "16.6",
+   "macro": "16.6"
+  },
+  "nIStieCellsExactOne": {
+   "value": 0.19356626069858013,
+   "printed": "19.4",
+   "macro": "19.4"
+  },
+  "nXSsatOne": {
+   "value": 0.14085367046841274,
+   "printed": "14.1",
+   "macro": "14.1"
+  },
+  "nSratioCapMin": {
+   "value": 0.19154372978455403,
+   "printed": "0.19",
+   "macro": "0.19"
+  },
+  "nSratioCapMax": {
+   "value": 0.7518395860109182,
+   "printed": "0.75",
+   "macro": "0.75"
+  },
+  "nSmdsFiveTwinRatio": {
+   "value": 0.7487383841918226,
+   "printed": "0.75",
+   "macro": "0.75"
+  },
+  "nXSmdsFiveTwinRatio": {
+   "value": 0.7518395860109182,
+   "printed": "0.75",
+   "macro": "0.75"
+  },
+  "nISmdsPointThreeTwinRatio": {
+   "value": 0.015737335683640254,
+   "printed": "0.02",
+   "macro": "0.02"
+  },
+  "nISmdsOneTwinRatio": {
+   "value": 0.20205661463167973,
+   "printed": "0.20",
+   "macro": "0.20"
+  },
+  "nISmdsFiveTwinRatio": {
+   "value": 0.3526500899397746,
+   "printed": "0.35",
+   "macro": "0.35"
+  },
+  "nStartWzeroRatioTwoLgbm": {
+   "value": 0.930208996041625,
+   "printed": "0.93",
+   "macro": "0.93"
+  },
+  "nStartWzeroRatioUncLgbm": {
+   "value": 0.9342669951531963,
+   "printed": "0.93",
+   "macro": "0.93"
+  },
+  "nStartWzeroRatioTwoXgb": {
+   "value": 0.9282318111215668,
+   "printed": "0.93",
+   "macro": "0.93"
+  },
+  "nStartWzeroRatioUncXgb": {
+   "value": 0.9285981952905391,
+   "printed": "0.93",
+   "macro": "0.93"
+  },
+  "nStartWzeroRatioFiveIc": {
+   "value": 0.8208585631666558,
+   "printed": "0.82",
+   "macro": "0.82"
+  },
+  "nStartWzeroRatioUncIc": {
+   "value": 0.890406084638534,
+   "printed": "0.89",
+   "macro": "0.89"
+  }
+ },
+ "markers": [
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 0.3,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.11446281549594185,
+   "y_median": 0.20506519962006958,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.0,
+    0.27634285836758177
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.273
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 0.7,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.2670799028238643,
+   "y_median": 0.36257647859270126,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.03684237218825783,
+    0.5452809642620995
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.1",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.637
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 1.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.38154271831980624,
+   "y_median": 0.4921112088812177,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.10000326815878319,
+    0.7036017977201339
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.2",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.91
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 2.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.7630854366396125,
+   "y_median": 0.6875453320817133,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.31046825313264276,
+    0.8102427978158526
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.3",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 1.82
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 5.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 1.907713591599031,
+   "y_median": 0.7487383841918226,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.4578879978043071,
+    0.8302170400043128
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.4",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 4.55
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "start": "default",
+   "cap": 0.3,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.11446281549594185,
+   "y_median": 0.19154372978455403,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.005312401436785385,
+    0.27054181323676063
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.5",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.33
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "start": "default",
+   "cap": 1.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.38154271831980624,
+   "y_median": 0.4746334518167141,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.1310447800310895,
+    0.6738683112562913
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.6",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 1.1
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "start": "default",
+   "cap": 5.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 1.907713591599031,
+   "y_median": 0.7518395860109182,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.4764980309354849,
+    0.8326309736632854
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.7",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 5.5
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 0.3,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": 0.1284885370170454,
+   "y_median": 0.015737335683640254,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.0,
+    0.08349526013210266
+   ],
+   "n_labels_with_ratio": 4000,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.8",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.3
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 1.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": 0.4282951233901514,
+   "y_median": 0.20205661463167973,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.11729123267319878,
+    0.353864883216918
+   ],
+   "n_labels_with_ratio": 4000,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.9",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 1.0
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": 5.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": 2.1414756169507574,
+   "y_median": 0.3526500899397746,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.2798657558629004,
+    0.4439666220974019
+   ],
+   "n_labels_with_ratio": 4000,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/twin_realized_shift.json",
+   "source_key": "points.10",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 5.0
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": null,
+   "y_median": 0.7121966387664213,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.15343580223555614,
+    0.7973031417280003
+   ],
+   "n_labels_with_ratio": 18,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.16567225095726568,
+   "drawn": false,
+   "x_drawn": null,
+   "not_drawn": "uncapped default start: the ranker stores 16.6% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead"
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W",
+   "start": "default",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": null,
+   "y_median": -1.1162613230848524,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    -4.473870722696681,
+    0.19154493496067856
+   ],
+   "n_labels_with_ratio": 3493,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.1",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.19356626069858013,
+   "drawn": false,
+   "x_drawn": null,
+   "not_drawn": "uncapped default start: the ranker stores 19.4% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead"
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": 2.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.7630854366396125,
+   "y_median": 0.930208996041625,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.9099170824757848,
+    0.9411128861621368
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_c2_released_pair.realized_share.W0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 1.82
+  },
+  {
+   "setting": "santander_lgbm",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": null,
+   "y_median": 0.9342669951531963,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.9085724947684869,
+    0.9684969260471856
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_uncapped_released_pair.realized_share.W0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": -0.3
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "start": "default",
+   "cap": 2.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.7630854366396125,
+   "y_median": 0.6774809550213394,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.3200827094865951,
+    0.8030677795355146
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.xgb_c2.realized_share.W",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 2.2
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": 2.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": 0.7630854366396125,
+   "y_median": 0.9282318111215668,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.909936497836277,
+    0.9408774861617795
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.xgb_c2.realized_share.W0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 2.2
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "start": "default",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": null,
+   "y_median": -0.1092000957773907,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    -6.87514806160956,
+    0.7433772963842218
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.xgb_uncapped.realized_share.W",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.14085367046841274,
+   "drawn": false,
+   "x_drawn": null,
+   "not_drawn": "uncapped default start: the ranker stores 14.1% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead"
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.862815501265635,
+   "x_budget": null,
+   "y_median": 0.9285981952905391,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.9005693647957294,
+    0.9598866479973052
+   ],
+   "n_labels_with_ratio": 24,
+   "n_labels": 24,
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.xgb_uncapped.realized_share.W0",
+   "origin": "released",
+   "panel": "Santander",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.3
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": 5.0,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": 2.1414756169507574,
+   "y_median": 0.8208585631666558,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.7730474167823687,
+    0.8730575508854266
+   ],
+   "n_labels_with_ratio": 4000,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/instacart_start_control_c5.json",
+   "source_key": "start_control_full.lgbm_c5.realized_share.W0",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 5.0
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W0",
+   "start": "weighted_prior",
+   "cap": null,
+   "T": 60,
+   "eta": 0.05,
+   "median_ln_w": 7.004515896080325,
+   "x_budget": null,
+   "y_median": 0.890406084638534,
+   "spread_quantiles": [
+    25,
+    75
+   ],
+   "spread": [
+    0.8259650388887956,
+    0.9529238939658806
+   ],
+   "n_labels_with_ratio": 4000,
+   "n_labels": 4000,
+   "source_file": "artifacts/results/canonical/instacart_start_control.json",
+   "source_key": "start_control_full.lgbm_uncapped.realized_share.W0",
+   "origin": "released",
+   "panel": "Instacart",
+   "saturation_frac_exact_1": 0.0,
+   "drawn": true,
+   "x_drawn": 0.0
+  }
+ ],
+ "not_drawn": [
+  {
+   "setting": "santander_lgbm",
+   "arm": "W",
+   "cap": null,
+   "y_median": 0.7121966387664213,
+   "spread": [
+    0.15343580223555614,
+    0.7973031417280003
+   ],
+   "saturation_frac_exact_1": 0.16567225095726568,
+   "reason": "uncapped default start: the ranker stores 16.6% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead",
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.0"
+  },
+  {
+   "setting": "instacart_lgbm",
+   "arm": "W",
+   "cap": null,
+   "y_median": -1.1162613230848524,
+   "spread": [
+    -4.473870722696681,
+    0.19154493496067856
+   ],
+   "saturation_frac_exact_1": 0.19356626069858013,
+   "reason": "uncapped default start: the ranker stores 19.4% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead",
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.1"
+  },
+  {
+   "setting": "santander_xgb",
+   "arm": "W",
+   "cap": null,
+   "y_median": -0.1092000957773907,
+   "spread": [
+    -6.87514806160956,
+    0.7433772963842218
+   ],
+   "saturation_frac_exact_1": 0.14085367046841274,
+   "reason": "uncapped default start: the ranker stores 14.1% of its test scores at exactly 1.0, so r_j is censored (Definition 1) and its median over the unsaturated cells is selection-affected; the no-cap column notes 'W: saturated' instead",
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.xgb_uncapped.realized_share.W"
+  }
+ ],
+ "not_plotted": [
+  {
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.2",
+   "reason": "santander_mlp: MLP, no leaf step"
+  },
+  {
+   "source_file": "artifacts/results/canonical/twin_realized_shift_uncapped.json",
+   "source_key": "points.3",
+   "reason": "instacart_mlp: MLP, no leaf step"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_c2_released_pair.realized_share.W",
+   "reason": "the released pair's W is plotted from twin_realized_shift.json (same arrays)"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_uncapped_released_pair.realized_share.W",
+   "reason": "the released pair's W is plotted from twin_realized_shift_uncapped.json (same arrays)"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_c2.realized_share.W",
+   "reason": "a re-training of the plotted Santander LightGBM c = 2 configuration; the released pair is plotted"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_uncapped.realized_share.W",
+   "reason": "a re-training of the plotted uncapped Santander LightGBM configuration; the released pair is plotted"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_c2.realized_share.W0",
+   "reason": "the same W0 and twin arrays as lgbm_c2_released_pair (identical values); plotted once"
+  },
+  {
+   "source_file": "artifacts/results/canonical/capsel_extra.json",
+   "source_key": "start_control_full.lgbm_uncapped.realized_share.W0",
+   "reason": "the same W0 arrays as lgbm_uncapped_released_pair against a re-trained twin (same median and quartiles); the released-pair block is plotted"
+  },
+  {
+   "source_file": "artifacts/results/canonical/instacart_start_control_c5.json",
+   "source_key": "start_control_full.lgbm_c5.realized_share.W",
+   "reason": "the released pair's W is plotted from twin_realized_shift*.json (same arrays)"
+  },
+  {
+   "source_file": "artifacts/results/canonical/instacart_start_control.json",
+   "source_key": "start_control_full.lgbm_uncapped.realized_share.W",
+   "reason": "the released pair's W is plotted from twin_realized_shift*.json (same arrays)"
+  }
+ ]
+}

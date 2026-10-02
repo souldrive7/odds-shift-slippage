@@ -153,6 +153,73 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir", titles: list[str]
     return round(FIG_W_IN * 2.54, 2), round(FIG_H_IN * 2.54, 2)
 
 
+def draw_plain(data: dict, out: Path, stem: str = "fig_forest_plain") -> tuple[float, float]:
+    """Candidate B9's figure (float review fig1.md): full text width, grey draws with a white ring, blue only for the rows whose
+    weight the rule keeps, a taller median bar, 'kept' and 'cap 2' tags at the right edge (no hollow dots), a half-row gap and a
+    solid rule above the untuned Instacart cell, the control column set apart, names of B9 in the heads. Same data as draw()."""
+    from matplotlib.gridspec import GridSpec
+    w_in, h_in = 4.80, 2.90  # taller than the draft's 2.50 in: the setting names no longer touch
+    fs, fs_tag, fs_dir = 7.0, 6.5, 6.0
+    grey, blue, tag, ink = "#8D8D8D", BLUE, "#6A6A6A", "#222222"
+    titles = ["default start\nW vs twin N", "weighted prior\nW0 vs twin N", "start-matched control\nW0 vs N0, outside the rule"]
+    dirs = ["← weight   twin →", "← weight   twin →", "← weight   control →"]
+    xticks = [(-0.02, 0.0, 0.02), (0.0, 0.1, 0.2)]
+    xtl = [("−.02", "0", ".02"), ("0", ".1", ".2")]
+    xlab = ["MAP@7: unweighted − weighted (grey band: margin ±0.005)",
+            "rare-tercile recall@7: unweighted − weighted (grey band: margin ±0.02)"]
+    ypos = [7.5, 6.5, 5.5, 4.5, 3.5, 2.5, 1.5, 0.0]  # a half-row gap above the untuned Instacart cell
+    moved = {k for k in SAME_START_CELLS if v8_moved(k, "bstar")}
+    plt.rcParams.update({"font.size": fs, "pdf.fonttype": 42})
+    fig = plt.figure(figsize=(w_in, h_in))
+    gs = GridSpec(2, 4, figure=fig, width_ratios=[1, 1, 0.10, 1], wspace=0.10, hspace=0.42, left=0.205, right=0.985, top=0.840, bottom=0.110)
+    for mi, (metric, _mlabel, margin) in enumerate(METRICS):
+        allv = [x for ci in range(3) for key, _ in SETTINGS for x in (data[(mi, ci, key)] or [])]
+        lo, hi = min(allv + [-margin]), max(allv + [margin])
+        pad = 0.08 * (hi - lo)
+        for ci, gcol in enumerate((0, 1, 3)):
+            ax = fig.add_subplot(gs[mi, gcol])
+            ax.axvspan(-margin, margin, color="#E4E4E4", zorder=0, lw=0)
+            ax.axvline(0, color="#000000", lw=0.5, zorder=1)
+            ax.axhline(0.75, color="#B0B0B0", lw=0.4, zorder=1)
+            for si, (key, _label) in enumerate(SETTINGS):
+                y = ypos[si]
+                v = data[(mi, ci, key)]
+                if not v:
+                    ax.text(0.5, y, "none registered", ha="center", va="center", color=tag, fontsize=fs_tag, zorder=5,
+                            transform=ax.get_yaxis_transform(), bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})
+                    continue
+                kept = ci == 1 and key in data["kept"]
+                ax.plot(v, [y] * len(v), "o", ms=2.9, mfc=blue if kept else grey, mec="white", mew=0.35, zorder=3)
+                m = median(v)
+                ax.plot([m, m], [y - 0.42, y + 0.42], color="#000000", lw=1.2, zorder=4, solid_capstyle="butt")
+                if kept:
+                    ax.text(0.985, y, "kept", ha="right", va="center", fontsize=fs_tag, color=ink, fontweight="bold", transform=ax.get_yaxis_transform())
+                if ci == 2 and key in moved:
+                    ax.text(0.985, y, "cap 2", ha="right", va="center", fontsize=fs_tag, color=tag, transform=ax.get_yaxis_transform())
+            ax.set_xlim(lo - pad, hi + pad)
+            ax.set_xticks(xticks[mi])
+            ax.set_xticklabels(xtl[mi])
+            ax.set_yticks(ypos)
+            if ci == 0:
+                ax.set_yticklabels([lab for _k, lab in SETTINGS])
+            else:
+                ax.tick_params(labelleft=False)
+            ax.tick_params(length=2, pad=1.2, labelsize=fs)
+            ax.set_ylim(-0.6, 8.1)
+            for sp in ("top", "right"):
+                ax.spines[sp].set_visible(False)
+            if mi == 0:
+                ax.set_title(titles[ci], fontsize=fs, pad=9.0, linespacing=1.05)
+                ax.text(0.5, 1.012, dirs[ci], ha="center", va="bottom", fontsize=fs_dir, color="#404040", transform=ax.transAxes)
+            if ci == 1:
+                ax.set_xlabel(xlab[mi], fontsize=fs, labelpad=2)
+    out.mkdir(parents=True, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"{stem}.{ext}", dpi=300, metadata={"CreationDate": None} if ext == "pdf" else {})
+    plt.close(fig)
+    return round(w_in * 2.54, 2), round(h_in * 2.54, 2)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--in", dest="folder", type=Path, required=True, help="the opened analysis folder")
@@ -164,7 +231,7 @@ def main() -> None:
     if missing:
         print("[make_fig_forest] no primary comparison read for:", missing)
     stem = "fig_forest_plain" if a.plain else "fig_forest_ecir"
-    size = draw(data, a.out, stem, TITLES_PLAIN if a.plain else TITLES)
+    size = draw_plain(data, a.out, stem) if a.plain else draw(data, a.out, stem, TITLES)
     n = sum(1 for k, v in data.items() if k != "kept" and v)
     print(f"[make_fig_forest] wrote {a.out / (stem + '.pdf')} ({size[0]} x {size[1]} cm); {n} comparison cells drawn")
 
