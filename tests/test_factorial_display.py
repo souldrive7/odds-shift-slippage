@@ -1924,7 +1924,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
     # C71 (4), (5): I1's sentence; T3's number; C64 (3)'s naming of the label-level diagnostic; the T5 note. C124: I1's sentence verbatim in Section 3.2
     # under "filed after the results" and the Limitations' form verbatim in S8 (lock 10); C64 (3)'s naming beside its fixed sentence in Section 4 and
-    # the Limitations' form in S8 (lock 11; VERIFY_rev1 R5); the T5 note only in S8 (lock 8; ruling 4), which says the main text no longer carries it
+    # the Limitations' form in S8 (lock 11; VERIFY_rev1 R5); the T5 note stays in Recipe (1) (lock 8; T5's registered consequence)
     limitations = tex[tex.index(r"\section{Limitations}"):tex.index(r"\section{Conclusion}")]
     assert r"\nScustDiff" in limitations and r"\nCalselLaSentence" not in limitations
     assert "The other checks were filed after the results." in robust and r"was run as a sensitivity analysis: \nCalselLaSentence{}" in robust
@@ -1934,9 +1934,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             r"\FxLabelDiagSentence{}") in four
     moved_verbatim(r"A label-level diagnostic, descriptive and fixed after the first opening of sealed results, pairs slippage with the recall@7 difference "
                    r"(Table~S-O).")
-    moved_verbatim("Estimate marginals with an unweighted proper loss first: it is the twin every weight must beat, and in our runs a weight shared by every "
-                   "label saturated a booster too (this section, T5).")
-    assert "the main text no longer carries this consequence" in supp
+    assert "and in our runs a weight shared by every label saturated a booster too (\\Supp{S8}, T5)" in tex  # T5's consequence
+    assert "Recipe (1) of the main text prints the note (deviation C59 (7); deviation C124 keeps it there)." in supp
     # C58 (4): the start handicap of the control in plain words (Section 3), the two sentences verbatim in S8 (lock 9)
     assert (r"The control has a handicap of its own: started at the weighted prior, it begins $\ln w_j$ away from the best constant of its own loss, as the "
             r"weighted ranker does from the default start, so the comparison exchanges one start handicap for the other.") in three

@@ -306,7 +306,7 @@ comparison & R & W & R & W & R ahead & within & W ahead\\
 \section{Recipe}
 \label{sec:discussion}
 
-(1)~\textbf{Fit the unweighted twin first} with a proper loss: it is the model every weight must beat. Pre-screen each label's promise with $\ln w_j-a_j\le 2T\eta c$ (\cref{thm:correction}) and measure its slippage and censored share against the same-cap reference (\cref{def:slippage}). (2)~\textbf{Tune each model's cap and trees on validation and calibrate both alike} (\cref{tab:protocol}); keep the weight only under the registered rule of \cref{sec:decision}. (3)~\textbf{Name the start in every verdict}: run the weight from both starts and, where their verdicts differ, read a start-matched control before the twin decides (\Supp{S8}).
+(1)~\textbf{Fit the unweighted twin first} with a proper loss: it is the model every weight must beat, and in our runs a weight shared by every label saturated a booster too (\Supp{S8}, T5). Pre-screen each label's promise with $\ln w_j-a_j\le 2T\eta c$ (\cref{thm:correction}) and measure its slippage and censored share against the same-cap reference (\cref{def:slippage}). (2)~\textbf{Tune each model's cap and trees on validation and calibrate both alike} (\cref{tab:protocol}); keep the weight only under the registered rule of \cref{sec:decision}. (3)~\textbf{Name the start in every verdict}: run the weight from both starts and, where their verdicts differ, read a start-matched control before the twin decides (\Supp{S8}).
 
 \section{Related Work}
 \label{sec:related}
