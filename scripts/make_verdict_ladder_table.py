@@ -63,9 +63,12 @@ Checks (refused on any failure; the outcomes are written to the sidecar):
   (5) the weighted-prior keeps hold at B* only where the body says so: bibtex's W0 against its own-tuned twin at 60 trees
       is unresolved (R5 family) on both utilities (the B60 marks of Supp. Table S-AB), the clause BODY_B60_CLAUSE of
       Section 6;
-  (6) where publications/ecir/main.tex exists (not in the anonymous mirror, which ships no LaTeX source), Section 6
-      prints the clauses SECTION6_CLAUSES and BODY_B60_CLAUSE that the table's words restate; the sidecar does not
-      depend on whether the check ran.
+  (6) where publications/ecir/main.tex exists (not in the anonymous mirror, which ships no LaTeX source) and inputs this
+      layout's table, the main text prints the clauses that the table's words restate: SECTION6_CLAUSES and
+      BODY_B60_CLAUSE (B8.0.2's Section 6) for the ladder, PLAIN_CLAUSES and PLAIN_B60_CLAUSE (Sections 3 and 3.1 since
+      deviation C124) for --layout plain; since C124 the main text inputs the plain table, so the ladder's check is
+      skipped there and its other checks stand; the ladder's sidecar does not depend on whether the check ran, the plain
+      sidecar records its outcome.
 
   python scripts/make_verdict_ladder_table.py [--in artifacts/results/factorial] [--out publications/shared/figures]
 """
@@ -479,14 +482,18 @@ def b60_scope(cells: dict, kept: dict, old: dict, log: list[dict]) -> dict:
 
 
 def check_main_tex(main_tex: Path, plain: bool = False) -> str:
-    """Check (6): Section 6 prints the clauses the table's words restate (skipped where the LaTeX source is not shipped)."""
+    """Check (6): the main text prints the clauses the table's words restate (skipped where the LaTeX source is not shipped, and
+    for the layout whose table main.tex does not input: since deviation C124 it inputs the plain table, not the ladder)."""
     if not main_tex.is_file():
         return "skipped: no main.tex (the anonymous mirror ships no LaTeX source)"
     six = main_tex.read_text(encoding="utf-8")
+    table = TABLE_PLAIN if plain else TABLE
+    if r"\input{../shared/figures/" + table + "}" not in re.sub(r"(?<!\\)%[^\n]*", "", six):
+        return f"skipped: main.tex does not input {table}"
     clauses = (*PLAIN_CLAUSES, PLAIN_B60_CLAUSE) if plain else (*SECTION6_CLAUSES, BODY_B60_CLAUSE)
     missing = [c for c in clauses if six.count(c) != 1]
     if missing:
-        raise SystemExit(f"refused: Section 6 lacks (or repeats): {missing}")
+        raise SystemExit(f"refused: the main text lacks (or repeats): {missing}")
     return "ok"
 
 
