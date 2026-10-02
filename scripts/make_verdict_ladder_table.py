@@ -167,7 +167,7 @@ CONTROL_REGISTRATION = {
 # Section 6's "Planned after the results" paragraph: the clauses the extension column and the caption restate.
 SECTION6_CLAUSES = (
     r"\paragraph{Planned after the results (\Supp{Table~S-Z}).}",
-    r"it was kept over the weight in every setting.",
+    r"it was kept over the weight in every setting (on bibtex by the rule's default).",  # C122
     r"the draws at the selected cells are unresolved (R5), so the rule keeps the twin by default",
     r"although there, on the two complementary training halves, W0 was ahead on $\mapseven$ beyond the margin",
     r"(descriptive; \Supp{Table~S-Y})",
