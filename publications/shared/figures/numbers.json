@@ -2891,5 +2891,6 @@
  "CapselIcRareWeightedMin": "0.095",
  "CapselIcRareWeightedMax": "0.097",
  "CapselIcRareGapMin": "+0.066",
- "CapselIcRareGapMax": "+0.069"
+ "CapselIcRareGapMax": "+0.069",
+ "depSelkan": "0.151"
 }

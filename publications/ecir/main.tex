@@ -286,8 +286,6 @@ Fix a row $x$; let $f^{W}_j$ and $f^{R}_j$ be the logits of the weighted ranker 
 \label{tab:protocol}
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-% Row (2)'s Santander W cell prints \nSelkan (test-split block of numbers.tex); santander_deploy.json's weighted.elkan_inversion_known_w
-% (0.15106) prints the same value. A \ndepSelkan macro (make_tables.py) replaces it if B9 is adopted.
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
  & \multicolumn{2}{c}{Santander} & \multicolumn{2}{c}{Instacart} & \multicolumn{3}{c}{public pairs}\\
@@ -295,7 +293,7 @@ Fix a row $x$; let $f^{W}_j$ and $f^{R}_j$ be the logits of the weighted ranker 
 comparison & R & W & R & W & R ahead & within & W ahead\\
 \midrule
 (1) both as trained & \underline{\ndepNraw} & \ndepSraw & \underline{\ndepINraw} & \ndepISraw & \nnMulanShipRawTwinAhead & \nnMulanShipRawWithin & \nnMulanShipRawWeightAhead\\
-(2) W minus $\ln w_j$ & \underline{\ndepNraw} & \nSelkan & \underline{\ndepINraw} & \ndepISelkan & \nnMulanShipInvTwinAhead & \nnMulanShipInvWithin & \nnMulanShipInvWeightAhead\\
+(2) W minus $\ln w_j$ & \underline{\ndepNraw} & \ndepSelkan & \underline{\ndepINraw} & \ndepISelkan & \nnMulanShipInvTwinAhead & \nnMulanShipInvWithin & \nnMulanShipInvWeightAhead\\
 (3) both calibrated alike & \underline{\ndepNplIsoPrior} & \ndepSplIsoPrior & \underline{\ndepINplIsoPrior} & \ndepISplIsoPrior & \nnMulanShipCalTwinAhead & \nnMulanShipCalWithin & \nnMulanShipCalWeightAhead\\
 \addlinespace[3pt]
 (4) only W calibrated & \underline{\ndepNraw} & \ndepSplIsoPrior & \ndepINraw & \underline{\ndepISplIsoPrior} & & & \\
