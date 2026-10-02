@@ -113,7 +113,9 @@ ALLOW_FILES = {
     "scripts/make_keep_facts_macros.py",  # deviation C118: the sizes behind the two keeps, the first-tree counts' denominators
     "scripts/make_default_cost_macros.py",
     "scripts/make_margin_summary_macros.py",  # deviation C110 (2)
-    "scripts/make_verdict_ladder_table.py",  # deviation C115: the body's Table 1 in words (tab_verdict_ladder_body.tex and .json)
+    # deviation C115: the body's verdict table; since B9 (--layout plain) Table 2, tab_verdict_plain_body.tex, .json and
+    # tab_verdict_plain_macros.tex (the default layout writes B8.0.2's tab_verdict_ladder_body.tex, shipped but not typeset)
+    "scripts/make_verdict_ladder_table.py",
     # deviation C116: the hand wording of the analysis day (C42 (e), (g)), which prereg/timestamps/ dates; no rewrite touches it
     "docs/ecir_capsel_hand_wording.md",
     "publications/shared/make_fig_configmap.py",
@@ -220,10 +222,10 @@ EXACT: list[tuple] = [
         "[integrity ledger](SHA256SUMS.txt) · [what this mirror redacts](REDACTIONS.txt)\n\n"
         "**Check it yourself** (no training and no data download; from the repository root):\n\n"
         "```bash\n"
-        "sha256sum -c SHA256SUMS.txt                               # every shipped file is intact\n"
-        "pip install -r requirements.txt                           # the pinned versions\n"
-        "python scripts/make_verdict_ladder_table.py --out <dir>   # Table 2, the registered verdicts in words: regenerated from\n"
-        "                                                          # artifacts/results/factorial/ and checked word by word\n"
+        "sha256sum -c SHA256SUMS.txt                                             # every shipped file is intact\n"
+        "pip install -r requirements.txt                                         # the pinned versions\n"
+        "python scripts/make_verdict_ladder_table.py --layout plain --out <dir>  # Table 2, the registered verdicts: regenerated\n"
+        "                                                                        # from artifacts/results/factorial/ and checked\n"
         "```\n\n"
         "How the plans, the deviations log and the time stamps fit together, and which plans have no third-party time\n"
         "anchor: [`prereg/README.md`](prereg/README.md). Every other display of the paper: \"Reviewer's path\" below.\n",
@@ -368,8 +370,8 @@ EXACT: list[tuple] = [
     ),
     (
         "REPRODUCE.md",
-        "| The MULAN dose-response summary (Table 2 of the arXiv version; the ECIR version quotes the counts in its Limitations) and Supp. Tables S11–S16 (every cell) |",
-        "| The MULAN dose-response cells: the public-cell counts of the main text (`\\nnMulanShip…`; Section 7), the public-benchmark paragraph of Supp. S8 and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response summary (Table 2 of the arXiv version; the ECIR version prints the public-pair counts in Table 3 and Section 4) and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response cells: the public-pair counts of the main text (`\\nnMulanShip…`; Table 3 and Section 4), the public-benchmark paragraph of Supp. S8 and Supp. Tables S11–S16 (every cell) |",
         1,
     ),
     (
@@ -648,7 +650,8 @@ README_TLDR = (
 README_SHOWS = (
     "## What the paper shows\n\n"
     "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
-    "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
+    "(Section 2 defines the labels, Sections 3 and 7 give the claims and their limits) and, claim by claim, in the\n"
+    "supplement's Table S-E; this README does not restate them. The\n"
     "registered plans and every deviation are in `prereg/` (start with `prereg/README.md`; `prereg/prereg_redaction.txt`\n"
     "lists what this mirror's copies of them redact, and `REDACTIONS.txt` does the same for every other file), and the\n"
     "order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
@@ -1306,38 +1309,44 @@ TESTS_NOTE = (
     "skipped:\n\n" + "".join(f"- `{t}`\n" for t in GIT_TESTS) + "\n"
 )
 
-# The README's "Reviewer's path". Numbering of the final paper (mirror v11): Fig. 1 = the per-draw forest, Fig. 2 = the
-# realized share against the step budget, Table 1 = what is compared (hand-written, no generator), Table 2 = the
-# registered verdicts in words, Table 3 = the calibration readings on Santander and Instacart.
+# The README's "Reviewer's path". Numbering of the paper (mirror v12, revision B9): Fig. 1 = the per-draw forest
+# (make_fig_forest.py --plain), Fig. 2 = the realized share by start and cap (make_fig_configmap.py --plain), Table 1 = the
+# five models by weight and start (hand-written, no generator), Table 2 = the registered verdicts as a decision table
+# (make_verdict_ladder_table.py --layout plain), Table 3 = the calibration readings under the deployment protocol.
+# Sections: 3 the audit and its answer (3.1 after the results, 3.2 robustness), 4 the diagnostics, 5 Recipe, 7 Limitations.
 REVIEWER_PATH = """## Reviewer's path: the submitted paper's displays
 
 No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` (create it first:
 `mkdir -p <dir>`) and compare with `publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure
-PDFs come out byte for byte, with the exception noted under the table.
+PDFs come out byte for byte, with the two exceptions noted under the table.
 
 | Submitted element | Shipped inputs | Command (from the repository root) |
 |---|---|---|
-| Table 1 (what is compared: the arms and their twins) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
-| Table 2 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | `artifacts/results/factorial/*_factorial.json` (25 analyses), `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
-| Table 3 (the calibration readings on Santander and Instacart; the counts over the public pairs) | `artifacts/results/canonical/{santander,instacart}_{ladder,whatif}.json`, `artifacts/results/canonical/mulan_dose_response.json` (the public pairs) | `python publications/shared/verify_numbers.py` (below) regenerates `numbers.tex`; the table's cells are its macros `\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior` (Santander) and `\\nINraw`, `\\nISraw`, `\\nIwhatifIdeal`, `\\nISelkan`, `\\nISplIsoPrior`, `\\nINplIsoPrior` (Instacart), the nine counts `\\nnMulanShip{Raw,Inv,Cal}{TwinAhead,Within,WeightAhead}` (the public pairs), and in its caption `\\nnMulanTwinCells`, `\\ndepISplIsoPrior`, `\\ndepINraw`, `\\ndepINplIsoPrior`; the table itself is set by hand over these macros |
-| Figure 1 (per-draw twin minus weighted) | the same 25 analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
-| Figure 2 (realized share against the step budget) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json` | `python publications/shared/make_fig_configmap.py --out-dir <dir>` |
-| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | the same 25 analyses (their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
-| The slippage and label diagnostics (Sections 2, 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
-| The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Section 6 of the main text and in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`. `forensic_v13.json` is shipped as computed: `scripts/forensic_v13.py` reads the prediction arrays and `run_meta.json` files of the training runs, which are not shipped, so it cannot be re-run here |
-| The sizes behind the two keeps and the first-tree label counts with their denominators (Section 6; deviation C118; `keep_facts_numbers.tex`) | `artifacts/results/factorial/mulan_bibtex_n0_bstar_factorial.json`, `crossed/mulan_bibtex_v11_n0twin.json`, `crossed/mulan_bibtex_v11_n0_vs_n.json`, `halves/mulan_bibtex_v13_halves_bstar_w0_vs_n0.json`, `calsel/calsel_mulan_bibtex.json`, and `first_tree/first_tree_counts.json` (labels in all, labels fitted and labels whose first tree was constant, on corel5k and bookmarks: a summary of the N0 training outputs' `run_meta.json`, which are not shipped; it records their SHA-256) | `python scripts/make_keep_facts_macros.py --out <dir>` (it checks each value against the category or the macro the paper already prints) |
-| A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
-| The default-start MAP@7 lead: range and Instacart's value (abstract, Section 1; deviations C106, C110 (1), C118; `default_cost_numbers.tex`, which also holds the count of settings beyond the margin in every draw, printed in the abstract until C118) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
-| The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
-| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py --out <dir>` and `python scripts/make_keep_interval_macros.py --out <dir>` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` (without `--out` they write over the shipped files) |
-| Calibrated re-selection and the serving adjustment (Sections 6, 9 and 10; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
+| Table 1 (the five models by weight and start, with the names used in the text: W, W0, the twin N, the same-cap reference R, the start-matched control N0) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
+| Table 2 (the registered verdicts as a decision table: per setting and start the model the rule keeps, the utilities on which it was ahead and the MAP@7 median; the start-matched control; the two keeps of the weight revisited after the results; `tab_verdict_plain_body.tex`, its sidecar `.json` and `tab_verdict_plain_macros.tex`, the caption's list of the settings compared at cap 2) | `artifacts/results/factorial/*_factorial.json` (25 analyses), `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `keep_facts_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --layout plain --out <dir>` (it checks every category, kept model and median against those files and refuses on a mismatch; without `--layout plain` it writes `tab_verdict_ladder_body.tex`, the verdict table of an earlier layout, shipped but not typeset) |
+| Table 3 (calibrating only the weighted ranker can reverse a comparison: the uncapped LightGBM pairs on Santander and Instacart under the deployment protocol; the counts over the public pairs) | `artifacts/results/canonical/{santander,instacart}_deploy.json`, `artifacts/results/canonical/mulan_dose_response.json` (the public pairs) | `python publications/shared/verify_numbers.py` (below) regenerates `numbers.tex`; the table's cells are its macros `\\ndepNraw`, `\\ndepSraw`, `\\ndepSelkan`, `\\ndepSplIsoPrior`, `\\ndepNplIsoPrior` (Santander) and `\\ndepINraw`, `\\ndepISraw`, `\\ndepISelkan`, `\\ndepISplIsoPrior`, `\\ndepINplIsoPrior` (Instacart), the nine counts `\\nnMulanShip{Raw,Inv,Cal}{TwinAhead,Within,WeightAhead}` (the public pairs), and in its caption `\\nnMulanTwinCells`; the table itself is set by hand over these macros |
+| Figure 1 (the registered audit, draw by draw: each draw's difference, both models calibrated) | the same 25 analyses | `python scripts/make_fig_forest.py --plain --in artifacts/results/factorial --out <dir>` (writes `fig_forest_plain.pdf` and `.png`; without `--plain`, `fig_forest_ecir.*`, the figure of an earlier layout) |
+| Figure 2 (the realized share of the promised shift by start and leaf-step cap) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json`, and the shipped `numbers.tex` (the values the text prints are checked against it) | `python publications/shared/make_fig_configmap.py --plain --out-dir <dir>` (writes `fig_configmap_plain.pdf`, `.png` and the `.json` sidecar; without `--plain`, `fig_configmap_ecir.*`, the figure of an earlier layout) |
+| Supp. Table S-AB (the category table); the factorial sentences of Section 3 (`factorial_numbers.tex`: the rule and the settings with a start-matched control; `tab_factorial_table2_body.tex`) | the same 25 analyses (their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
+| The slippage and label diagnostics (Section 4, 'In the audit's draws'; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
+| The extensions filed after the results (Section 3.1, 'After the Results: The Two Keeps Revisited'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned start-matched control N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Supp. S8, and N0's selected cap on corel5k also in Section 3.1 of the main text); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`. `forensic_v13.json` is shipped as computed: `scripts/forensic_v13.py` reads the prediction arrays and `run_meta.json` files of the training runs, which are not shipped, so it cannot be re-run here |
+| The sizes behind the two keeps (Sections 3 and 3.1) and the denominators of the first-tree label counts (Supp. S8; deviation C118; `keep_facts_numbers.tex`) | `artifacts/results/factorial/mulan_bibtex_n0_bstar_factorial.json`, `crossed/mulan_bibtex_v11_n0twin.json`, `crossed/mulan_bibtex_v11_n0_vs_n.json`, `halves/mulan_bibtex_v13_halves_bstar_w0_vs_n0.json`, `calsel/calsel_mulan_bibtex.json`, and `first_tree/first_tree_counts.json` (labels in all, labels fitted and labels whose first tree was constant, on corel5k and bookmarks: a summary of the N0 training outputs' `run_meta.json`, which are not shipped; it records their SHA-256) | `python scripts/make_keep_facts_macros.py --out <dir>` (it checks each value against the category or the macro the paper already prints) |
+| A second learner seed at the registered cells (Section 3.2, Robustness; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
+| The default-start MAP@7 lead: range and Instacart's value (abstract; deviations C106, C110 (1), C118; `default_cost_numbers.tex`, which also holds the count of settings beyond the margin in every draw, printed in the abstract until C118) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
+| The margin-grid sentence (Section 3.2: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
+| The complementary-halves sentence (Section 3.2) and the keep-interval counts (Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py --out <dir>` and `python scripts/make_keep_interval_macros.py --out <dir>` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` (without `--out` they write over the shipped files) |
+| Calibrated re-selection and the serving adjustment (Sections 3.1 and 3.2; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
 | Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below; it has no output folder and rewrites `publications/shared/figures/numbers.tex`, `numbers.json` and every `tab_*.tex` in place) |
 
-The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
+The first exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
 which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
 comment come out empty or different; every macro and table cell the paper prints is identical. `--abstract-free-words 144`
 reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (they
 count an earlier abstract and enter no display). The test `tests/test_factorial_display.py` also reads these analyses.
+
+The second exception: the verdict table's sidecar `tab_verdict_plain_body.json` records the outcome of the script's
+check of the paper's LaTeX source, which this mirror does not ship: its field `main_tex_clauses` reads "skipped: no
+main.tex ..." here and "ok" in the shipped file; the table body and its macro file are identical.
 
 """ + TESTS_NOTE
 GUIDE_SPANS = (
@@ -1354,13 +1363,13 @@ GUIDE_SPANS = (
     ("README.md",
      "            make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1);\n"
      "            --ecir on the first three writes the LNCS-width variants (fig*_ecir.pdf) the submitted version uses\n",
-     "            make_fig_configmap.py (the submission's Fig. 2); make_fig1.py, make_fig2.py, make_fig_capsel.py and the\n"
+     "            make_fig_configmap.py --plain (the submission's Fig. 2); make_fig1.py, make_fig2.py, make_fig_capsel.py and the\n"
      "            rest draw the supplement's figures and those of an earlier layout (REPRODUCE.md, \"Build the paper\")\n"),
     ("README.md", "tests/      test_wtslip.py, test_topk_metrics.py",
      "tests/      the test suite (\"Running the tests\" above)"),
     ("README.md", "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check)",
      "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check);\n"
-     "            make_verdict_ladder_table.py (Table 2), make_fig_forest.py (Fig. 1),\n"
+     "            make_verdict_ladder_table.py --layout plain (Table 2), make_fig_forest.py --plain (Fig. 1),\n"
      "            make_factorial_display.py + compact_table1.py (Supp. Table S-AB and the factorial macros),\n"
      "            make_diagnostic_displays.py and make_calsel_display.py (the body's diagnostic and calsel macros)\n"
      "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)\n"

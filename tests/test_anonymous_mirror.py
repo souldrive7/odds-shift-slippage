@@ -518,8 +518,10 @@ def test_the_first_screen_of_the_mirror_readme(guides):
     top = "\n".join(lines[:30])
     assert lines[0] == "# Class-Weight Slippage" and lines[4].startswith("> **Does a Class Weight Pay?") and lines[5] == "> Anonymous submission to ECIR 2027."
     for needle in ("[result files](artifacts/results/factorial/)", "(artifacts/results/canonical/)", "sha256sum -c SHA256SUMS.txt",
-                   "python scripts/make_verdict_ladder_table.py --out <dir>", "(prereg/README.md)", "(REDACTIONS.txt)", "**TL;DR.**"):
+                   "python scripts/make_verdict_ladder_table.py --layout plain --out <dir>", "(prereg/README.md)", "(REDACTIONS.txt)", "**TL;DR.**"):
         assert needle in top, needle
+    # mirror v12 (B9): the first screen's command regenerates the typeset Table 2, not the earlier layout's ladder
+    assert "python scripts/make_verdict_ladder_table.py --out <dir>" not in top
     assert "pip install -e ." not in "\n".join(lines[:60])
     text = "\n".join(lines)
     section = text.index(f"## The `{ex.PKG_ANON}` library")
@@ -530,28 +532,61 @@ def test_the_first_screen_of_the_mirror_readme(guides):
 
 
 def test_the_numbering_of_the_final_paper_in_the_guides(guides):
-    """T6: Table 1 = what is compared (no generator), Table 2 = the registered verdicts, Table 3 = the calibration
-    readings; two main-text figures; the stale section, figure and proposition numbers are gone."""
+    """T6, mirror v12 (revision B9): Table 1 = the five models by weight and start (no generator), Table 2 = the registered
+    verdicts as a decision table (make_verdict_ladder_table.py --layout plain), Table 3 = the calibration readings under the
+    deployment protocol; two main-text figures in their plain modes; B9's sections (3 the audit, 3.1 after the results, 3.2
+    robustness, 4 the diagnostics, 7 Limitations); the stale section, figure, table and proposition numbers are gone."""
     readme = (guides / "README.md").read_text(encoding="utf-8")
     repro = (guides / "REPRODUCE.md").read_text(encoding="utf-8")
-    for needle in ("| Table 1 (what is compared: the arms and their twins) |", "| Table 2 (the registered verdicts in words with the MAP@7 medians;",
-                   "| Table 3 (the calibration readings on Santander and Instacart; the counts over the public pairs) |", "`\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior`",
-                   "make_verdict_ladder_table.py (Table 2)", "the counts print in Section 6 of the main text and in Supp. S8",
+    flat_readme, flat_repro = " ".join(readme.split()), " ".join(repro.split())
+    for needle in ("| Table 1 (the five models by weight and start, with the names used in the text:", "| Table 2 (the registered verdicts as a decision table:",
+                   "| Table 3 (calibrating only the weighted ranker can reverse a comparison:",
+                   "`\\ndepNraw`, `\\ndepSraw`, `\\ndepSelkan`, `\\ndepSplIsoPrior`, `\\ndepNplIsoPrior` (Santander)",
+                   "`\\ndepINraw`, `\\ndepISraw`, `\\ndepISelkan`, `\\ndepISplIsoPrior`, `\\ndepINplIsoPrior` (Instacart)",
+                   "`artifacts/results/canonical/{santander,instacart}_deploy.json`",
+                   "`python scripts/make_verdict_ladder_table.py --layout plain --out <dir>`", "`tab_verdict_plain_body.tex`, its sidecar `.json` and `tab_verdict_plain_macros.tex`",
+                   "`python scripts/make_fig_forest.py --plain --in artifacts/results/factorial --out <dir>`",
+                   "`python publications/shared/make_fig_configmap.py --plain --out-dir <dir>`",
+                   "make_verdict_ladder_table.py --layout plain (Table 2)", "make_fig_forest.py --plain (Fig. 1)", "make_fig_configmap.py --plain (the submission's Fig. 2)",
+                   "(Section 3.1, 'After the Results: The Two Keeps Revisited';", "the tuned start-matched control N0 on seven settings",
+                   "the counts print in Supp. S8, and N0's selected cap on corel5k also in Section 3.1 of the main text",
+                   "(Section 4, 'In the audit's draws'; Supp. Tables S-K, S-O)", "(Sections 3 and 3.1)", "(Section 3.2, Robustness;",
+                   "(Section 3.2: the one keep a doubled rare-tercile margin drops;", "The complementary-halves sentence (Section 3.2)",
+                   "(Sections 3.1 and 3.2; Supp. S8)", "the factorial sentences of Section 3 (", "(abstract; deviations C106, C110 (1), C118;",
+                   "(Section 2 defines the labels, Sections 3 and 7 give the claims and their limits)",
+                   "its field `main_tex_clauses` reads \"skipped: no main.tex ...\" here",
                    "it has no output folder and rewrites", "this script does not create `<dir>`", "`scripts/forensic_v13.py` reads the prediction arrays"):
-        assert needle in readme, needle
+        assert needle in flat_readme, needle
     for stale in ("Table 1 (the registered verdicts", "compact_table1.py (Table 1)", "three main-text figures", "python scripts/forensic_v13.py",
-                  "the counts print in Supp. S8)", "threshold of Figure 2", "Table 1, Fig. 1, Fig. 2"):
-        assert stale not in readme, stale
-    for needle in ("typesets two figures and three tables", "Table 2 (the registered verdicts in words) = `scripts/make_verdict_ladder_table.py`",
-                   "Table 3 of the main text, Santander columns", "Table 3 of the main text, Instacart columns", "(70 files;",
-                   "main text Section 6 (the first registered draws); Supp. Table S-D and Supp. Fig. S8", "macros `\\nStartWzero...UncIc` / `...FiveIc` |",
+                  "the counts print in Supp. S8)", "threshold of Figure 2", "Table 1, Fig. 1, Fig. 2",
+                  # B8.0.2's numbering and generators (mirror v11)
+                  "Table 1 (what is compared", "Table 2 (the registered verdicts in words", "Table 3 (the calibration readings", "`\\nwhatifIdeal`",
+                  "{santander,instacart}_{ladder,whatif}.json", "`tab_verdict_ladder_body.tex` and its sidecar", "python scripts/make_verdict_ladder_table.py --out",
+                  "make_fig_forest.py --in artifacts", "make_fig_configmap.py --out-dir", "make_verdict_ladder_table.py (Table 2)", "make_fig_forest.py (Fig. 1)",
+                  "the tuned same-start twin", "Section 6 of the main text", "(Section 6", "(Section 9", "(Sections 6 and 9)", "Sections 1, 6 and 10",
+                  "Sections 2, 7 and 9", "Sections 6, 9 and 10", "abstract, Section 1;"):
+        assert stale not in flat_readme, stale
+    for needle in ("typesets two figures and three tables",
+                   "Fig. 1 = `scripts/make_fig_forest.py --plain` (`fig_forest_plain.pdf`)", "`make_fig_configmap.py --plain` (`fig_configmap_plain.pdf`)",
+                   "Table 2 (the registered verdicts: which model the rule keeps) = `scripts/make_verdict_ladder_table.py --layout plain` (`tab_verdict_plain_body.tex`",
+                   "python make_fig_configmap.py --plain # -> figures/fig_configmap_plain.pdf",
+                   "Table 3 of the main text, Santander columns (`\\ndepNraw`", "Table 3 of the main text, Instacart columns (`\\ndepINraw`", "(70 files;",
+                   "main text Section 3 (the earlier registered stage); Supp. Table S-D and Supp. Fig. S8", "macros `\\nStartWzero...UncIc` / `...FiveIc` |",
+                   "the public-pair counts of the main text (`\\nnMulanShip…`; Table 3 and Section 4)",
                    "the lettered Tables S-D to S-AB", "Figs. S1–S8", "## Recomputing a result file of the registered factorial",
                    "python code/mulan_factorial.py --fetch-only --data-dir <cache> --datasets enron", "The map covers `artifacts/results/canonical/` only."):
-        assert needle in repro, needle
+        assert needle in flat_repro, needle
     for stale in ("MAIN TEXT Fig", "Sec. 4 cap sweep", "Sec. 5, Fig. 3", "Proposition 3 of the main text", "two figures and one table", "(54 files",
                   "ECIR Fig. 1", "ECIR Fig. 3", "candidate for ECIR Fig. 2", "threshold of Figure 2", "abstract's split", "Figs. S1–S3", "recipe step 5",
-                  "university", "transfer/", "arXiv", "the first release"):
-        assert stale not in repro, stale
+                  "university", "transfer/", "arXiv", "the first release",
+                  # B8.0.2's numbering (mirror v11): Table 3 on the test-split ladders, the first registered draws in Section 6
+                  "Table 3 of the main text, Santander columns (`\\nNraw`", "Table 3 of the main text, Instacart columns (`\\nINraw`",
+                  "the Santander shifted twin (`\\nwhatifIdeal`)", "the Instacart shifted twin (`\\nIwhatifIdeal`)", "main text Section 6 (the first registered draws)",
+                  "Sections 5 and 6", "Sections 3 to 5", "(`tab_verdict_ladder_body.tex`); Table 3", "(`fig_forest_ecir.pdf`); Fig. 2", "Section 7)",
+                  "the Fig. 1 caption"):
+        assert stale not in flat_repro, stale
+    # no main-text pointer in the short "Sec. N" form is left: B9's pointers are spelled "Section N" (or name the supplement)
+    assert re.findall(r"\bSec\. \d", repro) == []
     # every table row of the map has the header's five cells (the row that was broken over two lines is one line again)
     rows = [line for line in repro.splitlines() if line.startswith("| ") and "$RUN" in line or line.startswith("| C41, descriptive")]
     assert rows and all(line.rstrip().endswith("|") for line in rows)
