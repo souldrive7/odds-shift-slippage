@@ -1769,11 +1769,15 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert len(calsel_hits) == 1
     six = tex[tex.index("The factorial: result ("):tex.index(r"\section{Discussion")]
     assert re.findall(r"\\Fx[A-Za-z]+", six) == []  # C100 (3): the registered forms print in plain words here, verbatim in Supp. S8
-    assert r"Per-utility splits: \Supp{S8}." in six  # C104: the utilities sentence leaves the body; verbatim in S8 (below)
+    # C104 removed the utilities sentence for page reasons; C115 prints its plain-words form again (C115: locations moved, not loosened)
+    assert (r"Its twin led by more than the margin at the median on rare-tercile recall@7 but not $\mapseven$ on Santander XGBoost, and on $\mapseven$ "
+            r"but not rare-tercile recall@7 on corel5k, corel16k and bookmarks.") in six and "Per-utility splits" not in six
     planned = six[six.index(r"\paragraph{Planned after the results"):]
     assert "on the full data the Instacart twin still leads (single runs)." in planned  # C59 (5), second clause (C71 (2); C100 (4))
     assert r"(bibtex at B$^{*}$: draws unresolved), although there W0 was ahead" in planned and "W0 stayed within the margin of N in every draw" in planned  # C109 (2), (4); C114 (1)
     assert "(where N scores above its registered uncapped cell;" in planned  # C114 (1)
+    # C115 (fix iv): bibtex's weighted-prior keep is a B* keep (W0 against its own-tuned twin at 60 trees: R5 / R5, Supp. Table S-AB's B60 marks)
+    assert r"(R2 on both utilities, bibtex at B$^{*}$ only: unresolved at 60 trees, \Supp{Table~S-AB}; per-draw intervals: \Supp{Table~S-E})" in six
     for m in ("FxKeepVerdict", "FxMild", "FxInterpUtility", "FxInterpBudget", "FxInterpStart"):
         assert re.search(r"\\" + m + r"(?![A-Za-z])", tex) is None, m
     assert r"\FxAbstractInterp" not in tex and r"\FxAbstractOverride" not in tex
@@ -1793,8 +1797,12 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C114 (C59, C63, C69, C71, C100, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C114 were filed" in supp)  # C113 (7); C114 (10): C99 adds displays
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C116 (C59, C63, C69, C71, C100, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C116 were filed" in supp)  # C113 (7); C114 (10): C99 adds displays; C116 (3)
+    # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116
+    assert ("OpenTimestamps proofs anchored in Bitcoin blocks of 2026-09-21 (UTC) date P29's plan file and the two draw-diagnostic scripts of "
+            "deviation C42 (j)--(k) before its first results (P39); they are in \\texttt{prereg/timestamps/} of the review mirror and of the repository.") in supp
+    assert re.search(r"^P98 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviations C115--C116: ", supp, flags=re.M)
     assert "(the main text's Section~3 gives them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
     # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic
@@ -1804,7 +1812,22 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert "and in our runs a weight shared by every label saturated a booster too" in tex
     assert (r"apply the registered rule of \cref{sec:decision} (own-tuned twin). In the first registered draws (same-cap twin), for one weighted arm"
             in tex)  # C114 (4): the Recipe's twin labels (C112 (3) had removed them)
-    assert r"\FxAbstractOverflowNote{}" in tex and r"\FxCatTableCtwoClause" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
+    assert r"\FxAbstractOverflowNote{}" in tex and r"\FxNSameStartSettings{}" in tex and r"\FxNoSameStartSettings{}" in tex
+    # C115: locations moved, not loosened. The category table, with PREREG_v8 6 (a)'s verbatim c2 key (\nFxCatTableCtwoClause), the mark key
+    # (\nFxCatTableKey), the kept key (\nFxCatTableKeptKey) and the SE range (\nFxSeMapRange), prints in the supplement as Table S-AB; the
+    # body's Table 1 (the registered verdicts in words, tab_verdict_ladder_body.tex) keys c2 in Fig. 1's short form and keeps the SE range
+    sab = supp[supp.index(r"\renewcommand{\thetable}{S-AB}"):]
+    sab = sab[:sab.index(r"\end{table*}")]
+    for m in (r"\nFxCatTableCtwoClause; c2 cells are not the kept cell", r"\nFxCatTableKeptKey{}", r"\nFxCatTableKey.", r"\nFxSeMapRange{}",
+              r"\inputbody{figures/tab_factorial_table2_body.tex}", r"\label{tab:fx_categories}"):
+        assert sab.count(m) == 1, m
+    tex_code = re.sub(r"(?<!\\)%[^\n]*", "", tex)
+    for m in ("FxCatTableCtwoClause", "FxCatTableKeptKey", "FxCatTableKey"):
+        assert re.search(r"\\n?" + m + r"(?![A-Za-z])", tex_code) is None, m
+    assert "tab_factorial_table2_body.tex" not in tex_code
+    t1 =tex[tex.index(r"\caption{\textbf{The registered verdicts in words"):tex.index(r"\label{tab:factorial}")]
+    assert "c2: both at cap 2 with W0's trees, not W0's cell" in t1 and r"\nFxSeMapRange" in t1 and r"Means and B60: \Supp{\mbox{Table~S-AB}}" in t1
+    assert r"(*:~every draw beyond the margin, 95\% interval above zero)" in t1 and r"\input{../shared/figures/tab_verdict_ladder_body.tex}" in tex
     # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
     lines = [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)]

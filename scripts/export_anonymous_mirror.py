@@ -98,6 +98,9 @@ ALLOW_FILES = {
     "scripts/make_keep_interval_macros.py",
     "scripts/make_default_cost_macros.py",
     "scripts/make_margin_summary_macros.py",  # deviation C110 (2)
+    "scripts/make_verdict_ladder_table.py",  # deviation C115: the body's Table 1 in words (tab_verdict_ladder_body.tex and .json)
+    # deviation C116: the hand wording of the analysis day (C42 (e), (g)), which prereg/timestamps/ dates; no rewrite touches it
+    "docs/ecir_capsel_hand_wording.md",
     "publications/shared/make_fig_configmap.py",
     "publications/shared/make_fig1_slippage.py",
     "publications/shared/make_fig_capsel.py",
@@ -395,6 +398,8 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("ECIR revision", "this submission"),
     ("arXiv version", "first version"),
     ("ECIR version", "submitted version"),
+    # deviation C116 (4): rows C112-C114 of prereg/deviations.md name the build script unquoted (after the two forms above)
+    ("publications/ecir/make_ecir.sh", "the build script"),
 ]
 # Written into the mirror as its own .gitignore (the repository's carries version-specific comments).
 GITIGNORE = "*.npz\n*.npy\n__pycache__/\n.venv/\n*.pyc\n"
@@ -510,6 +515,7 @@ README_SHOWS = (
     "in the development repository released on de-anonymization; this mirror ships its redacted copy. The repository\n"
     "also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
+    "prereg/timestamps/: Bitcoin-anchored OpenTimestamps proofs dating PREREG_v2 and two of its diagnostic scripts before any draw was read.\n\n"
 )
 
 
@@ -692,7 +698,8 @@ exception noted under the table.
 
 | Submitted element | Shipped inputs | Command (from the repository root) |
 |---|---|---|
-| Table 1; the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | `artifacts/results/factorial/*_factorial.json` (25 analyses; their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
+| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | `artifacts/results/factorial/*_factorial.json` (25 analyses; their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
+| Table 1 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | the same analyses, `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
 | Figure 1 (per-draw twin minus weighted) | the same analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
 | Figure 2 (realized share against the step budget) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json` | `python publications/shared/make_fig_configmap.py --out-dir <dir>` |
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
