@@ -35,6 +35,7 @@ METRICS = [("map_at_k", "MAP@7", 0.005), ("rare_tercile_recall_at_k", "rare-terc
 N0_FILE = {"instacart": "instacart_n0_factorial.json", **{k: f"{k}_n0_bstar_factorial.json" for k in SAME_START_CELLS}}
 BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 TITLES = ["default start:\nW vs own-tuned N", "weighted prior:\nW0 vs own-tuned N", "same-start control:\nW0 vs N0"]
+TITLES_PLAIN = ["default start:\nW vs twin N", "weighted prior:\nW0 vs twin N", "start-matched control:\nW0 vs N0"]  # candidate B9's names
 DIRECTION = "\u2190 weight   twin \u2192"  # under each column head; the x axis is twin minus weighted arm
 # drawn at its printed size (0.8 of the 12.2 cm text width), so every font prints at the size set here (at least 6.5 pt)
 FIG_W_IN, FIG_H_IN = 3.84, 2.5  # eight rows at a pitch of 6.9 pt under 6.5 pt labels (2.4 in gave 5.3 pt: the names overlapped)
@@ -97,7 +98,7 @@ def collect(folder: Path) -> dict:
     return data
 
 
-def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, float]:
+def draw(data: dict, out: Path, stem: str = "fig_forest_ecir", titles: list[str] = TITLES) -> tuple[float, float]:
     plt.rcParams.update({"font.size": FS, "pdf.fonttype": 42})
     fig, axes = plt.subplots(2, 3, figsize=(FIG_W_IN, FIG_H_IN), gridspec_kw={"wspace": 0.14, "hspace": 0.35})
     moved = {k for k in SAME_START_CELLS if v8_moved(k, "bstar")}
@@ -138,7 +139,7 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
             ax.set_ylim(-0.7, len(SETTINGS) - 0.3)
             ax.axhline(0.5, color="#9A9A9A", lw=0.4, ls=(0, (2, 2)), zorder=1)  # Instacart: one fixed, untuned cell
             if mi == 0:
-                ax.set_title(TITLES[ci], fontsize=FS, pad=9.5, linespacing=1.1)
+                ax.set_title(titles[ci], fontsize=FS, pad=9.5, linespacing=1.1)
                 ax.text(0.5, 1.012, DIRECTION, ha="center", va="bottom", fontsize=FS - 1.0, color="#404040", transform=ax.transAxes)
             if ci == 1:
                 ax.set_xlabel(f"{mlabel}: twin − weighted (grey band: margin ±{margin})", fontsize=FS, labelpad=2)  # the direction: under the column heads
@@ -156,14 +157,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--in", dest="folder", type=Path, required=True, help="the opened analysis folder")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--plain", action="store_true", help="candidate B9: column heads in its names, written as fig_forest_plain.pdf")
     a = ap.parse_args()
     data = collect(a.folder)
     missing = sorted({k[2] for k, v in data.items() if k != "kept" and v is None and k[1] < 2})
     if missing:
         print("[make_fig_forest] no primary comparison read for:", missing)
-    size = draw(data, a.out)
+    stem = "fig_forest_plain" if a.plain else "fig_forest_ecir"
+    size = draw(data, a.out, stem, TITLES_PLAIN if a.plain else TITLES)
     n = sum(1 for k, v in data.items() if k != "kept" and v)
-    print(f"[make_fig_forest] wrote {a.out / 'fig_forest_ecir.pdf'} ({size[0]} x {size[1]} cm); {n} comparison cells drawn")
+    print(f"[make_fig_forest] wrote {a.out / (stem + '.pdf')} ({size[0]} x {size[1]} cm); {n} comparison cells drawn")
 
 
 if __name__ == "__main__":
