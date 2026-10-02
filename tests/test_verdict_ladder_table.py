@@ -101,8 +101,18 @@ def regenerated_plain(tmp_path_factory):
 
 @needs_plain
 def test_plain_regenerated_files_equal_the_committed_ones(regenerated_plain):
-    for name in (TABLE_PLAIN, SIDECAR_PLAIN, MACROS_PLAIN):
+    for name in (TABLE_PLAIN, MACROS_PLAIN):
         assert (regenerated_plain / name).read_bytes() == (FIGURES / name).read_bytes(), name
+    got, want = (regenerated_plain / SIDECAR_PLAIN).read_bytes(), (FIGURES / SIDECAR_PLAIN).read_bytes()
+    if MAIN_TEX.is_file():
+        assert got == want, SIDECAR_PLAIN
+    else:
+        # mirror v12: the anonymous mirror ships no LaTeX source, so check (6) is skipped there and the sidecar records that
+        # outcome in its one field main_tex_clauses (the committed file records "ok", the check run against main.tex); every
+        # other byte of the sidecar is the committed one
+        ok, skipped = b'"main_tex_clauses": "ok"', b'"main_tex_clauses": "skipped: no main.tex (the anonymous mirror ships no LaTeX source)"'
+        assert want.count(ok) == 1 and got.count(skipped) == 1, SIDECAR_PLAIN
+        assert got.replace(skipped, ok) == want, SIDECAR_PLAIN
 
 
 def _ahead_on(cm: str, cr: str, kept_side: str) -> str:
