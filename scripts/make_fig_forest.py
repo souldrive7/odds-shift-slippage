@@ -6,7 +6,8 @@ against its own-tuned twin (W0 vs N), and the weighted-prior weight against the 
 recall@7. Each dot is one registered draw's difference twin minus weighted arm (both calibrated, the deployment protocol),
 the bar their median, the grey band the registered margin; positive: the twin ahead; hollow dots: both arms at
 cap 2 with W0's trees (W0's own cap is below 2, PREREG_v8 section 2; "c2" until deviation C118, a dagger in Table 2); "kept": the weight the
-registered rule keeps (the stored categories under the keep rule of C49); "not run": no such comparison is registered.
+registered rule keeps (the stored categories under the keep rule of C49); "none registered": no such comparison is registered (C121; "not run"
+until then, read against the extension that tuned N0 on every setting).
 The values are read from the opened analysis files
 (<setting>_factorial.json: summaries[Bstar][arm][own][metric][values]; the fixed-cell files for Instacart and the N0 cells);
 no number is typed by hand, and nothing is computed beyond the median of five values.
@@ -112,7 +113,8 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                 y = len(SETTINGS) - 1 - si
                 v = data[(mi, ci, key)]
                 if not v:
-                    ax.text(0.5, y, "not run", ha="center", va="center", color=GRAY, fontsize=FS - 0.5, zorder=5, transform=ax.get_yaxis_transform())
+                    ax.text(0.5, y, "none registered", ha="center", va="center", color=GRAY, fontsize=FS - 0.5, zorder=5, transform=ax.get_yaxis_transform(),
+                            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.4})  # the zero line and the band no longer cross the label
                     continue
                 col = ORANGE if ci == 0 else BLUE
                 if ci == 2 and key in moved:  # both arms at cap 2 with W0's trees, not W0's selected cell: hollow dots

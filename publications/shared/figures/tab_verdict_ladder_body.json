@@ -148,7 +148,7 @@
   "medians_printed": true,
   "medians_printed_where": "MAP@7, upper line, columns 1-2 (W vs N, W0 vs N); none in column 3",
   "star": "'*' after the word of every R1 cell",
-  "extension_phrase_width": "78pt",
+  "extension_phrase_width": "75pt",
   "extension_phrase_lines": {
    "mulan_bibtex": 2,
    "instacart": 2
@@ -769,7 +769,7 @@
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
    },
    "extension": {
-    "phrase": "twin kept (unresolved; tuned~N0)",
+    "phrase": "twin kept (tuned~N0; unresolved)",
     "phrase_lines": 2,
     "registered_keep": "W0",
     "extension_keep": "twin"

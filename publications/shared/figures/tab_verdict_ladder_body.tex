@@ -10,8 +10,8 @@
 \begingroup\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{0pt}%
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllr@{}}
 \toprule
-setting & default start & weighted prior & same start & after the & earlier \\
- & W vs N & W0 vs N & W0 vs N0 & extensions & results \\
+setting & default start & weighted prior & same start & after the & plan \\
+ & W vs N & W0 vs N & W0 vs N0 & extensions & known \\
 \midrule
 Santander & $+.0234$ twin ahead* & $+.0034$ within margin & within margin & \mbox{--} & related \\
 LightGBM & \textit{unresolved} & \textit{unresolved} & \textit{unresolved} &  &  \\
@@ -22,7 +22,7 @@ XGBoost & \textit{twin ahead} & \textit{twin ahead*} &  &  &  \\
 corel5k & $+.0223$ twin ahead* & $+.0176$ twin ahead & unresolved & \mbox{--} & none \\
  & \textit{within margin} & \textit{within margin} & \textit{within margin} &  &  \\
 \addlinespace[1.5pt]
-bibtex & $+.0116$ unresolved & $-.0112$ \textbf{weight ahead} & $^{\dagger}$twin ahead & \smash{\parbox[t]{78pt}{\raggedright twin kept (unresolved; tuned~N0)}} & none \\
+bibtex & $+.0116$ unresolved & $-.0112$ \textbf{weight ahead} & $^{\dagger}$twin ahead & \smash{\parbox[t]{75pt}{\raggedright twin kept (tuned~N0; unresolved)}} & none \\
  & \textit{twin ahead*} & \textit{\textbf{weight ahead}} & \textit{twin ahead} &  &  \\
 \addlinespace[1.5pt]
 corel16k & $+.0102$ twin ahead* & $+.0107$ twin ahead* & $^{\dagger}$unresolved & \mbox{--} & none \\
@@ -34,7 +34,7 @@ enron & $+.0120$ unresolved & $+.0089$ unresolved & $^{\dagger}$unresolved & \mb
 bookmarks & $+.0163$ twin ahead* & $+.0093$ twin ahead* & \mbox{--} & \mbox{--} & none \\
  & \textit{unresolved} & \textit{unresolved} &  &  &  \\
 \addlinespace[1.5pt]
-Instacart & $+.0315$ twin ahead* & $-.0296$ \textbf{weight ahead} & within margin & \smash{\parbox[t]{78pt}{\raggedright twin kept (both capped alike at~5)}} & same \\
+Instacart & $+.0315$ twin ahead* & $-.0296$ \textbf{weight ahead} & within margin & \smash{\parbox[t]{75pt}{\raggedright twin kept (both capped alike at~5)}} & same \\
 cell & \textit{twin ahead*} & \textit{\textbf{weight ahead}} & \textit{within margin} &  &  \\
 \bottomrule
 \end{tabular*}%

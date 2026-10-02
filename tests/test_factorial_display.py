@@ -1776,7 +1776,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("(registered after the results), the rule keeps the twin from both starts in the six tuned settings with draws, bibtex included; "
             "Santander XGBoost lacks draws at some re-selected cells") in six and "re-selected cells" not in intro
     assert r"for a calibrated re-selection see \cref{sec:decision}." in intro
-    assert r"Extensions planned after the results revisit the two keeps, and in both the rule kept the twin (\cref{sec:decision})." in intro  # C119: no count word
+    assert r"Extensions planned after the results revisit both keeps; in both the rule kept the twin (\cref{sec:decision})." in intro  # C119, C121
     assert "unresolved" not in intro and "halves" not in intro  # C109 (2): no bibtex extension fact in the Introduction without its B* scope
     assert re.findall(r"\\Fx[A-Za-z]+", six) == []  # C100 (3): the registered forms print in plain words here, verbatim in Supp. S8
     # C104 removed the utilities sentence for page reasons; C115 prints its plain-words form again (C115: locations moved, not loosened)
@@ -1787,11 +1787,11 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # C109 (2), (4); C114 (1); C118: the bibtex extension's facts at the selected cells, with their sizes (keep_facts_numbers.tex)
     # C119: "there" and the utility restored (C114 (1)); the median inside the margin named as the reason for R5
     # C120: "led W0 by a median of only ... over the five draws" (the legend keeps "in every draw" for the ahead categories)
-    assert (r"led W0 by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin: the draws at the selected cells are "
+    assert (r"was ahead of W0 by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin: the draws at the selected cells are "
             r"unresolved (R5), so the rule keeps the twin by default, although there, on the two complementary training halves, W0 was ahead on $\mapseven$ "
             r"beyond the margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo{} (descriptive; \Supp{Table~S-Y})") in planned
     assert (r"W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin (median $\mapseven$ lead "
-            r"$\Unsigned{\nXcIcMapMedian}$, smaller than on the full data).") in planned
+            r"$\Unsigned{\nXcIcMapMedian}$, below the full-data lead).") in planned
     # C114 (1)'s parenthesis "(where N scores above its registered uncapped cell; Section 1)" is replaced by the two levels themselves (C120):
     # the sentence before names the uncapped level as the registered cell and the level at W's cap
     assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the cap the earlier stage chose for W; W0 scores "
@@ -1823,8 +1823,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C120 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C120 were filed after every result and after internal reader panels)" in supp)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C121 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C121 were filed after every result and after internal reader panels)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
     # C117 (3): "the plan's first results" (was "its"); row P99 lists deviations.md as committed with C117
@@ -1835,6 +1835,10 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P100 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C118: ", supp, flags=re.M)  # C118
     assert re.search(r"^P101 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C119: ", supp, flags=re.M)  # C119
     assert re.search(r"^P102 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C120: ", supp, flags=re.M)  # C120
+    assert re.search(r"^P103 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C121: ", supp, flags=re.M)  # C121
+    # C121: C46 (7)'s name of the Instacart cell prints in Section 6; C59 (6)'s T4 statement prints verbatim in Supp. S8
+    assert r"the one registered cell on the \nInLabels-label data (Instacart)" in tex
+    assert supp.count(r"a threshold (the inverse helped in \nnInvHelped{} of \nnTwinPoints{}).") == 1
     # C119: C59 (1)'s start-control sentences and the cap sentence print in Section 6 as registered (C118 had joined them)
     assert ("A registered start control ran W0 in the same Santander LightGBM draws. Started at its own weighted prior the weighted arm was within $0.005$ "
             r"$\mapseven$ of the twin (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together. "
@@ -1872,7 +1876,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
         assert re.search(r"\\n?" + m + r"(?![A-Za-z])", tex_code) is None, m
     assert "tab_factorial_table2_body.tex" not in tex_code
     t1 =tex[tex.index(r"\caption{\textbf{The registered verdicts in words"):tex.index(r"\label{tab:factorial}")]
-    assert r"\nFxSeMapRange" in t1 and r"Means, 60 trees: \Supp{\mbox{Table~S-AB}}" in t1 and r"\input{../shared/figures/tab_verdict_ladder_body.tex}" in tex
+    assert r"\nFxSeMapRange" in t1 and r"Means; marks at 60 trees: \Supp{\mbox{Table~S-AB}}" in t1 and r"\input{../shared/figures/tab_verdict_ladder_body.tex}" in tex
     # C118: the category words, the star, the cap-2 key (a dagger), the dash and the status letters are defined in a legend under the table
     legend = tex[tex.index(r"\input{../shared/figures/tab_verdict_ladder_body.tex}"):tex.index(r"\paragraph{What a verdict can and cannot separate.}")]
     for phrase in (r"\emph{twin ahead*} (R1), every draw beyond the margin and every 95\% interval above zero",
@@ -1881,8 +1885,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
                    r"\emph{twin ahead} (R4), all point estimates above zero, median beyond the margin", r"\emph{unresolved} (R5), otherwise",
                    "``trailed (led) its twin in every draw'' means twin ahead, starred or not (weight ahead)",  # C46 (2)'s statement
                    r"$^{\dagger}$: both arms at cap 2 with W0's trees, not W0's cell",
-                   r"\emph{none} (no configuration of the plan had run; single runs on another split existed for the four smaller benchmarks), "
-                   r"\emph{related} (related results of the setting) or \emph{same} (the full-data result of the same contrast). W0 vs N0: related."):  # C119, C120
+                   r"Plan known, what was known when W and W0 against N were registered: \emph{none} of the plan's runs (single runs on another split "
+                   r"existed for the four smaller benchmarks), \emph{related} results of the setting, or the \emph{same} contrast's full-data result."):  # C119-C121
         assert phrase in legend, phrase
     assert supp.count("name R1 or R4 only (an R5 median can lie beyond it), and ``led its twin'' names R2.") == 1 and "an R5 median can lie beyond it" not in tex
     # C63 (5): no plan or deviation code in the body's running text but the one Section 6 sentence and the Limitations' timing statement

@@ -55,7 +55,7 @@ def test_words_stars_medians_and_bold(regenerated):
     assert bold == ["weight ahead"] * 4  # the two weighted-prior keeps (bibtex, Instacart), MAP@7 and rare lines
     assert side["weighted_prior_keeps_at_bstar_only"]["mulan_bibtex"]["w0_vs_own_twin_b60"] in (["R5", "R5"], ["R5+", "R5"], ["R5", "R5+"],
                                                                                               ["R5+", "R5+"])
-    assert "twin kept (unresolved; tuned~N0)" in body and "twin kept (both capped alike at~5)" in body and "default" not in body.split(r"\midrule", 1)[1]
+    assert "twin kept (tuned~N0; unresolved)" in body and "twin kept (both capped alike at~5)" in body and "default" not in body.split(r"\midrule", 1)[1]
     # deviation C118: the registration prints as Supp. Table S-E's class letter (A before any result of the setting, B with related results
     # known, C with the full-data result of the same contrast known); the sidecar keeps the spelled-out timing
     rows = {r["setting"]: r["registered"] for r in side["rows"]}

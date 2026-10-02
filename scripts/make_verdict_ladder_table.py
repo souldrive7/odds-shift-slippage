@@ -127,9 +127,9 @@ EXT_QUALIFIER = {"mulan_bibtex": "tuned~N0", "instacart": "capped alike"}  # Sec
 # B7.9z's "twin kept by default" was read as the default start by two readers, and "rule's default" does not fit the
 # width beside the spelled-out registered column (the B7.9 ledger). Instacart: capped alike, R3 / R3.
 # C118: the phrases say what the extension compared (the registration column now takes a letter, which frees the width).
-EXT_PHRASE = {"mulan_bibtex": r"twin kept (unresolved; tuned~N0)", "instacart": r"twin kept (both capped alike at~5)"}
+EXT_PHRASE = {"mulan_bibtex": r"twin kept (tuned~N0; unresolved)", "instacart": r"twin kept (both capped alike at~5)"}  # C121: order for width
 EXT_LINES = {"mulan_bibtex": 2, "instacart": 2}  # the paragraph's lines at EXT_WIDTH (measured in the PDF; the row has max(2, n) lines)
-EXT_WIDTH = "78pt"  # two lines each at 7 pt: "twin kept (unresolved;" / "tuned N0)" and "twin kept (both capped" / "alike at 5)" (measured in the PDF)
+EXT_WIDTH = "75pt"  # two lines each at 7 pt: "twin kept (tuned N0;" / "unresolved)" and "twin kept (both" / "capped alike at 5)" (measured in the PDF; 70 pt gave three)
 MARGIN = {"map": 0.005, "rare": 0.02}  # the registered margins (Section 6), for the halves clause only
 BEFORE, AFTER, AFTER_FULL = "before", "after", "after, full data"
 # The registered column, spelled out (the panel on B7.9z read "before" / "after" as cryptic); one paragraph per row.
@@ -137,7 +137,8 @@ BEFORE, AFTER, AFTER_FULL = "before", "after", "after, full data"
 # C118: the status letter of Supp. Table S-E's classes (A: filed before any result of the setting; B: filed before its own results,
 # with related results of the same setting known; C: filed with the full-data result of the same contrast known). Until B7.9 the
 # column spelled the timing out ("before its runs", "after related results", "after its full-data result").
-# C120: words instead of the letters A, B, C (two readers of the cold read could not map the letters): what was known at filing
+# C120, C121: words instead of the letters A, B, C of Supp. Table S-E (two readers of the cold read could not map the letters), under
+# the head "plan known": none of the plan's runs (A), related results of the setting (B), the same contrast's full-data result (C)
 REG_WORDS = {BEFORE: "none", AFTER: "related", AFTER_FULL: "same"}
 REG_SPELLED = {BEFORE: "before its runs", AFTER: "after related results", AFTER_FULL: "after its full-data result"}
 REG_WIDTH = "12pt"  # one letter
@@ -551,8 +552,8 @@ def write_table(path: Path, rows: list[dict], size: str, gap: float, medians: bo
         r"\begingroup" + size + r"\setlength{\tabcolsep}{0pt}%",
         r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllr@{}}",  # the status letter flush right (it touched the phrase)
         r"\toprule",
-        r"setting & default start & weighted prior & same start & after the & earlier \\",
-        r" & W vs N & W0 vs N & W0 vs N0 & extensions & results \\",
+        r"setting & default start & weighted prior & same start & after the & plan \\",
+        r" & W vs N & W0 vs N & W0 vs N0 & extensions & known \\",
         r"\midrule",
     ]
     for i, r in enumerate(rows):

@@ -535,7 +535,7 @@ def test_the_numbering_of_the_final_paper_in_the_guides(guides):
     readme = (guides / "README.md").read_text(encoding="utf-8")
     repro = (guides / "REPRODUCE.md").read_text(encoding="utf-8")
     for needle in ("| Table 1 (what is compared: the arms and their twins) |", "| Table 2 (the registered verdicts in words with the MAP@7 medians;",
-                   "| Table 3 (the calibration readings on Santander and Instacart) |", "`\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior`",
+                   "| Table 3 (the calibration readings on Santander and Instacart; the counts over the public pairs) |", "`\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior`",
                    "make_verdict_ladder_table.py (Table 2)", "the counts print in Section 6 of the main text and in Supp. S8",
                    "it has no output folder and rewrites", "this script does not create `<dir>`", "`scripts/forensic_v13.py` reads the prediction arrays"):
         assert needle in readme, needle
