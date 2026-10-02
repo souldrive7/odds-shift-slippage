@@ -8,14 +8,26 @@ registered files' copies are redacted and recorded in prereg/prereg_redaction.tx
 compiled ECIR PDFs are added, a manifest is written, and `check_release_safety.py --anonymous` scans the
 whole tree (PDF text included) for identifying tokens. Any leftover fails the export.
 
+Mirror v11 (the rewrite guard): every rewrite of every shipped file is recorded, by class and count, and every shipped
+file whose bytes differ from the committed file is listed with both hashes in REDACTIONS.txt at the mirror's root (the
+registered files under prereg/ stay in prereg/prereg_redaction.txt). After the manifest the export checks itself
+(verify_export): every shipped file equals the committed file or is listed in one of the two records with both hashes
+matching; the files of class G0 (the timestamped files, every file whose committed SHA-256 is printed in another shipped
+file or in the PDFs, and an explicit list) are byte-identical to the commit; the plan digest every result JSON records
+equals the registered file's; the stamped files' hashes are those prereg/timestamps/README.md prints. The scan adds the
+comparison with the public repository's commit history. Any failure stops the export.
+
 Usage (from the repository root):
 
     python scripts/export_anonymous_mirror.py --out <dir> [--anon-url URL] [--with-pdfs] [--no-git]
+    python scripts/export_anonymous_mirror.py --verify <dir>
 
 --out         destination directory (must not exist, or must be a previous export of this script)
 --anon-url    the anonymous.4open.science URL, substituted for the GitHub URL where a URL is needed
 --with-pdfs   include publications/ecir/{main,supplement}.pdf (build them with make_ecir.sh first)
 --no-git      do not initialise a git repository with a single anonymous commit in <dir>
+--verify      run the self-check and the anonymity scan on an existing export (or a copy of one) against this
+              repository's HEAD; nothing is written
 
 Exit code 0 only when every step passed.
 """
@@ -138,12 +150,55 @@ NEVER = (
 )
 # tests of what the mirror does not ship (the export, the LaTeX build gates, the abstract extractor), left out of the
 # "tests/" prefix: their fixtures hold the very tokens the anonymous scan catches (2026-09-29)
-SKIP_FILES = {"tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "tests/test_make_abstract.py"}
+SKIP_FILES = {
+    "tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "tests/test_make_abstract.py",
+    # mirror v11: a test of the title's copies in files the mirror does not ship; its comments name the submission system
+    "tests/test_pipeline_names.py",
+    # mirror v11: the schematic of an earlier layout and its preview. No shipped PDF uses them (no ECIR source inputs
+    # the file), and their one label is the prose phrase the scan now rejects
+    "publications/shared/figures/fig0_schematic.tex",
+    "publications/shared/figures/fig0_schematic_preview.png",
+    # mirror v11: the wide decomposition figure of an earlier layout (make_fig1.py without --ecir). No shipped PDF
+    # uses it, its bar label prints that phrase, and the mirror's make_fig1.py would regenerate it with another label
+    "publications/shared/figures/fig1_decomposition_mechanism.pdf",
+    "publications/shared/figures/fig1_decomposition_mechanism.png",
+}
 
 PKG, PKG_ANON = "oddslip", "wtslip"  # the released package name is searchable; the mirror ships it under a neutral name
 
+# ---------------------------------------------------------------- mirror v11: the rewrite guard
+# G0: never rewritten. The export stops if the shipped bytes of one of these differ from the committed file.
+#   (1) the four files the OpenTimestamps proofs date (prereg/timestamps/README.md prints their SHA-256);
+#   (2) computed at export time (hash_cited): every shipped file whose committed SHA-256, in full or as a prefix of 16
+#       or more hexadecimal digits, is printed in another shipped text file or in the text of the two PDFs;
+#   (3) the explicit list below: code fixed by a registration commit and shipped byte-identical, the hash ledgers and
+#       the invocation logs.
+# The registered files prereg/*.md are exempt from (2): their rewrites are recorded with both hashes (G1). PREREG_v2 is
+# both registered and stamped; it stays byte-identical by (1).
+STAMPED = (
+    "prereg/PREREG_v2_capsel.md",
+    "docs/ecir_capsel_hand_wording.md",
+    "code/capsel_draw_slippage.py",
+    "code/capsel_secondary_metrics.py",
+)
+G0_EXPLICIT = (
+    "code/mulan_factorial.py",  # its SHA-256 prints in the supplement
+    "scripts/make_calsel_display.py",  # byte-identical to its registration commit (PREREG_v10)
+    "code/factorial_calsel.py",  # byte-identical to its registration commit (PREREG_v10)
+    "data/PRIMARY_ARRAYS.sha256",
+    "data/instacart/SHA256SUMS_raw.txt",
+    "artifacts/results/capsel_invocations.log",
+    "artifacts/results/factorial_invocations_history.log",
+)
+STAMP_README = "prereg/timestamps/README.md"
+# G1: rewritten only with a record. Every shipped file that differs from the committed file is listed in RECORD_ALL
+# (prereg/*.md: in REDACTION_RECORD, whose format the supplement and a test rely on).
+RECORD_ALL = "REDACTIONS.txt"
+PDFS = ("publications/ecir/main.pdf", "publications/ecir/supplement.pdf")
+
 # ---------------------------------------------------------------- rewrites: (file, old, new, expected count)
-EXACT: list[tuple[str, str, str, int]] = [
+# An optional fifth element names the class of the replaced text for the records; without it rewrite_label(old) does.
+EXACT: list[tuple] = [
     (
         "README.md",
         "This repository holds the code, the result files and the LaTeX source of\n\n"
@@ -155,9 +210,22 @@ EXACT: list[tuple[str, str, str, int]] = [
         "This repository holds the code, the result files and the compiled PDFs of\n\n"
         "> **Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-K Ranking**\n"
         "> Anonymous submission to ECIR 2027.\n\n"
+        # mirror v11 (T6), the reviewer's first screen: the quick links (the result files of the registered audit first),
+        # the integrity command, one command that regenerates the verdict table, and the guide to prereg/ -- all within the
+        # first 30 lines (a test counts them); the TL;DR follows (README_TLDR), the library block moves down
         "**Reviewer quick links:** [main paper](publications/ecir/main.pdf) · [online supplement](publications/ecir/supplement.pdf) · "
-        "[reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · [integrity ledger](SHA256SUMS.txt) · "
-        "[result files](artifacts/results/canonical/)\n",
+        "[result files](artifacts/results/factorial/) (the registered audit; the diagnostics: [canonical](artifacts/results/canonical/)) · "
+        "[plans and deviations](prereg/README.md) · [reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · "
+        "[integrity ledger](SHA256SUMS.txt) · [what this mirror redacts](REDACTIONS.txt)\n\n"
+        "**Check it yourself** (no training and no data download; from the repository root):\n\n"
+        "```bash\n"
+        "sha256sum -c SHA256SUMS.txt                               # every shipped file is intact\n"
+        "pip install -r requirements.txt                           # the pinned versions\n"
+        "python scripts/make_verdict_ladder_table.py --out <dir>   # Table 2, the registered verdicts in words: regenerated from\n"
+        "                                                          # artifacts/results/factorial/ and checked word by word\n"
+        "```\n\n"
+        "How the plans, the deviations log and the time stamps fit together, and which plans have no third-party time\n"
+        "anchor: [`prereg/README.md`](prereg/README.md). Every other display of the paper: \"Reviewer's path\" below.\n",
         1,
     ),
     (
@@ -172,7 +240,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "The submitted PDFs are `publications/ecir/main.pdf` (12 pages + references) and\n"
         "`publications/ecir/supplement.pdf`; every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
         "or a cell of a generated table body, regenerated from the result files by `publications/shared/make_tables.py`\n"
-        "(the typed exceptions are listed in `REPRODUCE.md`). The recipe is packaged as a small library:\n",
+        "(the typed exceptions are listed in `REPRODUCE.md`). The recipe is also packaged as a small library (its section below).\n",
         1,
     ),
     (
@@ -220,6 +288,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "SHA256SUMS.txt  hash of every other file in this repository\n",
         "requirements.txt      the pinned versions the result JSON is byte-identical under\n"
         "LICENSE         MIT, code and documentation only\n"
+        "REDACTIONS.txt  every file of this mirror that differs from the development repository's commit, with both hashes\n"
         "SHA256SUMS.txt  hash of every other file in this mirror (the export marker aside)\n",
         1,
     ),
@@ -285,20 +354,21 @@ EXACT: list[tuple[str, str, str, int]] = [
         "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
         "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
-        "version); sections S1–S9, Tables S1–S39 and the lettered Tables S-L (the repair ladder), S-D (the replication), S-P (the plans) and S-R (the popularity check), Figs. S1–S3 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "version); sections S1–S9, Tables S1–S39, the lettered Tables S-D to S-AB (among them S-L, the repair ladder; S-D, the first registered draws; S-P, the register of plans; S-E, the evidence map; S-R, the popularity check) and Figs. S1–S8 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
-        "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
+        "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files, in place, and fails\n"
         "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
-        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S39 and the lettered Tables S-L, S-D, S-P and S-R, Figs. S1–S3 (S8 holds\n"
-        "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and\n"
-        "Corel16k results; S9 the proofs).\n",
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S39, the lettered Tables S-D to S-AB\n"
+        "(among them S-L, the repair ladder; S-D, the first registered draws; S-P, the register of plans; S-E, the evidence map;\n"
+        "S-R, the popularity check) and Figs. S1–S8 (S8 holds the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost,\n"
+        "Instacart-twin, MLP-seed, longer-training and Corel16k results, the registered factorial and its extensions; S9 the proofs).\n",
         1,
     ),
     (
         "REPRODUCE.md",
         "| The MULAN dose-response summary (Table 2 of the arXiv version; the ECIR version quotes the counts in its Limitations) and Supp. Tables S11–S16 (every cell) |",
-        "| The MULAN dose-response counts in the Limitations of the main text and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response cells: the public-cell counts of the main text (`\\nnMulanShip…`; Section 7), the public-benchmark paragraph of Supp. S8 and Supp. Tables S11–S16 (every cell) |",
         1,
     ),
     (
@@ -308,17 +378,42 @@ EXACT: list[tuple[str, str, str, int]] = [
         1,
     ),
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
-    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
+    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 in an earlier version of this repository; the later runs add", 1),
+    # mirror v11 (T2): release names, the package's version number, session file names, machine and transfer wording,
+    # and the library's identifiers in the README's prose (the identifiers themselves stay in the code and the result files)
+    ("publications/shared/make_tables.py", "v0.4.1", "an earlier version", 3, "a release name"),
+    ("code/odds_share_draws.py", "frozen at v0.4.1.", "frozen at an earlier version.", 1, "a release name"),
+    ("REPRODUCE.md", "**not cited by v3**", "**not cited by the paper**", 1, "a release name"),
+    ("REPRODUCE.md", "at the v3 release (the released commit)", "in an earlier version", 1, "a release name"),
+    ("pyproject.toml", 'version = "0.5.0"', 'version = "0.0.0"', 1, "the package's version number"),
+    (f"src/{PKG_ANON}/__init__.py", '__version__ = "0.5.0"', '__version__ = "0.0.0"', 1, "the package's version number"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "session_9d3ae40b-0e38-4e29-aba6-2f3983747151.jsonl", "transcript_1", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "subagents/agent-a56018c06a548dd8b.jsonl", "transcript_2", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "tool-results/b3vap6p1e.txt", "transcript_3", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "tool-results/bx98mxgdq.txt", "transcript_4", 1, "the file name of a session transcript"),
+    ("REPRODUCE.md", "on a university compute server (GPU), plus the released seed retrained on that server's CPU",
+     "on a second machine (GPU), plus the released seed retrained on that machine's CPU", 1, "a description of a machine"),
+    ("REPRODUCE.md", "(the Drive copy `transfer/aw_to_eb/eb_instacart_w0.py`; not part of this repository): `python eb_instacart_w0.py --code",
+     "(kept with the run records; not part of this repository): `python <wrapper>.py --code", 1, "a transfer path between machines"),
+    ("README.md", "top-K loss it explains (`odds_shift_share`) and how\n  much is slippage.",
+     "top-K loss it explains (the share field of the returned dictionary) and how\n  much is slippage.", 1, "an identifier of the library in prose"),
+    ("README.md", "`calibrate_shared`, `dead_labels`, `elkan_inversion`, `odds_shift`,\n`map_at_k`, `logit` and `sigmoid`.",
+     "`calibrate_shared`, `dead_labels`, `elkan_inversion`, the function that applies the shift,\n`map_at_k`, `logit` and `sigmoid`.", 1,
+     "an identifier of the library in prose"),
     ("DATA.md", "(34 lines at the arXiv release)", "(34 lines before the later ladders were added)", 1),
-    ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1),
-    ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
+    ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1,
+     "a phrase about where the training pipeline comes from"),
+    ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1,
+     "a phrase about where the training pipeline comes from"),
     ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),
     ("publications/shared/make_fig_regime_twin.py", "The arXiv figure (make_fig_regime.py) is untouched.", "The wide figure (make_fig_regime.py) is untouched.", 1),
-    ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1),
-    ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1),
-    ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1),
-    ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1),
-    ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1),
+    ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1,
+     "a reference to a file outside this repository"),
+    ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1,
+     "a reference to a file that is not shipped"),
+    ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1, "an author's name"),
+    ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1, "an author's name"),
+    ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1, "the repository URL"),
     (
         "publications/shared/verify_numbers.py",
         ")  # every version (full-paper, arxiv, ecir, ...) shares numbers.tex",
@@ -357,6 +452,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "  # the verdict lines are Japanese; a CP932 console must not garble them",
         "  # a non-UTF-8 console must not garble the verdict lines",
         1,
+        "a locale hint",
     ),
 ]
 # Global rewrites over every shipped Markdown file: version-neutral wording (the anonymity scan catches what they miss).
@@ -398,6 +494,10 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("The build (publications/ecir/make_ecir.sh) reads", "The build script reads"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
+    # mirror v11 (T2): the submission system's name (prereg/deviations.md; recorded there), the possessive forms first
+    ("the EasyChair", "the submission system's"),
+    ("The EasyChair", "The submission system's"),
+    ("EasyChair", "the submission system"),
     ("arXiv version", "first version"),
     ("ECIR version", "submitted version"),
     # deviation C116 (4): rows C112-C114 of prereg/deviations.md name the build script unquoted (after the two forms above)
@@ -439,14 +539,23 @@ PREREG_UTC: list[tuple[str, str, str, int]] = [
     ("prereg/PREREG_v9_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
     ("prereg/PREREG_v10_calsel.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
 ]
+# mirror v11 (T2): a release name in the registered copies, exact and counted, recorded like every other replacement
+PREREG_EXACT: list[tuple] = [
+    ("prereg/deviations.md", "frozen at v0.4.1 and was not recomputed", "frozen at an earlier version and was not recomputed", 1, "a release name"),
+    ("prereg/deviations.md", "(v0.4.1 macros;", "(the macros of an earlier version;", 1, "a release name"),
+    # the excerpt of the working record (T1-T7 and their amendment): the entry of the registration names the release
+    ("prereg/ECIR_PLAN_T1-T7_excerpt.md", "the v0.4.1 macros stay unchanged", "the macros of an earlier version stay unchanged", 1, "a release name"),
+]
 # mirror v3 (audit F4): a plan amended after registration; Table S-P prints the hash as registered
 REGISTERED_AS = {"prereg/PREREG_v3_rpop.md": "147063e"}
 
 
-def apply_prereg_utc(out: Path, redactions: "Redactions") -> int:
+def apply_prereg_utc(out: Path, redactions: "Redactions", only: "set[str] | None" = None) -> int:
     """Step 3 (after EXACT): the PREREG_UTC rewrites, exact and counted, recorded in the redaction record."""
     done = 0
     for rel, old, new, n in PREREG_UTC:
+        if only is not None and rel not in only:
+            continue
         f = out / rel
         s = f.read_text(encoding="utf-8")
         c = s.count(old)
@@ -461,10 +570,11 @@ def apply_prereg_utc(out: Path, redactions: "Redactions") -> int:
 PDF_DATE_RE = re.compile(rb"/(CreationDate|ModDate)(\s*)\(D:(\d{14})([+-])(\d{2})'(\d{2})'\)")
 
 
-def normalise_pdf_dates(out: Path, keep: set[str]) -> int:
+def normalise_pdf_dates(out: Path, keep: set[str], redactions: "Redactions | None" = None) -> int:
     """mirror v3 (audit F1): a figure PDF's /CreationDate or /ModDate with a local offset is rewritten to the same instant
     in UTC ("Z"), padded with spaces after the string so that every byte offset (the xref table) is unchanged. The two
-    submission PDFs (keep) are built with a UTC date and matched against their checksums; they are left alone."""
+    submission PDFs (keep) are built with a UTC date and matched against their checksums; they are left alone.
+    Mirror v11: each rewritten date is recorded (redactions), so the figure PDFs appear in REDACTIONS.txt."""
     from datetime import datetime, timedelta
 
     fixed = 0
@@ -488,6 +598,9 @@ def normalise_pdf_dates(out: Path, keep: set[str]) -> int:
             assert len(b2) == len(b)
             f.write_bytes(b2)
             fixed += 1
+            if redactions is not None:
+                changed = sum(1 for m in PDF_DATE_RE.finditer(b) if not (m.group(5) == b"00" and m.group(6) == b"00"))
+                record_redaction(redactions, rel, "a PDF date with a local offset", "the same instant in UTC, padded to the same length", changed)
         if re.search(rb"D:\d{14}[+-](?!00'00')\d{2}'\d{2}'", b2):
             raise SystemExit(f"[export_anonymous_mirror] {rel}: a PDF date with a local offset is left")
     return fixed
@@ -498,6 +611,24 @@ Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of 
 REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
 
 
+# ================================================================ TODO(lead): the TL;DR of the mirror's README
+# README_TLDR is the one paragraph of the mirror's README that restates the paper. Its scientific sentences below are
+# those of the B7.9 abstract; replace them with the wording of the new abstract (mirror v11 leaves them untouched).
+# Do not type a result number here. The numbers of the default-start lead come in as format fields, read at export
+# time from the shipped publications/shared/figures/default_cost_numbers.tex (the export fails if that file or one of
+# the macros is missing):
+#     {n_settings}   \nFxDefaultMapLeadNSettings   the number of settings, in words ("eight")
+#     {tuned_min}    \nFxDefaultMapLeadTunedMin    the smallest median lead among the tuned settings
+#     {tuned_max}    \nFxDefaultMapLeadTunedMax    the largest
+#     {instacart}    \nFxDefaultMapLeadIc          Instacart's fixed cell
+# A literal brace in the text must be doubled ({{ }}), as str.format requires. The paragraph ends with a blank line.
+TLDR_FIELDS = {
+    "n_settings": "FxDefaultMapLeadNSettings",
+    "tuned_min": "FxDefaultMapLeadTunedMin",
+    "tuned_max": "FxDefaultMapLeadTunedMax",
+    "instacart": "FxDefaultMapLeadIc",
+}
+TLDR_NUMBERS = "publications/shared/figures/default_cost_numbers.tex"
 README_TLDR = (
     "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
     "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin calibrated alike and,\n"
@@ -514,22 +645,64 @@ README_SHOWS = (
     "## What the paper shows\n\n"
     "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
     "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
-    "registered plans and every deviation are in `prereg/` (`prereg/prereg_redaction.txt` lists what this mirror's copies\n"
-    "redact), and the order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
+    "registered plans and every deviation are in `prereg/` (start with `prereg/README.md`; `prereg/prereg_redaction.txt`\n"
+    "lists what this mirror's copies of them redact, and `REDACTIONS.txt` does the same for every other file), and the\n"
+    "order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
     "in the development repository released on de-anonymization; this mirror ships its redacted copy. The repository\n"
     "also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
     "prereg/timestamps/: Bitcoin-anchored OpenTimestamps proofs (blocks of 2026-09-21 UTC) of PREREG_v2, two of its\n"
     "draw-diagnostic scripts and the analysis day's hand wording, dating them before PREREG_v2's draw results were read\n"
-    "(its first results: Table S-P, row P39).\n\n"
+    "(its first results: Table S-P, row P39). PREREG_v4 to PREREG_v15 have no third-party time anchor; `prereg/README.md`\n"
+    "says what their order rests on.\n\n"
 )
 
 
-def rewrite_readme_summaries(p: Path) -> bool:
-    """Replace, in the mirror's README, the preprint's TL;DR paragraph with its two figure lines, and its "What the paper
-    shows" section, by README_TLDR and README_SHOWS. Each span must be found exactly once."""
+def tldr_fields(mirror_root: Path) -> "dict[str, str]":
+    """The format fields of README_TLDR, read from the shipped default_cost_numbers.tex (never typed in this script).
+    SystemExit when the file or one of the macros is missing."""
+    f = mirror_root / TLDR_NUMBERS
+    if not f.is_file():
+        raise SystemExit(f"[export_anonymous_mirror] {TLDR_NUMBERS} is missing: the README's TL;DR reads its numbers from it")
+    macros = dict(re.findall(r"\\newcommand\{\\n([A-Za-z]+)\}\{([^}]*)\}", f.read_text(encoding="utf-8")))
+    absent = [m for m in TLDR_FIELDS.values() if m not in macros]
+    if absent:
+        raise SystemExit(f"[export_anonymous_mirror] {TLDR_NUMBERS} does not define {', '.join(absent)}")
+    return {field: macros[macro] for field, macro in TLDR_FIELDS.items()}
+
+
+LIBRARY_HEADING = f"## The `{PKG}` library\n\n"  # the development README's heading (the package rewrite follows)
+
+
+def relocate_library_block(p: Path, redactions: "Redactions | None" = None) -> bool:
+    """Mirror v11 (T6): the README's two code blocks of the library (pip install; the three calls) leave the first
+    screen and go under the library's own section, unchanged. Each anchor must be found exactly once."""
     s = p.read_text(encoding="utf-8")
-    spans = [("**TL;DR.**", "![MULAN dose-response](publications/shared/figures/fig3_mulan_collapse.png)\n\n", README_TLDR),
+    head, mid = "```bash\npip install -e .", "```python\n"
+    if s.count(head) != 1 or s.count(LIBRARY_HEADING) != 1:
+        sys.stderr.write("[export_anonymous_mirror] README.md: the library's code blocks or its section heading are not unique\n")
+        return False
+    i = s.index(head)
+    j = s.find(mid, i)
+    k = s.find("```\n\n", j + len(mid)) if j > 0 else -1
+    if j < 0 or k < 0 or s.index(LIBRARY_HEADING) < k:
+        sys.stderr.write("[export_anonymous_mirror] README.md: the library's code blocks are not where the export expects them\n")
+        return False
+    block = s[i:k + len("```\n\n")]
+    s = s[:i] + s[k + len("```\n\n"):]
+    at = s.index(LIBRARY_HEADING) + len(LIBRARY_HEADING)
+    p.write_text(s[:at] + block + s[at:], encoding="utf-8", newline="\n")
+    if redactions is not None:
+        record_redaction(redactions, "README.md", "the library's code blocks at the top of the page", "(moved under the library's section, unchanged)", 1)
+    return True
+
+
+def rewrite_readme_summaries(p: Path, redactions: "Redactions | None" = None) -> bool:
+    """Replace, in the mirror's README, the preprint's TL;DR paragraph with its two figure lines, and its "What the paper
+    shows" section, by README_TLDR (its number fields filled from the shipped macro file) and README_SHOWS. Each span
+    must be found exactly once."""
+    s = p.read_text(encoding="utf-8")
+    spans = [("**TL;DR.**", "![MULAN dose-response](publications/shared/figures/fig3_mulan_collapse.png)\n\n", README_TLDR.format(**tldr_fields(p.parent))),
              ("## What the paper shows\n", "## Layout\n", README_SHOWS)]
     for start, end, new in spans:
         if s.count(start) != 1 or s.count(end) != 1:
@@ -538,6 +711,8 @@ def rewrite_readme_summaries(p: Path) -> bool:
         i, j = s.index(start), s.index(end)
         j = j + len(end) if end.startswith("![") else j
         s = s[:i] + new + s[j:]
+        if redactions is not None:
+            record_redaction(redactions, "README.md", "a summary of an earlier version of the paper", new, 1)
     p.write_text(s, encoding="utf-8", newline="\n")
     return True
 
@@ -556,11 +731,15 @@ def rewrite_label(old: str) -> str:
         return "a local path"
     if "make_ecir" in low:
         return "the build script's name"
+    if "easychair" in low:
+        return "the submission system's name"
     return "a version-specific phrase"
 
 
 def record_redaction(redactions: Redactions, rel: str, label: str, new: str, count: int) -> None:
-    if count and rel.startswith(PREREG_PREFIX):
+    """One class of replacement in one shipped file (mirror v11: every path, not only prereg/; the records decide
+    which file they list)."""
+    if count:
         by = redactions.setdefault(rel, {})
         by[(label, new)] = by.get((label, new), 0) + count
 
@@ -569,6 +748,399 @@ def committed_sha256(rel: str, root: Path = ROOT) -> str:
     """SHA-256 of the file as committed at HEAD (git show), the hash deviation C58 (10) and Supp. Table S-P list."""
     data = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{rel}"], check=True, capture_output=True).stdout
     return hashlib.sha256(data).hexdigest()
+
+
+# ---------------------------------------------------------------- mirror v11: the records and the self-check
+def dev_path(rel: str) -> str:
+    """The development repository's path of a shipped file (the package folder and its test are renamed in the mirror)."""
+    return rel.replace(f"src/{PKG_ANON}/", f"src/{PKG}/").replace(f"test_{PKG_ANON}.py", f"test_{PKG}.py")
+
+
+def committed_hashes(rels: "list[str]", root: Path = ROOT, rev: str = "HEAD") -> "dict[str, str | None]":
+    """{shipped path: SHA-256 of the committed blob at rev, or None when the commit holds no such file}; one
+    `git cat-file --batch` for all of them (the bytes are git's, so a checkout's line-ending conversion cannot hide)."""
+    rels = list(rels)
+    if not rels:
+        return {}
+    feed = "".join(f"{rev}:{dev_path(r)}\n" for r in rels).encode("utf-8")
+    buf = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input=feed, check=True, capture_output=True).stdout
+    got: dict[str, str | None] = {}
+    pos = 0
+    for rel in rels:
+        nl = buf.index(b"\n", pos)
+        head = buf[pos:nl].decode("utf-8", errors="replace")
+        pos = nl + 1
+        if head.endswith(" missing"):
+            got[rel] = None
+            continue
+        _oid, kind, size = head.rsplit(" ", 2)
+        data = buf[pos:pos + int(size)]
+        pos += int(size) + 1
+        got[rel] = hashlib.sha256(data).hexdigest() if kind == "blob" else None
+    return got
+
+
+def in_prereg_record(rel: str) -> bool:
+    """The files REDACTION_RECORD lists: the Markdown files directly under prereg/."""
+    return rel.startswith(PREREG_PREFIX) and rel.endswith(".md") and "/" not in rel[len(PREREG_PREFIX):]
+
+
+def written_by_export() -> "dict[str, str]":
+    """Files of the mirror that are no copy of a committed file, with the reason the record prints."""
+    w = {
+        MARKER: "the export's marker file",
+        ".gitignore": "the mirror's own (the development repository's file carries version-specific comments)",
+        ".gitattributes": "the mirror's own (every file is checked out byte for byte)",
+        "SHA256SUMS.txt": "the mirror's manifest, written last; its hash is not recorded because it lists this file",
+        RECORD_ALL: "this file",
+        REDACTION_RECORD: "the record of the registered files",
+    }
+    for name in PDFS:
+        w[name] = "compiled from the LaTeX sources, which are not shipped; not a tracked file of the development repository"
+    return w
+
+
+def _shown(new: str) -> str:
+    """How a record prints a replacement: short single-line texts quoted, passages described (never a long quotation)."""
+    if not new.strip():
+        return "(removed)"
+    if "\n" in new.strip() or len(new) > 100:
+        return f"(a passage written for the mirror, {len(new)} characters)"
+    return f'"{new.strip()}"'
+
+
+def shipped_files(out: Path) -> "list[str]":
+    return sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file() and ".git" not in p.relative_to(out).parts)
+
+
+def write_redactions_record(out: Path, redactions: Redactions, root: Path = ROOT, rev: str = "HEAD") -> Path:
+    """REDACTIONS.txt at the mirror's root: every shipped file whose bytes differ from the committed file (prereg/*.md
+    aside: REDACTION_RECORD), with both hashes and the replacements by class and count, and the files the export writes
+    itself. Written after every rewrite and before the manifest. A differing file without a recorded replacement is
+    listed as such, and verify_export then stops the export."""
+    files = [r for r in shipped_files(out) if r not in ("SHA256SUMS.txt", RECORD_ALL)]
+    committed = committed_hashes(files, root, rev)
+    written = written_by_export()
+    lines = [
+        "# Every file of this mirror whose bytes differ from the file committed in the development repository at the",
+        "# commit the mirror was exported from. Per file: the SHA-256 of the committed file and of the shipped file, and",
+        "# what was replaced (the class of the replaced text -> its replacement x count; a passage written for the mirror",
+        "# is described, not quoted). The registered files directly under prereg/ are listed the same way in",
+        f"# {REDACTION_RECORD}.",
+        "#",
+        f"# Every shipped file that is listed neither here nor in {REDACTION_RECORD} is byte-identical to the",
+        "# development repository's commit. The export checks this for every file and stops otherwise; it also stops",
+        "# if a file whose SHA-256 is printed anywhere else in this mirror or in the two PDFs, a timestamped file, a hash",
+        "# ledger or an invocation log differs from the commit by a single byte.",
+        "#",
+        "# Exceptions by construction (section 2): the two compiled PDFs under publications/ecir/, SHA256SUMS.txt,",
+        "# .gitattributes, .gitignore, the marker file, this file and the record of the registered files are written by",
+        "# the export and are no copy of a committed file. README.md, REPRODUCE.md and DATA.md are committed files in",
+        "# which the passages about other versions of the paper, the build and the layout are replaced; they are listed",
+        "# in section 1 with both hashes, like every other rewritten file. The package folder src/" + PKG_ANON + "/ and its test",
+        "# tests/test_" + PKG_ANON + ".py are committed under the package's original name; sha256_committed is that file's.",
+        "",
+        "## 1. Shipped files that differ from the committed file",
+        "",
+    ]
+    n_listed = 0
+    for rel in files:
+        if rel in written or in_prereg_record(rel):
+            continue
+        have = sha256(out / rel)
+        if committed[rel] == have:
+            continue
+        n_listed += 1
+        lines += [f"file: {rel}", f"  sha256_committed: {committed[rel] or '(none: not a file of the commit)'}", f"  sha256_shipped: {have}"]
+        if dev_path(rel) != rel:
+            lines.append("  renamed: the committed path carries the package's original name")
+        reps = redactions.get(rel, {})
+        if reps:
+            lines += [f"  replaced: {label} -> {_shown(new)} x {c}" for (label, new), c in sorted(reps.items())]
+        else:
+            lines.append("  replaced: NOT RECORDED")
+        lines.append("")
+    lines += ["## 2. Files written by the export (no copy of a committed file)", ""]
+    for rel in sorted(written):
+        if not (out / rel).exists() and rel not in ("SHA256SUMS.txt", RECORD_ALL):
+            continue
+        lines.append(f"file: {rel}")
+        if rel not in ("SHA256SUMS.txt", RECORD_ALL):
+            lines.append(f"  sha256_shipped: {sha256(out / rel)}")
+        lines += [f"  written: {written[rel]}", ""]
+    path = out / RECORD_ALL
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"[export_anonymous_mirror] {RECORD_ALL}: {n_listed} rewritten file(s) outside the registered files")
+    return path
+
+
+def read_record(path: Path) -> "dict[str, dict]":
+    """A record parsed: {file: {"sha256_committed", "sha256_shipped", "sha256_as_registered", "replaced": [...], "written"}}."""
+    rec: dict[str, dict] = {}
+    cur: dict | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("file: "):
+            cur = rec.setdefault(line[6:].strip(), {"replaced": []})
+        elif cur is not None and line.startswith("  ") and ": " in line:
+            key, _, val = line.strip().partition(": ")
+            if key == "replaced":
+                cur["replaced"].append(val)
+            elif key.startswith("sha256_"):
+                cur[key] = val.split()[0]
+            else:
+                cur[key] = val
+    return rec
+
+
+HASH_TOKEN_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{16,64}(?![0-9a-f])")
+BINARY_EXTS = (".pdf", ".png", ".npz", ".npy", ".ots", ".jpg", ".gz", ".zip")
+
+
+def _pdf_texts(out: Path) -> "dict[str, str | None]":
+    """pdftotext of the two submission PDFs that are present ({path: text or None when pdftotext failed})."""
+    from check_release_safety import _pdf_text
+
+    return {name: _pdf_text(out / name) for name in PDFS if (out / name).exists()}
+
+
+def hash_cited(out: Path, committed: "dict[str, str | None]", pdf_texts: "dict[str, str | None]") -> "dict[str, str]":
+    """G0 (2): {shipped file: where its committed SHA-256 is printed}, for every shipped file whose committed hash, in
+    full or as a prefix of 16 or more hexadecimal digits, occurs in ANOTHER shipped text file or in the PDFs' text. The
+    manifest and the two records are not sources (they list hashes by design)."""
+    tokens: dict[str, list[tuple[str, str]]] = {}  # first 16 digits -> [(token, source)]
+    sources: list[tuple[str, str]] = []
+    for rel in shipped_files(out):
+        if rel in ("SHA256SUMS.txt", RECORD_ALL, REDACTION_RECORD) or rel.lower().endswith(BINARY_EXTS):
+            continue
+        try:
+            sources.append((rel, (out / rel).read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError):
+            continue
+    sources += [(f"{name} (text)", text) for name, text in pdf_texts.items() if text]
+    for src, text in sources:
+        for m in HASH_TOKEN_RE.finditer(text):
+            tokens.setdefault(m.group(0)[:16], []).append((m.group(0), src))
+    cited: dict[str, str] = {}
+    for rel, digest in committed.items():
+        if not digest:
+            continue
+        for tok, src in tokens.get(digest[:16], ()):
+            if src != rel and digest.startswith(tok):
+                cited[rel] = src
+                break
+    return cited
+
+
+PLAN_PATH_RE = re.compile(r"^prereg/[A-Za-z0-9_.-]+\.md$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+PLAN_DIGEST_KEYS = ("prereg_sha256", "plan_sha256")  # sibling-key variants; the shipped files use {"path", "commit", "sha256"}
+
+
+def plan_digests(out: Path, rec: "dict[str, dict] | None" = None, subdirs: "tuple[str, ...]" = ("",)) -> "tuple[int, int, list[str]]":
+    """Every plan digest the shipped result JSON records, against REDACTION_RECORD: (digests checked, JSON files that
+    name a plan without a digest, mismatches). A digest is a dict {"path": "prereg/<plan>.md", "sha256": <64 hex>}
+    (the form the analyses write under "plan"), or a key prereg_sha256 / plan_sha256 beside a string that names the
+    plan. It must equal sha256_committed or sha256_as_registered of that plan in the record. rec and subdirs let a
+    test run the same check on the development tree (the record built from the commit, the result folders only)."""
+    import json
+
+    if rec is None:
+        rec = read_record(out / REDACTION_RECORD) if (out / REDACTION_RECORD).exists() else {}
+    checked = 0
+    named_only = 0
+    bad: list[str] = []
+
+    def judge(src: str, plan: str, digest: str) -> None:
+        nonlocal checked
+        checked += 1
+        want = {rec.get(plan, {}).get("sha256_committed"), rec.get(plan, {}).get("sha256_as_registered")} - {None}
+        if plan not in rec:
+            bad.append(f"{src}: records a digest of {plan}, which {REDACTION_RECORD} does not list")
+        elif digest not in want:
+            bad.append(f"{src}: the recorded digest of {plan} ({digest[:16]}...) is neither its committed nor its registered hash")
+
+    for f in sorted(q for sub in subdirs for q in (out / sub).rglob("*.json")):
+        rel = f.relative_to(out).as_posix()
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        before = checked
+        names_plan = False
+        stack = [doc]
+        while stack:
+            o = stack.pop()
+            if isinstance(o, dict):
+                plans = [v for v in o.values() if isinstance(v, str) and PLAN_PATH_RE.match(v)]
+                names_plan = names_plan or bool(plans)
+                if isinstance(o.get("path"), str) and PLAN_PATH_RE.match(o["path"]) and isinstance(o.get("sha256"), str) and HEX64_RE.match(o["sha256"]):
+                    judge(rel, o["path"], o["sha256"])
+                for key in PLAN_DIGEST_KEYS:
+                    if isinstance(o.get(key), str) and HEX64_RE.match(o[key]):
+                        if len(plans) == 1:
+                            judge(rel, plans[0], o[key])
+                        else:
+                            bad.append(f"{rel}: the key {key} stands beside {len(plans)} plan names; cannot tell which plan it digests")
+                stack.extend(o.values())
+            elif isinstance(o, list):
+                stack.extend(o)
+        if names_plan and checked == before:
+            named_only += 1
+    return checked, named_only, bad
+
+
+# mirror v11 (T2): words the reviewer's guides must not print although other shipped files may. The identifiers of the
+# earlier title's family stay in the code and in the result files (they are keys of hashed files), but not in the prose
+# of the two README files; the institution word stays where the supplement and the deviations log print it, but not
+# in the guides the exporter rewrites.
+GUIDE_RULES = (
+    (("README.md", "prereg/README.md"), re.compile(r"odds_shift|odds_share|oddsShare"), "an identifier of the earlier title's family"),
+    (("README.md", "REPRODUCE.md", "DATA.md", "prereg/README.md"), re.compile(r"university", re.IGNORECASE), "the word for the institution"),
+)
+
+
+def guide_hits(out: Path) -> "list[str]":
+    """The GUIDE_RULES violations of an export, one line each."""
+    hits = []
+    for files, pat, what in GUIDE_RULES:
+        for rel in files:
+            p = out / rel
+            if not p.exists():
+                continue
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                for m in pat.finditer(line):
+                    hits.append(f"{rel}:{i}: {what} ({m.group(0)}) must not appear in this guide")
+    return hits
+
+
+def verify_export(out: Path, root: Path = ROOT, rev: str = "HEAD", stamped: "tuple[str, ...]" = STAMPED,
+                  g0_explicit: "tuple[str, ...]" = G0_EXPLICIT, require_g0: bool = True) -> "tuple[list[str], dict]":
+    """The export's self-check (PLAN section 2.1, checks 1-4; check 5, the public history, is the scan's):
+    1. every shipped file equals the committed file, or is listed in one of the two records with both hashes matching
+       and at least one recorded replacement, or is a file the export writes and RECORD_ALL lists as such;
+    2. every plan digest a result JSON records equals the registered file's (plan_digests);
+    3. every G0 file is byte-identical to the committed file;
+    4. the stamped files' hashes are those prereg/timestamps/README.md prints.
+    Returns (errors, counts). Nothing is written."""
+    errors: list[str] = []
+    files = shipped_files(out)
+    committed = committed_hashes(files, root, rev)
+    have = {rel: sha256(out / rel) for rel in files}
+    written = written_by_export()
+    rec_all = read_record(out / RECORD_ALL) if (out / RECORD_ALL).exists() else None
+    rec_pre = read_record(out / REDACTION_RECORD) if (out / REDACTION_RECORD).exists() else {}
+    if rec_all is None:
+        return [f"{RECORD_ALL} is missing"], {}
+    n_same = n_recorded = n_written = 0
+    for rel in files:
+        if rel in written:
+            n_written += 1
+            entry = rec_all.get(rel)
+            if entry is None or "written" not in entry:
+                errors.append(f"{rel}: written by the export but not listed as such in {RECORD_ALL}")
+            elif "sha256_shipped" in entry and entry["sha256_shipped"] != have[rel]:
+                errors.append(f"{rel}: its hash differs from the one {RECORD_ALL} records")
+            continue
+        rec, name = (rec_pre, REDACTION_RECORD) if in_prereg_record(rel) else (rec_all, RECORD_ALL)
+        entry = rec.get(rel)
+        if committed[rel] is None:
+            errors.append(f"{rel}: not a file of the commit and not a file the export writes")
+            continue
+        if entry is not None and (entry.get("sha256_committed") != committed[rel] or entry.get("sha256_shipped") != have[rel]):
+            errors.append(f"{rel}: the hashes in {name} do not match the committed and the shipped file")
+            continue
+        if have[rel] == committed[rel]:
+            n_same += 1
+            if entry is not None and name == RECORD_ALL:
+                errors.append(f"{rel}: listed in {RECORD_ALL} although it equals the committed file")
+            continue
+        if entry is None:
+            errors.append(f"{rel}: differs from the committed file and is listed in no record")
+        elif not [r for r in entry["replaced"] if not r.startswith(("NOT RECORDED", "nothing"))]:
+            errors.append(f"{rel}: differs from the committed file but {name} records no replacement")
+        else:
+            n_recorded += 1
+    for name, rec in ((RECORD_ALL, rec_all), (REDACTION_RECORD, rec_pre)):
+        for rel in rec:
+            if rel not in have and rel not in ("SHA256SUMS.txt", RECORD_ALL):
+                errors.append(f"{rel}: listed in {name} but not shipped")
+    # G0
+    pdf_texts = _pdf_texts(out)
+    for name, text in pdf_texts.items():
+        if text is None:
+            errors.append(f"{name}: pdftotext unavailable or failed, so the hashes printed in the PDF cannot be collected")
+    cited = {rel: src for rel, src in hash_cited(out, committed, pdf_texts).items() if not in_prereg_record(rel)}
+    g0: dict[str, str] = {rel: f"its SHA-256 is printed in {src}" for rel, src in cited.items()}
+    for rel in g0_explicit:
+        g0[rel] = "on the explicit list"
+    for rel in stamped:
+        g0[rel] = "a timestamped file"
+    for rel, why in sorted(g0.items()):
+        if rel not in have:
+            if require_g0:
+                errors.append(f"{rel}: a G0 file ({why}) is not shipped")
+        elif have[rel] != committed[rel]:
+            errors.append(f"{rel}: a G0 file ({why}) differs from the committed file; G0 files are never rewritten")
+    # the stamped files against the timestamps README
+    stamp_readme = out / STAMP_README
+    shipped_stamped = [rel for rel in stamped if rel in have]
+    stamped_ok = 0
+    if shipped_stamped:
+        text = stamp_readme.read_text(encoding="utf-8") if stamp_readme.exists() else ""
+        for rel in shipped_stamped:
+            if have[rel] not in text:
+                errors.append(f"{rel}: its SHA-256 is not the one {STAMP_README} prints")
+            else:
+                stamped_ok += 1
+    # plan digests
+    n_digest, n_named, bad = plan_digests(out)
+    errors += bad
+    # the guides' own rules
+    errors += guide_hits(out)
+    counts = {"files": len(files), "identical": n_same, "recorded": n_recorded, "written": n_written, "g0": len([r for r in g0 if r in have]),
+              "hash_cited": len(cited), "stamped": len(shipped_stamped), "stamped_ok": stamped_ok, "plan_digests": n_digest, "plan_named_only": n_named,
+              "plan_mismatches": len(bad)}
+    return errors, counts
+
+
+def report_verification(out: Path, root: Path = ROOT) -> bool:
+    """verify_export with its report on stdout/stderr; True when it passed."""
+    errors, counts = verify_export(out, root)
+    if counts:
+        print(f"[export_anonymous_mirror] self-check (1): {counts['files']} files = {counts['identical']} identical to the commit + "
+              f"{counts['recorded']} rewritten with a record + {counts['written']} written by the export")
+        print(f"[export_anonymous_mirror] self-check (2): plan digests in result JSON: {counts['plan_digests'] - counts['plan_mismatches']} of "
+              f"{counts['plan_digests']} equal the registered file's ({counts['plan_named_only']} more JSON files name a plan without a digest)")
+        print(f"[export_anonymous_mirror] self-check (3): G0 files {counts['g0']} (of them {counts['hash_cited']} by a printed hash, "
+              f"{counts['stamped']} timestamped), all identical to the commit: {not any('G0 file' in e for e in errors)}")
+        print(f"[export_anonymous_mirror] self-check (4): stamped files whose SHA-256 {STAMP_README} prints: "
+              f"{counts['stamped_ok']} of {counts['stamped']}")
+        print("[export_anonymous_mirror] self-check (5), the public commit history: part of the anonymity scan (its 'public history' line)")
+    for e in errors:
+        sys.stderr.write(f"[export_anonymous_mirror] self-check FAILED: {e}\n")
+    return not errors
+
+
+def apply_exact_rewrites(out: Path, redactions: Redactions, exact: "list[tuple] | None" = None, only: "set[str] | None" = None) -> bool:
+    """Step 3: the EXACT rewrites, each with its expected count (a mismatch fails the export), each recorded.
+    only: restrict to these files (a test exports the guide documents alone)."""
+    for entry in EXACT if exact is None else exact:
+        rel, old, new, n = entry[:4]
+        if only is not None and rel not in only:
+            continue
+        label = entry[4] if len(entry) > 4 else rewrite_label(old)
+        p = out / rel
+        if not p.exists():
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: an exact rewrite names a file that is not shipped\n")
+            return False
+        s = p.read_text(encoding="utf-8")
+        c = s.count(old)
+        if c != n:
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
+            return False
+        p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+        record_redaction(redactions, rel, label, new, c)
+    return True
 
 
 def apply_global_rewrites(out: Path, redactions: Redactions) -> None:
@@ -621,7 +1193,7 @@ MACHINE_NAMES = (
 def neutralise_machine_names(out: Path, redactions: Redactions) -> int:
     """Step 3c: the local machine names, only in the registration files and only as whole words; files touched."""
     machine_hits = 0
-    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md"):
+    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md", "prereg/ECIR_PLAN_T1-T7_excerpt.md"):
         f = out / rel
         if f.exists():
             t = f.read_text(encoding="utf-8")
@@ -639,7 +1211,14 @@ OFFSET_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})([+-])(\
 TOKEN_RE = re.compile(r"[\w./*-]*[_/.][\w./*-]*")
 MACHINE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])(aw|eb)(?![A-Za-z0-9])")
 MACHINE_TOKEN = {"aw": "wsB", "eb": "wsA"}  # the MACHINE_NAMES map: AW = workstation B, EB = workstation A
-MD_PHRASES = (("odds shift", "promised shift"), ("Odds shift", "Promised shift"))
+# The prose phrase shared with an earlier title (space form; the hyphenated form is GLOBAL_MD's). "log-odds shift" is
+# ordinary vocabulary and stays; a phrase wrapped over a line break keeps its break.
+PROSE_PHRASES = (
+    (re.compile(r"promised odds(\s+)shift"), r"promised\1shift"),
+    (re.compile(r"(?<![Ll]og-)odds(\s+)shift"), r"promised\1shift"),
+    (re.compile(r"(?<![Ll]og-)Odds(\s+)shift"), r"Promised\1shift"),
+)
+PROSE_EXTS = (".md", ".py", ".json", ".ipynb")  # mirror v11: code comments, docstrings and the strings of one result file too
 
 
 def _to_utc(m: re.Match) -> str:
@@ -679,43 +1258,76 @@ def redact_offsets_and_tokens(out: Path, redactions: Redactions) -> tuple[int, i
     return n_off, n_tok
 
 
-def rewrite_md_phrases(out: Path, redactions: Redactions) -> int:
-    """Mirror v2: the prose phrase shared with an earlier title, in Markdown only (identifiers such as odds_shift_share and
-    the result JSON keep their names); the count."""
+def rewrite_prose_phrases(out: Path, redactions: Redactions, protected: "set[str] | frozenset[str]" = frozenset()) -> int:
+    """Mirror v2: the prose phrase shared with an earlier title, in Markdown. Mirror v11: also in .py, .json and .ipynb
+    (comments, docstrings, the verdict strings of one result file), never in a protected (G0) file: the scan then
+    reports the phrase there and the export stops. Identifiers (keys of the result files, function and macro names)
+    have no space and keep their names. The count."""
     hits = 0
-    for p in sorted(out.rglob("*.md")):
+    for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in PROSE_EXTS):
+        rel = p.relative_to(out).as_posix()
+        if rel in protected:
+            continue
         t = p.read_text(encoding="utf-8")
         t2 = t
-        for old, new in MD_PHRASES:
-            c = t2.count(old)
-            record_redaction(redactions, p.relative_to(out).as_posix(), "an identifying phrase", new, c)
-            t2 = t2.replace(old, new)
+        for pat, new in PROSE_PHRASES:
+            t2, c = pat.subn(new, t2)
+            record_redaction(redactions, rel, "an identifying phrase", new.replace(r"\1", " "), c)
             hits += c
         if t2 != t:
             p.write_text(t2, encoding="utf-8", newline="\n")
     return hits
 
 
+# Mirror v11 (T5): the tests that run a trainer to completion. A trainer records the repository's commit through git
+# (code/run_provenance.py), so these carry a skip for a tree without .git and the README names them. A test compares
+# this list with the markers in the test files.
+GIT_TESTS = (
+    "tests/test_instacart_factorial.py::test_draw_pair_fits_what_it_says",
+    "tests/test_instacart_factorial.py::test_v5_draw_fits_what_it_says_and_run_meta_is_the_completion_record",
+    "tests/test_instacart_factorial.py::test_v6_n0_fits_what_it_says_and_records_its_plan",
+    "tests/test_instacart_factorial.py::test_v11_capped_cell_fits_what_it_says_and_records_its_plan",
+    "tests/test_santander_v6.py::test_trainer_runs_the_v6_arms_with_checkpoints_and_records_the_plan",
+    "tests/test_santander_v9.py::test_trainer_runs_n0_started_at_margin_zero",
+    "tests/test_santander_v11.py::test_trainer_runs_v11_n0_with_first_tree_record",
+    "tests/test_v12_folds.py::test_fold_guard_and_run",
+    "tests/test_v15_seed.py::test_santander_trainer_v15_guards",
+)
+TESTS_NOTE = (
+    "## Running the tests\n\n"
+    "`python -m pytest tests -q` (after `pip install -r requirements.txt`) runs the suite on synthetic data and on the\n"
+    "shipped result files. It trains toy models only and adds no file to this tree apart from Python's `__pycache__`\n"
+    "folders, so `sha256sum -c SHA256SUMS.txt` passes afterwards as before. " + f"{len(GIT_TESTS)} tests" + " run a trainer to completion, and a\n"
+    "trainer records the commit of the repository through git; in a downloaded copy, which has no `.git` folder, they are\n"
+    "skipped:\n\n" + "".join(f"- `{t}`\n" for t in GIT_TESTS) + "\n"
+)
+
+# The README's "Reviewer's path". Numbering of the final paper (mirror v11): Fig. 1 = the per-draw forest, Fig. 2 = the
+# realized share against the step budget, Table 1 = what is compared (hand-written, no generator), Table 2 = the
+# registered verdicts in words, Table 3 = the calibration readings on Santander and Instacart.
 REVIEWER_PATH = """## Reviewer's path: the submitted paper's displays
 
-No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` and compare with
-`publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure PDFs come out byte for byte, with the
-exception noted under the table.
+No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` (create it first:
+`mkdir -p <dir>`) and compare with `publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure
+PDFs come out byte for byte, with the exception noted under the table.
 
 | Submitted element | Shipped inputs | Command (from the repository root) |
 |---|---|---|
-| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | `artifacts/results/factorial/*_factorial.json` (25 analyses; their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
-| Table 1 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | the same analyses, `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
-| Figure 1 (per-draw twin minus weighted) | the same analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
+| Table 1 (what is compared: the arms and their twins) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
+| Table 2 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | `artifacts/results/factorial/*_factorial.json` (25 analyses), `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
+| Table 3 (the calibration readings on Santander and Instacart) | `artifacts/results/canonical/{santander,instacart}_{ladder,whatif}.json` | `python publications/shared/verify_numbers.py` (below) regenerates `numbers.tex`; the table's cells are its macros `\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior` (Santander) and `\\nINraw`, `\\nISraw`, `\\nIwhatifIdeal`, `\\nISelkan`, `\\nISplIsoPrior`, `\\nINplIsoPrior` (Instacart); the table itself is set by hand over these macros |
+| Figure 1 (per-draw twin minus weighted) | the same 25 analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
 | Figure 2 (realized share against the step budget) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json` | `python publications/shared/make_fig_configmap.py --out-dir <dir>` |
+| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | the same 25 analyses (their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
-| The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`; `python scripts/forensic_v13.py` (inputs: the halves and the opened bibtex analyses) |
+| The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Section 6 of the main text and in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`. `forensic_v13.json` is shipped as computed: `scripts/forensic_v13.py` reads the prediction arrays and `run_meta.json` files of the training runs, which are not shipped, so it cannot be re-run here |
+| TODO(lead): first-tree label counts | TODO(lead): the summary JSON of the two counts | TODO(lead): the command of its generator |
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
 | The default-start MAP@7 lead: range, Instacart's value and the count of settings beyond the margin in every draw ("six of the eight") (abstract, Section 1; deviations C106, C110 (1); `default_cost_numbers.tex`) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
 | The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
-| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py` and `python scripts/make_keep_interval_macros.py` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` |
-| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` |
-| Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below) |
+| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py --out <dir>` and `python scripts/make_keep_interval_macros.py --out <dir>` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` (without `--out` they write over the shipped files) |
+| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
+| Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below; it has no output folder and rewrites `publications/shared/figures/numbers.tex`, `numbers.json` and every `tab_*.tex` in place) |
 
 The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
 which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
@@ -723,7 +1335,7 @@ comment come out empty or different; every macro and table cell the paper prints
 reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (the
 submitted abstract's 139 free words print the same paper). The test `tests/test_factorial_display.py` also reads these analyses.
 
-"""
+""" + TESTS_NOTE
 GUIDE_SPANS = (
     ("README.md",
      "every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
@@ -731,7 +1343,7 @@ GUIDE_SPANS = (
      "(the typed exceptions are listed in `REPRODUCE.md`).",
      "their result numbers are macros or table cells generated under `publications/shared/figures/`: `numbers.tex` from\n"
      "`artifacts/results/canonical/` by `publications/shared/make_tables.py`, and the factorial, diagnostic and calsel macros\n"
-     "and Table 1 from `artifacts/results/factorial/` (\"Reviewer's path\" below; the typed exceptions are listed in `REPRODUCE.md`)."),
+     "and Table 2 (the registered verdicts) from `artifacts/results/factorial/` (\"Reviewer's path\" below; the typed exceptions are listed in `REPRODUCE.md`)."),
     ("README.md", "python -m pytest tests -q   # 8 tests",
      "python -m pytest tests/test_wtslip.py tests/test_topk_metrics.py -q   # the library's tests (the full suite needs requirements.txt)"),
     ("README.md", "## Verify the paper's numbers in one minute\n", REVIEWER_PATH + "## Verify the paper's numbers in one minute\n"),
@@ -741,32 +1353,24 @@ GUIDE_SPANS = (
      "            make_fig_configmap.py (the submission's Fig. 2); make_fig1.py, make_fig2.py, make_fig_capsel.py and the\n"
      "            rest draw the supplement's figures and those of an earlier layout (REPRODUCE.md, \"Build the paper\")\n"),
     ("README.md", "tests/      test_wtslip.py, test_topk_metrics.py",
-     "tests/      the test suite (python -m pytest tests -q; one test reads artifacts/results/factorial/)"),
+     "tests/      the test suite (\"Running the tests\" above)"),
     ("README.md", "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check)",
      "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check);\n"
-     "            make_factorial_display.py + compact_table1.py (Table 1), make_fig_forest.py (Fig. 1),\n"
+     "            make_verdict_ladder_table.py (Table 2), make_fig_forest.py (Fig. 1),\n"
+     "            make_factorial_display.py + compact_table1.py (Supp. Table S-AB and the factorial macros),\n"
      "            make_diagnostic_displays.py and make_calsel_display.py (the body's diagnostic and calsel macros)\n"
-     "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)"),
+     "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)\n"
+     "prereg/     the registered plans, the deviations log and their records (prereg/README.md)"),
     ("README.md",
      "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)",
      "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)  # earlier-layout and supplement figures\n"
-     "# the submitted body's Table 1, Fig. 1, Fig. 2 and the factorial macros: \"Reviewer's path\" above"),
-    ("REPRODUCE.md",
-     "The figure scripts are named after an older numbering, and the numbering is a trap: the script\n"
-     "called `make_fig2.py` makes the **supplement's** Fig. S1, and `make_fig_regime.py` makes the **main\n"
-     "text's** Fig. 2 of the first version; the ECIR Fig. 2 is `make_fig_mechanism.py` (the ln w_j strip against the step budget, from `santander_ladder.json`) and the ECIR Fig. 3 is `make_fig_capsel.py`. Run all of them.",
-     "The submitted body typesets two figures and one table: Fig. 1 = `scripts/make_fig_forest.py` (`fig_forest_ecir.pdf`),\n"
-     "Fig. 2 = `make_fig_configmap.py` (`fig_configmap_ecir.pdf`), Table 1 = `scripts/make_factorial_display.py` then\n"
-     "`scripts/compact_table1.py` (commands: README, \"Reviewer's path\"). The scripts below are named after an older numbering;\n"
-     "the comment on each line says where its output is used now. Run all of them."),
-    ("REPRODUCE.md", "(ECIR Fig. 1); fig1b_budget_ecir.pdf is no longer typeset", "(a supplement figure); fig1b_budget_ecir.pdf is not typeset"),
-    ("REPRODUCE.md", "= ECIR Fig. 2 (body)", "= not typeset in the submission"),
-    ("REPRODUCE.md", "= ECIR Fig. 3 (body)", "= a supplement figure"),
-    ("REPRODUCE.md", "= the configuration map, candidate for ECIR Fig. 2", "= the submission's Fig. 2 (body)"),
+     "# the submitted body's Table 2, Fig. 1, Fig. 2 and the factorial macros: \"Reviewer's path\" above"),
+    # mirror v11: the REPRODUCE preface and its figure lines are now written for the submitted version in the development
+    # file itself (REPRODUCE.md, "Build the paper"), so the spans that used to correct them here are gone
 )
 
 
-def rewrite_reviewer_guides(out: Path) -> bool:
+def rewrite_reviewer_guides(out: Path, redactions: "Redactions | None" = None) -> bool:
     """Mirror v2: README's statements about where the numbers come from, the test command, the layout and a
     "Reviewer's path" table for the submitted body's displays; REPRODUCE's figure map. Each span must occur once."""
     for rel, old, new in GUIDE_SPANS:
@@ -776,6 +1380,8 @@ def rewrite_reviewer_guides(out: Path) -> bool:
             sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected one {old[:70]!r}, found {t.count(old)}\n")
             return False
         p.write_text(t.replace(old, new), encoding="utf-8", newline="\n")
+        if redactions is not None:
+            record_redaction(redactions, rel, "a passage of the reviewer's guide (numbering, commands, layout)", new, 1)
     return True
 
 
@@ -803,6 +1409,8 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
         "# file: the SHA-256 of the original as committed (the hash the supplement's Table S-P prints) and of the shipped",
         "# copy, and what was replaced (the class of the token -> its replacement x count). Every other byte is unchanged.",
         "# A plan amended after its registration also lists its hash as registered (sha256_as_registered).",
+        "# Two files of the folder are listed the same way although they are not registrations: README.md (a guide) and",
+        "# ECIR_PLAN_T1-T7_excerpt.md (an excerpt of a working record; Table S-P prints no hash of either).",
         "",
     ]
     prereg = out / "prereg"
@@ -821,6 +1429,51 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
     path = out / REDACTION_RECORD
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return path
+
+
+def apply_rewrites(out: Path, redactions: Redactions, anon_url: str = "", only: "set[str] | None" = None,
+                   protected: "set[str] | frozenset[str]" = frozenset()) -> bool:
+    """Step 3 of the export, in its order: every rewrite of the copied tree, each recorded in redactions by class and
+    count. False when a counted anchor does not match. only restricts the counted rewrites to the files named (a test
+    exports the guide documents alone and reads the result); protected are the G0 files the prose-phrase step skips."""
+    tag = "[export_anonymous_mirror]"
+    # 3. exact, counted rewrites
+    if not apply_exact_rewrites(out, redactions, only=only):
+        return False
+    # 3a. the mirror README's summaries describe the submission, not the earlier preprint (author's approval,
+    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced; the
+    # library's code blocks leave the first screen (mirror v11)
+    if not relocate_library_block(out / "README.md", redactions):
+        return False
+    if not rewrite_readme_summaries(out / "README.md", redactions):
+        return False
+    utc_hits = apply_prereg_utc(out, redactions, only)
+    print(f"{tag} local times given in UTC in the registered copies: {utc_hits}")
+    if not apply_exact_rewrites(out, redactions, PREREG_EXACT, only):
+        return False
+    apply_global_rewrites(out, redactions)
+    # 3b. the package name: it is searchable and leads to the named public repository
+    pkg_hits = apply_package_rewrites(out, redactions)
+    print(f"{tag} package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
+    # 3c. the local machine names, only in the registration files and only as whole words
+    machine_hits = neutralise_machine_names(out, redactions)
+    print(f"{tag} machine names neutralised in {machine_hits} registration file(s)")
+    # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
+    touched = redact_prereg(out, redactions)
+    print(f"{tag} time-zone abbreviations replaced in {len(touched)} registration file(s)")
+    # 3d'. mirror v2: UTC offsets, workstation tokens in file names, the prose phrase, the reviewer guides
+    n_off, n_tok = redact_offsets_and_tokens(out, redactions)
+    n_prose = rewrite_prose_phrases(out, redactions, protected)
+    print(f"{tag} UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_prose}")
+    if not rewrite_reviewer_guides(out, redactions):
+        return False
+    if anon_url:
+        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
+            s = p.read_text(encoding="utf-8")
+            if GITHUB_URL in s:
+                record_redaction(redactions, p.relative_to(out).as_posix(), "the repository URL", anon_url, s.count(GITHUB_URL))
+                p.write_text(s.replace(GITHUB_URL, anon_url), encoding="utf-8", newline="\n")
+    return True
 
 
 def sha256(path: Path) -> str:
@@ -850,11 +1503,26 @@ def never(rel: str) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--anon-url", default="")
     ap.add_argument("--with-pdfs", action="store_true")
     ap.add_argument("--no-git", action="store_true")
+    ap.add_argument("--verify", type=Path, help="check an existing export (or a copy) against this repository's HEAD and scan it; writes nothing")
     args = ap.parse_args()
+    if (args.out is None) == (args.verify is None):
+        ap.error("give exactly one of --out and --verify")
+    if args.verify is not None:
+        target = args.verify.resolve()
+        if not (target / MARKER).exists():
+            sys.stderr.write(f"[export_anonymous_mirror] {target} is not an export of this script (no {MARKER})\n")
+            return 1
+        ok = report_verification(target)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_release_safety.py"), "--anonymous", "--root", str(target), "--verbose"])
+        if not ok or r.returncode != 0:
+            sys.stderr.write("[export_anonymous_mirror] verification FAILED\n")
+            return 1
+        print(f"[export_anonymous_mirror] verification OK: {target}")
+        return 0
     out: Path = args.out.resolve()
 
     # 0. a clean working tree for the shipped files (the mirror must equal a commit)
@@ -893,49 +1561,26 @@ def main() -> int:
     (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     print(f"[export_anonymous_mirror] copied {len(shipped)} of {len(files)} tracked files")
 
-    # 3. exact, counted rewrites
-    for rel, old, new, n in EXACT:
-        p = out / rel
-        s = p.read_text(encoding="utf-8")
-        c = s.count(old)
-        if c != n:
-            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
-            return 1
-        p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
-    # 3a. the mirror README's two summaries describe the submission, not the earlier preprint (author's approval,
-    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
-    if not rewrite_readme_summaries(out / "README.md"):
-        return 1
-    redactions: Redactions = {}  # what the shipped copies of prereg/*.md changed (deviation C58 (10))
-    utc_hits = apply_prereg_utc(out, redactions)
-    print(f"[export_anonymous_mirror] local times given in UTC in the registered copies: {utc_hits}")
-    apply_global_rewrites(out, redactions)
-    # 3b. the package name: it is searchable and leads to the named public repository
-    pkg_hits = apply_package_rewrites(out, redactions)
-    print(f"[export_anonymous_mirror] package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
-    # 3c. the local machine names, only in the registration files and only as whole words
-    machine_hits = neutralise_machine_names(out, redactions)
-    print(f"[export_anonymous_mirror] machine names neutralised in {machine_hits} registration file(s)")
-    # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
-    touched = redact_prereg(out, redactions)
-    print(f"[export_anonymous_mirror] time-zone abbreviations replaced in {len(touched)} registration file(s)")
-    # 3d'. mirror v2: UTC offsets, workstation tokens in file names, the prose phrase, the reviewer guides
-    n_off, n_tok = redact_offsets_and_tokens(out, redactions)
-    n_md = rewrite_md_phrases(out, redactions)
-    print(f"[export_anonymous_mirror] UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_md}")
-    if not rewrite_reviewer_guides(out):
-        return 1
+    # 2b. mirror v11: the files no rewrite may touch, known before the rewrites start (the self-check computes the set
+    # again on the finished mirror; this one lets the prose-phrase step leave a G0 file alone, so that the scan names it)
+    pdf_texts0: dict[str, str | None] = {}
+    if args.with_pdfs:
+        from check_release_safety import _pdf_text
 
-    if args.anon_url:
-        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
-            s = p.read_text(encoding="utf-8")
-            if GITHUB_URL in s:
-                record_redaction(redactions, p.relative_to(out).as_posix(), "the repository URL", args.anon_url, s.count(GITHUB_URL))
-                p.write_text(s.replace(GITHUB_URL, args.anon_url), encoding="utf-8", newline="\n")
+        pdf_texts0 = {name: _pdf_text(ROOT / name) for name in PDFS if (ROOT / name).exists()}
+    copied = shipped_files(out)
+    protected = set(STAMPED) | set(G0_EXPLICIT) | {
+        rel for rel in hash_cited(out, committed_hashes(copied), pdf_texts0) if not in_prereg_record(rel)}
+    print(f"[export_anonymous_mirror] files no rewrite may touch (G0): {len(protected & set(copied))}")
+
+    # 3. the rewrites, each recorded by class and count
+    redactions: Redactions = {}  # what every shipped copy changed (deviation C58 (10); mirror v11: all paths)
+    if not apply_rewrites(out, redactions, args.anon_url, protected=protected):
+        return 1
     print("[export_anonymous_mirror] rewrites applied")
     # 3e. the record of the registered files' redaction (after every rewrite, before the manifest and the scan)
     rec = write_redaction_record(out, redactions)
-    print(f"[export_anonymous_mirror] {rec.name}: {len(redactions)} registration file(s) with replacements")
+    print(f"[export_anonymous_mirror] {rec.name}: {sum(1 for r in redactions if in_prereg_record(r))} registration file(s) with replacements")
 
     # 4. the PDFs
     if args.with_pdfs:
@@ -975,7 +1620,7 @@ def main() -> int:
         "# Check out every file byte for byte (the manifest and the listed input hashes are over these bytes).\n* -text\n",
         encoding="utf-8", newline="\n")
 
-    pdf_fixed = normalise_pdf_dates(out, {"publications/ecir/main.pdf", "publications/ecir/supplement.pdf"})
+    pdf_fixed = normalise_pdf_dates(out, set(PDFS), redactions)
     print(f"[export_anonymous_mirror] PDF dates with a local offset rewritten to UTC: {pdf_fixed} file(s)")
 
     # 5. NEVER assertion over the output tree
@@ -984,12 +1629,20 @@ def main() -> int:
         sys.stderr.write("[export_anonymous_mirror] NEVER paths present:\n" + "\n".join(leaked) + "\n")
         return 1
 
+    # 5b. mirror v11: the record of every shipped file that differs from the committed file (after the last rewrite)
+    write_redactions_record(out, redactions)
+
     # 6. manifest
     entries = sorted(p for p in out.rglob("*") if p.is_file() and p.name not in {"SHA256SUMS.txt", MARKER} and ".git" not in p.parts)
     with (out / "SHA256SUMS.txt").open("w", encoding="utf-8", newline="\n") as f:
         for p in entries:
             f.write(f"{sha256(p)}  {p.relative_to(out).as_posix()}\n")
     print(f"[export_anonymous_mirror] manifest: {len(entries)} entries")
+
+    # 6b. mirror v11: the self-check (records complete, G0 untouched, plan digests, stamped hashes)
+    if not report_verification(out):
+        sys.stderr.write("[export_anonymous_mirror] self-check FAILED\n")
+        return 1
 
     # 7. the anonymity scan (identity tokens, version leaks, PDF text)
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_release_safety.py"), "--anonymous", "--root", str(out), "--verbose"])

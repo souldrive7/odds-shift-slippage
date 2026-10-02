@@ -19,6 +19,11 @@ state as an assertion; the rest are checked by the audits in docs/audits/.
 
   python scripts/check_claims.py            # all claims
   python scripts/check_claims.py --list     # what is checked
+
+Six of the claims read the paper's LaTeX source (publications/ecir/main.tex). A tree without that file (the review
+mirror ships the compiled PDFs only) cannot evaluate their sentence part: each is then reported as "skipped: the
+paper source is not shipped", after the part of it that reads only result files has been checked, and the exit code
+is 0 when every other claim holds.
 """
 
 from __future__ import annotations
@@ -36,6 +41,11 @@ BODY = ROOT / "publications" / "ecir" / "main.tex"
 
 FAILURES: list[str] = []
 CHECKED: list[str] = []
+SKIPPED: list[str] = []
+
+
+class PaperSourceAbsent(Exception):
+    """publications/ecir/main.tex is not part of this tree: a claim about one of its sentences cannot be evaluated."""
 
 
 def claim(name: str):
@@ -44,6 +54,9 @@ def claim(name: str):
         CHECKED.append(f"{name}: {fn.__doc__.strip().splitlines()[0]}")
         try:
             why = fn()
+        except PaperSourceAbsent:  # not a failure and not a pass: said as such (the checks before the sentence passed)
+            SKIPPED.append(name)
+            why = None
         except Exception as exc:  # a claim that cannot be evaluated is a failure, not a pass
             why = f"could not be evaluated: {exc!r}"
         if why:
@@ -61,6 +74,8 @@ def _numbers() -> dict:
 
 
 def _body() -> str:
+    if not BODY.exists():
+        raise PaperSourceAbsent(str(BODY))
     return BODY.read_text(encoding="utf-8")
 
 
@@ -291,10 +306,15 @@ def main() -> int:
         return 0
     for f in FAILURES:
         print(f"[check_claims] FAIL {f}")
+    for name in SKIPPED:
+        print(f"[check_claims] {name}: skipped: the paper source is not shipped")
     if FAILURES:
         print(f"[check_claims] {len(FAILURES)} of {len(CHECKED)} claims failed")
         return 1
-    print(f"[check_claims] OK: {len(CHECKED)} claims hold")
+    if SKIPPED:
+        print(f"[check_claims] OK: {len(CHECKED) - len(SKIPPED)} claims hold; {len(SKIPPED)} skipped: the paper source is not shipped")
+    else:
+        print(f"[check_claims] OK: {len(CHECKED)} claims hold")
     return 0
 
 

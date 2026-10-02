@@ -7,6 +7,9 @@ detached OpenTimestamps proof of the file named beside it below: it commits to t
 the OpenTimestamps calendars, to Bitcoin block headers. The first registered draw results of PREREG_v2 were committed
 on 2026-09-24 at 05:23 UTC (Table S-P, row P39); every block below was mined on 2026-09-21.
 
+No other plan has a proof here: PREREG_v1, PREREG_v3 and PREREG_v4 to PREREG_v15 have no third-party time anchor
+(`prereg/README.md` says what their order rests on).
+
 | proof | file (path in this repository) | SHA-256 of the file | earliest Bitcoin block: height, time (UTC) | further Bitcoin attestations | stamped / upgraded (UTC) |
 |---|---|---|---|---|---|
 | `PREREG_v2_capsel.md.ots` | `prereg/PREREG_v2_capsel.md` | `75c75c5076e389183c7c01b36d4209de26578b091495fb93933168330e3774e5` | 967971, 2026-09-21 09:33:30 | 967975, 967999 | 2026-09-21 08:49 / 2026-09-22 04:07 |

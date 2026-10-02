@@ -1,6 +1,8 @@
-# Versions used to compute every result file in results/ (Python 3.12.10, Windows, CPU only).
-# Byte-identical JSON needs these pins. Nothing here records the versions of any
-# individual run, so a different minor version is untested rather than known-equivalent.
+# The pinned library versions of the shipped result files (Windows, CPU only). The result files that carry a
+# provenance block record the versions of their own run: Python 3.12.10 on workstation A and Python 3.13.15 on
+# workstation B, with the pins below in every block except one R-POP file, which records numpy 2.5.3. The other
+# result files record no version. Byte-identical JSON needs these pins; a different minor version is untested
+# rather than known-equivalent.
 numpy==2.4.4
 pandas==2.3.3
 scipy==1.17.1
