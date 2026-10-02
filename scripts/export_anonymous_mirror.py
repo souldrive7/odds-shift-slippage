@@ -150,7 +150,19 @@ NEVER = (
 )
 # tests of what the mirror does not ship (the export, the LaTeX build gates, the abstract extractor), left out of the
 # "tests/" prefix: their fixtures hold the very tokens the anonymous scan catches (2026-09-29)
-SKIP_FILES = {"tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "tests/test_make_abstract.py"}
+SKIP_FILES = {
+    "tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "tests/test_make_abstract.py",
+    # mirror v11: a test of the title's copies in files the mirror does not ship; its comments name the submission system
+    "tests/test_pipeline_names.py",
+    # mirror v11: the schematic of an earlier layout and its preview. No shipped PDF uses them (no ECIR source inputs
+    # the file), and their one label is the prose phrase the scan now rejects
+    "publications/shared/figures/fig0_schematic.tex",
+    "publications/shared/figures/fig0_schematic_preview.png",
+    # mirror v11: the wide decomposition figure of an earlier layout (make_fig1.py without --ecir). No shipped PDF
+    # uses it, its bar label prints that phrase, and the mirror's make_fig1.py would regenerate it with another label
+    "publications/shared/figures/fig1_decomposition_mechanism.pdf",
+    "publications/shared/figures/fig1_decomposition_mechanism.png",
+}
 
 PKG, PKG_ANON = "oddslip", "wtslip"  # the released package name is searchable; the mirror ships it under a neutral name
 
@@ -351,7 +363,28 @@ EXACT: list[tuple] = [
         1,
     ),
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
-    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
+    ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 in an earlier version of this repository; the later runs add", 1),
+    # mirror v11 (T2): release names, the package's version number, session file names, machine and transfer wording,
+    # and the library's identifiers in the README's prose (the identifiers themselves stay in the code and the result files)
+    ("publications/shared/make_tables.py", "v0.4.1", "an earlier version", 3, "a release name"),
+    ("code/odds_share_draws.py", "frozen at v0.4.1.", "frozen at an earlier version.", 1, "a release name"),
+    ("REPRODUCE.md", "**not cited by v3**", "**not cited by the paper**", 1, "a release name"),
+    ("REPRODUCE.md", "at the v3 release (the released commit)", "in an earlier version", 1, "a release name"),
+    ("pyproject.toml", 'version = "0.5.0"', 'version = "0.0.0"', 1, "the package's version number"),
+    (f"src/{PKG_ANON}/__init__.py", '__version__ = "0.5.0"', '__version__ = "0.0.0"', 1, "the package's version number"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "session_9d3ae40b-0e38-4e29-aba6-2f3983747151.jsonl", "transcript_1", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "subagents/agent-a56018c06a548dd8b.jsonl", "transcript_2", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "tool-results/b3vap6p1e.txt", "transcript_3", 1, "the file name of a session transcript"),
+    ("artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", "tool-results/bx98mxgdq.txt", "transcript_4", 1, "the file name of a session transcript"),
+    ("REPRODUCE.md", "on a university compute server (GPU), plus the released seed retrained on that server's CPU",
+     "on a second machine (GPU), plus the released seed retrained on that machine's CPU", 1, "a description of a machine"),
+    ("REPRODUCE.md", "(the Drive copy `transfer/aw_to_eb/eb_instacart_w0.py`; not part of this repository): `python eb_instacart_w0.py --code",
+     "(kept with the run records; not part of this repository): `python <wrapper>.py --code", 1, "a transfer path between machines"),
+    ("README.md", "top-K loss it explains (`odds_shift_share`) and how\n  much is slippage.",
+     "top-K loss it explains (the share field of the returned dictionary) and how\n  much is slippage.", 1, "an identifier of the library in prose"),
+    ("README.md", "`calibrate_shared`, `dead_labels`, `elkan_inversion`, `odds_shift`,\n`map_at_k`, `logit` and `sigmoid`.",
+     "`calibrate_shared`, `dead_labels`, `elkan_inversion`, the function that applies the shift,\n`map_at_k`, `logit` and `sigmoid`.", 1,
+     "an identifier of the library in prose"),
     ("DATA.md", "(34 lines at the arXiv release)", "(34 lines before the later ladders were added)", 1),
     ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1,
      "a phrase about where the training pipeline comes from"),
@@ -446,6 +479,10 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("The build (publications/ecir/make_ecir.sh) reads", "The build script reads"),
     ("the ECIR revision", "this submission"),
     ("ECIR revision", "this submission"),
+    # mirror v11 (T2): the submission system's name (prereg/deviations.md; recorded there), the possessive forms first
+    ("the EasyChair", "the submission system's"),
+    ("The EasyChair", "The submission system's"),
+    ("EasyChair", "the submission system"),
     ("arXiv version", "first version"),
     ("ECIR version", "submitted version"),
     # deviation C116 (4): rows C112-C114 of prereg/deviations.md name the build script unquoted (after the two forms above)
@@ -487,14 +524,21 @@ PREREG_UTC: list[tuple[str, str, str, int]] = [
     ("prereg/PREREG_v9_factorial.md", "12:00 JST;", "03:00 UTC;", 1),
     ("prereg/PREREG_v10_calsel.md", "2026-10-02 12:00 JST", "2026-10-02 03:00 UTC", 1),
 ]
+# mirror v11 (T2): a release name in the registered copies, exact and counted, recorded like every other replacement
+PREREG_EXACT: list[tuple] = [
+    ("prereg/deviations.md", "frozen at v0.4.1 and was not recomputed", "frozen at an earlier version and was not recomputed", 1, "a release name"),
+    ("prereg/deviations.md", "(v0.4.1 macros;", "(the macros of an earlier version;", 1, "a release name"),
+]
 # mirror v3 (audit F4): a plan amended after registration; Table S-P prints the hash as registered
 REGISTERED_AS = {"prereg/PREREG_v3_rpop.md": "147063e"}
 
 
-def apply_prereg_utc(out: Path, redactions: "Redactions") -> int:
+def apply_prereg_utc(out: Path, redactions: "Redactions", only: "set[str] | None" = None) -> int:
     """Step 3 (after EXACT): the PREREG_UTC rewrites, exact and counted, recorded in the redaction record."""
     done = 0
     for rel, old, new, n in PREREG_UTC:
+        if only is not None and rel not in only:
+            continue
         f = out / rel
         s = f.read_text(encoding="utf-8")
         c = s.count(old)
@@ -610,6 +654,8 @@ def rewrite_label(old: str) -> str:
         return "a local path"
     if "make_ecir" in low:
         return "the build script's name"
+    if "easychair" in low:
+        return "the submission system's name"
     return "a version-specific phrase"
 
 
@@ -866,6 +912,30 @@ def plan_digests(out: Path, rec: "dict[str, dict] | None" = None, subdirs: "tupl
     return checked, named_only, bad
 
 
+# mirror v11 (T2): words the reviewer's guides must not print although other shipped files may. The identifiers of the
+# earlier title's family stay in the code and in the result files (they are keys of hashed files), but not in the prose
+# of the two README files; the institution word stays where the supplement and the deviations log print it, but not
+# in the guides the exporter rewrites.
+GUIDE_RULES = (
+    (("README.md", "prereg/README.md"), re.compile(r"odds_shift|odds_share|oddsShare"), "an identifier of the earlier title's family"),
+    (("README.md", "REPRODUCE.md", "DATA.md", "prereg/README.md"), re.compile(r"university", re.IGNORECASE), "the word for the institution"),
+)
+
+
+def guide_hits(out: Path) -> "list[str]":
+    """The GUIDE_RULES violations of an export, one line each."""
+    hits = []
+    for files, pat, what in GUIDE_RULES:
+        for rel in files:
+            p = out / rel
+            if not p.exists():
+                continue
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                for m in pat.finditer(line):
+                    hits.append(f"{rel}:{i}: {what} ({m.group(0)}) must not appear in this guide")
+    return hits
+
+
 def verify_export(out: Path, root: Path = ROOT, rev: str = "HEAD", stamped: "tuple[str, ...]" = STAMPED,
                   g0_explicit: "tuple[str, ...]" = G0_EXPLICIT, require_g0: bool = True) -> "tuple[list[str], dict]":
     """The export's self-check (PLAN section 2.1, checks 1-4; check 5, the public history, is the scan's):
@@ -945,6 +1015,8 @@ def verify_export(out: Path, root: Path = ROOT, rev: str = "HEAD", stamped: "tup
     # plan digests
     n_digest, n_named, bad = plan_digests(out)
     errors += bad
+    # the guides' own rules
+    errors += guide_hits(out)
     counts = {"files": len(files), "identical": n_same, "recorded": n_recorded, "written": n_written, "g0": len([r for r in g0 if r in have]),
               "hash_cited": len(cited), "stamped": len(shipped_stamped), "plan_digests": n_digest, "plan_named_only": n_named, "plan_mismatches": len(bad)}
     return errors, counts
@@ -965,10 +1037,13 @@ def report_verification(out: Path, root: Path = ROOT) -> bool:
     return not errors
 
 
-def apply_exact_rewrites(out: Path, redactions: Redactions, exact: "list[tuple] | None" = None) -> bool:
-    """Step 3: the EXACT rewrites, each with its expected count (a mismatch fails the export), each recorded."""
+def apply_exact_rewrites(out: Path, redactions: Redactions, exact: "list[tuple] | None" = None, only: "set[str] | None" = None) -> bool:
+    """Step 3: the EXACT rewrites, each with its expected count (a mismatch fails the export), each recorded.
+    only: restrict to these files (a test exports the guide documents alone)."""
     for entry in EXACT if exact is None else exact:
         rel, old, new, n = entry[:4]
+        if only is not None and rel not in only:
+            continue
         label = entry[4] if len(entry) > 4 else rewrite_label(old)
         p = out / rel
         if not p.exists():
@@ -1052,7 +1127,14 @@ OFFSET_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})([+-])(\
 TOKEN_RE = re.compile(r"[\w./*-]*[_/.][\w./*-]*")
 MACHINE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])(aw|eb)(?![A-Za-z0-9])")
 MACHINE_TOKEN = {"aw": "wsB", "eb": "wsA"}  # the MACHINE_NAMES map: AW = workstation B, EB = workstation A
-MD_PHRASES = (("odds shift", "promised shift"), ("Odds shift", "Promised shift"))
+# The prose phrase shared with an earlier title (space form; the hyphenated form is GLOBAL_MD's). "log-odds shift" is
+# ordinary vocabulary and stays; a phrase wrapped over a line break keeps its break.
+PROSE_PHRASES = (
+    (re.compile(r"promised odds(\s+)shift"), r"promised\1shift"),
+    (re.compile(r"(?<![Ll]og-)odds(\s+)shift"), r"promised\1shift"),
+    (re.compile(r"(?<![Ll]og-)Odds(\s+)shift"), r"Promised\1shift"),
+)
+PROSE_EXTS = (".md", ".py", ".json", ".ipynb")  # mirror v11: code comments, docstrings and the strings of one result file too
 
 
 def _to_utc(m: re.Match) -> str:
@@ -1092,17 +1174,21 @@ def redact_offsets_and_tokens(out: Path, redactions: Redactions) -> tuple[int, i
     return n_off, n_tok
 
 
-def rewrite_md_phrases(out: Path, redactions: Redactions) -> int:
-    """Mirror v2: the prose phrase shared with an earlier title, in Markdown only (identifiers such as odds_shift_share and
-    the result JSON keep their names); the count."""
+def rewrite_prose_phrases(out: Path, redactions: Redactions, protected: "set[str] | frozenset[str]" = frozenset()) -> int:
+    """Mirror v2: the prose phrase shared with an earlier title, in Markdown. Mirror v11: also in .py, .json and .ipynb
+    (comments, docstrings, the verdict strings of one result file), never in a protected (G0) file: the scan then
+    reports the phrase there and the export stops. Identifiers (keys of the result files, function and macro names)
+    have no space and keep their names. The count."""
     hits = 0
-    for p in sorted(out.rglob("*.md")):
+    for p in sorted(q for q in out.rglob("*") if q.is_file() and q.suffix in PROSE_EXTS):
+        rel = p.relative_to(out).as_posix()
+        if rel in protected:
+            continue
         t = p.read_text(encoding="utf-8")
         t2 = t
-        for old, new in MD_PHRASES:
-            c = t2.count(old)
-            record_redaction(redactions, p.relative_to(out).as_posix(), "an identifying phrase", new, c)
-            t2 = t2.replace(old, new)
+        for pat, new in PROSE_PHRASES:
+            t2, c = pat.subn(new, t2)
+            record_redaction(redactions, rel, "an identifying phrase", new.replace(r"\1", " "), c)
             hits += c
         if t2 != t:
             p.write_text(t2, encoding="utf-8", newline="\n")
@@ -1238,6 +1324,48 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
     return path
 
 
+def apply_rewrites(out: Path, redactions: Redactions, anon_url: str = "", only: "set[str] | None" = None,
+                   protected: "set[str] | frozenset[str]" = frozenset()) -> bool:
+    """Step 3 of the export, in its order: every rewrite of the copied tree, each recorded in redactions by class and
+    count. False when a counted anchor does not match. only restricts the counted rewrites to the files named (a test
+    exports the guide documents alone and reads the result); protected are the G0 files the prose-phrase step skips."""
+    tag = "[export_anonymous_mirror]"
+    # 3. exact, counted rewrites
+    if not apply_exact_rewrites(out, redactions, only=only):
+        return False
+    # 3a. the mirror README's summaries describe the submission, not the earlier preprint (author's approval,
+    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
+    if not rewrite_readme_summaries(out / "README.md", redactions):
+        return False
+    utc_hits = apply_prereg_utc(out, redactions, only)
+    print(f"{tag} local times given in UTC in the registered copies: {utc_hits}")
+    if not apply_exact_rewrites(out, redactions, PREREG_EXACT, only):
+        return False
+    apply_global_rewrites(out, redactions)
+    # 3b. the package name: it is searchable and leads to the named public repository
+    pkg_hits = apply_package_rewrites(out, redactions)
+    print(f"{tag} package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
+    # 3c. the local machine names, only in the registration files and only as whole words
+    machine_hits = neutralise_machine_names(out, redactions)
+    print(f"{tag} machine names neutralised in {machine_hits} registration file(s)")
+    # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
+    touched = redact_prereg(out, redactions)
+    print(f"{tag} time-zone abbreviations replaced in {len(touched)} registration file(s)")
+    # 3d'. mirror v2: UTC offsets, workstation tokens in file names, the prose phrase, the reviewer guides
+    n_off, n_tok = redact_offsets_and_tokens(out, redactions)
+    n_prose = rewrite_prose_phrases(out, redactions, protected)
+    print(f"{tag} UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_prose}")
+    if not rewrite_reviewer_guides(out, redactions):
+        return False
+    if anon_url:
+        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
+            s = p.read_text(encoding="utf-8")
+            if GITHUB_URL in s:
+                record_redaction(redactions, p.relative_to(out).as_posix(), "the repository URL", anon_url, s.count(GITHUB_URL))
+                p.write_text(s.replace(GITHUB_URL, anon_url), encoding="utf-8", newline="\n")
+    return True
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -1323,39 +1451,22 @@ def main() -> int:
     (out / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     print(f"[export_anonymous_mirror] copied {len(shipped)} of {len(files)} tracked files")
 
-    # 3. exact, counted rewrites
-    redactions: Redactions = {}  # what every shipped copy changed, by class and count (deviation C58 (10); mirror v11: all paths)
-    if not apply_exact_rewrites(out, redactions):
-        return 1
-    # 3a. the mirror README's two summaries describe the submission, not the earlier preprint (author's approval,
-    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
-    if not rewrite_readme_summaries(out / "README.md", redactions):
-        return 1
-    utc_hits = apply_prereg_utc(out, redactions)
-    print(f"[export_anonymous_mirror] local times given in UTC in the registered copies: {utc_hits}")
-    apply_global_rewrites(out, redactions)
-    # 3b. the package name: it is searchable and leads to the named public repository
-    pkg_hits = apply_package_rewrites(out, redactions)
-    print(f"[export_anonymous_mirror] package name and title phrase rewritten in {pkg_hits} file(s): {PKG} -> {PKG_ANON}")
-    # 3c. the local machine names, only in the registration files and only as whole words
-    machine_hits = neutralise_machine_names(out, redactions)
-    print(f"[export_anonymous_mirror] machine names neutralised in {machine_hits} registration file(s)")
-    # 3d. deviation C58 (10): the time-zone abbreviations in the shipped copies of the registered files
-    touched = redact_prereg(out, redactions)
-    print(f"[export_anonymous_mirror] time-zone abbreviations replaced in {len(touched)} registration file(s)")
-    # 3d'. mirror v2: UTC offsets, workstation tokens in file names, the prose phrase, the reviewer guides
-    n_off, n_tok = redact_offsets_and_tokens(out, redactions)
-    n_md = rewrite_md_phrases(out, redactions)
-    print(f"[export_anonymous_mirror] UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_md}")
-    if not rewrite_reviewer_guides(out, redactions):
-        return 1
+    # 2b. mirror v11: the files no rewrite may touch, known before the rewrites start (the self-check computes the set
+    # again on the finished mirror; this one lets the prose-phrase step leave a G0 file alone, so that the scan names it)
+    pdf_texts0: dict[str, str | None] = {}
+    if args.with_pdfs:
+        from check_release_safety import _pdf_text
 
-    if args.anon_url:
-        for p in sorted(out.rglob("*.md")) + sorted(out.rglob("*.py")) + sorted(out.rglob("*.toml")):
-            s = p.read_text(encoding="utf-8")
-            if GITHUB_URL in s:
-                record_redaction(redactions, p.relative_to(out).as_posix(), "the repository URL", args.anon_url, s.count(GITHUB_URL))
-                p.write_text(s.replace(GITHUB_URL, args.anon_url), encoding="utf-8", newline="\n")
+        pdf_texts0 = {name: _pdf_text(ROOT / name) for name in PDFS if (ROOT / name).exists()}
+    copied = shipped_files(out)
+    protected = set(STAMPED) | set(G0_EXPLICIT) | {
+        rel for rel in hash_cited(out, committed_hashes(copied), pdf_texts0) if not in_prereg_record(rel)}
+    print(f"[export_anonymous_mirror] files no rewrite may touch (G0): {len(protected & set(copied))}")
+
+    # 3. the rewrites, each recorded by class and count
+    redactions: Redactions = {}  # what every shipped copy changed (deviation C58 (10); mirror v11: all paths)
+    if not apply_rewrites(out, redactions, args.anon_url, protected=protected):
+        return 1
     print("[export_anonymous_mirror] rewrites applied")
     # 3e. the record of the registered files' redaction (after every rewrite, before the manifest and the scan)
     rec = write_redaction_record(out, redactions)

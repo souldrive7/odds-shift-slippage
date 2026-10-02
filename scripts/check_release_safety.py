@@ -16,7 +16,10 @@ third-party hosts the paper cites.
 the author's own identifiers are no longer allowlisted, a token list catches the name, affiliation,
 handle, ORCID, DOIs, submission ids, machine names and tool names, a second pattern catches wording
 that names another public version of the paper, a third catches time-zone abbreviations (UTC excepted;
-deviation C58 (10)), and PDF files are scanned through pdftotext.
+deviation C58 (10)), and PDF files are scanned through pdftotext. Mirror v11 adds: release names and the package's
+version number, the submission system's name, transfer folders and session-transcript file names, the prose phrase
+of an earlier title in its space form (matched over the whole text, so also across a line break of a PDF), and any
+hexadecimal token of seven or more digits that is a prefix of a commit of the public repository's history.
 
 Usage:
     python scripts/check_release_safety.py             # scan repo root
@@ -130,6 +133,29 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     # deviation C58 (10): a time-zone abbreviation is a locale hint; the mirror's copies of the registered files replace
     # them (export_anonymous_mirror.py). UTC is the paper's convention and stays. Whole words, case-sensitive.
     ("timezone", re.compile(r"\b(?:" + "|".join(TIMEZONE_ABBREVIATIONS) + r")\b")),
+    # mirror v11: strings an external review of mirror v10 found, each replaced by the exporter and kept out by these.
+    # Release names of the package and of the paper's versions, and the exporter's own earlier replacement text.
+    (
+        "release_name",
+        re.compile(r"\bv0\.\d+\.\d+\b|\bthe v\d+ release\b|\bcited by v\d+\b|\b\d+ before this submission\b", re.IGNORECASE),
+    ),
+    # The package's version number: the mirror ships 0.0.0 (the released number leads to the public package).
+    ("package_version", re.compile(r"(?:__version__|\bversion) = \"(?!0\.0\.0\")\d[^\"]*\"")),
+    # The submission system's name, a transfer folder between the two workstations, and the file names of a session
+    # transcript (the mirror names them transcript_1 .. transcript_4).
+    (
+        "process_name",
+        re.compile(
+            r"easychair|transfer/(?:aw|eb|ws[ab])_to_(?:aw|eb|ws[ab])|session_[0-9a-f]{8}-[0-9a-f]{4}|subagents/agent-|tool-results/",
+            re.IGNORECASE,
+        ),
+    ),
+]
+# --anonymous patterns matched against the whole text of a file rather than line by line, so that a phrase wrapped over
+# a line break (the PDFs' text above all) is seen. The prose phrase shared with an earlier title, in its space form
+# (the hyphenated form is in "identity"); "log-odds shift" is ordinary vocabulary, also when "log-" ends the line before.
+ANON_TEXT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("prose_phrase", re.compile(r"(?<!log-)(?<!log-\n)odds\s+shift", re.IGNORECASE)),
 ]
 # In --anonymous mode only third-party hosts stay allowlisted.
 ANON_ALLOWLIST: tuple[str, ...] = tuple(a for a in ALLOWLIST if not any(t in a for t in ("shiga", "0009-0004", "souldrive7")))
@@ -241,6 +267,10 @@ def scan_file(path: Path) -> list[tuple[str, int, str]]:
                 findings.append((name, i, hit if len(hit) <= 200 else hit[:200] + "..."))
         if ANONYMOUS:
             findings += [("public_commit", i, tok) for tok in public_commit_hits(line)]
+    if ANONYMOUS:
+        for name, pat in ANON_TEXT_PATTERNS:
+            for m in pat.finditer(text):
+                findings.append((name, text.count("\n", 0, m.start()) + 1, " ".join(m.group(0).split())))
     return findings
 
 

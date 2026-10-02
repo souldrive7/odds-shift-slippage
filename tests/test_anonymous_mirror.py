@@ -373,3 +373,137 @@ def test_public_history_tokens_fail_the_anonymous_scan(tmp_path):
         assert commits == frozenset(crs.PUBLIC_COMMITS)
     commits, from_git = crs.public_commits(tmp_path)  # no repository: the carried list
     assert commits == frozenset(crs.PUBLIC_COMMITS) and from_git is False
+
+
+# ---------------------------------------------------------------- mirror v11 (T2): the string classes of the external review
+def _scan_text(tmp_path: Path, text: str, name: str = "x.md") -> list[tuple[str, int, str]]:
+    p = tmp_path / name
+    p.write_text(text, encoding="utf-8", newline="\n")
+    return _anon_scan(p)
+
+
+def test_release_names_versions_and_process_names_fail_the_anonymous_scan(tmp_path):
+    scan = lambda text, name="x.md": _scan_text(tmp_path, text, name)  # noqa: E731
+    assert scan("its macros are frozen at v0.4.1.\n") == [("release_name", 1, "v0.4.1")]
+    assert scan("added at the v3 release (the released commit)\nnot cited by v3:\n") == [("release_name", 1, "the v3 release"), ("release_name", 2, "cited by v3")]
+    assert scan("70 files (37 before this submission, which adds\n") == [("release_name", 1, "37 before this submission")]
+    assert scan("in an earlier version of this repository; PREREG_v3_rpop; Table S3; v = 0.41; the version 3 release notes\n") == []
+    assert scan('version = "0.5.0"\n', "pyproject.toml") == [("package_version", 1, 'version = "0.5.0"')]
+    assert scan('__version__ = "0.5.0"\n', "__init__.py") == [("package_version", 1, '__version__ = "0.5.0"')]
+    assert scan('version = "0.0.0"\n__version__ = "0.0.0"\n"xgboost_version": xgb.__version__,\nrequires-python = ">=3.10"\n', "pyproject.toml") == []
+    hits = scan("0000  session_9d3ae40b-0e38-4e29-aba6-2f3983747151.jsonl\n0000  subagents/agent-a56018c06a548dd8b.jsonl\n0000  tool-results/b3vap6p1e.txt\n", "T.txt")
+    assert [(n, ln) for n, ln, _ in hits] == [("process_name", 1), ("process_name", 2), ("process_name", 3)]
+    assert scan("0000  transcript_1\n0000  transcript_4\nthe R-POP session transcript snapshot\n", "T.txt") == []
+    assert scan("go to EasyChair): the\n(the transfer copy `transfer/wsB_to_wsA/wsA_w0.py`)\n(`transfer/aw_to_eb/x.py`)\n") == [
+        ("process_name", 1, "EasyChair"), ("process_name", 2, "transfer/wsB_to_wsA"), ("process_name", 3, "transfer/aw_to_eb")]
+    assert scan("go to the submission system; a new transfer folder (wsA_results/calsel); wsB_to_wsA/v12/N0_CELLS.txt\n") == []
+
+
+def test_the_prose_phrase_fails_the_anonymous_scan_also_across_a_line_break(tmp_path):
+    scan = lambda text: _scan_text(tmp_path, text)  # noqa: E731
+    assert scan("the ideal odds shift applied\n") == [("prose_phrase", 1, "odds shift")]
+    assert scan("Proposition 1 (Odds Shift). The weighted\n") == [("prose_phrase", 1, "Odds Shift")]
+    assert scan("line one\nthe promised odds\nshift on the twin\n") == [("prose_phrase", 2, "odds shift")]
+    # ordinary vocabulary, also hyphenated over a line break as pdftotext prints it; identifiers have no space
+    assert scan("a log-odds shift of ln w\nreads a positive-class weight as a log-\nodds shift of ln w\nLog-odds shift\n") == []
+    assert scan("odds_shift_share, oddsShare, odds_share_draws.py, the odds of a shift\n") == []
+    # the plain scan of the public repository does not apply it
+    p = tmp_path / "plain.md"
+    p.write_text("the ideal odds shift\n", encoding="utf-8")
+    assert crs.scan_file(p) == []
+
+
+def test_prose_phrase_rewrite_covers_code_and_json_and_skips_protected_files(tmp_path):
+    out = tmp_path / "m"
+    texts = {
+        "a.md": "The odds shift and the log-odds shift.\nOdds shift, again; a promised odds\nshift here.\n",
+        "code/b.py": '"""Undo the odds shift analytically."""\nx = odds_shift(1)  # ideal odds shift\n',
+        "r/c.json": '{"G3": "the MLP reproduces the odds shift", "odds_shift_share": 0.5}\n',
+        "n/d.ipynb": '{"cells": ["the textbook odds shift\\n"]}\n',
+        "fig/e.tex": "\\node {odds shift};\n",  # not a prose extension: the scan, not the rewrite, deals with it
+        "code/g0.py": "# ideal odds shift\n",
+    }
+    for rel, text in texts.items():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_text(text, encoding="utf-8", newline="\n")
+    redactions: dict = {}
+    assert ex.rewrite_prose_phrases(out, redactions, {"code/g0.py"}) == 7
+    read = lambda rel: (out / rel).read_text(encoding="utf-8")  # noqa: E731
+    assert read("a.md") == "The promised shift and the log-odds shift.\nPromised shift, again; a promised\nshift here.\n"
+    assert read("code/b.py") == '"""Undo the promised shift analytically."""\nx = odds_shift(1)  # ideal promised shift\n'
+    assert read("r/c.json") == '{"G3": "the MLP reproduces the promised shift", "odds_shift_share": 0.5}\n'
+    assert read("n/d.ipynb") == '{"cells": ["the textbook promised shift\\n"]}\n'
+    assert read("fig/e.tex") == texts["fig/e.tex"] and read("code/g0.py") == texts["code/g0.py"]
+    assert redactions == {
+        "a.md": {("an identifying phrase", "promised shift"): 2, ("an identifying phrase", "Promised shift"): 1},
+        "code/b.py": {("an identifying phrase", "promised shift"): 2},
+        "r/c.json": {("an identifying phrase", "promised shift"): 1},
+        "n/d.ipynb": {("an identifying phrase", "promised shift"): 1},
+    }
+    # what the rewrite leaves (the protected file, the .tex file) the scan reports
+    assert _anon_scan(out / "code/g0.py") == [("prose_phrase", 1, "odds shift")] and _anon_scan(out / "fig/e.tex") == [("prose_phrase", 1, "odds shift")]
+    assert all(_anon_scan(out / rel) == [] for rel in ("a.md", "code/b.py", "r/c.json", "n/d.ipynb"))
+
+
+def test_files_left_out_of_the_mirror_in_v11():
+    for rel in ("tests/test_pipeline_names.py", "publications/shared/figures/fig0_schematic.tex", "publications/shared/figures/fig0_schematic_preview.png",
+                "publications/shared/figures/fig1_decomposition_mechanism.pdf", "publications/shared/figures/fig1_decomposition_mechanism.png"):
+        assert rel in ex.SKIP_FILES and not ex.allowed(rel)
+    assert ex.allowed("publications/shared/figures/fig1a_decomposition_ecir.pdf") and ex.allowed("tests/test_v12_folds.py")
+    # no source of a shipped PDF inputs the two figures that are left out
+    ecir = ROOT / "publications" / "ecir"
+    if (ecir / "main.tex").is_file():
+        for name in ("main.tex", "supplement.tex", "supplement_extra.tex"):
+            src = (ecir / name).read_text(encoding="utf-8")
+            assert "fig0_schematic" not in src and "fig1_decomposition_mechanism" not in src, name
+
+
+GUIDE_DOCS = ("README.md", "REPRODUCE.md", "DATA.md")
+
+
+def _export_text_files(tmp_path: Path) -> Path:
+    """The exporter's rewrite step (apply_rewrites, the whole of step 3) on a copy of every file a counted anchor names
+    and of the registered files, taken from the working tree: the guides as the mirror would ship them, without a
+    full export. An anchor that no longer matches fails here, in the test suite, rather than at export time."""
+    named = {e[0] for e in ex.EXACT} | {e[0] for e in ex.PREREG_UTC} | {e[0] for e in ex.PREREG_EXACT} | {s[0] for s in ex.GUIDE_SPANS} | set(GUIDE_DOCS)
+    named |= {p.relative_to(ROOT).as_posix() for p in (ROOT / "prereg").glob("*.md")}
+    out = tmp_path / "guides"
+    for rel in sorted(named):
+        src = ROOT / ex.dev_path(rel)
+        if not src.is_file():
+            pytest.skip(f"{rel} is not part of this tree")
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_bytes(src.read_bytes())
+    redactions: dict = {}
+    assert ex.apply_rewrites(out, redactions, "https://anonymous.4open.science/r/x"), "a counted rewrite anchor does not match the working tree"
+    out.joinpath("redactions.keys").write_text("\n".join(sorted(redactions)), encoding="utf-8")
+    return out
+
+
+@pytest.fixture(scope="module")
+def guides(tmp_path_factory) -> Path:
+    return _export_text_files(tmp_path_factory.mktemp("guides"))
+
+
+def test_every_counted_anchor_matches_and_the_guides_pass_the_scan(guides):
+    recorded = set((guides / "redactions.keys").read_text(encoding="utf-8").split("\n"))
+    assert set(GUIDE_DOCS) <= recorded and "prereg/deviations.md" in recorded and "LICENSE" in recorded
+    for rel in GUIDE_DOCS + ("pyproject.toml", "LICENSE", "prereg/deviations.md", "artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", f"src/{ex.PKG_ANON}/__init__.py"):
+        assert _anon_scan(guides / rel) == [], rel
+    assert ex.guide_hits(guides) == []
+
+
+def test_the_readme_prose_of_an_export_names_no_identifier_of_the_earlier_title(guides):
+    for rel in ("README.md", "prereg/README.md"):
+        if not (guides / rel).exists():
+            continue
+        text = (guides / rel).read_text(encoding="utf-8")
+        for token in ("odds_shift", "odds_share", "oddsShare"):
+            assert token not in text, (rel, token)
+    # the rule is checked by the export too, and it sees a violation
+    (guides / "README.md").write_text((guides / "README.md").read_text(encoding="utf-8") + "\nreturns `odds_shift_share`\n", encoding="utf-8", newline="\n")
+    try:
+        assert ex.guide_hits(guides) == [f"README.md:{len((guides / 'README.md').read_text(encoding='utf-8').splitlines())}: an identifier of the earlier title's family (odds_shift) must not appear in this guide"]
+    finally:
+        text = (guides / "README.md").read_text(encoding="utf-8")
+        (guides / "README.md").write_text(text[: text.rindex("\nreturns `odds_shift_share`\n")], encoding="utf-8", newline="\n")
