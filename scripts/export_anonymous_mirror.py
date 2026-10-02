@@ -1084,18 +1084,22 @@ def verify_export(out: Path, root: Path = ROOT, rev: str = "HEAD", stamped: "tup
     # the stamped files against the timestamps README
     stamp_readme = out / STAMP_README
     shipped_stamped = [rel for rel in stamped if rel in have]
+    stamped_ok = 0
     if shipped_stamped:
         text = stamp_readme.read_text(encoding="utf-8") if stamp_readme.exists() else ""
         for rel in shipped_stamped:
             if have[rel] not in text:
                 errors.append(f"{rel}: its SHA-256 is not the one {STAMP_README} prints")
+            else:
+                stamped_ok += 1
     # plan digests
     n_digest, n_named, bad = plan_digests(out)
     errors += bad
     # the guides' own rules
     errors += guide_hits(out)
     counts = {"files": len(files), "identical": n_same, "recorded": n_recorded, "written": n_written, "g0": len([r for r in g0 if r in have]),
-              "hash_cited": len(cited), "stamped": len(shipped_stamped), "plan_digests": n_digest, "plan_named_only": n_named, "plan_mismatches": len(bad)}
+              "hash_cited": len(cited), "stamped": len(shipped_stamped), "stamped_ok": stamped_ok, "plan_digests": n_digest, "plan_named_only": n_named,
+              "plan_mismatches": len(bad)}
     return errors, counts
 
 
@@ -1103,12 +1107,15 @@ def report_verification(out: Path, root: Path = ROOT) -> bool:
     """verify_export with its report on stdout/stderr; True when it passed."""
     errors, counts = verify_export(out, root)
     if counts:
-        print(f"[export_anonymous_mirror] self-check: {counts['files']} files = {counts['identical']} identical to the commit + "
+        print(f"[export_anonymous_mirror] self-check (1): {counts['files']} files = {counts['identical']} identical to the commit + "
               f"{counts['recorded']} rewritten with a record + {counts['written']} written by the export")
-        print(f"[export_anonymous_mirror] self-check: G0 files {counts['g0']} (of them {counts['hash_cited']} by a printed hash, "
-              f"{counts['stamped']} timestamped), all identical to the commit: {not any('G0 file' in e for e in errors)}")
-        print(f"[export_anonymous_mirror] self-check: plan digests in result JSON: {counts['plan_digests'] - counts['plan_mismatches']} of "
+        print(f"[export_anonymous_mirror] self-check (2): plan digests in result JSON: {counts['plan_digests'] - counts['plan_mismatches']} of "
               f"{counts['plan_digests']} equal the registered file's ({counts['plan_named_only']} more JSON files name a plan without a digest)")
+        print(f"[export_anonymous_mirror] self-check (3): G0 files {counts['g0']} (of them {counts['hash_cited']} by a printed hash, "
+              f"{counts['stamped']} timestamped), all identical to the commit: {not any('G0 file' in e for e in errors)}")
+        print(f"[export_anonymous_mirror] self-check (4): stamped files whose SHA-256 {STAMP_README} prints: "
+              f"{counts['stamped_ok']} of {counts['stamped']}")
+        print("[export_anonymous_mirror] self-check (5), the public commit history: part of the anonymity scan (its 'public history' line)")
     for e in errors:
         sys.stderr.write(f"[export_anonymous_mirror] self-check FAILED: {e}\n")
     return not errors
@@ -1318,7 +1325,7 @@ PDFs come out byte for byte, with the exception noted under the table.
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
 | The default-start MAP@7 lead: range, Instacart's value and the count of settings beyond the margin in every draw ("six of the eight") (abstract, Section 1; deviations C106, C110 (1); `default_cost_numbers.tex`) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
 | The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
-| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py` and `python scripts/make_keep_interval_macros.py` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` |
+| The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py --out <dir>` and `python scripts/make_keep_interval_macros.py --out <dir>` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` (without `--out` they write over the shipped files) |
 | Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
 | Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below; it has no output folder and rewrites `publications/shared/figures/numbers.tex`, `numbers.json` and every `tab_*.tex` in place) |
 
