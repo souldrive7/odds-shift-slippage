@@ -616,7 +616,7 @@ REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml"
 
 # ================================================================ the TL;DR of the mirror's README
 # README_TLDR is the one paragraph of the mirror's README that restates the paper: the sentences of the abstract of
-# deviations C118-C120 (the 200-word abstract), with the paper's closing statement on the diagnostics.
+# deviation C124 (B9's 199-word abstract; C118-C120's until then), with the paper's closing statement on the diagnostics.
 # Do not type a result number here. The numbers of the default-start lead come in as format fields, read at export
 # time from the shipped publications/shared/figures/default_cost_numbers.tex (the export fails if that file or one of
 # the macros is missing):
@@ -633,19 +633,19 @@ TLDR_FIELDS = {
 }
 TLDR_NUMBERS = "publications/shared/figures/default_cost_numbers.tex"
 README_TLDR = (
-    "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
-    "weighted configurations (a weight with its start, leaf-step cap and tree count) against an unweighted twin tuned\n"
-    "and calibrated alike, in seven dataset-learner settings and one fixed, untuned Instacart cell, under self-registered\n"
-    "analysis plans (`prereg/`; the filing order is the supplement's Table S-P). Under the registered two-utility rule\n"
-    "(MAP@7, rare-tercile recall@7), from the default start the twin was kept in all {n_settings} settings (median MAP@7\n"
-    "lead {tuned_min} to {tuned_max}; Instacart: {instacart}). From the weighted prior the rule kept the weight only on\n"
-    "bibtex and Instacart. Against a twin given the same start the weight led in neither, at the compared cells. In\n"
-    "extensions planned after the results the rule kept the twin in both: on Instacart its default-start twin, capped\n"
-    "alike; on bibtex a tuned same-start twin (at the selected cells the draws were unresolved and the weight was ahead\n"
-    "on MAP@7 on both training halves). The five draws are overlapping subsamples of one training set: they show\n"
-    "stability, not significance, and none shows that a class weight cannot help. The finite-booster diagnostics\n"
-    "(class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized; they do not predict\n"
-    "the verdict.\n\n"
+    "**TL;DR.** In a boosted one-vs-rest top-K ranker a per-label class weight comes with a configuration: a start (the\n"
+    "initial score), a leaf-step cap and a tree count. A self-registered audit (`prereg/`; the filing order is the\n"
+    "supplement's Table S-P) compares each weighted ranker with an unweighted twin, the same learner tuned and calibrated\n"
+    "alike, in seven dataset-learner settings and one fixed, untuned Instacart cell, on five overlapping subsamples of one\n"
+    "training set. A registered rule keeps the weight only if it wins on one utility fixed in advance (MAP@7 or\n"
+    "rare-tercile recall@7) and is within the margin or ahead on the other. Started at the default (each label's prior\n"
+    "log-odds), the weight was dropped in all {n_settings} settings; the twin's median MAP@7 lead was {tuned_min} to\n"
+    "{tuned_max} (Instacart: {instacart}). Started at the weighted prior, the weight was kept only on bibtex and Instacart;\n"
+    "in neither did it lead an unweighted control started alike, at the compared cap and trees (bibtex: cap 2). Analyses\n"
+    "filed after the results kept an unweighted model in both, although on bibtex, at the tuned configurations, the draws\n"
+    "were unresolved and the weight was ahead on MAP@7 on both training halves. The draws show stability, not\n"
+    "significance; none shows that a class weight cannot help. The finite-booster diagnostics (class-weight slippage, a\n"
+    "step-budget bound) mark where a weight's shift cannot be realized; they do not predict the verdict.\n\n"
 )
 README_SHOWS = (
     "## What the paper shows\n\n"
