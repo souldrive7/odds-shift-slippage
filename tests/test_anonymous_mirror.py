@@ -549,7 +549,7 @@ def test_the_numbering_of_the_final_paper_in_the_guides(guides):
                    "`python publications/shared/make_fig_configmap.py --plain --out-dir <dir>`",
                    "make_verdict_ladder_table.py --layout plain (Table 2)", "make_fig_forest.py --plain (Fig. 1)", "make_fig_configmap.py --plain (the submission's Fig. 2)",
                    "(Section 3.1, 'After the Results: The Two Keeps Revisited';", "the tuned start-matched control N0 on seven settings",
-                   "the counts print in Supp. S8, and N0's selected cap on corel5k also in Section 3.1 of the main text",
+                   "N0's selected caps on corel5k and bookmarks and their counts print in Section 3.1 of the main text, all twelve in Supp. S8",
                    "(Section 4, 'In the audit's draws'; Supp. Tables S-K, S-O)", "(Sections 3 and 3.1)", "(Section 3.2, Robustness;",
                    "(Section 3.2: the one keep a doubled rare-tercile margin drops;", "The complementary-halves sentence (Section 3.2)",
                    "(Sections 3.1 and 3.2; Supp. S8)", "the factorial sentences of Section 3 (", "(abstract; deviations C106, C110 (1), C118;",
