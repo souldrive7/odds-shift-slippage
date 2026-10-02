@@ -166,10 +166,10 @@ CONTROL_REGISTRATION = {
 SECTION6_CLAUSES = (
     r"\paragraph{Planned after the results (\Supp{Table~S-Z}).}",
     r"it was kept over the weight in every setting.",
-    r"the draws at the selected cells are unresolved, so the rule keeps the twin by default",
-    r"although on the two complementary training halves W0 was ahead beyond the margin",
+    r"the draws at the selected cells are unresolved (R5), so the rule keeps the twin by default",
+    r"although there, on the two complementary training halves, W0 was ahead on $\mapseven$ beyond the margin",
     r"(descriptive; \Supp{Table~S-Y})",
-    "W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin.",
+    "W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin",
 )
 # Section 6's weighted-prior sentence: bibtex's keep is a B* keep; at 60 trees its draws are unresolved on both utilities (check (5)).
 BODY_B60_CLAUSE = r"bibtex at B$^{*}$ only: unresolved at 60 trees, \Supp{Table~S-AB}"
@@ -543,7 +543,7 @@ def write_table(path: Path, rows: list[dict], size: str, gap: float, medians: bo
         "% has extra lines for it). Status (W, W0): when W and W0 against N were registered, as a letter (A, B, C). Sources: tab_verdict_ladder_body.json.",
         r"% A tabular* of the text width: the column gaps take the space the words leave (\tabcolsep 0, \extracolsep{\fill}).",
         r"\begingroup" + size + r"\setlength{\tabcolsep}{0pt}%",
-        r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}",
+        r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllr@{}}",  # the status letter flush right (it touched the phrase)
         r"\toprule",
         r"setting & default start & weighted prior & same start & after the & status \\",
         r" & W vs N & W0 vs N & W0 vs N0 & extensions &  \\",

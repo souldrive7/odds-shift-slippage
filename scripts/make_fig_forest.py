@@ -4,8 +4,8 @@ Three columns, two rows. Columns: the default-start weight against its own-tuned
 against its own-tuned twin (W0 vs N), and the weighted-prior weight against the twin started at the weighted arm's prior
 (W0 vs N0, PREREG_v6 (b) on Instacart's fixed cell; PREREG_v8 / v9 at the B* comparison cell). Rows: MAP@7 and rare-tercile
 recall@7. Each dot is one registered draw's difference twin minus weighted arm (both calibrated, the deployment protocol),
-the bar their median, the grey band the registered margin; positive: the twin ahead; hollow dots with a dagger: both arms at
-cap 2 with W0's trees (W0's own cap is below 2, PREREG_v8 section 2; "c2" until deviation C118); "kept": the weight the
+the bar their median, the grey band the registered margin; positive: the twin ahead; hollow dots: both arms at
+cap 2 with W0's trees (W0's own cap is below 2, PREREG_v8 section 2; "c2" until deviation C118, a dagger in Table 2); "kept": the weight the
 registered rule keeps (the stored categories under the keep rule of C49); "not run": no such comparison is registered.
 The values are read from the opened analysis files
 (<setting>_factorial.json: summaries[Bstar][arm][own][metric][values]; the fixed-cell files for Instacart and the N0 cells);
@@ -36,7 +36,7 @@ BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
 TITLES = ["default start:\nW vs own-tuned N", "weighted prior:\nW0 vs own-tuned N", "same-start control:\nW0 vs N0"]
 DIRECTION = "\u2190 weight   twin \u2192"  # under each column head; the x axis is twin minus weighted arm
 # drawn at its printed size (0.8 of the 12.2 cm text width), so every font prints at the size set here (at least 6.5 pt)
-FIG_W_IN, FIG_H_IN = 3.84, 2.4
+FIG_W_IN, FIG_H_IN = 3.84, 2.5  # eight rows at a pitch of 6.9 pt under 6.5 pt labels (2.4 in gave 5.3 pt: the names overlapped)
 FS = 6.5
 XTICKS = [(-0.02, 0.0, 0.02), (-0.1, 0.0, 0.1, 0.2)]
 XTICKLABELS = [("−.02", "0", ".02"), ("−.1", "0", ".1", ".2")]
@@ -98,7 +98,7 @@ def collect(folder: Path) -> dict:
 
 def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, float]:
     plt.rcParams.update({"font.size": FS, "pdf.fonttype": 42})
-    fig, axes = plt.subplots(2, 3, figsize=(FIG_W_IN, FIG_H_IN), gridspec_kw={"wspace": 0.14, "hspace": 0.66})
+    fig, axes = plt.subplots(2, 3, figsize=(FIG_W_IN, FIG_H_IN), gridspec_kw={"wspace": 0.14, "hspace": 0.35})
     moved = {k for k in SAME_START_CELLS if v8_moved(k, "bstar")}
     for mi, (metric, mlabel, margin) in enumerate(METRICS):
         allv = [x for ci in range(3) for key, _ in SETTINGS for x in (data[(mi, ci, key)] or [])]  # (data["kept"] is not a cell)
@@ -115,9 +115,8 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                     ax.text(0.5, y, "not run", ha="center", va="center", color=GRAY, fontsize=FS - 0.5, zorder=5, transform=ax.get_yaxis_transform())
                     continue
                 col = ORANGE if ci == 0 else BLUE
-                if ci == 2 and key in moved:  # both arms at cap 2 with W0's trees, not W0's selected cell: hollow dots and a dagger
+                if ci == 2 and key in moved:  # both arms at cap 2 with W0's trees, not W0's selected cell: hollow dots
                     ax.plot(v, [y] * len(v), "o", ms=2.4, mfc="white", mec=col, mew=0.6, zorder=3)
-                    ax.text(1.02, y, "\u2020", ha="left", va="center", fontsize=FS, color="#404040", transform=ax.get_yaxis_transform(), clip_on=False)
                 else:
                     ax.plot(v, [y] * len(v), "o", ms=2.4, color=col, alpha=0.7, mew=0, zorder=3)
                 m = median(v)
@@ -139,11 +138,10 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                 ax.set_title(TITLES[ci], fontsize=FS, pad=9.5, linespacing=1.1)
                 ax.text(0.5, 1.012, DIRECTION, ha="center", va="bottom", fontsize=FS - 1.0, color="#404040", transform=ax.transAxes)
             if ci == 1:
-                ax.set_xlabel(f"{mlabel}: twin − weighted, calibrated" + chr(10) + f"right of 0: twin ahead; grey band: margin ±{margin}",
-                              fontsize=FS, labelpad=2, linespacing=1.1)
+                ax.set_xlabel(f"{mlabel}: twin − weighted (grey band: margin ±{margin})", fontsize=FS, labelpad=2)  # the direction: under the column heads
             for sp in ("top", "right"):
                 ax.spines[sp].set_visible(False)
-    fig.subplots_adjust(left=0.215, right=0.95, top=0.845, bottom=0.165)
+    fig.subplots_adjust(left=0.215, right=0.95, top=0.862, bottom=0.115)
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"{stem}.{ext}", dpi=300, metadata={"CreationDate": None} if ext == "pdf" else {})
