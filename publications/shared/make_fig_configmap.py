@@ -327,8 +327,9 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
             a.annotate(txt, xy=(xx, yy), xytext=(4, 0), textcoords="offset points", ha="left", va="center", fontsize=FS, color=col)
             printed["clipped"].append({"setting": m["setting"], "arm": m["arm"], "cap": m["cap"], "which": "median", "value": m["y_median"], "text": txt})
 
-    # in-axes label: the meaning of 0 (the ceiling is named in the legend)
-    ax.text(0.095, -0.06, "below 0: shifted the wrong way", ha="left", va="top", fontsize=FS, color=INK)
+    # in-axes label: the meaning of 0 (the ceiling is named in the legend); set on two lines so that it ends left of the start
+    # key (B7.9 release audit S1: on one line its last word ran into the key's "W: default start"); same words, same place
+    ax.text(0.095, -0.06, "below 0: shifted\nthe wrong way", ha="left", va="top", fontsize=FS, color=INK, linespacing=1.0)
     ax.set_xlabel("step budget $T\\eta c$ / median $\\ln w_j$ (log scale)", fontsize=FS, labelpad=1)
     # two short lines, each shorter than the 3.6 cm panel (round 4, G2: the longer label was clipped at the top edge)
     ax.set_ylabel("realized share $r_j$\n(median over labels)", fontsize=FS, labelpad=1, linespacing=1.1)
@@ -347,8 +348,9 @@ def draw(markers: list[dict], out_dir: Path) -> dict:
     common = dict(fontsize=FS, frameon=False, handletextpad=0.3, labelspacing=0.2, borderpad=0.1, borderaxespad=0.15,
                   handlelength=1.0)
     # the settings key at the lower left, the "below 0" note under the zero line at the left, the start key at the lower
-    # right: three blocks that do not touch (reviewers saw the note and the start key touch)
-    leg1 = ax.legend(handles=shapes, loc="lower left", bbox_to_anchor=(0.0, 0.0), **common)
+    # right: three blocks that do not touch (reviewers saw the note and the start key touch). The settings key's rows are
+    # packed (labelspacing 0) so that the two-line note clears its first row (B7.9 release audit S1; measured in points)
+    leg1 = ax.legend(handles=shapes, loc="lower left", bbox_to_anchor=(0.0, 0.0), **{**common, "labelspacing": 0.0})
     ax.add_artist(leg1)
     ax.legend(handles=starts, loc="lower right", bbox_to_anchor=(1.0, 0.0), **common)
 

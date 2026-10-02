@@ -1797,12 +1797,16 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C116 (C59, C63, C69, C71, C100, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C116 were filed" in supp)  # C113 (7); C114 (10): C99 adds displays; C116 (3)
-    # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C117 (C59, C63, C69, C71, C100, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C117 were filed" in supp)  # C113 (7); C114 (10): C99 adds displays; C116 (3); C117
+    # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
+    # C117 (3): "the plan's first results" (was "its"); row P99 lists deviations.md as committed with C117
     assert ("OpenTimestamps proofs anchored in Bitcoin blocks of 2026-09-21 (UTC) date P29's plan file and the two draw-diagnostic scripts of "
-            "deviation C42 (j)--(k) before its first results (P39); they are in \\texttt{prereg/timestamps/} of the review mirror and of the repository.") in supp
+            "deviation C42 (j)--(k) before the plan's first results (P39); they are in \\texttt{prereg/timestamps/} of the review mirror and of the repository.") in supp
     assert re.search(r"^P98 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviations C115--C116: ", supp, flags=re.M)
+    assert re.search(r"^P99 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C117: ", supp, flags=re.M)
+    # C117 (2): S8's label of PREREG_v9 6 (d)'s sentence names Table S-AB's c2 key, where the reason for cap 2 prints
+    assert "Table~1's same-start column and c2 key, and Table~S-AB's c2 key (why cap 2) carry its content" in supp
     assert "(the main text's Section~3 gives them in two sentences scoped to PREREG\\_v2's control" in supp  # C113 (7)
     assert "The dated order of every plan and deviation" in tex  # the Limitations point to it
     # C71 (4), (5): I1's sentence in the Limitations; the T5 note in Recipe (1); T3's number; C64 (3)'s naming of the label-level diagnostic

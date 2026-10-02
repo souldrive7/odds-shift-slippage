@@ -1,7 +1,7 @@
 # OpenTimestamps proofs of the PREREG_v2 stage
 
-The four proofs in this folder date four files of the repository before any registered draw result existed: the
-analysis plan PREREG_v2 (supplement Table S-P, row P29), the two draw-diagnostic scripts fixed before the analysis
+The four proofs in this folder date four files of the repository before PREREG_v2's draw results were read (its
+first results: supplement Table S-P, row P39): the analysis plan PREREG_v2 (Table S-P, row P29), the two draw-diagnostic scripts fixed before the analysis
 freeze (deviation C42 (j) and (k)) and the hand wording of the analysis day (C42 (e) and (g)). Each `.ots` file is a
 detached OpenTimestamps proof of the file named beside it below: it commits to that file's SHA-256 digest and, through
 the OpenTimestamps calendars, to Bitcoin block headers. The first registered draw results of PREREG_v2 were committed
@@ -32,5 +32,8 @@ the commitment of each of its Bitcoin attestations equals the merkle root of the
 by height from a public block explorer; nothing else was sent).
 
 Salted digests only: when a proof was taken, the calendars received the file's digest combined with a random nonce,
-never the file or its plain digest. Further proofs (of the deviations log and of the release manifests as they stood
-on 2026-09-21 and 2026-09-22, versions that the log has since extended) are released with the development repository.
+never the file or its plain digest. Further proofs, taken from 2026-09-21 to 2026-09-23, are released with the
+development repository: of the deviations log and of the release manifests as they then stood (versions that the log
+has since extended), of the analysis runbook (three versions), of a manifest prepared for the analysis day (seven
+versions), the first proof of the hand wording (it dates an earlier version of that file) and a second proof, of
+2026-09-22, of the hand wording as shipped here.

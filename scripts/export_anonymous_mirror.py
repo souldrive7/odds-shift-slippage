@@ -51,6 +51,8 @@ ALLOW_PREFIXES = (
 ALLOW_FILES = {
     # deviation C36 points a reader at this log; without it the claim cannot be checked
     "artifacts/results/capsel_invocations.log",
+    # deviations C113 (4) and C117 (1): the factorial's analysis invocation history, every line with its machine and source
+    "artifacts/results/factorial_invocations_history.log",
     # REPRODUCE.md tells a reviewer to run this one; it names no machine and no local path
     "scripts/check_capsel_arrays.py",
     # deviation C39 names this gate; it reads only result files and generated macros
@@ -502,7 +504,9 @@ README_TLDR = (
     "outside one fixed, untuned Instacart cell, tuned alike,\n"
     "under registered analysis plans (`prereg/`; the filing order is the supplement's Table S-P). From the default start no\n"
     "weighted configuration was kept; from the weighted prior two were, and neither led an unweighted twin given the\n"
-    "same start at the compared cells. The\n"
+    "same start at the compared cells. In extensions planned after the results the rule kept the twin: on Instacart its\n"
+    "default-start twin capped alike; on bibtex a tuned same-start twin, at the selected cells unresolved in the draws, the\n"
+    "weight ahead on MAP@7 on both halves. The\n"
     "finite-booster diagnostics (class-weight slippage, a step-budget bound) mark where a weight's shift cannot be realized;\n"
     "they do not predict the verdict.\n\n"
 )
@@ -515,7 +519,9 @@ README_SHOWS = (
     "in the development repository released on de-anonymization; this mirror ships its redacted copy. The repository\n"
     "also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
-    "prereg/timestamps/: Bitcoin-anchored OpenTimestamps proofs dating PREREG_v2 and two of its diagnostic scripts before any draw was read.\n\n"
+    "prereg/timestamps/: Bitcoin-anchored OpenTimestamps proofs (blocks of 2026-09-21 UTC) of PREREG_v2, two of its\n"
+    "draw-diagnostic scripts and the analysis day's hand wording, dating them before PREREG_v2's draw results were read\n"
+    "(its first results: Table S-P, row P39).\n\n"
 )
 
 
@@ -705,6 +711,8 @@ exception noted under the table.
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
 | The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`; `python scripts/forensic_v13.py` (inputs: the halves and the opened bibtex analyses) |
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
+| The default-start MAP@7 lead: range, Instacart's value and the count of settings beyond the margin in every draw ("six of the eight") (abstract, Section 1; deviations C106, C110 (1); `default_cost_numbers.tex`) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
+| The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
 | The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py` and `python scripts/make_keep_interval_macros.py` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` |
 | Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` |
 | Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below) |

@@ -138,7 +138,7 @@ REG_WIDTH = "44.4pt"  # "after its full-" (44.32 pt at 7 pt) on one line: every 
 # The registration of W and W0 against N (Section 6's labels; Supp. Table S-E's classes: A before any result of the setting;
 # B before its own results with related results of the setting known; C with the full-data result of the same contrast known).
 _SANT = (AFTER, "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on "
-                "Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 6 'Registration', 0 (iv) as corrected in "
+                "Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in "
                 "C58); Supp. Table S-E row 1: Santander B")
 _BENCH = (BEFORE, "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A")
 REGISTRATION: dict[str, tuple[str, str]] = {
