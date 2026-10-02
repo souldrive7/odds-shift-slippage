@@ -1823,8 +1823,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("PREREG\\_v8 was filed after opening 1 (an opening: a first reading of sealed results), and C63 at the same point; PREREG\\_v9 after the openings of C60 and C65; both plans "
             "before any Santander XGBoost or Santander milder-weight result was read, with W0's categories and its side at its own cells known, and PREREG\\_v9 with the "
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C122 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C122 were filed after every result and after internal reader panels)" in supp)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C123 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109 and C112 move print locations or wording only; C99--C123 were filed after every result and after internal reader panels)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
     # C117 (3): "the plan's first results" (was "its"); row P99 lists deviations.md as committed with C117
@@ -1837,6 +1837,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P102 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C120: ", supp, flags=re.M)  # C120
     assert re.search(r"^P103 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C121: ", supp, flags=re.M)  # C121
     assert re.search(r"^P104 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C122: ", supp, flags=re.M)  # C122
+    assert re.search(r"^P105 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C123: ", supp, flags=re.M)  # C123
+    assert (r"One exception touches a headline utility; the values it refers to are those of the first registered draws (\cref{sec:decision}), "
+            r"not those of \cref{tab:factorial}: rare-tercile recall@7 was made co-primary") in tex  # C123
     assert "it was kept over the weight in every setting (on bibtex by the rule's default)." in tex  # C122
     # C121: C46 (7)'s name of the Instacart cell prints in Section 6; C59 (6)'s T4 statement prints verbatim in Supp. S8
     assert r"the one registered cell on the \nInLabels-label data (Instacart)" in tex
