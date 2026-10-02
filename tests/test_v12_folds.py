@@ -35,6 +35,7 @@ def test_fold_configs_and_masks() -> None:
     assert (np.sum(masks, axis=0) == 1).all() and all(abs(m.sum() - 1003 / 2) < 1 for m in masks)  # a partition, 50% each
 
 
+@v6t.needs_git
 def test_fold_guard_and_run(tmp_path: Path) -> None:
     cache, out = tmp_path / "cache", tmp_path / "out"
     v6t._cache(cache)
@@ -92,11 +93,37 @@ def test_v13_xgboost_n0_configs() -> None:
     assert c["margin0"] is True and not c["weighted"] and {k: v for k, v in c.items() if k != "margin0"} == n
 
 
-def test_v13_roles_selection_mode_is_accepted(tmp_path: Path) -> None:
-    """PREREG_v13 (b) analyses Santander XGBoost's N0 with --roles; the guard must accept that plan (deviation C82)."""
-    import subprocess
-    cmd = [sys.executable, str(ROOT / "code" / "factorial_analysis.py"), "--setting", "x", "--arrays", str(tmp_path), "--roles", "w=w,w0=w0,n=n0",
-           "--role-arrays", f"n={tmp_path}", "--prior-meta", str(tmp_path / "missing.json"), "--machine-code", "B", "--plan", "prereg/PREREG_v13_halves.md",
-           "--selection-only", "--allow-uncommitted", "--out", str(tmp_path / "o.json")]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    assert "selection mode of" not in r.stderr, r.stderr[-400:]
+def test_v13_roles_selection_mode_is_accepted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """PREREG_v13 (b) analyses Santander XGBoost's N0 with --roles; the guard must accept that plan (deviation C82).
+
+    Run in process, not as a subprocess: the analysis appends its invocation line to artifacts/results/
+    factorial_invocations.log before any check of the plan, and a test must neither write that log nor add a file to
+    the tree (a copy of the repository without the log would gain one). The log goes to a temporary file and the run
+    stops at the plan guard, the first step after the argument checks."""
+    import factorial_analysis as fa
+
+    class ReachedThePlanGuard(Exception):
+        pass
+
+    def stop(*_a, **_k):
+        raise ReachedThePlanGuard
+
+    tracked = ROOT / "artifacts" / "results" / "factorial_invocations.log"
+    before = tracked.read_bytes() if tracked.exists() else None
+    log = tmp_path / "invocations.log"
+    monkeypatch.setattr(fa, "LOG", log)
+    monkeypatch.setattr(fa, "plan_guard", stop)
+    argv = ["factorial_analysis.py", "--setting", "x", "--arrays", str(tmp_path), "--roles", "w=w,w0=w0,n=n0",
+            "--role-arrays", f"n={tmp_path}", "--prior-meta", str(tmp_path / "missing.json"), "--machine-code", "B", "--plan", "prereg/PREREG_v13_halves.md",
+            "--selection-only", "--allow-uncommitted", "--out", str(tmp_path / "o.json")]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(ReachedThePlanGuard):  # every argument check passed, the "selection mode of" refusal included
+        fa.main()
+    line = log.read_text(encoding="utf-8")
+    assert line.count("\n") == 1 and " setting=x out=o.json " in line and " plan=prereg/PREREG_v13_halves.md roles=w=w,w0=w0,n=n0 " in line
+    # the same roles under a plan that does not register them are refused by the argument check, before the log line
+    monkeypatch.setattr(sys, "argv", [fa.PLAN if a == "prereg/PREREG_v13_halves.md" else a for a in argv])
+    with pytest.raises(SystemExit):
+        fa.main()
+    assert log.read_text(encoding="utf-8") == line
+    assert (tracked.read_bytes() if tracked.exists() else None) == before  # the tree's own log is untouched

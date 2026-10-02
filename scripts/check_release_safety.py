@@ -150,6 +150,8 @@ ANON_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             re.IGNORECASE,
         ),
     ),
+    # A placeholder the exporter's text leaves for the paper branch to fill; it must never reach a reviewer.
+    ("todo_marker", re.compile(r"TODO\(lead\)")),
 ]
 # --anonymous patterns matched against the whole text of a file rather than line by line, so that a phrase wrapped over
 # a line break (the PDFs' text above all) is seen. The prose phrase shared with an earlier title, in its space form

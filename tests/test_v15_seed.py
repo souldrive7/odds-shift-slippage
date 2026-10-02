@@ -48,6 +48,7 @@ def test_v15_default_plan_refuses_a_second_seed_silently_changing_a_registered_r
     assert calls == [42]
 
 
+@v6t.needs_git
 def test_santander_trainer_v15_guards(tmp_path: Path) -> None:
     """PREREG_v15 on the Santander trainer: a PREREG_v4 cell and a PREREG_v9 / v11 cell in one invocation, with --seed 2 and
     --checkpoints; refused with the registered seed, without checkpoints, or with a PREREG_v6 / v12 configuration."""

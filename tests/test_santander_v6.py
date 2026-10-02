@@ -23,6 +23,12 @@ _spec = importlib.util.spec_from_file_location("santander_train_matched_pair", R
 tmp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tmp)
 TRAINER = ROOT / "code" / "santander_train" / "train_matched_pair.py"
+# A trainer records the commit it ran at: code/run_provenance.py calls git before anything is written. A test that runs
+# a trainer to completion therefore needs a git checkout and is skipped in a copy of the files without one (a download
+# of the review mirror). The tests of the guards stop before the provenance and run everywhere. The other trainer tests
+# (PREREG_v9, v11, v12, v15) use this marker too.
+needs_git = pytest.mark.skipif(not (ROOT / ".git").exists(),
+                               reason="runs a trainer, which records the repository's commit through git; this tree is not a git checkout")
 
 
 def _data(n: int = 2000, d: int = 6, L: int = 3, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -98,6 +104,7 @@ def _run(cache: Path, out: Path, configs: str, plan: str, *extra: str) -> subpro
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
 
 
+@needs_git
 def test_trainer_runs_the_v6_arms_with_checkpoints_and_records_the_plan(tmp_path: Path) -> None:
     cache, out = tmp_path / "cache", tmp_path / "out"
     _cache(cache)

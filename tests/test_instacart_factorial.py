@@ -25,6 +25,11 @@ tmp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tmp)
 from build_features import save_csr_bundle  # noqa: E402
 
+# The trainer records the commit it ran at (code/run_provenance.py calls git before anything is written): the tests
+# that run it to completion need a git checkout and are skipped in a copy of the files without one.
+needs_git = pytest.mark.skipif(not (ROOT / ".git").exists(),
+                               reason="runs a trainer, which records the repository's commit through git; this tree is not a git checkout")
+
 
 def test_factorial_configs() -> None:
     fx = tmp.FACTORIAL_CONFIGS
@@ -55,6 +60,7 @@ def _processed(d: Path, n_tr: int = 600, n_va: int = 200, n_te: int = 200, dim: 
     (d / "split.json").write_text(json.dumps({"basis_rule": "synthetic"}), encoding="utf-8")
 
 
+@needs_git
 def test_draw_pair_fits_what_it_says(tmp_path: Path) -> None:
     proc, out = tmp_path / "processed", tmp_path / "out"
     proc.mkdir()
@@ -121,6 +127,7 @@ def _run(proc: Path, out: Path, configs: str, plan: str, *extra: str) -> subproc
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
 
 
+@needs_git
 def test_v5_draw_fits_what_it_says_and_run_meta_is_the_completion_record(tmp_path: Path) -> None:
     proc, out = tmp_path / "processed", tmp_path / "out"
     proc.mkdir()
@@ -189,6 +196,7 @@ def test_factorial_v6_configs() -> None:
     assert tmp.CONFIGS["unweighted"] == tmp._cfg(False) and len(tmp.FACTORIAL_CONFIGS) == 10 and len(tmp.FACTORIAL_V5_CONFIGS) == 5
 
 
+@needs_git
 def test_v6_n0_fits_what_it_says_and_records_its_plan(tmp_path: Path) -> None:
     proc, out = tmp_path / "processed", tmp_path / "out"
     proc.mkdir()
@@ -241,6 +249,7 @@ def test_factorial_v11_configs() -> None:
     assert not set(v11) & (set(tmp.FACTORIAL_CONFIGS) | set(tmp.FACTORIAL_V5_CONFIGS) | set(tmp.FACTORIAL_V6_CONFIGS))
 
 
+@needs_git
 def test_v11_capped_cell_fits_what_it_says_and_records_its_plan(tmp_path: Path) -> None:
     proc, out = tmp_path / "processed", tmp_path / "out"
     proc.mkdir()

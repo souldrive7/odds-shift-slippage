@@ -210,9 +210,22 @@ EXACT: list[tuple] = [
         "This repository holds the code, the result files and the compiled PDFs of\n\n"
         "> **Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-K Ranking**\n"
         "> Anonymous submission to ECIR 2027.\n\n"
+        # mirror v11 (T6), the reviewer's first screen: the quick links (the result files of the registered audit first),
+        # the integrity command, one command that regenerates the verdict table, and the guide to prereg/ -- all within the
+        # first 30 lines (a test counts them); the TL;DR follows (README_TLDR), the library block moves down
         "**Reviewer quick links:** [main paper](publications/ecir/main.pdf) · [online supplement](publications/ecir/supplement.pdf) · "
-        "[reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · [integrity ledger](SHA256SUMS.txt) · "
-        "[result files](artifacts/results/canonical/)\n",
+        "[result files](artifacts/results/factorial/) (the registered audit; the diagnostics: [canonical](artifacts/results/canonical/)) · "
+        "[plans and deviations](prereg/README.md) · [reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · "
+        "[integrity ledger](SHA256SUMS.txt) · [what this mirror redacts](REDACTIONS.txt)\n\n"
+        "**Check it yourself** (no training and no data download; from the repository root):\n\n"
+        "```bash\n"
+        "sha256sum -c SHA256SUMS.txt                               # every shipped file is intact\n"
+        "pip install -r requirements.txt                           # the pinned versions\n"
+        "python scripts/make_verdict_ladder_table.py --out <dir>   # Table 2, the registered verdicts in words: regenerated from\n"
+        "                                                          # artifacts/results/factorial/ and checked word by word\n"
+        "```\n\n"
+        "How the plans, the deviations log and the time stamps fit together, and which plans have no third-party time\n"
+        "anchor: [`prereg/README.md`](prereg/README.md). Every other display of the paper: \"Reviewer's path\" below.\n",
         1,
     ),
     (
@@ -227,7 +240,7 @@ EXACT: list[tuple] = [
         "The submitted PDFs are `publications/ecir/main.pdf` (12 pages + references) and\n"
         "`publications/ecir/supplement.pdf`; every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
         "or a cell of a generated table body, regenerated from the result files by `publications/shared/make_tables.py`\n"
-        "(the typed exceptions are listed in `REPRODUCE.md`). The recipe is packaged as a small library:\n",
+        "(the typed exceptions are listed in `REPRODUCE.md`). The recipe is also packaged as a small library (its section below).\n",
         1,
     ),
     (
@@ -275,6 +288,7 @@ EXACT: list[tuple] = [
         "SHA256SUMS.txt  hash of every other file in this repository\n",
         "requirements.txt      the pinned versions the result JSON is byte-identical under\n"
         "LICENSE         MIT, code and documentation only\n"
+        "REDACTIONS.txt  every file of this mirror that differs from the development repository's commit, with both hashes\n"
         "SHA256SUMS.txt  hash of every other file in this mirror (the export marker aside)\n",
         1,
     ),
@@ -340,20 +354,21 @@ EXACT: list[tuple] = [
         "against the arXiv macros, both documents, the 12-page check on the body, the anonymity checks on the sources\n"
         "and the PDF text, and writes the submission copies with their SHA-256.\n\n"
         "The supplement is numbered independently of the main text: sections S1–S7, Tables S1–S18, Fig. S1 (arXiv\n"
-        "version); sections S1–S9, Tables S1–S39 and the lettered Tables S-L (the repair ladder), S-D (the replication), S-P (the plans) and S-R (the popularity check), Figs. S1–S3 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
+        "version); sections S1–S9, Tables S1–S39, the lettered Tables S-D to S-AB (among them S-L, the repair ladder; S-D, the first registered draws; S-P, the register of plans; S-E, the evidence map; S-R, the popularity check) and Figs. S1–S8 (ECIR version, which inlines the S8 results and the S9 proofs).\n",
         "```\n\n"
         "The LaTeX sources are not part of this mirror; the compiled PDFs are under `publications/ecir/`. The number\n"
-        "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files and fails\n"
+        "gate `verify_numbers.py` regenerates `figures/numbers.tex` and every table body from the result files, in place, and fails\n"
         "if the macro file differs; `sha256sum -c SHA256SUMS.txt` run afterwards checks the table bodies.\n\n"
-        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S39 and the lettered Tables S-L, S-D, S-P and S-R, Figs. S1–S3 (S8 holds\n"
-        "the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost, Instacart-twin, MLP-seed, longer-training and\n"
-        "Corel16k results; S9 the proofs).\n",
+        "The supplement is numbered independently of the main text: sections S1–S9, Tables S1–S39, the lettered Tables S-D to S-AB\n"
+        "(among them S-L, the repair ladder; S-D, the first registered draws; S-P, the register of plans; S-E, the evidence map;\n"
+        "S-R, the popularity check) and Figs. S1–S8 (S8 holds the four-metric, repeat-purchase, raw-margin, wide-grid, XGBoost,\n"
+        "Instacart-twin, MLP-seed, longer-training and Corel16k results, the registered factorial and its extensions; S9 the proofs).\n",
         1,
     ),
     (
         "REPRODUCE.md",
         "| The MULAN dose-response summary (Table 2 of the arXiv version; the ECIR version quotes the counts in its Limitations) and Supp. Tables S11–S16 (every cell) |",
-        "| The MULAN dose-response counts in the Limitations of the main text and Supp. Tables S11–S16 (every cell) |",
+        "| The MULAN dose-response cells: the public-cell counts of the main text (`\\nnMulanShip…`; Section 7), the public-benchmark paragraph of Supp. S8 and Supp. Tables S11–S16 (every cell) |",
         1,
     ),
     (
@@ -528,6 +543,8 @@ PREREG_UTC: list[tuple[str, str, str, int]] = [
 PREREG_EXACT: list[tuple] = [
     ("prereg/deviations.md", "frozen at v0.4.1 and was not recomputed", "frozen at an earlier version and was not recomputed", 1, "a release name"),
     ("prereg/deviations.md", "(v0.4.1 macros;", "(the macros of an earlier version;", 1, "a release name"),
+    # the excerpt of the working record (T1-T7 and their amendment): the entry of the registration names the release
+    ("prereg/ECIR_PLAN_T1-T7_excerpt.md", "the v0.4.1 macros stay unchanged", "the macros of an earlier version stay unchanged", 1, "a release name"),
 ]
 # mirror v3 (audit F4): a plan amended after registration; Table S-P prints the hash as registered
 REGISTERED_AS = {"prereg/PREREG_v3_rpop.md": "147063e"}
@@ -594,6 +611,24 @@ Redactions = dict[str, dict[tuple[str, str], int]]  # {shipped path: {(class of 
 REWRITE_EXTS = (".md", ".py", ".json", ".ipynb", ".txt", ".toml", ".cfg", ".yml", ".yaml")
 
 
+# ================================================================ TODO(lead): the TL;DR of the mirror's README
+# README_TLDR is the one paragraph of the mirror's README that restates the paper. Its scientific sentences below are
+# those of the B7.9 abstract; replace them with the wording of the new abstract (mirror v11 leaves them untouched).
+# Do not type a result number here. The numbers of the default-start lead come in as format fields, read at export
+# time from the shipped publications/shared/figures/default_cost_numbers.tex (the export fails if that file or one of
+# the macros is missing):
+#     {n_settings}   \nFxDefaultMapLeadNSettings   the number of settings, in words ("eight")
+#     {tuned_min}    \nFxDefaultMapLeadTunedMin    the smallest median lead among the tuned settings
+#     {tuned_max}    \nFxDefaultMapLeadTunedMax    the largest
+#     {instacart}    \nFxDefaultMapLeadIc          Instacart's fixed cell
+# A literal brace in the text must be doubled ({{ }}), as str.format requires. The paragraph ends with a blank line.
+TLDR_FIELDS = {
+    "n_settings": "FxDefaultMapLeadNSettings",
+    "tuned_min": "FxDefaultMapLeadTunedMin",
+    "tuned_max": "FxDefaultMapLeadTunedMax",
+    "instacart": "FxDefaultMapLeadIc",
+}
+TLDR_NUMBERS = "publications/shared/figures/default_cost_numbers.tex"
 README_TLDR = (
     "**TL;DR.** Is a per-label class weight worth keeping in a boosted one-vs-rest top-K ranker? The submission audits\n"
     "weighted configurations (weight, start, leaf-step cap, trees) against an unweighted twin calibrated alike and,\n"
@@ -610,22 +645,64 @@ README_SHOWS = (
     "## What the paper shows\n\n"
     "The submission's claims, their evidence classes and their limits are stated in `publications/ecir/main.pdf`\n"
     "(Sections 6 and 9) and, claim by claim, in the supplement's Table S-E; this README does not restate them. The\n"
-    "registered plans and every deviation are in `prereg/` (`prereg/prereg_redaction.txt` lists what this mirror's copies\n"
-    "redact), and the order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
+    "registered plans and every deviation are in `prereg/` (start with `prereg/README.md`; `prereg/prereg_redaction.txt`\n"
+    "lists what this mirror's copies of them redact, and `REDACTIONS.txt` does the same for every other file), and the\n"
+    "order of filing is the supplement's Table S-P. Table S-P's caption places `prereg/deviations.md`\n"
     "in the development repository released on de-anonymization; this mirror ships its redacted copy. The repository\n"
     "also holds the single-run diagnostic\n"
     "studies the supplement cites, with their result files under `artifacts/results/canonical/`.\n\n"
     "prereg/timestamps/: Bitcoin-anchored OpenTimestamps proofs (blocks of 2026-09-21 UTC) of PREREG_v2, two of its\n"
     "draw-diagnostic scripts and the analysis day's hand wording, dating them before PREREG_v2's draw results were read\n"
-    "(its first results: Table S-P, row P39).\n\n"
+    "(its first results: Table S-P, row P39). PREREG_v4 to PREREG_v15 have no third-party time anchor; `prereg/README.md`\n"
+    "says what their order rests on.\n\n"
 )
+
+
+def tldr_fields(mirror_root: Path) -> "dict[str, str]":
+    """The format fields of README_TLDR, read from the shipped default_cost_numbers.tex (never typed in this script).
+    SystemExit when the file or one of the macros is missing."""
+    f = mirror_root / TLDR_NUMBERS
+    if not f.is_file():
+        raise SystemExit(f"[export_anonymous_mirror] {TLDR_NUMBERS} is missing: the README's TL;DR reads its numbers from it")
+    macros = dict(re.findall(r"\\newcommand\{\\n([A-Za-z]+)\}\{([^}]*)\}", f.read_text(encoding="utf-8")))
+    absent = [m for m in TLDR_FIELDS.values() if m not in macros]
+    if absent:
+        raise SystemExit(f"[export_anonymous_mirror] {TLDR_NUMBERS} does not define {', '.join(absent)}")
+    return {field: macros[macro] for field, macro in TLDR_FIELDS.items()}
+
+
+LIBRARY_HEADING = f"## The `{PKG}` library\n\n"  # the development README's heading (the package rewrite follows)
+
+
+def relocate_library_block(p: Path, redactions: "Redactions | None" = None) -> bool:
+    """Mirror v11 (T6): the README's two code blocks of the library (pip install; the three calls) leave the first
+    screen and go under the library's own section, unchanged. Each anchor must be found exactly once."""
+    s = p.read_text(encoding="utf-8")
+    head, mid = "```bash\npip install -e .", "```python\n"
+    if s.count(head) != 1 or s.count(LIBRARY_HEADING) != 1:
+        sys.stderr.write("[export_anonymous_mirror] README.md: the library's code blocks or its section heading are not unique\n")
+        return False
+    i = s.index(head)
+    j = s.find(mid, i)
+    k = s.find("```\n\n", j + len(mid)) if j > 0 else -1
+    if j < 0 or k < 0 or s.index(LIBRARY_HEADING) < k:
+        sys.stderr.write("[export_anonymous_mirror] README.md: the library's code blocks are not where the export expects them\n")
+        return False
+    block = s[i:k + len("```\n\n")]
+    s = s[:i] + s[k + len("```\n\n"):]
+    at = s.index(LIBRARY_HEADING) + len(LIBRARY_HEADING)
+    p.write_text(s[:at] + block + s[at:], encoding="utf-8", newline="\n")
+    if redactions is not None:
+        record_redaction(redactions, "README.md", "the library's code blocks at the top of the page", "(moved under the library's section, unchanged)", 1)
+    return True
 
 
 def rewrite_readme_summaries(p: Path, redactions: "Redactions | None" = None) -> bool:
     """Replace, in the mirror's README, the preprint's TL;DR paragraph with its two figure lines, and its "What the paper
-    shows" section, by README_TLDR and README_SHOWS. Each span must be found exactly once."""
+    shows" section, by README_TLDR (its number fields filled from the shipped macro file) and README_SHOWS. Each span
+    must be found exactly once."""
     s = p.read_text(encoding="utf-8")
-    spans = [("**TL;DR.**", "![MULAN dose-response](publications/shared/figures/fig3_mulan_collapse.png)\n\n", README_TLDR),
+    spans = [("**TL;DR.**", "![MULAN dose-response](publications/shared/figures/fig3_mulan_collapse.png)\n\n", README_TLDR.format(**tldr_fields(p.parent))),
              ("## What the paper shows\n", "## Layout\n", README_SHOWS)]
     for start, end, new in spans:
         if s.count(start) != 1 or s.count(end) != 1:
@@ -1109,7 +1186,7 @@ MACHINE_NAMES = (
 def neutralise_machine_names(out: Path, redactions: Redactions) -> int:
     """Step 3c: the local machine names, only in the registration files and only as whole words; files touched."""
     machine_hits = 0
-    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md"):
+    for rel in ("prereg/deviations.md", "prereg/PREREG_v1.md", "prereg/PREREG_v2_capsel.md", "prereg/ECIR_PLAN_T1-T7_excerpt.md"):
         f = out / rel
         if f.exists():
             t = f.read_text(encoding="utf-8")
@@ -1195,26 +1272,55 @@ def rewrite_prose_phrases(out: Path, redactions: Redactions, protected: "set[str
     return hits
 
 
+# Mirror v11 (T5): the tests that run a trainer to completion. A trainer records the repository's commit through git
+# (code/run_provenance.py), so these carry a skip for a tree without .git and the README names them. A test compares
+# this list with the markers in the test files.
+GIT_TESTS = (
+    "tests/test_instacart_factorial.py::test_draw_pair_fits_what_it_says",
+    "tests/test_instacart_factorial.py::test_v5_draw_fits_what_it_says_and_run_meta_is_the_completion_record",
+    "tests/test_instacart_factorial.py::test_v6_n0_fits_what_it_says_and_records_its_plan",
+    "tests/test_instacart_factorial.py::test_v11_capped_cell_fits_what_it_says_and_records_its_plan",
+    "tests/test_santander_v6.py::test_trainer_runs_the_v6_arms_with_checkpoints_and_records_the_plan",
+    "tests/test_santander_v9.py::test_trainer_runs_n0_started_at_margin_zero",
+    "tests/test_santander_v11.py::test_trainer_runs_v11_n0_with_first_tree_record",
+    "tests/test_v12_folds.py::test_fold_guard_and_run",
+    "tests/test_v15_seed.py::test_santander_trainer_v15_guards",
+)
+TESTS_NOTE = (
+    "## Running the tests\n\n"
+    "`python -m pytest tests -q` (after `pip install -r requirements.txt`) runs the suite on synthetic data and on the\n"
+    "shipped result files. It trains toy models only and adds no file to this tree apart from Python's `__pycache__`\n"
+    "folders, so `sha256sum -c SHA256SUMS.txt` passes afterwards as before. " + f"{len(GIT_TESTS)} tests" + " run a trainer to completion, and a\n"
+    "trainer records the commit of the repository through git; in a downloaded copy, which has no `.git` folder, they are\n"
+    "skipped:\n\n" + "".join(f"- `{t}`\n" for t in GIT_TESTS) + "\n"
+)
+
+# The README's "Reviewer's path". Numbering of the final paper (mirror v11): Fig. 1 = the per-draw forest, Fig. 2 = the
+# realized share against the step budget, Table 1 = what is compared (hand-written, no generator), Table 2 = the
+# registered verdicts in words, Table 3 = the calibration readings on Santander and Instacart.
 REVIEWER_PATH = """## Reviewer's path: the submitted paper's displays
 
-No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` and compare with
-`publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure PDFs come out byte for byte, with the
-exception noted under the table.
+No command below trains a model; each reads shipped result files. Write to a scratch folder `<dir>` (create it first:
+`mkdir -p <dir>`) and compare with `publications/shared/figures/` (`cmp` or `diff`): the tables, macro files and figure
+PDFs come out byte for byte, with the exception noted under the table.
 
 | Submitted element | Shipped inputs | Command (from the repository root) |
 |---|---|---|
-| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | `artifacts/results/factorial/*_factorial.json` (25 analyses; their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
-| Table 1 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | the same analyses, `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
-| Figure 1 (per-draw twin minus weighted) | the same analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
+| Table 1 (what is compared: the arms and their twins) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
+| Table 2 (the registered verdicts in words with the MAP@7 medians; `tab_verdict_ladder_body.tex` and its sidecar `.json`) | `artifacts/results/factorial/*_factorial.json` (25 analyses), `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --out <dir>` (it checks every word, star, median and kept arm against those files and refuses on a mismatch) |
+| Table 3 (the calibration readings on Santander and Instacart) | `artifacts/results/canonical/{santander,instacart}_{ladder,whatif}.json` | `python publications/shared/verify_numbers.py` (below) regenerates `numbers.tex`; the table's cells are its macros `\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior` (Santander) and `\\nINraw`, `\\nISraw`, `\\nIwhatifIdeal`, `\\nISelkan`, `\\nISplIsoPrior`, `\\nINplIsoPrior` (Instacart); the table itself is set by hand over these macros |
+| Figure 1 (per-draw twin minus weighted) | the same 25 analyses | `python scripts/make_fig_forest.py --in artifacts/results/factorial --out <dir>` |
 | Figure 2 (realized share against the step budget) | `artifacts/results/canonical/`: `twin_realized_shift*.json`, `capsel_extra.json`, `instacart_start_control*.json`, `*_capsweep.json` | `python publications/shared/make_fig_configmap.py --out-dir <dir>` |
+| Supp. Table S-AB (the category table); the factorial sentences of Sections 1, 6 and 10 (`factorial_numbers.tex`, `tab_factorial_table2_body.tex`) | the same 25 analyses (their SHA-256 are listed under `inputs` in `publications/shared/figures/factorial_display.json`) | `python scripts/make_factorial_display.py --in artifacts/results/factorial --out <dir> --mild-to-conclusion --abstract-free-words 144`, then `python scripts/compact_table1.py --figures <dir>` |
 | The slippage and label diagnostics (Sections 7 and 9; Supp. Tables S-K, S-O) | `artifacts/results/factorial/*_slippage_c55_6.json`, `artifacts/results/factorial/label_c64/` | `python scripts/make_diagnostic_displays.py --open-dir artifacts/results/factorial --figures-dir <dir>` |
-| The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`; `python scripts/forensic_v13.py` (inputs: the halves and the opened bibtex analyses) |
+| The extension planned after the results (Section 6, 'Planned after the results'; Supp. S8, the PREREG_v11-v13 tables) | `artifacts/results/factorial/crossed/` (20 analyses: the tuned same-start twin N0 on seven settings and the capped Instacart cell), `artifacts/results/factorial/halves/` (30 analyses: the complementary training halves), `artifacts/results/factorial/forensic/forensic_v13.json` (C79) | `python scripts/make_crossed_display.py --in artifacts/results/factorial/crossed --out <dir>` reproduces every macro of `crossed_numbers.tex` except the twelve first-tree counts (`FirstTreeConstBstar`, `NzeroCapBstar`), which the script reads with `--n0-root` from the N0 training outputs' `run_meta.json` (not shipped; the counts print in Section 6 of the main text and in Supp. S8); `python scripts/make_halves_display.py --in artifacts/results/factorial/halves --out <dir> --prefix <setting prefix>`. `forensic_v13.json` is shipped as computed: `scripts/forensic_v13.py` reads the prediction arrays and `run_meta.json` files of the training runs, which are not shipped, so it cannot be re-run here |
+| TODO(lead): first-tree label counts | TODO(lead): the summary JSON of the two counts | TODO(lead): the command of its generator |
 | A second learner seed at the registered cells (Section 9, Limitations; Supp. Table S-AA, the PREREG_v15 paragraph) | `artifacts/results/factorial/seed/` (six fixed-cell analyses of Santander LightGBM under random_state 2 and the benchmarks' byte-identity comparisons with the registered files) | `python scripts/make_seed_display.py --in artifacts/results/factorial/seed --registered artifacts/results/factorial --bench artifacts/results/factorial/seed/mulan_v15_seed_check_all.json --out <dir>` reproduces `seed_numbers.tex` and `tab_seed_supp.tex` |
 | The default-start MAP@7 lead: range, Instacart's value and the count of settings beyond the margin in every draw ("six of the eight") (abstract, Section 1; deviations C106, C110 (1); `default_cost_numbers.tex`) | `artifacts/results/factorial/*_factorial.json` (B* of the seven tuned settings, Instacart's fixed cell) and the shipped `factorial_numbers.tex` | `python scripts/make_default_cost_macros.py --out <dir>` (it checks every median against the macro `factorial_numbers.tex` prints) |
 | The margin-grid sentence (Section 9: the one keep a doubled rare-tercile margin drops; deviation C110 (2); `margin_summary_numbers.tex`) | `artifacts/results/factorial/margin_sensitivity/margin_sensitivity.json` | `python scripts/make_margin_summary_macros.py --out <dir>` |
 | The complementary-halves sentence and the keep-interval counts (Section 9; Supp. Table S-E; deviation C99) | `artifacts/results/factorial/halves/` and the registered analyses `mulan_bibtex_factorial.json`, `instacart_factorial.json` | `python scripts/make_halves_macros.py` and `python scripts/make_keep_interval_macros.py` reproduce `halves_numbers.tex` and `keep_interval_numbers.tex` |
-| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` |
-| Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below) |
+| Calibrated re-selection and the serving adjustment (Sections 1 and 9; Supp. S8) | `artifacts/results/factorial/calsel/` | `python scripts/make_calsel_display.py artifacts/results/factorial/calsel/calsel_*.json --out-dir <dir>` (this script does not create `<dir>`: `mkdir -p <dir>` first) |
+| Every other number (`numbers.tex`) | `artifacts/results/canonical/` | `python publications/shared/verify_numbers.py` (below; it has no output folder and rewrites `publications/shared/figures/numbers.tex`, `numbers.json` and every `tab_*.tex` in place) |
 
 The exception: the median ln w_j of the two Santander settings needs the training runs' `run_meta.json` (`--prior-meta`),
 which are not shipped, so two macros the paper does not print, the uncompacted numeric table's ln w column and one layout
@@ -1222,7 +1328,7 @@ comment come out empty or different; every macro and table cell the paper prints
 reproduces the shipped file byte for byte; it sets only two word-count macros that the paper does not print (the
 submitted abstract's 139 free words print the same paper). The test `tests/test_factorial_display.py` also reads these analyses.
 
-"""
+""" + TESTS_NOTE
 GUIDE_SPANS = (
     ("README.md",
      "every result number in them is a macro of `publications/shared/figures/numbers.tex`\n"
@@ -1230,7 +1336,7 @@ GUIDE_SPANS = (
      "(the typed exceptions are listed in `REPRODUCE.md`).",
      "their result numbers are macros or table cells generated under `publications/shared/figures/`: `numbers.tex` from\n"
      "`artifacts/results/canonical/` by `publications/shared/make_tables.py`, and the factorial, diagnostic and calsel macros\n"
-     "and Table 1 from `artifacts/results/factorial/` (\"Reviewer's path\" below; the typed exceptions are listed in `REPRODUCE.md`)."),
+     "and Table 2 (the registered verdicts) from `artifacts/results/factorial/` (\"Reviewer's path\" below; the typed exceptions are listed in `REPRODUCE.md`)."),
     ("README.md", "python -m pytest tests -q   # 8 tests",
      "python -m pytest tests/test_wtslip.py tests/test_topk_metrics.py -q   # the library's tests (the full suite needs requirements.txt)"),
     ("README.md", "## Verify the paper's numbers in one minute\n", REVIEWER_PATH + "## Verify the paper's numbers in one minute\n"),
@@ -1240,28 +1346,20 @@ GUIDE_SPANS = (
      "            make_fig_configmap.py (the submission's Fig. 2); make_fig1.py, make_fig2.py, make_fig_capsel.py and the\n"
      "            rest draw the supplement's figures and those of an earlier layout (REPRODUCE.md, \"Build the paper\")\n"),
     ("README.md", "tests/      test_wtslip.py, test_topk_metrics.py",
-     "tests/      the test suite (python -m pytest tests -q; one test reads artifacts/results/factorial/)"),
+     "tests/      the test suite (\"Running the tests\" above)"),
     ("README.md", "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check)",
      "scripts/    build_primary_arrays.py (the array ledger), check_result_provenance.py (its check);\n"
-     "            make_factorial_display.py + compact_table1.py (Table 1), make_fig_forest.py (Fig. 1),\n"
+     "            make_verdict_ladder_table.py (Table 2), make_fig_forest.py (Fig. 1),\n"
+     "            make_factorial_display.py + compact_table1.py (Supp. Table S-AB and the factorial macros),\n"
      "            make_diagnostic_displays.py and make_calsel_display.py (the body's diagnostic and calsel macros)\n"
-     "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)"),
+     "artifacts/results/factorial/  the opened factorial analyses and their diagnostics (inputs of the lines above)\n"
+     "prereg/     the registered plans, the deviations log and their records (prereg/README.md)"),
     ("README.md",
      "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)",
      "(cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)  # earlier-layout and supplement figures\n"
-     "# the submitted body's Table 1, Fig. 1, Fig. 2 and the factorial macros: \"Reviewer's path\" above"),
-    ("REPRODUCE.md",
-     "The figure scripts are named after an older numbering, and the numbering is a trap: the script\n"
-     "called `make_fig2.py` makes the **supplement's** Fig. S1, and `make_fig_regime.py` makes the **main\n"
-     "text's** Fig. 2 of the first version; the ECIR Fig. 2 is `make_fig_mechanism.py` (the ln w_j strip against the step budget, from `santander_ladder.json`) and the ECIR Fig. 3 is `make_fig_capsel.py`. Run all of them.",
-     "The submitted body typesets two figures and one table: Fig. 1 = `scripts/make_fig_forest.py` (`fig_forest_ecir.pdf`),\n"
-     "Fig. 2 = `make_fig_configmap.py` (`fig_configmap_ecir.pdf`), Table 1 = `scripts/make_factorial_display.py` then\n"
-     "`scripts/compact_table1.py` (commands: README, \"Reviewer's path\"). The scripts below are named after an older numbering;\n"
-     "the comment on each line says where its output is used now. Run all of them."),
-    ("REPRODUCE.md", "(ECIR Fig. 1); fig1b_budget_ecir.pdf is no longer typeset", "(a supplement figure); fig1b_budget_ecir.pdf is not typeset"),
-    ("REPRODUCE.md", "= ECIR Fig. 2 (body)", "= not typeset in the submission"),
-    ("REPRODUCE.md", "= ECIR Fig. 3 (body)", "= a supplement figure"),
-    ("REPRODUCE.md", "= the configuration map, candidate for ECIR Fig. 2", "= the submission's Fig. 2 (body)"),
+     "# the submitted body's Table 2, Fig. 1, Fig. 2 and the factorial macros: \"Reviewer's path\" above"),
+    # mirror v11: the REPRODUCE preface and its figure lines are now written for the submitted version in the development
+    # file itself (REPRODUCE.md, "Build the paper"), so the spans that used to correct them here are gone
 )
 
 
@@ -1304,6 +1402,8 @@ def write_redaction_record(out: Path, redactions: Redactions, root: Path = ROOT)
         "# file: the SHA-256 of the original as committed (the hash the supplement's Table S-P prints) and of the shipped",
         "# copy, and what was replaced (the class of the token -> its replacement x count). Every other byte is unchanged.",
         "# A plan amended after its registration also lists its hash as registered (sha256_as_registered).",
+        "# Two files of the folder are listed the same way although they are not registrations: README.md (a guide) and",
+        "# ECIR_PLAN_T1-T7_excerpt.md (an excerpt of a working record; Table S-P prints no hash of either).",
         "",
     ]
     prereg = out / "prereg"
@@ -1334,7 +1434,10 @@ def apply_rewrites(out: Path, redactions: Redactions, anon_url: str = "", only: 
     if not apply_exact_rewrites(out, redactions, only=only):
         return False
     # 3a. the mirror README's summaries describe the submission, not the earlier preprint (author's approval,
-    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
+    # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced; the
+    # library's code blocks leave the first screen (mirror v11)
+    if not relocate_library_block(out / "README.md", redactions):
+        return False
     if not rewrite_readme_summaries(out / "README.md", redactions):
         return False
     utc_hits = apply_prereg_utc(out, redactions, only)

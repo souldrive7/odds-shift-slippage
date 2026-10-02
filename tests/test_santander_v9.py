@@ -57,6 +57,7 @@ def test_v9_configurations_record_only_their_own_plan(tmp_path: Path) -> None:
     assert not out.exists() or not any(out.rglob("predictions.npz"))
 
 
+@v6t.needs_git
 def test_trainer_runs_n0_started_at_margin_zero(tmp_path: Path) -> None:
     cache, out = tmp_path / "cache", tmp_path / "out"
     v6t._cache(cache)

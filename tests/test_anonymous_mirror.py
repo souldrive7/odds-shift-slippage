@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -206,7 +207,7 @@ def test_every_rewrite_is_recorded_and_the_self_check_passes(tmp_path):
     # record_redaction keeps every path now; the registered file stays in its own record, in the old format
     assert set(redactions) == {"README.md", f"src/{ex.PKG_ANON}/core.py", "prereg/PREREG_x.md"}
     pre = (out / ex.REDACTION_RECORD).read_text(encoding="utf-8")
-    assert "file: prereg/PREREG_x.md\n" in pre and '  replaced: a time-zone abbreviation -> "local time" x 1\n' in pre and "README.md" not in pre
+    assert "file: prereg/PREREG_x.md\n" in pre and '  replaced: a time-zone abbreviation -> "local time" x 1\n' in pre and "file: README.md" not in pre
     rec = ex.read_record(out / ex.RECORD_ALL)
     text = (out / ex.RECORD_ALL).read_text(encoding="utf-8")
     assert "listed neither here nor in prereg/prereg_redaction.txt is byte-identical" in " ".join(text.split()).replace("# ", "")
@@ -466,6 +467,7 @@ def _export_text_files(tmp_path: Path) -> Path:
     and of the registered files, taken from the working tree: the guides as the mirror would ship them, without a
     full export. An anchor that no longer matches fails here, in the test suite, rather than at export time."""
     named = {e[0] for e in ex.EXACT} | {e[0] for e in ex.PREREG_UTC} | {e[0] for e in ex.PREREG_EXACT} | {s[0] for s in ex.GUIDE_SPANS} | set(GUIDE_DOCS)
+    named.add(ex.TLDR_NUMBERS)  # the README's TL;DR reads its numbers from this shipped macro file
     named |= {p.relative_to(ROOT).as_posix() for p in (ROOT / "prereg").glob("*.md")}
     out = tmp_path / "guides"
     for rel in sorted(named):
@@ -489,8 +491,220 @@ def test_every_counted_anchor_matches_and_the_guides_pass_the_scan(guides):
     recorded = set((guides / "redactions.keys").read_text(encoding="utf-8").split("\n"))
     assert set(GUIDE_DOCS) <= recorded and "prereg/deviations.md" in recorded and "LICENSE" in recorded
     for rel in GUIDE_DOCS + ("pyproject.toml", "LICENSE", "prereg/deviations.md", "artifacts/results/regpop/TRANSCRIPTS_SHA256.txt", f"src/{ex.PKG_ANON}/__init__.py"):
-        assert _anon_scan(guides / rel) == [], rel
+        # the one thing the scan may still report is the placeholder the paper branch has to fill (it stops the export)
+        assert [h for h in _anon_scan(guides / rel) if h[0] != "todo_marker"] == [], rel
     assert ex.guide_hits(guides) == []
+
+
+def _todo_rows(text: str) -> list[str]:
+    return [line for line in text.splitlines() if "TODO(lead)" in line]
+
+
+def test_the_placeholder_for_the_paper_branch_stops_an_export(guides, tmp_path):
+    """T6: the exporter's README text leaves one table row for the paper branch to fill (the first-tree label counts).
+    While it is there the anonymous scan fails, so the placeholder cannot reach a reviewer. When the row is filled
+    in, this test is the place to drop the expectation."""
+    readme = (guides / "README.md").read_text(encoding="utf-8")
+    assert _todo_rows(readme) == ["| TODO(lead): first-tree label counts | TODO(lead): the summary JSON of the two counts | TODO(lead): the command of its generator |"]
+    assert [h for h in _anon_scan(guides / "README.md")] == [("todo_marker", readme.splitlines().index(_todo_rows(readme)[0]) + 1, "TODO(lead)")] * 3
+    assert all(not _todo_rows((guides / rel).read_text(encoding="utf-8")) for rel in ("REPRODUCE.md", "DATA.md", "prereg/README.md"))
+    assert _scan_text(tmp_path, "a TODO(v3) line reserves a macro; a todo list\n") == []
+
+
+def test_the_first_screen_of_the_mirror_readme(guides):
+    """T6: within the first 30 lines a reviewer finds the title, the result files of the registered audit, the
+    integrity command, one command that regenerates the verdict table and the guide to prereg/; the library's code
+    blocks are below, under the library's own section."""
+    lines = (guides / "README.md").read_text(encoding="utf-8").splitlines()
+    top = "\n".join(lines[:30])
+    assert lines[0] == "# Class-Weight Slippage" and lines[4].startswith("> **Does a Class Weight Pay?") and lines[5] == "> Anonymous submission to ECIR 2027."
+    for needle in ("[result files](artifacts/results/factorial/)", "(artifacts/results/canonical/)", "sha256sum -c SHA256SUMS.txt",
+                   "python scripts/make_verdict_ladder_table.py --out <dir>", "(prereg/README.md)", "(REDACTIONS.txt)", "**TL;DR.**"):
+        assert needle in top, needle
+    assert "pip install -e ." not in "\n".join(lines[:60])
+    text = "\n".join(lines)
+    section = text.index(f"## The `{ex.PKG_ANON}` library")
+    assert text.count("pip install -e .") == 1 and text.index("pip install -e .") > section
+    assert text.count(f"from {ex.PKG_ANON} import predict_rank_loss") == 1 and text.index(f"from {ex.PKG_ANON} import") > section
+    assert f"python -m pytest tests/test_{ex.PKG_ANON}.py tests/test_topk_metrics.py -q" in text[section:]
+    assert text.index("## What you can and cannot re-run") < text.index("## Reviewer's path") < text.index("## Running the tests") < text.index("## Verify the paper's numbers")
+
+
+def test_the_numbering_of_the_final_paper_in_the_guides(guides):
+    """T6: Table 1 = what is compared (no generator), Table 2 = the registered verdicts, Table 3 = the calibration
+    readings; two main-text figures; the stale section, figure and proposition numbers are gone."""
+    readme = (guides / "README.md").read_text(encoding="utf-8")
+    repro = (guides / "REPRODUCE.md").read_text(encoding="utf-8")
+    for needle in ("| Table 1 (what is compared: the arms and their twins) |", "| Table 2 (the registered verdicts in words with the MAP@7 medians;",
+                   "| Table 3 (the calibration readings on Santander and Instacart) |", "`\\nNraw`, `\\nSraw`, `\\nwhatifIdeal`, `\\nSelkan`, `\\nSplIsoPrior`, `\\nNplIsoPrior`",
+                   "make_verdict_ladder_table.py (Table 2)", "the counts print in Section 6 of the main text and in Supp. S8",
+                   "it has no output folder and rewrites", "this script does not create `<dir>`", "`scripts/forensic_v13.py` reads the prediction arrays"):
+        assert needle in readme, needle
+    for stale in ("Table 1 (the registered verdicts", "compact_table1.py (Table 1)", "three main-text figures", "python scripts/forensic_v13.py",
+                  "the counts print in Supp. S8)", "threshold of Figure 2", "Table 1, Fig. 1, Fig. 2"):
+        assert stale not in readme, stale
+    for needle in ("typesets two figures and three tables", "Table 2 (the registered verdicts in words) = `scripts/make_verdict_ladder_table.py`",
+                   "Table 3 of the main text, Santander columns", "Table 3 of the main text, Instacart columns", "(70 files;",
+                   "main text Section 6 (the first registered draws); Supp. Table S-D and Supp. Fig. S8", "macros `\\nStartWzero...UncIc` / `...FiveIc` |",
+                   "the lettered Tables S-D to S-AB", "Figs. S1–S8", "## Recomputing a result file of the registered factorial",
+                   "python code/mulan_factorial.py --fetch-only --data-dir <cache> --datasets enron", "The map covers `artifacts/results/canonical/` only."):
+        assert needle in repro, needle
+    for stale in ("MAIN TEXT Fig", "Sec. 4 cap sweep", "Sec. 5, Fig. 3", "Proposition 3 of the main text", "two figures and one table", "(54 files",
+                  "ECIR Fig. 1", "ECIR Fig. 3", "candidate for ECIR Fig. 2", "threshold of Figure 2", "abstract's split", "Figs. S1–S3", "recipe step 5",
+                  "university", "transfer/", "arXiv", "the first release"):
+        assert stale not in repro, stale
+    # every table row of the map has the header's five cells (the row that was broken over two lines is one line again)
+    rows = [line for line in repro.splitlines() if line.startswith("| ") and "$RUN" in line or line.startswith("| C41, descriptive")]
+    assert rows and all(line.rstrip().endswith("|") for line in rows)
+
+
+def test_the_readme_names_exactly_the_tests_that_need_git(guides):
+    """T5: the tests that run a trainer to completion carry the skip for a tree without .git, and the mirror's README
+    lists exactly those."""
+    marked = set()
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        src = path.read_text(encoding="utf-8")
+        for m in re.finditer(r"^@(?:v6t\.)?needs_git\ndef (test_\w+)\(", src, flags=re.M):
+            marked.add(f"tests/{path.name}::{m.group(1)}")
+    assert marked == set(ex.GIT_TESTS) and len(ex.GIT_TESTS) == 9
+    readme = (guides / "README.md").read_text(encoding="utf-8")
+    assert "9 tests run a trainer to completion" in readme and all(f"- `{t}`\n" in readme for t in ex.GIT_TESTS)
+    assert (ROOT / ".git").exists(), "this test file is not shipped: it runs in a checkout"
+
+
+def test_the_tldr_reads_its_numbers_from_the_shipped_macro_file(tmp_path):
+    figures = tmp_path / "publications" / "shared" / "figures"
+    figures.mkdir(parents=True)
+    with pytest.raises(SystemExit, match="default_cost_numbers.tex is missing"):
+        ex.tldr_fields(tmp_path)
+    macros = "% a comment\n\\newcommand{\\nFxDefaultMapLeadNSettings}{eight}\n\\newcommand{\\nFxDefaultMapLeadTunedMin}{0.0102}\n\\newcommand{\\nFxDefaultMapLeadTunedMax}{0.0234}\n"
+    (figures / "default_cost_numbers.tex").write_text(macros, encoding="utf-8")
+    with pytest.raises(SystemExit, match="does not define FxDefaultMapLeadIc"):
+        ex.tldr_fields(tmp_path)
+    (figures / "default_cost_numbers.tex").write_text(macros + "\\newcommand{\\nFxDefaultMapLeadIc}{0.0315}\n", encoding="utf-8")
+    fields = ex.tldr_fields(tmp_path)
+    assert fields == {"n_settings": "eight", "tuned_min": "0.0102", "tuned_max": "0.0234", "instacart": "0.0315"}
+    assert "On {n_settings} settings: {tuned_min} to {tuned_max}; Instacart {instacart}.".format(**fields) == "On eight settings: 0.0102 to 0.0234; Instacart 0.0315."
+    # the constant as it stands formats without error (no stray brace), and the real macro file gives every field
+    assert ex.README_TLDR.format(**fields).startswith("**TL;DR.** ") and ex.README_TLDR.endswith("\n\n")
+    if (ROOT / ex.TLDR_NUMBERS).is_file():
+        assert set(ex.tldr_fields(ROOT)) == set(ex.TLDR_FIELDS)
+
+
+def test_the_library_block_moves_only_when_its_anchors_are_unique(tmp_path):
+    p = tmp_path / "README.md"
+    block = "```bash\npip install -e .   # the library\n```\n\n```python\nfrom x import y\n```\n\n"
+    p.write_text("# T\n\nIntro.\n\n" + block + "Next paragraph.\n\n" + ex.LIBRARY_HEADING + "The library.\n", encoding="utf-8", newline="\n")
+    red: dict = {}
+    assert ex.relocate_library_block(p, red)
+    assert p.read_text(encoding="utf-8") == "# T\n\nIntro.\n\nNext paragraph.\n\n" + ex.LIBRARY_HEADING + block + "The library.\n"
+    assert list(red["README.md"].values()) == [1]
+    p.write_text("# T\n\n" + ex.LIBRARY_HEADING + block, encoding="utf-8", newline="\n")  # the blocks already below the heading
+    assert not ex.relocate_library_block(p)
+    p.write_text("# T\n\n" + block + block + ex.LIBRARY_HEADING, encoding="utf-8", newline="\n")  # two candidates
+    assert not ex.relocate_library_block(p)
+
+
+def _git_show(rev_path: str) -> bytes:
+    try:
+        return subprocess.run(["git", "-C", str(ROOT), "show", rev_path], check=True, capture_output=True).stdout
+    except (subprocess.CalledProcessError, OSError):
+        pytest.skip(f"git cannot show {rev_path} here")
+
+
+EXCERPT = "prereg/ECIR_PLAN_T1-T7_excerpt.md"
+
+
+def test_the_plan_excerpt_quotes_the_two_registration_commits_verbatim():
+    """T3: the rules T1-T7 are, byte for byte, the entry commit 189925a added to the working record, and the amendment
+    the entry commit cdb6844 added, except the one replacement the excerpt states (a local path)."""
+    text = (ROOT / EXCERPT).read_text(encoding="utf-8")
+    blocks = re.findall(r"```text\n(.*?)```", text, flags=re.S)
+    assert len(blocks) == 2
+    rules, amendment = blocks
+    at_rules, at_amendment = _git_show("189925a:docs/ecir_plan.md"), _git_show("cdb6844:docs/ecir_plan.md")
+    before = _git_show("189925a~1:docs/ecir_plan.md").decode("utf-8")
+    assert rules.startswith("- 2026-09-15 PRE-REGISTRATION OF THE PRE-FREEZE EXPERIMENTS") and rules.rstrip().endswith("Supplement only, no rule.")
+    assert rules in at_rules.decode("utf-8") and rules in at_amendment.decode("utf-8") and rules not in before
+    # the amendment: verbatim after undoing the one stated replacement
+    stated = "its virtual environment"
+    assert amendment.count(stated) == 1 and f'replaced by the words "{stated}"' in " ".join(text.split())
+    restored = amendment.replace(stated, "C:\\dev\\" + "msc-" + "thesis\\.venv")
+    assert restored in at_amendment.decode("utf-8") and restored not in at_rules.decode("utf-8")
+    assert (rules + restored) in at_amendment.decode("utf-8")  # the two entries follow one another in the record
+    for letter in ("T1", "T2", "T3", "T4", "T5", "T6", "T7"):
+        assert f"  - {letter} " in rules, letter
+    # the two digests the header prints are those of the whole record at the two commits (Table S-P, rows P04 and P05)
+    for data in (at_rules, at_amendment):
+        assert hashlib.sha256(data).hexdigest()[:16] in text
+    supp = ROOT / "publications" / "ecir" / "supplement_extra.tex"
+    if supp.is_file():
+        rows = supp.read_text(encoding="utf-8")
+        assert f"P04 & 2026-09-15 09:03 & docs/ecir\\_plan.md & {hashlib.sha256(at_rules).hexdigest()[:16]} &" in rows
+        assert f"P05 & 2026-09-15 10:16 & docs/ecir\\_plan.md & {hashlib.sha256(at_amendment).hexdigest()[:16]} &" in rows
+        for row in ("P02", "P04", "P05", "P19", "P21", "P23", "P25", "P27"):
+            assert re.search(rf"^{row} & [0-9: -]+ & docs/ecir\\_plan\.md & ", rows, flags=re.M), row
+            assert row in text
+
+
+def test_the_prereg_readme_states_what_the_files_show():
+    """T4: each factual statement of prereg/README.md, checked against the files it describes."""
+    readme = (ROOT / "prereg" / "README.md").read_text(encoding="utf-8")
+    flat = " ".join(readme.split())
+    # 1. every Markdown file of the folder is named, and every file named exists
+    for p in (ROOT / "prereg").glob("*.md"):
+        assert p.name == "README.md" or f"`{p.name}`" in readme, p.name
+    for name in re.findall(r"`((?:PREREG|ECIR_PLAN)[A-Za-z0-9_.-]+\.md)`", readme):
+        assert (ROOT / "prereg" / name).is_file(), name
+    assert not list((ROOT / "prereg").glob("PREREG_v7*")) and not list((ROOT / "prereg").glob("PREREG_v14*"))
+    # 2. the proofs: four, of the PREREG_v2 stage, and of no other plan
+    proofs = sorted(p.name for p in (ROOT / "prereg" / "timestamps").glob("*.ots"))
+    assert proofs == sorted(Path(rel).name + ".ots" for rel in ex.STAMPED)
+    assert "cover four files of the PREREG_v2 stage only" in flat and "PREREG_v4 to PREREG_v15 have no third-party time anchor" in flat
+    # 3. the keep rule: item (5) of deviation C46, not PREREG_v4; row P43 of Table S-P
+    rule = "keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin."
+    assert rule in flat
+    c46 = [line for line in (ROOT / "prereg" / "deviations.md").read_text(encoding="utf-8").splitlines() if line.startswith("| C46 |")]
+    assert len(c46) == 1 and f"(5) Recipe with two registered utilities: {rule}" in c46[0]
+    assert "keep the weight" not in (ROOT / "prereg" / "PREREG_v4_factorial.md").read_text(encoding="utf-8")
+    assert "filed on 2026-09-24 at 15:20 UTC (Table S-P, row P43)" in flat
+    supp = ROOT / "publications" / "ecir" / "supplement_extra.tex"
+    if supp.is_file():
+        assert re.search(r"^P43 & 2026-09-24 15:20 & prereg/deviations\.md & [0-9a-f]{16} & deviation C46:", supp.read_text(encoding="utf-8"), flags=re.M)
+    # 5. the definition of the process words, word for word
+    assert ("Reader panels, review reports, audits, blind tests and assessments named in these files are the authors' internal "
+            "pre-submission checks (simulated reviews; no external peer review). 'Submitted' and 'the submission' refer to uploads of "
+            "this same submission to the conference system before its deadline; labels such as B3.2 or B7.9 are internal revision names.") in flat
+    # 6. the gap of the invocation history: none of the halves analyses, three of the seven calsel files
+    log = (ROOT / "artifacts" / "results" / "factorial_invocations_history.log").read_text(encoding="utf-8")
+    named = set(re.findall(r" out=(\S+)", log))
+    halves = sorted(p.name for p in (ROOT / "artifacts" / "results" / "factorial" / "halves").glob("*.json"))
+    calsel = sorted(p.name for p in (ROOT / "artifacts" / "results" / "factorial" / "calsel").glob("*.json"))
+    assert len(halves) == 30 and not [h for h in halves if h in named]
+    assert len(calsel) == 7 and len([c for c in calsel if c not in named]) == 4
+    assert "30 analyses under `artifacts/results/factorial/halves/`" in flat and "four of the seven files under `artifacts/results/factorial/calsel/`" in flat
+    import json
+
+    plans, machines = set(), set()
+    for folder, names in (("halves", halves), ("calsel", [c for c in calsel if c not in named])):
+        for name in names:
+            doc = json.loads((ROOT / "artifacts" / "results" / "factorial" / folder / name).read_text(encoding="utf-8"))
+            plans.add((folder, doc["plan"]["path"]))
+            machines.add(doc["provenance"]["machine_code"])
+    assert plans == {("halves", "prereg/PREREG_v12_folds.md"), ("halves", "prereg/PREREG_v13_halves.md"), ("calsel", "prereg/PREREG_v10_calsel.md")}
+    assert machines == {"A"}
+    # no identifier of the earlier title's family in this guide
+    assert not re.search(r"odds_shift|odds_share|oddsShare", readme)
+
+
+def test_the_new_prereg_files_ship_redacted_and_recorded(guides):
+    for rel in ("prereg/README.md", EXCERPT):
+        assert ex.allowed(rel) and ex.in_prereg_record(rel) and _anon_scan(guides / rel) == [], rel
+    shipped = (guides / EXCERPT).read_text(encoding="utf-8")
+    assert "the macros of an earlier version stay unchanged" in shipped and "Double computation on workstation B" in shipped
+    assert "T2 moves to workstation A, the machine that trained" in shipped and "T1b (workstation A)" in shipped and "T5b (workstation A)" in shipped
+    committed = (ROOT / EXCERPT).read_text(encoding="utf-8")
+    assert len(shipped.splitlines()) == len(committed.splitlines())  # tokens replaced, no line added or removed
 
 
 def test_the_readme_prose_of_an_export_names_no_identifier_of_the_earlier_title(guides):
