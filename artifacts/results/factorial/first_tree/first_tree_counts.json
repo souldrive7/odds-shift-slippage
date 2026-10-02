@@ -1,0 +1,28 @@
+{
+ "what": "labels in all, labels not fitted for want of a training positive in the full fit rows, labels fitted and labels whose first tree from margin 0 was constant, in N0's selected full-data configuration (the run_meta.json files of the training outputs are not part of this repository; their SHA-256 are recorded here)",
+ "generator": "scripts/make_keep_facts_macros.py --summarize-first-tree",
+ "settings": {
+  "mulan_corel5k": {
+   "config": "fx_n0_c1_full",
+   "cap": "1",
+   "n_labels": 374,
+   "n_untrained": 11,
+   "n_fitted": 363,
+   "n_first_tree_constant": 328,
+   "n_train_rows": 2700,
+   "run_meta_sha256": "3c2ff44a865930a9ba669a08c986ba8d2e8e259cf2a3a95bad0a778dd38d6fdc",
+   "run_meta_generated_at": "2026-09-29T11:20:33.053871+00:00"
+  },
+  "mulan_bookmarks": {
+   "config": "fx_n0_c1_full",
+   "cap": "1",
+   "n_labels": 208,
+   "n_untrained": 0,
+   "n_fitted": 208,
+   "n_first_tree_constant": 198,
+   "n_train_rows": 36899,
+   "run_meta_sha256": "5cff5e0889f11fe123230e944b847a85f4d0d512c5b04abd9dde1f31eb61f011",
+   "run_meta_generated_at": "2026-09-30T07:07:51.898245+00:00"
+  }
+ }
+}

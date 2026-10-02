@@ -48,13 +48,20 @@ def test_words_stars_medians_and_bold(regenerated):
     words = [c for c in ch["log"] if "word" in c]
     assert sorted(c["word"].endswith("*") for c in words) == sorted(c["category"] == "R1" for c in words)
     assert ch["stars_on_r1_words"] == sum(c["category"] == "R1" for c in words)
-    # the abstract's "beyond the margin in every draw in six of the eight": six R1 words on the default start's MAP@7 line
+    # six R1 words on the default start's MAP@7 line (the abstract's "beyond the margin in every draw in six of the eight" until deviation C118)
     assert sum(1 for c in words if c["comparison"] == "w" and c["metric"] == "map" and c["category"] == "R1") == 6
     body = (regenerated / TABLE).read_text(encoding="utf-8")
     bold = re.findall(r"\\textbf\{([^}]*)\}", body)
     assert bold == ["weight ahead"] * 4  # the two weighted-prior keeps (bibtex, Instacart), MAP@7 and rare lines
     assert side["weighted_prior_keeps_at_bstar_only"]["mulan_bibtex"]["w0_vs_own_twin_b60"] in (["R5", "R5"], ["R5+", "R5"], ["R5", "R5+"],
                                                                                               ["R5+", "R5+"])
-    assert "twin kept (unresolved; tuned~N0)" in body and "twin kept (capped alike)" in body and "default" not in body.split(r"\midrule", 1)[1]
-    for label in ("before its runs", "after related results", r"after its full-\allowbreak data result"):
-        assert label in body
+    assert "twin kept (unresolved; tuned~N0)" in body and "twin kept (both capped alike at~5)" in body and "default" not in body.split(r"\midrule", 1)[1]
+    # deviation C118: the registration prints as Supp. Table S-E's class letter (A before any result of the setting, B with related results
+    # known, C with the full-data result of the same contrast known); the sidecar keeps the spelled-out timing
+    rows = {r["setting"]: r["registered"] for r in side["rows"]}
+    assert {k: v["printed"] for k, v in rows.items()} == {"santander_lgbm": "B", "santander_xgb": "B", "mulan_corel5k": "A", "mulan_bibtex": "A",
+                                                           "mulan_corel16k": "A", "mulan_enron": "A", "mulan_bookmarks": "A", "instacart": "C"}
+    assert {v["printed"]: v["spelled"] for v in rows.values()} == {"A": "before its runs", "B": "after related results", "C": "after its full-data result"}
+    assert re.findall(r" & ([ABC]) \\\\$", body, flags=re.M) == ["B", "B", "A", "A", "A", "A", "A", "C"]
+    # the cap-2 comparison cells carry a dagger (the legend under the table keys it), on bibtex, corel16k and enron only
+    assert body.count(r"$^{\dagger}$") == 3 and "c2:" not in body.split(r"\midrule", 1)[1]

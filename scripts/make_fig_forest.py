@@ -4,8 +4,10 @@ Three columns, two rows. Columns: the default-start weight against its own-tuned
 against its own-tuned twin (W0 vs N), and the weighted-prior weight against the twin started at the weighted arm's prior
 (W0 vs N0, PREREG_v6 (b) on Instacart's fixed cell; PREREG_v8 / v9 at the B* comparison cell). Rows: MAP@7 and rare-tercile
 recall@7. Each dot is one registered draw's difference twin minus weighted arm (both calibrated, the deployment protocol),
-the bar their median, the grey band the registered margin; positive: the twin ahead; "c2": both arms at cap 2 with W0's
-trees (W0's own cap is below 2, PREREG_v8 section 2). The values are read from the opened analysis files
+the bar their median, the grey band the registered margin; positive: the twin ahead; hollow dots with a dagger: both arms at
+cap 2 with W0's trees (W0's own cap is below 2, PREREG_v8 section 2; "c2" until deviation C118); "kept": the weight the
+registered rule keeps (the stored categories under the keep rule of C49); "not run": no such comparison is registered.
+The values are read from the opened analysis files
 (<setting>_factorial.json: summaries[Bstar][arm][own][metric][values]; the fixed-cell files for Instacart and the N0 cells);
 no number is typed by hand, and nothing is computed beyond the median of five values.
 
@@ -31,7 +33,8 @@ SETTINGS = [("santander_lgbm", "Santander LGBM"), ("santander_xgb", "Santander X
 METRICS = [("map_at_k", "MAP@7", 0.005), ("rare_tercile_recall_at_k", "rare-tercile recall@7", 0.02)]
 N0_FILE = {"instacart": "instacart_n0_factorial.json", **{k: f"{k}_n0_bstar_factorial.json" for k in SAME_START_CELLS}}
 BLUE, ORANGE, GRAY = "#0072B2", "#D55E00", "#7F7F7F"
-TITLES = ["W (default start)\nvs own-tuned twin", "W0 (weighted prior)\nvs own-tuned twin", "W0 vs same-start\ntwin N0 (control)"]
+TITLES = ["default start:\nW vs own-tuned N", "weighted prior:\nW0 vs own-tuned N", "same-start control:\nW0 vs N0"]
+DIRECTION = "\u2190 weight   twin \u2192"  # under each column head; the x axis is twin minus weighted arm
 # drawn at its printed size (0.8 of the 12.2 cm text width), so every font prints at the size set here (at least 6.5 pt)
 FIG_W_IN, FIG_H_IN = 3.84, 2.4
 FS = 6.5
@@ -54,6 +57,22 @@ def values(res: dict | None, arm: str, metric: str) -> list[float] | None:
     return None if node is None else list(node["values"])
 
 
+def code(res: dict | None, arm: str, metric: str) -> str | None:
+    """The stored registered category (R1..R5) of the primary comparison at B* (or the fixed cell)."""
+    if res is None:
+        return None
+    s = res["summaries"]
+    key = "Bstar" if "Bstar" in s else next(iter(s))
+    node = s[key].get(arm, {}).get("own", {}).get(metric)
+    return None if node is None else str(node["decision"]["category"]).split()[0]
+
+
+def weight_kept(res: dict | None, arm: str) -> bool:
+    """The registered keep rule (C49) on the two stored categories: R2 on one utility and R2 or R3 on the other."""
+    cm, cr = code(res, arm, METRICS[0][0]), code(res, arm, METRICS[1][0])
+    return (cm == "R2" and cr in ("R2", "R3")) or (cr == "R2" and cm in ("R2", "R3"))
+
+
 def median(v: list[float]) -> float:
     v = sorted(v)
     n = len(v)
@@ -73,6 +92,7 @@ def collect(folder: Path) -> dict:
                 else:
                     v = values(load(folder, N0_FILE[key]), "w0", metric) if key in N0_FILE else None
                 data[(mi, ci, key)] = v
+    data["kept"] = {key for key, _lab in SETTINGS if weight_kept(load(folder, f"{key}_factorial.json"), "w0")}  # the weighted-prior keeps
     return data
 
 
@@ -81,7 +101,7 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
     fig, axes = plt.subplots(2, 3, figsize=(FIG_W_IN, FIG_H_IN), gridspec_kw={"wspace": 0.14, "hspace": 0.66})
     moved = {k for k in SAME_START_CELLS if v8_moved(k, "bstar")}
     for mi, (metric, mlabel, margin) in enumerate(METRICS):
-        allv = [x for ci in range(3) for key, _ in SETTINGS for x in (data[(mi, ci, key)] or [])]
+        allv = [x for ci in range(3) for key, _ in SETTINGS for x in (data[(mi, ci, key)] or [])]  # (data["kept"] is not a cell)
         lo, hi = min(allv + [-margin]), max(allv + [margin])
         pad = 0.10 * (hi - lo)
         for ci in range(3):
@@ -92,15 +112,18 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                 y = len(SETTINGS) - 1 - si
                 v = data[(mi, ci, key)]
                 if not v:
-                    ax.text(0, y, "–", ha="center", va="center", color="#404040", fontsize=FS + 1, zorder=5,
-                            bbox={"boxstyle": "square,pad=0.05", "fc": "white", "ec": "none"})
+                    ax.text(0.5, y, "not run", ha="center", va="center", color=GRAY, fontsize=FS - 0.5, zorder=5, transform=ax.get_yaxis_transform())
                     continue
                 col = ORANGE if ci == 0 else BLUE
-                ax.plot(v, [y] * len(v), "o", ms=2.4, color=col, alpha=0.7, mew=0, zorder=3)
+                if ci == 2 and key in moved:  # both arms at cap 2 with W0's trees, not W0's selected cell: hollow dots and a dagger
+                    ax.plot(v, [y] * len(v), "o", ms=2.4, mfc="white", mec=col, mew=0.6, zorder=3)
+                    ax.text(1.02, y, "\u2020", ha="left", va="center", fontsize=FS, color="#404040", transform=ax.get_yaxis_transform(), clip_on=False)
+                else:
+                    ax.plot(v, [y] * len(v), "o", ms=2.4, color=col, alpha=0.7, mew=0, zorder=3)
                 m = median(v)
                 ax.plot([m, m], [y - 0.34, y + 0.34], color="#000000", lw=1.1, zorder=4)
-                if ci == 2 and key in moved:
-                    ax.text(1.02, y, "c2", ha="left", va="center", fontsize=FS, color="#404040", transform=ax.get_yaxis_transform(), clip_on=False)
+                if ci == 1 and key in data["kept"]:
+                    ax.text(0.98, y, "kept", ha="right", va="center", fontsize=FS - 0.5, color=BLUE, transform=ax.get_yaxis_transform())
             ax.set_xlim(lo - pad, hi + pad)
             ax.set_xticks(XTICKS[mi])
             ax.set_xticklabels(XTICKLABELS[mi])
@@ -111,14 +134,16 @@ def draw(data: dict, out: Path, stem: str = "fig_forest_ecir") -> tuple[float, f
                 ax.tick_params(labelleft=False)
             ax.tick_params(length=2, pad=1.2, labelsize=FS)
             ax.set_ylim(-0.7, len(SETTINGS) - 0.3)
+            ax.axhline(0.5, color="#9A9A9A", lw=0.4, ls=(0, (2, 2)), zorder=1)  # Instacart: one fixed, untuned cell
             if mi == 0:
-                ax.set_title(TITLES[ci], fontsize=FS, pad=3, linespacing=1.1)
+                ax.set_title(TITLES[ci], fontsize=FS, pad=9.5, linespacing=1.1)
+                ax.text(0.5, 1.012, DIRECTION, ha="center", va="bottom", fontsize=FS - 1.0, color="#404040", transform=ax.transAxes)
             if ci == 1:
                 ax.set_xlabel(f"{mlabel}: twin − weighted, calibrated" + chr(10) + f"right of 0: twin ahead; grey band: margin ±{margin}",
                               fontsize=FS, labelpad=2, linespacing=1.1)
             for sp in ("top", "right"):
                 ax.spines[sp].set_visible(False)
-    fig.subplots_adjust(left=0.215, right=0.95, top=0.885, bottom=0.165)
+    fig.subplots_adjust(left=0.215, right=0.95, top=0.845, bottom=0.165)
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"{stem}.{ext}", dpi=300, metadata={"CreationDate": None} if ext == "pdf" else {})
@@ -132,11 +157,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     data = collect(a.folder)
-    missing = sorted({key for (mi, ci, key), v in data.items() if v is None and ci < 2})
+    missing = sorted({k[2] for k, v in data.items() if k != "kept" and v is None and k[1] < 2})
     if missing:
         print("[make_fig_forest] no primary comparison read for:", missing)
     size = draw(data, a.out)
-    n = sum(1 for v in data.values() if v)
+    n = sum(1 for k, v in data.items() if k != "kept" and v)
     print(f"[make_fig_forest] wrote {a.out / 'fig_forest_ecir.pdf'} ({size[0]} x {size[1]} cm); {n} comparison cells drawn")
 
 

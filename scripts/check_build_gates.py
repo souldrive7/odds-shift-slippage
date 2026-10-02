@@ -337,6 +337,7 @@ RULES: tuple[Rule, ...] = (
     ('"harmful" without its margin', re.compile(r"\bharmful\b", re.I), lambda s: re.search(r"\bmargin", s, re.I) is None),
     ('"replication" for the factorial draws', re.compile(r"\breplicat(?:ion|ions|ed|e|es|ing)\b", re.I), lambda s: FACTORIAL_MARKERS.search(s) is not None),
     ('"odds-shift"', re.compile(r"odds-shift", re.I), None),  # the coined phrase (hyphenated); "log-odds shift" is ordinary vocabulary
+    ('"library default" for the default start', re.compile(r"\blibrary[- ]defaults?\b", re.I), None),  # C118: XGBoost's default start is a base margin
     ('"equivalent" about R3 or the margin', re.compile(r"\bequivalen(?:t|ce|tly)\b", re.I),
      lambda s: re.search(r"\bR3\b|margin|within|twin|\barms?\b|categor|practically", s, re.I) is not None),
     ("a time-zone abbreviation", re.compile(r"\b(?:" + "|".join(crs.TIMEZONE_ABBREVIATIONS) + r")\b"), None),

@@ -63,7 +63,7 @@ SEARCH_BOUND = (
 ECIR = "--ecir" in sys.argv
 CEIL_WORD = "in-sample ref." if ECIR else "ceiling"
 CAL_WORD = "protocol" if ECIR else "calibrator"  # ECIR: each arm gets its own fit of the same calibration protocol
-SHIFT_ROW = "$-$ promised odds shift on the twin" if ECIR else "$-$ ideal odds shift (Prop. 1)"  # ECIR (audit round 13, #4): the in-sample isotonic fit is a reference, not a bound
+SHIFT_ROW = "$-$ promised shift on the twin" if ECIR else "$-$ ideal odds shift (Prop. 1)"  # ECIR (audit round 13, #4): the in-sample isotonic fit is a reference, not a bound
 FS = dict(base=7.5, ann=7.0, tick=7.5, title=8.0, small=6.5, legend=7.0) if ECIR else dict(base=8, ann=6.3, tick=6.5, title=8, small=6.0, legend=6.5)
 FSB = dict(base=7.8, ann=7.4, tick=7.8, title=8.3, small=7.0, legend=7.4) if ECIR else FS  # the step-budget panel is drawn at the text width and prints at about 1.0
 

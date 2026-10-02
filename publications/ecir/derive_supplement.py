@@ -38,7 +38,7 @@ PROOFS = r"""
 \clearpage
 \section{Proofs}
 \label{app:proofs}
-\paragraph{Proposition~1 (odds shift).} The weighted loss is the unweighted loss under the tilted distribution whose posterior odds are $w_j$ times the original; the flip condition is the difference of the shifted logits.
+\paragraph{Proposition~1 (population shift).} The weighted loss is the unweighted loss under the tilted distribution whose posterior odds are $w_j$ times the original; the flip condition is the difference of the shifted logits.
 
 \paragraph{Proposition~1 (a), (b) (common weight; what-if).} (a) With $w_j\equiv w$ Proposition~1 adds the same constant $\ln w$ to every logit of a row, a shared strictly increasing map, so no within-row pair of the population minimizer is reversed (Proposition~2(i)). (b) By Proposition~1 the pair $(j,k)$ with $p_{ij}>p_{ik}$ is reversed iff $\operatorname{logit}p_{ij}-\operatorname{logit}p_{ik}<\ln w_k-\ln w_j$; both sides are functions of the unweighted logits and the intended weights alone, so the set of flipped pairs, and with it the top-$K$ set and loss of the ideal weighted model, is determined before any weighted model is trained.
 

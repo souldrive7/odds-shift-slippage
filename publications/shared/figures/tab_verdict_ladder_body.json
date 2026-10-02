@@ -134,9 +134,11 @@
  },
  "section6_clauses_checked_where_main_tex_exists": [
   "\\paragraph{Planned after the results (\\Supp{Table~S-Z}).}",
-  "it was kept over the weight in every setting (bibtex at B$^{*}$: draws unresolved)",
-  "although there W0 was ahead on $\\mapseven$ beyond the margin in both complementary training halves (descriptive; \\Supp{Table~S-Y})",
-  "W0 stayed within the margin of N in every draw on both utilities (R3); the rule keeps the twin.",
+  "it was kept over the weight in every setting.",
+  "the draws at the selected cells are unresolved, so the rule keeps the twin by default",
+  "although on the two complementary training halves W0 was ahead beyond the margin",
+  "(descriptive; \\Supp{Table~S-Y})",
+  "W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin.",
   "bibtex at B$^{*}$ only: unresolved at 60 trees, \\Supp{Table~S-AB}"
  ],
  "layout": {
@@ -146,12 +148,12 @@
   "medians_printed": true,
   "medians_printed_where": "MAP@7, upper line, columns 1-2 (W vs N, W0 vs N); none in column 3",
   "star": "'*' after the word of every R1 cell",
-  "extension_phrase_width": "49.6pt",
+  "extension_phrase_width": "78pt",
   "extension_phrase_lines": {
-   "mulan_bibtex": 3,
+   "mulan_bibtex": 2,
    "instacart": 2
   },
-  "registered_width": "44.4pt"
+  "registered_width": "12pt"
  },
  "verdict_words": {
   "R1": "twin ahead",
@@ -161,9 +163,9 @@
   "R5": "unresolved"
  },
  "registered_words": {
-  "before": "before its runs",
-  "after": "after related results",
-  "after, full data": "after its full-\\allowbreak data result"
+  "before": "A",
+  "after": "B",
+  "after, full data": "C"
  },
  "printed_medians": [
   {
@@ -386,7 +388,8 @@
    },
    "registered": {
     "flag": "after",
-    "printed": "after related results",
+    "printed": "B",
+    "spelled": "after related results",
     "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
     "control": "PREREG_v9 (filed 2026-09-27) after W0's draw results and the benchmarks' N0 results: 0 (ii), (iii); lock 10; S-E row 3: B"
    },
@@ -486,7 +489,8 @@
    },
    "registered": {
     "flag": "after",
-    "printed": "after related results",
+    "printed": "B",
+    "spelled": "after related results",
     "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
     "control": "no control (no same-start twin)"
    },
@@ -622,7 +626,8 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "before its runs",
+    "printed": "A",
+    "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
    },
@@ -758,13 +763,14 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "before its runs",
+    "printed": "A",
+    "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
    },
    "extension": {
     "phrase": "twin kept (unresolved; tuned~N0)",
-    "phrase_lines": 3,
+    "phrase_lines": 2,
     "registered_keep": "W0",
     "extension_keep": "twin"
    }
@@ -894,7 +900,8 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "before its runs",
+    "printed": "A",
+    "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
    },
@@ -1030,7 +1037,8 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "before its runs",
+    "printed": "A",
+    "spelled": "before its runs",
     "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
     "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
    },
@@ -1130,7 +1138,8 @@
    },
    "registered": {
     "flag": "before",
-    "printed": "before its runs",
+    "printed": "A",
+    "spelled": "before its runs",
     "source": "PREREG_v5 (filed 2026-09-25) before any configuration was trained and before any PREREG_v4 result was read: 0 (iv); Supp. Table S-E row 1: A",
     "control": "no control (no same-start twin)"
    },
@@ -1266,12 +1275,13 @@
    },
    "registered": {
     "flag": "after, full data",
-    "printed": "after its full-\\allowbreak data result",
+    "printed": "C",
+    "spelled": "after its full-data result",
     "source": "W: PREREG_v5 (b) with the released full-data weighted arm from the default start known, 0 (v); W0: PREREG_v4 with the full-data W0 result known, 0 (i); lock 9; Supp. Table S-E rows 1-2: C",
     "control": "PREREG_v6 (b) with W0's full-data result known: 0 (i)-(iv); lock 10; S-E row 3: B"
    },
    "extension": {
-    "phrase": "twin kept (capped alike)",
+    "phrase": "twin kept (both capped alike at~5)",
     "phrase_lines": 2,
     "registered_keep": "W0",
     "extension_keep": "twin"

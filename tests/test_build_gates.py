@@ -292,6 +292,8 @@ def test_d4_reports_file_and_line_and_honours_the_allowlist(tmp_path):
     assert any(p.startswith("In our replication the twin met that bar") for p in phrases)
     quoted = "The factorial repeats it: " + next(p for p in phrases if p.startswith("In our replication"))
     assert _d4(quoted, phrases) == [] and _d4(quoted) != []
+    # deviation C118 (11): "library default" is not a name of the default start (XGBoost sets it as a base margin)
+    assert [t.split(":")[0] for _ln, t in _d4("With the library-default initial score the weight lost.")] == ['"library default" for the default start']
     # the variants directory: every .tex / .md file, reported by name
     variants = tmp_path / "variants"
     variants.mkdir()

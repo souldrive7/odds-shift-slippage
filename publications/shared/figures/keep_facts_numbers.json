@@ -1,0 +1,126 @@
+{
+ "generator": "scripts/make_keep_facts_macros.py",
+ "deviation": "C118",
+ "sign": "twin minus weighted arm",
+ "facts": {
+  "bibtex_control": {
+   "file": "artifacts/results/factorial/mulan_bibtex_n0_bstar_factorial.json",
+   "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513",
+   "summary": "summaries.fixed.w0.own.map_at_k",
+   "values": [
+    0.010308730384135099,
+    0.012204025281418068,
+    0.0039787826330001845,
+    0.00523495985538019,
+    0.004781638964399544
+   ],
+   "category": "R4 directional twin advantage",
+   "reading": "N0 minus W0, both at cap 2 with W0's trees: N0 ahead in every draw"
+  },
+  "bibtex_extension": {
+   "file": "artifacts/results/factorial/crossed/mulan_bibtex_v11_n0twin.json",
+   "sha256": "988e6168ba82a96a3491c5045501363a83a6dbf36deea4319a009e9d19e87a90",
+   "summary": "summaries.Bstar.w0.own.map_at_k",
+   "values": [
+    0.0019577546061499483,
+    0.00039408672680470435,
+    0.0013421421583875428,
+    0.003697191003638036,
+    0.00410747082133052
+   ],
+   "category": "R5 unresolved (twin not worse by more than eps)",
+   "reading": "tuned N0 minus W0 at each arm's selected cell: N0 ahead in every draw, within the margin at the median"
+  },
+  "bibtex_nzero_vs_n": {
+   "file": "artifacts/results/factorial/crossed/mulan_bibtex_v11_n0_vs_n.json",
+   "sha256": "a2d1dd87059b305965bba3e59df9644dc9b60ffb5a4050471f50963dcdba444e",
+   "summary": "summaries.Bstar.w0.own.map_at_k",
+   "values": [
+    -0.018609127547639336,
+    -0.016176656613606344,
+    -0.004846325674073473,
+    -0.013888320868440152,
+    -0.015307075911875686
+   ],
+   "category": "R2 weighted advantage",
+   "reading": "N minus the tuned N0 (N0 in the weighted role): N0 ahead in every draw"
+  },
+  "bibtex_halves": {
+   "file": "artifacts/results/factorial/halves/mulan_bibtex_v13_halves_bstar_w0_vs_n0.json",
+   "sha256": "ba04f01b5040d8b72719333cfa48864df79ab16752536d2e4553b73effdde4fa",
+   "summary": "summaries.fixed.w0.own.map_at_k",
+   "values": [
+    -0.009770276301375422,
+    -0.00807393507436109
+   ],
+   "cells": {
+    "w0": "fx_w0_c0.7_{draw}/T180",
+    "n": "fx_n0_cinf_{draw}/T120"
+   },
+   "reading": "tuned N0 minus W0 on the two complementary training halves: W0 ahead beyond the margin in both"
+  },
+  "bibtex_calsel": {
+   "file": "artifacts/results/factorial/calsel/calsel_mulan_bibtex.json",
+   "sha256": "b02fc7aa63d3331442b2e6dcf13232877a632238873e35f8ba21d593e6b03314",
+   "summary": "selection.w0.Bstar; summaries.Bstar.w0.own; keep.w0",
+   "categories": [
+    "R5 unresolved",
+    "R5 unresolved"
+   ],
+   "keep": "twin",
+   "reading": "W0 re-selected on calibrated validation MAP@7: unresolved on both utilities, the twin kept"
+  },
+  "first_tree": {
+   "file": "artifacts/results/factorial/first_tree/first_tree_counts.json",
+   "sha256": "2e2cd13bb802a98b20c8a0e37389a545f36e355bd4acb16621ba492e80f6f63c",
+   "summary": "settings",
+   "settings": {
+    "mulan_corel5k": {
+     "config": "fx_n0_c1_full",
+     "cap": "1",
+     "n_labels": 374,
+     "n_untrained": 11,
+     "n_fitted": 363,
+     "n_first_tree_constant": 328,
+     "n_train_rows": 2700,
+     "run_meta_sha256": "3c2ff44a865930a9ba669a08c986ba8d2e8e259cf2a3a95bad0a778dd38d6fdc",
+     "run_meta_generated_at": "2026-09-29T11:20:33.053871+00:00"
+    },
+    "mulan_bookmarks": {
+     "config": "fx_n0_c1_full",
+     "cap": "1",
+     "n_labels": 208,
+     "n_untrained": 0,
+     "n_fitted": 208,
+     "n_first_tree_constant": 198,
+     "n_train_rows": 36899,
+     "run_meta_sha256": "5cff5e0889f11fe123230e944b847a85f4d0d512c5b04abd9dde1f31eb61f011",
+     "run_meta_generated_at": "2026-09-30T07:07:51.898245+00:00"
+    }
+   }
+  }
+ },
+ "macros": {
+  "nKfBibtexCtlMedian": "0.0052",
+  "nKfBibtexCtlMin": "0.0040",
+  "nKfBibtexCtlMax": "0.0122",
+  "nKfBibtexCtlCap": "2",
+  "nKfBibtexCtlTrees": "180",
+  "nKfBibtexExtMedian": "0.0020",
+  "nKfBibtexExtMin": "0.0004",
+  "nKfBibtexExtMax": "0.0041",
+  "nKfBibtexExtNzeroCap": "no cap",
+  "nKfBibtexExtNzeroTrees": "120",
+  "nKfBibtexNzeroOverN": "0.0153",
+  "nKfBibtexHalfOne": "0.0098",
+  "nKfBibtexHalfTwo": "0.0081",
+  "nKfBibtexCalselWzeroCap": "0.3",
+  "nKfBibtexCalselWzeroTrees": "300",
+  "nKfCorelfiveLabels": "374",
+  "nKfCorelfiveFitted": "363",
+  "nKfCorelfiveUntrained": "11",
+  "nKfBookmarksLabels": "208",
+  "nKfBookmarksFitted": "208",
+  "nKfBookmarksUntrained": "0"
+ }
+}
