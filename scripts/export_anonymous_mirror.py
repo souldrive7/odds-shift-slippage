@@ -8,14 +8,26 @@ registered files' copies are redacted and recorded in prereg/prereg_redaction.tx
 compiled ECIR PDFs are added, a manifest is written, and `check_release_safety.py --anonymous` scans the
 whole tree (PDF text included) for identifying tokens. Any leftover fails the export.
 
+Mirror v11 (the rewrite guard): every rewrite of every shipped file is recorded, by class and count, and every shipped
+file whose bytes differ from the committed file is listed with both hashes in REDACTIONS.txt at the mirror's root (the
+registered files under prereg/ stay in prereg/prereg_redaction.txt). After the manifest the export checks itself
+(verify_export): every shipped file equals the committed file or is listed in one of the two records with both hashes
+matching; the files of class G0 (the timestamped files, every file whose committed SHA-256 is printed in another shipped
+file or in the PDFs, and an explicit list) are byte-identical to the commit; the plan digest every result JSON records
+equals the registered file's; the stamped files' hashes are those prereg/timestamps/README.md prints. The scan adds the
+comparison with the public repository's commit history. Any failure stops the export.
+
 Usage (from the repository root):
 
     python scripts/export_anonymous_mirror.py --out <dir> [--anon-url URL] [--with-pdfs] [--no-git]
+    python scripts/export_anonymous_mirror.py --verify <dir>
 
 --out         destination directory (must not exist, or must be a previous export of this script)
 --anon-url    the anonymous.4open.science URL, substituted for the GitHub URL where a URL is needed
 --with-pdfs   include publications/ecir/{main,supplement}.pdf (build them with make_ecir.sh first)
 --no-git      do not initialise a git repository with a single anonymous commit in <dir>
+--verify      run the self-check and the anonymity scan on an existing export (or a copy of one) against this
+              repository's HEAD; nothing is written
 
 Exit code 0 only when every step passed.
 """
@@ -142,8 +154,39 @@ SKIP_FILES = {"tests/test_anonymous_mirror.py", "tests/test_build_gates.py", "te
 
 PKG, PKG_ANON = "oddslip", "wtslip"  # the released package name is searchable; the mirror ships it under a neutral name
 
+# ---------------------------------------------------------------- mirror v11: the rewrite guard
+# G0: never rewritten. The export stops if the shipped bytes of one of these differ from the committed file.
+#   (1) the four files the OpenTimestamps proofs date (prereg/timestamps/README.md prints their SHA-256);
+#   (2) computed at export time (hash_cited): every shipped file whose committed SHA-256, in full or as a prefix of 16
+#       or more hexadecimal digits, is printed in another shipped text file or in the text of the two PDFs;
+#   (3) the explicit list below: code fixed by a registration commit and shipped byte-identical, the hash ledgers and
+#       the invocation logs.
+# The registered files prereg/*.md are exempt from (2): their rewrites are recorded with both hashes (G1). PREREG_v2 is
+# both registered and stamped; it stays byte-identical by (1).
+STAMPED = (
+    "prereg/PREREG_v2_capsel.md",
+    "docs/ecir_capsel_hand_wording.md",
+    "code/capsel_draw_slippage.py",
+    "code/capsel_secondary_metrics.py",
+)
+G0_EXPLICIT = (
+    "code/mulan_factorial.py",  # its SHA-256 prints in the supplement
+    "scripts/make_calsel_display.py",  # byte-identical to its registration commit (PREREG_v10)
+    "code/factorial_calsel.py",  # byte-identical to its registration commit (PREREG_v10)
+    "data/PRIMARY_ARRAYS.sha256",
+    "data/instacart/SHA256SUMS_raw.txt",
+    "artifacts/results/capsel_invocations.log",
+    "artifacts/results/factorial_invocations_history.log",
+)
+STAMP_README = "prereg/timestamps/README.md"
+# G1: rewritten only with a record. Every shipped file that differs from the committed file is listed in RECORD_ALL
+# (prereg/*.md: in REDACTION_RECORD, whose format the supplement and a test rely on).
+RECORD_ALL = "REDACTIONS.txt"
+PDFS = ("publications/ecir/main.pdf", "publications/ecir/supplement.pdf")
+
 # ---------------------------------------------------------------- rewrites: (file, old, new, expected count)
-EXACT: list[tuple[str, str, str, int]] = [
+# An optional fifth element names the class of the replaced text for the records; without it rewrite_label(old) does.
+EXACT: list[tuple] = [
     (
         "README.md",
         "This repository holds the code, the result files and the LaTeX source of\n\n"
@@ -310,15 +353,19 @@ EXACT: list[tuple[str, str, str, int]] = [
     ("REPRODUCE.md", "`n_fit` column of the MULAN table (arXiv version).", "`n_fit` column of `tab_mulan_compact_body.tex`.", 1),
     ("DATA.md", "(37 at the arXiv release; the ECIR revision adds", "(37 before this submission, which adds", 1),
     ("DATA.md", "(34 lines at the arXiv release)", "(34 lines before the later ladders were added)", 1),
-    ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1),
-    ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1),
+    ("DATA.md", "They come from the author's thesis\n   pipeline", "They come from an earlier training\n   pipeline", 1,
+     "a phrase about where the training pipeline comes from"),
+    ("README.md", "come from scripts of the author's thesis pipeline", "come from scripts of an earlier training pipeline", 1,
+     "a phrase about where the training pipeline comes from"),
     ("REPRODUCE.md", "the same data at the LNCS text width with 7-8 pt fonts; the arXiv figures are untouched", "the same data at the LNCS text width with 7-8 pt fonts", 1),
     ("publications/shared/make_fig_regime_twin.py", "The arXiv figure (make_fig_regime.py) is untouched.", "The wide figure (make_fig_regime.py) is untouched.", 1),
-    ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1),
-    ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1),
-    ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1),
-    ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1),
-    ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1),
+    ("publications/shared/make_tables.py", "docs/dead_label_survey_20260907.md\n    # in the thesis repository)", "docs/dead_label_survey.md)", 1,
+     "a reference to a file outside this repository"),
+    ("publications/shared/make_tables.py", "See docs/audit_20260910_gates.md, Gate 2.", "See the H7 note in REPRODUCE.md.", 1,
+     "a reference to a file that is not shipped"),
+    ("LICENSE", "Copyright (c) 2026 Akifumi Goto", "Copyright (c) 2026 The Authors", 1, "an author's name"),
+    ("pyproject.toml", 'authors = [{ name = "Akifumi Goto" }]', 'authors = [{ name = "Anonymous" }]', 1, "an author's name"),
+    ("pyproject.toml", '\n[project.urls]\nRepository = "https://github.com/souldrive7/odds-shift-slippage"\n', "\n", 1, "the repository URL"),
     (
         "publications/shared/verify_numbers.py",
         ")  # every version (full-paper, arxiv, ecir, ...) shares numbers.tex",
@@ -357,6 +404,7 @@ EXACT: list[tuple[str, str, str, int]] = [
         "  # the verdict lines are Japanese; a CP932 console must not garble them",
         "  # a non-UTF-8 console must not garble the verdict lines",
         1,
+        "a locale hint",
     ),
 ]
 # Global rewrites over every shipped Markdown file: version-neutral wording (the anonymity scan catches what they miss).
@@ -461,10 +509,11 @@ def apply_prereg_utc(out: Path, redactions: "Redactions") -> int:
 PDF_DATE_RE = re.compile(rb"/(CreationDate|ModDate)(\s*)\(D:(\d{14})([+-])(\d{2})'(\d{2})'\)")
 
 
-def normalise_pdf_dates(out: Path, keep: set[str]) -> int:
+def normalise_pdf_dates(out: Path, keep: set[str], redactions: "Redactions | None" = None) -> int:
     """mirror v3 (audit F1): a figure PDF's /CreationDate or /ModDate with a local offset is rewritten to the same instant
     in UTC ("Z"), padded with spaces after the string so that every byte offset (the xref table) is unchanged. The two
-    submission PDFs (keep) are built with a UTC date and matched against their checksums; they are left alone."""
+    submission PDFs (keep) are built with a UTC date and matched against their checksums; they are left alone.
+    Mirror v11: each rewritten date is recorded (redactions), so the figure PDFs appear in REDACTIONS.txt."""
     from datetime import datetime, timedelta
 
     fixed = 0
@@ -488,6 +537,9 @@ def normalise_pdf_dates(out: Path, keep: set[str]) -> int:
             assert len(b2) == len(b)
             f.write_bytes(b2)
             fixed += 1
+            if redactions is not None:
+                changed = sum(1 for m in PDF_DATE_RE.finditer(b) if not (m.group(5) == b"00" and m.group(6) == b"00"))
+                record_redaction(redactions, rel, "a PDF date with a local offset", "the same instant in UTC, padded to the same length", changed)
         if re.search(rb"D:\d{14}[+-](?!00'00')\d{2}'\d{2}'", b2):
             raise SystemExit(f"[export_anonymous_mirror] {rel}: a PDF date with a local offset is left")
     return fixed
@@ -525,7 +577,7 @@ README_SHOWS = (
 )
 
 
-def rewrite_readme_summaries(p: Path) -> bool:
+def rewrite_readme_summaries(p: Path, redactions: "Redactions | None" = None) -> bool:
     """Replace, in the mirror's README, the preprint's TL;DR paragraph with its two figure lines, and its "What the paper
     shows" section, by README_TLDR and README_SHOWS. Each span must be found exactly once."""
     s = p.read_text(encoding="utf-8")
@@ -538,6 +590,8 @@ def rewrite_readme_summaries(p: Path) -> bool:
         i, j = s.index(start), s.index(end)
         j = j + len(end) if end.startswith("![") else j
         s = s[:i] + new + s[j:]
+        if redactions is not None:
+            record_redaction(redactions, "README.md", "a summary of an earlier version of the paper", new, 1)
     p.write_text(s, encoding="utf-8", newline="\n")
     return True
 
@@ -560,7 +614,9 @@ def rewrite_label(old: str) -> str:
 
 
 def record_redaction(redactions: Redactions, rel: str, label: str, new: str, count: int) -> None:
-    if count and rel.startswith(PREREG_PREFIX):
+    """One class of replacement in one shipped file (mirror v11: every path, not only prereg/; the records decide
+    which file they list)."""
+    if count:
         by = redactions.setdefault(rel, {})
         by[(label, new)] = by.get((label, new), 0) + count
 
@@ -569,6 +625,363 @@ def committed_sha256(rel: str, root: Path = ROOT) -> str:
     """SHA-256 of the file as committed at HEAD (git show), the hash deviation C58 (10) and Supp. Table S-P list."""
     data = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{rel}"], check=True, capture_output=True).stdout
     return hashlib.sha256(data).hexdigest()
+
+
+# ---------------------------------------------------------------- mirror v11: the records and the self-check
+def dev_path(rel: str) -> str:
+    """The development repository's path of a shipped file (the package folder and its test are renamed in the mirror)."""
+    return rel.replace(f"src/{PKG_ANON}/", f"src/{PKG}/").replace(f"test_{PKG_ANON}.py", f"test_{PKG}.py")
+
+
+def committed_hashes(rels: "list[str]", root: Path = ROOT, rev: str = "HEAD") -> "dict[str, str | None]":
+    """{shipped path: SHA-256 of the committed blob at rev, or None when the commit holds no such file}; one
+    `git cat-file --batch` for all of them (the bytes are git's, so a checkout's line-ending conversion cannot hide)."""
+    rels = list(rels)
+    if not rels:
+        return {}
+    feed = "".join(f"{rev}:{dev_path(r)}\n" for r in rels).encode("utf-8")
+    buf = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input=feed, check=True, capture_output=True).stdout
+    got: dict[str, str | None] = {}
+    pos = 0
+    for rel in rels:
+        nl = buf.index(b"\n", pos)
+        head = buf[pos:nl].decode("utf-8", errors="replace")
+        pos = nl + 1
+        if head.endswith(" missing"):
+            got[rel] = None
+            continue
+        _oid, kind, size = head.rsplit(" ", 2)
+        data = buf[pos:pos + int(size)]
+        pos += int(size) + 1
+        got[rel] = hashlib.sha256(data).hexdigest() if kind == "blob" else None
+    return got
+
+
+def in_prereg_record(rel: str) -> bool:
+    """The files REDACTION_RECORD lists: the Markdown files directly under prereg/."""
+    return rel.startswith(PREREG_PREFIX) and rel.endswith(".md") and "/" not in rel[len(PREREG_PREFIX):]
+
+
+def written_by_export() -> "dict[str, str]":
+    """Files of the mirror that are no copy of a committed file, with the reason the record prints."""
+    w = {
+        MARKER: "the export's marker file",
+        ".gitignore": "the mirror's own (the development repository's file carries version-specific comments)",
+        ".gitattributes": "the mirror's own (every file is checked out byte for byte)",
+        "SHA256SUMS.txt": "the mirror's manifest, written last; its hash is not recorded because it lists this file",
+        RECORD_ALL: "this file",
+        REDACTION_RECORD: "the record of the registered files",
+    }
+    for name in PDFS:
+        w[name] = "compiled from the LaTeX sources, which are not shipped; not a tracked file of the development repository"
+    return w
+
+
+def _shown(new: str) -> str:
+    """How a record prints a replacement: short single-line texts quoted, passages described (never a long quotation)."""
+    if not new.strip():
+        return "(removed)"
+    if "\n" in new.strip() or len(new) > 100:
+        return f"(a passage written for the mirror, {len(new)} characters)"
+    return f'"{new.strip()}"'
+
+
+def shipped_files(out: Path) -> "list[str]":
+    return sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file() and ".git" not in p.relative_to(out).parts)
+
+
+def write_redactions_record(out: Path, redactions: Redactions, root: Path = ROOT, rev: str = "HEAD") -> Path:
+    """REDACTIONS.txt at the mirror's root: every shipped file whose bytes differ from the committed file (prereg/*.md
+    aside: REDACTION_RECORD), with both hashes and the replacements by class and count, and the files the export writes
+    itself. Written after every rewrite and before the manifest. A differing file without a recorded replacement is
+    listed as such, and verify_export then stops the export."""
+    files = [r for r in shipped_files(out) if r not in ("SHA256SUMS.txt", RECORD_ALL)]
+    committed = committed_hashes(files, root, rev)
+    written = written_by_export()
+    lines = [
+        "# Every file of this mirror whose bytes differ from the file committed in the development repository at the",
+        "# commit the mirror was exported from. Per file: the SHA-256 of the committed file and of the shipped file, and",
+        "# what was replaced (the class of the replaced text -> its replacement x count; a passage written for the mirror",
+        "# is described, not quoted). The registered files directly under prereg/ are listed the same way in",
+        f"# {REDACTION_RECORD}.",
+        "#",
+        f"# Every shipped file that is listed neither here nor in {REDACTION_RECORD} is byte-identical to the",
+        "# development repository's commit. The export checks this for every file and stops otherwise; it also stops",
+        "# if a file whose SHA-256 is printed anywhere else in this mirror or in the two PDFs, a timestamped file, a hash",
+        "# ledger or an invocation log differs from the commit by a single byte.",
+        "#",
+        "# Exceptions by construction (section 2): the two compiled PDFs under publications/ecir/, SHA256SUMS.txt,",
+        "# .gitattributes, .gitignore, the marker file, this file and the record of the registered files are written by",
+        "# the export and are no copy of a committed file. README.md, REPRODUCE.md and DATA.md are committed files in",
+        "# which the passages about other versions of the paper, the build and the layout are replaced; they are listed",
+        "# in section 1 with both hashes, like every other rewritten file. The package folder src/" + PKG_ANON + "/ and its test",
+        "# tests/test_" + PKG_ANON + ".py are committed under the package's original name; sha256_committed is that file's.",
+        "",
+        "## 1. Shipped files that differ from the committed file",
+        "",
+    ]
+    n_listed = 0
+    for rel in files:
+        if rel in written or in_prereg_record(rel):
+            continue
+        have = sha256(out / rel)
+        if committed[rel] == have:
+            continue
+        n_listed += 1
+        lines += [f"file: {rel}", f"  sha256_committed: {committed[rel] or '(none: not a file of the commit)'}", f"  sha256_shipped: {have}"]
+        if dev_path(rel) != rel:
+            lines.append("  renamed: the committed path carries the package's original name")
+        reps = redactions.get(rel, {})
+        if reps:
+            lines += [f"  replaced: {label} -> {_shown(new)} x {c}" for (label, new), c in sorted(reps.items())]
+        else:
+            lines.append("  replaced: NOT RECORDED")
+        lines.append("")
+    lines += ["## 2. Files written by the export (no copy of a committed file)", ""]
+    for rel in sorted(written):
+        if not (out / rel).exists() and rel not in ("SHA256SUMS.txt", RECORD_ALL):
+            continue
+        lines.append(f"file: {rel}")
+        if rel not in ("SHA256SUMS.txt", RECORD_ALL):
+            lines.append(f"  sha256_shipped: {sha256(out / rel)}")
+        lines += [f"  written: {written[rel]}", ""]
+    path = out / RECORD_ALL
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"[export_anonymous_mirror] {RECORD_ALL}: {n_listed} rewritten file(s) outside the registered files")
+    return path
+
+
+def read_record(path: Path) -> "dict[str, dict]":
+    """A record parsed: {file: {"sha256_committed", "sha256_shipped", "sha256_as_registered", "replaced": [...], "written"}}."""
+    rec: dict[str, dict] = {}
+    cur: dict | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("file: "):
+            cur = rec.setdefault(line[6:].strip(), {"replaced": []})
+        elif cur is not None and line.startswith("  ") and ": " in line:
+            key, _, val = line.strip().partition(": ")
+            if key == "replaced":
+                cur["replaced"].append(val)
+            elif key.startswith("sha256_"):
+                cur[key] = val.split()[0]
+            else:
+                cur[key] = val
+    return rec
+
+
+HASH_TOKEN_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{16,64}(?![0-9a-f])")
+BINARY_EXTS = (".pdf", ".png", ".npz", ".npy", ".ots", ".jpg", ".gz", ".zip")
+
+
+def _pdf_texts(out: Path) -> "dict[str, str | None]":
+    """pdftotext of the two submission PDFs that are present ({path: text or None when pdftotext failed})."""
+    from check_release_safety import _pdf_text
+
+    return {name: _pdf_text(out / name) for name in PDFS if (out / name).exists()}
+
+
+def hash_cited(out: Path, committed: "dict[str, str | None]", pdf_texts: "dict[str, str | None]") -> "dict[str, str]":
+    """G0 (2): {shipped file: where its committed SHA-256 is printed}, for every shipped file whose committed hash, in
+    full or as a prefix of 16 or more hexadecimal digits, occurs in ANOTHER shipped text file or in the PDFs' text. The
+    manifest and the two records are not sources (they list hashes by design)."""
+    tokens: dict[str, list[tuple[str, str]]] = {}  # first 16 digits -> [(token, source)]
+    sources: list[tuple[str, str]] = []
+    for rel in shipped_files(out):
+        if rel in ("SHA256SUMS.txt", RECORD_ALL, REDACTION_RECORD) or rel.lower().endswith(BINARY_EXTS):
+            continue
+        try:
+            sources.append((rel, (out / rel).read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError):
+            continue
+    sources += [(f"{name} (text)", text) for name, text in pdf_texts.items() if text]
+    for src, text in sources:
+        for m in HASH_TOKEN_RE.finditer(text):
+            tokens.setdefault(m.group(0)[:16], []).append((m.group(0), src))
+    cited: dict[str, str] = {}
+    for rel, digest in committed.items():
+        if not digest:
+            continue
+        for tok, src in tokens.get(digest[:16], ()):
+            if src != rel and digest.startswith(tok):
+                cited[rel] = src
+                break
+    return cited
+
+
+PLAN_PATH_RE = re.compile(r"^prereg/[A-Za-z0-9_.-]+\.md$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+PLAN_DIGEST_KEYS = ("prereg_sha256", "plan_sha256")  # sibling-key variants; the shipped files use {"path", "commit", "sha256"}
+
+
+def plan_digests(out: Path, rec: "dict[str, dict] | None" = None, subdirs: "tuple[str, ...]" = ("",)) -> "tuple[int, int, list[str]]":
+    """Every plan digest the shipped result JSON records, against REDACTION_RECORD: (digests checked, JSON files that
+    name a plan without a digest, mismatches). A digest is a dict {"path": "prereg/<plan>.md", "sha256": <64 hex>}
+    (the form the analyses write under "plan"), or a key prereg_sha256 / plan_sha256 beside a string that names the
+    plan. It must equal sha256_committed or sha256_as_registered of that plan in the record. rec and subdirs let a
+    test run the same check on the development tree (the record built from the commit, the result folders only)."""
+    import json
+
+    if rec is None:
+        rec = read_record(out / REDACTION_RECORD) if (out / REDACTION_RECORD).exists() else {}
+    checked = 0
+    named_only = 0
+    bad: list[str] = []
+
+    def judge(src: str, plan: str, digest: str) -> None:
+        nonlocal checked
+        checked += 1
+        want = {rec.get(plan, {}).get("sha256_committed"), rec.get(plan, {}).get("sha256_as_registered")} - {None}
+        if plan not in rec:
+            bad.append(f"{src}: records a digest of {plan}, which {REDACTION_RECORD} does not list")
+        elif digest not in want:
+            bad.append(f"{src}: the recorded digest of {plan} ({digest[:16]}...) is neither its committed nor its registered hash")
+
+    for f in sorted(q for sub in subdirs for q in (out / sub).rglob("*.json")):
+        rel = f.relative_to(out).as_posix()
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        before = checked
+        names_plan = False
+        stack = [doc]
+        while stack:
+            o = stack.pop()
+            if isinstance(o, dict):
+                plans = [v for v in o.values() if isinstance(v, str) and PLAN_PATH_RE.match(v)]
+                names_plan = names_plan or bool(plans)
+                if isinstance(o.get("path"), str) and PLAN_PATH_RE.match(o["path"]) and isinstance(o.get("sha256"), str) and HEX64_RE.match(o["sha256"]):
+                    judge(rel, o["path"], o["sha256"])
+                for key in PLAN_DIGEST_KEYS:
+                    if isinstance(o.get(key), str) and HEX64_RE.match(o[key]):
+                        if len(plans) == 1:
+                            judge(rel, plans[0], o[key])
+                        else:
+                            bad.append(f"{rel}: the key {key} stands beside {len(plans)} plan names; cannot tell which plan it digests")
+                stack.extend(o.values())
+            elif isinstance(o, list):
+                stack.extend(o)
+        if names_plan and checked == before:
+            named_only += 1
+    return checked, named_only, bad
+
+
+def verify_export(out: Path, root: Path = ROOT, rev: str = "HEAD", stamped: "tuple[str, ...]" = STAMPED,
+                  g0_explicit: "tuple[str, ...]" = G0_EXPLICIT, require_g0: bool = True) -> "tuple[list[str], dict]":
+    """The export's self-check (PLAN section 2.1, checks 1-4; check 5, the public history, is the scan's):
+    1. every shipped file equals the committed file, or is listed in one of the two records with both hashes matching
+       and at least one recorded replacement, or is a file the export writes and RECORD_ALL lists as such;
+    2. every plan digest a result JSON records equals the registered file's (plan_digests);
+    3. every G0 file is byte-identical to the committed file;
+    4. the stamped files' hashes are those prereg/timestamps/README.md prints.
+    Returns (errors, counts). Nothing is written."""
+    errors: list[str] = []
+    files = shipped_files(out)
+    committed = committed_hashes(files, root, rev)
+    have = {rel: sha256(out / rel) for rel in files}
+    written = written_by_export()
+    rec_all = read_record(out / RECORD_ALL) if (out / RECORD_ALL).exists() else None
+    rec_pre = read_record(out / REDACTION_RECORD) if (out / REDACTION_RECORD).exists() else {}
+    if rec_all is None:
+        return [f"{RECORD_ALL} is missing"], {}
+    n_same = n_recorded = n_written = 0
+    for rel in files:
+        if rel in written:
+            n_written += 1
+            entry = rec_all.get(rel)
+            if entry is None or "written" not in entry:
+                errors.append(f"{rel}: written by the export but not listed as such in {RECORD_ALL}")
+            elif "sha256_shipped" in entry and entry["sha256_shipped"] != have[rel]:
+                errors.append(f"{rel}: its hash differs from the one {RECORD_ALL} records")
+            continue
+        rec, name = (rec_pre, REDACTION_RECORD) if in_prereg_record(rel) else (rec_all, RECORD_ALL)
+        entry = rec.get(rel)
+        if committed[rel] is None:
+            errors.append(f"{rel}: not a file of the commit and not a file the export writes")
+            continue
+        if entry is not None and (entry.get("sha256_committed") != committed[rel] or entry.get("sha256_shipped") != have[rel]):
+            errors.append(f"{rel}: the hashes in {name} do not match the committed and the shipped file")
+            continue
+        if have[rel] == committed[rel]:
+            n_same += 1
+            if entry is not None and name == RECORD_ALL:
+                errors.append(f"{rel}: listed in {RECORD_ALL} although it equals the committed file")
+            continue
+        if entry is None:
+            errors.append(f"{rel}: differs from the committed file and is listed in no record")
+        elif not [r for r in entry["replaced"] if not r.startswith(("NOT RECORDED", "nothing"))]:
+            errors.append(f"{rel}: differs from the committed file but {name} records no replacement")
+        else:
+            n_recorded += 1
+    for name, rec in ((RECORD_ALL, rec_all), (REDACTION_RECORD, rec_pre)):
+        for rel in rec:
+            if rel not in have and rel not in ("SHA256SUMS.txt", RECORD_ALL):
+                errors.append(f"{rel}: listed in {name} but not shipped")
+    # G0
+    pdf_texts = _pdf_texts(out)
+    for name, text in pdf_texts.items():
+        if text is None:
+            errors.append(f"{name}: pdftotext unavailable or failed, so the hashes printed in the PDF cannot be collected")
+    cited = {rel: src for rel, src in hash_cited(out, committed, pdf_texts).items() if not in_prereg_record(rel)}
+    g0: dict[str, str] = {rel: f"its SHA-256 is printed in {src}" for rel, src in cited.items()}
+    for rel in g0_explicit:
+        g0[rel] = "on the explicit list"
+    for rel in stamped:
+        g0[rel] = "a timestamped file"
+    for rel, why in sorted(g0.items()):
+        if rel not in have:
+            if require_g0:
+                errors.append(f"{rel}: a G0 file ({why}) is not shipped")
+        elif have[rel] != committed[rel]:
+            errors.append(f"{rel}: a G0 file ({why}) differs from the committed file; G0 files are never rewritten")
+    # the stamped files against the timestamps README
+    stamp_readme = out / STAMP_README
+    shipped_stamped = [rel for rel in stamped if rel in have]
+    if shipped_stamped:
+        text = stamp_readme.read_text(encoding="utf-8") if stamp_readme.exists() else ""
+        for rel in shipped_stamped:
+            if have[rel] not in text:
+                errors.append(f"{rel}: its SHA-256 is not the one {STAMP_README} prints")
+    # plan digests
+    n_digest, n_named, bad = plan_digests(out)
+    errors += bad
+    counts = {"files": len(files), "identical": n_same, "recorded": n_recorded, "written": n_written, "g0": len([r for r in g0 if r in have]),
+              "hash_cited": len(cited), "stamped": len(shipped_stamped), "plan_digests": n_digest, "plan_named_only": n_named, "plan_mismatches": len(bad)}
+    return errors, counts
+
+
+def report_verification(out: Path, root: Path = ROOT) -> bool:
+    """verify_export with its report on stdout/stderr; True when it passed."""
+    errors, counts = verify_export(out, root)
+    if counts:
+        print(f"[export_anonymous_mirror] self-check: {counts['files']} files = {counts['identical']} identical to the commit + "
+              f"{counts['recorded']} rewritten with a record + {counts['written']} written by the export")
+        print(f"[export_anonymous_mirror] self-check: G0 files {counts['g0']} (of them {counts['hash_cited']} by a printed hash, "
+              f"{counts['stamped']} timestamped), all identical to the commit: {not any('G0 file' in e for e in errors)}")
+        print(f"[export_anonymous_mirror] self-check: plan digests in result JSON: {counts['plan_digests'] - counts['plan_mismatches']} of "
+              f"{counts['plan_digests']} equal the registered file's ({counts['plan_named_only']} more JSON files name a plan without a digest)")
+    for e in errors:
+        sys.stderr.write(f"[export_anonymous_mirror] self-check FAILED: {e}\n")
+    return not errors
+
+
+def apply_exact_rewrites(out: Path, redactions: Redactions, exact: "list[tuple] | None" = None) -> bool:
+    """Step 3: the EXACT rewrites, each with its expected count (a mismatch fails the export), each recorded."""
+    for entry in EXACT if exact is None else exact:
+        rel, old, new, n = entry[:4]
+        label = entry[4] if len(entry) > 4 else rewrite_label(old)
+        p = out / rel
+        if not p.exists():
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: an exact rewrite names a file that is not shipped\n")
+            return False
+        s = p.read_text(encoding="utf-8")
+        c = s.count(old)
+        if c != n:
+            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
+            return False
+        p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+        record_redaction(redactions, rel, label, new, c)
+    return True
 
 
 def apply_global_rewrites(out: Path, redactions: Redactions) -> None:
@@ -766,7 +1179,7 @@ GUIDE_SPANS = (
 )
 
 
-def rewrite_reviewer_guides(out: Path) -> bool:
+def rewrite_reviewer_guides(out: Path, redactions: "Redactions | None" = None) -> bool:
     """Mirror v2: README's statements about where the numbers come from, the test command, the layout and a
     "Reviewer's path" table for the submitted body's displays; REPRODUCE's figure map. Each span must occur once."""
     for rel, old, new in GUIDE_SPANS:
@@ -776,6 +1189,8 @@ def rewrite_reviewer_guides(out: Path) -> bool:
             sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected one {old[:70]!r}, found {t.count(old)}\n")
             return False
         p.write_text(t.replace(old, new), encoding="utf-8", newline="\n")
+        if redactions is not None:
+            record_redaction(redactions, rel, "a passage of the reviewer's guide (numbering, commands, layout)", new, 1)
     return True
 
 
@@ -850,11 +1265,26 @@ def never(rel: str) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--anon-url", default="")
     ap.add_argument("--with-pdfs", action="store_true")
     ap.add_argument("--no-git", action="store_true")
+    ap.add_argument("--verify", type=Path, help="check an existing export (or a copy) against this repository's HEAD and scan it; writes nothing")
     args = ap.parse_args()
+    if (args.out is None) == (args.verify is None):
+        ap.error("give exactly one of --out and --verify")
+    if args.verify is not None:
+        target = args.verify.resolve()
+        if not (target / MARKER).exists():
+            sys.stderr.write(f"[export_anonymous_mirror] {target} is not an export of this script (no {MARKER})\n")
+            return 1
+        ok = report_verification(target)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_release_safety.py"), "--anonymous", "--root", str(target), "--verbose"])
+        if not ok or r.returncode != 0:
+            sys.stderr.write("[export_anonymous_mirror] verification FAILED\n")
+            return 1
+        print(f"[export_anonymous_mirror] verification OK: {target}")
+        return 0
     out: Path = args.out.resolve()
 
     # 0. a clean working tree for the shipped files (the mirror must equal a commit)
@@ -894,19 +1324,13 @@ def main() -> int:
     print(f"[export_anonymous_mirror] copied {len(shipped)} of {len(files)} tracked files")
 
     # 3. exact, counted rewrites
-    for rel, old, new, n in EXACT:
-        p = out / rel
-        s = p.read_text(encoding="utf-8")
-        c = s.count(old)
-        if c != n:
-            sys.stderr.write(f"[export_anonymous_mirror] {rel}: expected {n} occurrence(s), found {c}: {old[:80]!r}\n")
-            return 1
-        p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+    redactions: Redactions = {}  # what every shipped copy changed, by class and count (deviation C58 (10); mirror v11: all paths)
+    if not apply_exact_rewrites(out, redactions):
+        return 1
     # 3a. the mirror README's two summaries describe the submission, not the earlier preprint (author's approval,
     # 2026-09-29): the preprint's TL;DR, its two figures and its "What the paper shows" section are replaced
-    if not rewrite_readme_summaries(out / "README.md"):
+    if not rewrite_readme_summaries(out / "README.md", redactions):
         return 1
-    redactions: Redactions = {}  # what the shipped copies of prereg/*.md changed (deviation C58 (10))
     utc_hits = apply_prereg_utc(out, redactions)
     print(f"[export_anonymous_mirror] local times given in UTC in the registered copies: {utc_hits}")
     apply_global_rewrites(out, redactions)
@@ -923,7 +1347,7 @@ def main() -> int:
     n_off, n_tok = redact_offsets_and_tokens(out, redactions)
     n_md = rewrite_md_phrases(out, redactions)
     print(f"[export_anonymous_mirror] UTC offsets rewritten: {n_off}; workstation tokens in names: {n_tok}; prose phrase: {n_md}")
-    if not rewrite_reviewer_guides(out):
+    if not rewrite_reviewer_guides(out, redactions):
         return 1
 
     if args.anon_url:
@@ -935,7 +1359,7 @@ def main() -> int:
     print("[export_anonymous_mirror] rewrites applied")
     # 3e. the record of the registered files' redaction (after every rewrite, before the manifest and the scan)
     rec = write_redaction_record(out, redactions)
-    print(f"[export_anonymous_mirror] {rec.name}: {len(redactions)} registration file(s) with replacements")
+    print(f"[export_anonymous_mirror] {rec.name}: {sum(1 for r in redactions if in_prereg_record(r))} registration file(s) with replacements")
 
     # 4. the PDFs
     if args.with_pdfs:
@@ -975,7 +1399,7 @@ def main() -> int:
         "# Check out every file byte for byte (the manifest and the listed input hashes are over these bytes).\n* -text\n",
         encoding="utf-8", newline="\n")
 
-    pdf_fixed = normalise_pdf_dates(out, {"publications/ecir/main.pdf", "publications/ecir/supplement.pdf"})
+    pdf_fixed = normalise_pdf_dates(out, set(PDFS), redactions)
     print(f"[export_anonymous_mirror] PDF dates with a local offset rewritten to UTC: {pdf_fixed} file(s)")
 
     # 5. NEVER assertion over the output tree
@@ -984,12 +1408,20 @@ def main() -> int:
         sys.stderr.write("[export_anonymous_mirror] NEVER paths present:\n" + "\n".join(leaked) + "\n")
         return 1
 
+    # 5b. mirror v11: the record of every shipped file that differs from the committed file (after the last rewrite)
+    write_redactions_record(out, redactions)
+
     # 6. manifest
     entries = sorted(p for p in out.rglob("*") if p.is_file() and p.name not in {"SHA256SUMS.txt", MARKER} and ".git" not in p.parts)
     with (out / "SHA256SUMS.txt").open("w", encoding="utf-8", newline="\n") as f:
         for p in entries:
             f.write(f"{sha256(p)}  {p.relative_to(out).as_posix()}\n")
     print(f"[export_anonymous_mirror] manifest: {len(entries)} entries")
+
+    # 6b. mirror v11: the self-check (records complete, G0 untouched, plan digests, stamped hashes)
+    if not report_verification(out):
+        sys.stderr.write("[export_anonymous_mirror] self-check FAILED\n")
+        return 1
 
     # 7. the anonymity scan (identity tokens, version leaks, PDF text)
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_release_safety.py"), "--anonymous", "--root", str(out), "--verbose"])

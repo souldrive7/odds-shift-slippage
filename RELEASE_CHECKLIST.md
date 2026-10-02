@@ -337,7 +337,13 @@ The anonymous mirror is written by `python scripts/export_anonymous_mirror.py --
 documents with counted rewrites, `publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}`,
 the two PDFs, every `run_meta.json`, the array ledger, the result files, the dead-label survey), its own
 `SHA256SUMS.txt`, one commit by "Anonymous", and `check_release_safety.py --anonymous` over the whole tree
-(identity tokens, version leaks, PDF text). Expected last line: `[export_anonymous_mirror] OK: <dir>`. Push
+(identity tokens, version leaks, PDF text, and no commit of the public repository's history). Since mirror v11 the
+export also writes `REDACTIONS.txt` (every shipped file that differs from the committed file, with both hashes and
+the replacements by class and count; `prereg/*.md` stay in `prereg/prereg_redaction.txt`) and checks itself before
+the scan: every file equals the commit or is recorded, no G0 file (timestamped, hash printed elsewhere, the explicit
+list in the script) differs by a byte, every plan digest in a result JSON equals the registered file's, the stamped
+hashes are those of `prereg/timestamps/README.md`. `python scripts/export_anonymous_mirror.py --verify <dir>` repeats
+the check and the scan on an existing export or a fresh copy of it. Expected last line: `[export_anonymous_mirror] OK: <dir>`. Push
 `<dir>` to a private repository, anonymise it on anonymous.4open.science, set `\anonurl`, rebuild, export
 again with `--anon-url`, force-push, and update the mirror; then, logged out, fetch `README.md` and
 `publications/ecir/supplement.pdf` from the issued URL.

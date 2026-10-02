@@ -133,3 +133,243 @@ def test_the_committed_registered_files_hash_as_deviation_c58_lists_them():
     except subprocess.CalledProcessError:
         pytest.skip("not a git checkout")
     assert got == want
+
+
+# ---------------------------------------------------------------- mirror v11: the rewrite guard (G0/G1), the records, the self-check
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+STAMPED_FIXTURE = ("code/stamped.py",)
+EXPLICIT_FIXTURE = ("data/LEDGER.sha256",)
+
+
+def _fixture_export(tmp_path: Path):
+    """A temporary repository with one commit and a mirror of it written by the exporter's own steps:
+    a rewritten guide (README.md), a renamed package file, a registered plan, a result JSON that records the plan's
+    digest, a file whose hash another file prints (G0 by hash), a stamped file and an explicit G0 file."""
+    repo = tmp_path / "repo"
+    plan = "PREREG_x - a plan\nFiled: 2026-09-23 (JST).\n"
+    cited = "def f():\n    return 1  # the ECIR revision\n"
+    stamped = "STAMPED = 1\n"
+    files = {
+        "README.md": "# Title\nBuilt for the old layout.\nSee the plan.\n",
+        "code/plain.py": "x = 1\n",
+        "code/cited.py": cited,
+        "code/stamped.py": stamped,
+        "data/LEDGER.sha256": "00ff  some/array.npz\n",
+        "docs/notes.md": f"The analysis code is code/cited.py ({_sha(cited)[:16]}).\n",
+        "prereg/PREREG_x.md": plan,
+        "prereg/timestamps/README.md": f"| `stamped.py.ots` | `code/stamped.py` | `{_sha(stamped)}` |\n",
+        "artifacts/results/r.json": '{"plan": {"path": "prereg/PREREG_x.md", "commit": "0000000", "sha256": "%s"}, "v": 1}\n' % _sha(plan),
+        "artifacts/results/named.json": '{"analysis": {"plan": "prereg/PREREG_x.md"}}\n',
+        f"src/{ex.PKG}/core.py": f"NAME = '{ex.PKG}'\n",
+        f"src/{ex.PKG}/same.py": "y = 2\n",
+    }
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8", newline="\n")
+    _git(repo, "init", "-q")
+    _git(repo, "config", "core.autocrlf", "false")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "tree")
+    out = tmp_path / "mirror"
+    for rel in files:
+        dst = out / rel.replace(f"src/{ex.PKG}/", f"src/{ex.PKG_ANON}/")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes((repo / rel).read_bytes())
+    (out / ex.MARKER).write_text("written by the export\n", encoding="utf-8", newline="\n")
+    redactions: dict = {}
+    assert ex.apply_exact_rewrites(out, redactions, [("README.md", "Built for the old layout.", "Built for the submission.", 1, "a layout phrase")])
+    ex.apply_package_rewrites(out, redactions)
+    ex.redact_prereg(out, redactions)
+    return repo, out, redactions, files
+
+
+def _finish(repo: Path, out: Path, redactions: dict) -> None:
+    """The records and the manifest, in the export's order."""
+    ex.write_redaction_record(out, redactions, repo)
+    ex.write_redactions_record(out, redactions, repo)
+    with (out / "SHA256SUMS.txt").open("w", encoding="utf-8", newline="\n") as f:
+        for rel in ex.shipped_files(out):
+            if rel not in ("SHA256SUMS.txt", ex.MARKER):
+                f.write(f"{ex.sha256(out / rel)}  {rel}\n")
+
+
+def _verify(repo: Path, out: Path):
+    return ex.verify_export(out, repo, stamped=STAMPED_FIXTURE, g0_explicit=EXPLICIT_FIXTURE)
+
+
+def test_every_rewrite_is_recorded_and_the_self_check_passes(tmp_path):
+    repo, out, redactions, files = _fixture_export(tmp_path)
+    _finish(repo, out, redactions)
+    # record_redaction keeps every path now; the registered file stays in its own record, in the old format
+    assert set(redactions) == {"README.md", f"src/{ex.PKG_ANON}/core.py", "prereg/PREREG_x.md"}
+    pre = (out / ex.REDACTION_RECORD).read_text(encoding="utf-8")
+    assert "file: prereg/PREREG_x.md\n" in pre and '  replaced: a time-zone abbreviation -> "local time" x 1\n' in pre and "README.md" not in pre
+    rec = ex.read_record(out / ex.RECORD_ALL)
+    text = (out / ex.RECORD_ALL).read_text(encoding="utf-8")
+    assert "listed neither here nor in prereg/prereg_redaction.txt is byte-identical" in " ".join(text.split()).replace("# ", "")
+    assert rec["README.md"]["sha256_committed"] == _sha(files["README.md"]) and rec["README.md"]["sha256_shipped"] == ex.sha256(out / "README.md")
+    assert rec["README.md"]["replaced"] == ['a layout phrase -> "Built for the submission." x 1']
+    renamed = f"src/{ex.PKG_ANON}/core.py"
+    assert rec[renamed]["sha256_committed"] == _sha(files[f"src/{ex.PKG}/core.py"]) and "renamed" in rec[renamed]
+    assert rec[renamed]["replaced"] == [f'the package name -> "{ex.PKG_ANON}" x 1']
+    # identical files are not listed; the files the export writes are, as such
+    assert "code/plain.py" not in rec and f"src/{ex.PKG_ANON}/same.py" not in rec and "prereg/PREREG_x.md" not in rec
+    assert all("written" in rec[w] for w in (ex.MARKER, "SHA256SUMS.txt", ex.RECORD_ALL, ex.REDACTION_RECORD))
+    assert ex.PKG not in text  # the record never prints the package's original name
+    errors, counts = _verify(repo, out)
+    assert errors == []
+    # 12 files of the commit + the marker, the manifest and the two records
+    assert counts["files"] == 16 and counts["written"] == 4 and counts["recorded"] == 3 and counts["identical"] == 9
+    assert counts["hash_cited"] == 2 and counts["g0"] == 3 and counts["stamped"] == 1  # cited.py and stamped.py by hash; the ledger by the list
+    assert (counts["plan_digests"], counts["plan_named_only"], counts["plan_mismatches"]) == (1, 1, 0)
+    assert _anon_scan(out / ex.RECORD_ALL) == []
+
+
+def test_self_check_stops_on_an_unrecorded_difference(tmp_path):
+    repo, out, redactions, _files = _fixture_export(tmp_path)
+    (out / "code/plain.py").write_text("x = 2\n", encoding="utf-8", newline="\n")  # a rewrite no step recorded
+    (out / "stray.txt").write_text("not a file of the commit\n", encoding="utf-8", newline="\n")
+    _finish(repo, out, redactions)
+    assert "  replaced: NOT RECORDED" in (out / ex.RECORD_ALL).read_text(encoding="utf-8")
+    errors, _ = _verify(repo, out)
+    assert any(e.startswith("code/plain.py: differs from the committed file but") for e in errors)
+    assert any(e.startswith("stray.txt: not a file of the commit") for e in errors)
+    # the same difference with the record written before it: listed in no record
+    repo2, out2, red2, _ = _fixture_export(tmp_path / "second")
+    _finish(repo2, out2, red2)
+    (out2 / "code/plain.py").write_text("x = 3\n", encoding="utf-8", newline="\n")
+    errors, _ = _verify(repo2, out2)
+    assert errors == ["code/plain.py: differs from the committed file and is listed in no record"]
+    # a record whose hash is not the shipped file's
+    (out2 / "code/plain.py").write_text("x = 1\n", encoding="utf-8", newline="\n")
+    (out2 / "README.md").write_text("# Title\nBuilt otherwise.\n", encoding="utf-8", newline="\n")
+    errors, _ = _verify(repo2, out2)
+    assert errors == [f"README.md: the hashes in {ex.RECORD_ALL} do not match the committed and the shipped file"]
+
+
+def test_g0_files_are_never_rewritten_even_with_a_record(tmp_path):
+    # G0 by a printed hash: docs/notes.md prints 16 digits of code/cited.py's committed hash; a recorded rewrite of it stops the export
+    repo, out, redactions, _files = _fixture_export(tmp_path)
+    ex.apply_global_rewrites(out, redactions)  # "the ECIR revision" -> "this submission" in code/cited.py, recorded
+    assert "this submission" in (out / "code/cited.py").read_text(encoding="utf-8") and "code/cited.py" in redactions
+    _finish(repo, out, redactions)
+    errors, counts = _verify(repo, out)
+    assert errors == ["code/cited.py: a G0 file (its SHA-256 is printed in docs/notes.md) differs from the committed file; G0 files are never rewritten"]
+    assert counts["recorded"] == 4
+    # G0 by the timestamps and by the explicit list
+    repo, out, redactions, _files = _fixture_export(tmp_path / "second")
+    assert ex.apply_exact_rewrites(out, redactions, [("code/stamped.py", "STAMPED = 1", "STAMPED = 2", 1, "a test"), ("data/LEDGER.sha256", "00ff", "00fe", 1, "a test")])
+    _finish(repo, out, redactions)
+    errors, _ = _verify(repo, out)
+    assert "code/stamped.py: a G0 file (a timestamped file) differs from the committed file; G0 files are never rewritten" in errors
+    assert "data/LEDGER.sha256: a G0 file (on the explicit list) differs from the committed file; G0 files are never rewritten" in errors
+    assert f"code/stamped.py: its SHA-256 is not the one {ex.STAMP_README} prints" in errors
+    # a G0 file that is not shipped is an error of the real export (require_g0) and none when a test says so
+    (out / "data/LEDGER.sha256").unlink()
+    _finish(repo, out, redactions)
+    errors, _ = _verify(repo, out)
+    assert "data/LEDGER.sha256: a G0 file (on the explicit list) is not shipped" in errors
+    errors, _ = ex.verify_export(out, repo, stamped=STAMPED_FIXTURE, g0_explicit=EXPLICIT_FIXTURE, require_g0=False)
+    assert not any("LEDGER" in e for e in errors)
+
+
+def test_hash_cited_needs_sixteen_digits_in_another_file(tmp_path):
+    out = tmp_path / "m"
+    out.mkdir()
+    a, b = "alpha\n", "beta\n"
+    (out / "a.txt").write_text(a, encoding="utf-8", newline="\n")
+    (out / "b.txt").write_text(b, encoding="utf-8", newline="\n")
+    committed = {"a.txt": _sha(a), "b.txt": _sha(b), "self.md": None}
+    (out / "self.md").write_text(f"a.txt is {_sha(a)[:15]} (15 digits: no citation); b.txt is {_sha(b)[:16]}.\n", encoding="utf-8", newline="\n")
+    assert ex.hash_cited(out, committed, {}) == {"b.txt": "self.md"}
+    # a file that prints its own hash does not cite itself; the manifest and the records are no sources; the PDF text is one
+    committed["self.md"] = "f" * 64
+    (out / "self.md").write_text("f" * 64 + "\n", encoding="utf-8", newline="\n")
+    (out / "SHA256SUMS.txt").write_text(f"{_sha(a)}  a.txt\n", encoding="utf-8", newline="\n")
+    (out / ex.RECORD_ALL).write_text(f"file: a.txt\n  sha256_committed: {_sha(a)}\n", encoding="utf-8", newline="\n")
+    assert ex.hash_cited(out, committed, {}) == {}
+    assert ex.hash_cited(out, committed, {"publications/ecir/main.pdf": f"Table S-P ... {_sha(a)[:16]} ..."}) == {"a.txt": "publications/ecir/main.pdf (text)"}
+
+
+def test_plan_digests_of_result_json_against_the_record(tmp_path):
+    repo, out, redactions, files = _fixture_export(tmp_path)
+    _finish(repo, out, redactions)
+    assert ex.plan_digests(out) == (1, 1, [])
+    # a digest that is neither the committed nor the registered hash of the plan it names
+    (out / "artifacts/results/bad.json").write_text('{"plan": {"path": "prereg/PREREG_x.md", "sha256": "%s"}}' % ("a" * 64), encoding="utf-8")
+    (out / "artifacts/results/other.json").write_text('{"plan": "prereg/PREREG_x.md", "prereg_sha256": "%s"}' % ("b" * 64), encoding="utf-8")
+    (out / "artifacts/results/unknown.json").write_text('{"plan": {"path": "prereg/PREREG_y.md", "sha256": "%s"}}' % ("c" * 64), encoding="utf-8")
+    n, named, bad = ex.plan_digests(out)
+    assert (n, named) == (4, 1) and len(bad) == 3
+    assert any(b.startswith("artifacts/results/bad.json: the recorded digest of prereg/PREREG_x.md (aaaaaaaaaaaaaaaa...)") for b in bad)
+    assert any(b.startswith("artifacts/results/other.json: the recorded digest of prereg/PREREG_x.md (bbbbbbbbbbbbbbbb...)") for b in bad)
+    assert any(b.startswith("artifacts/results/unknown.json: records a digest of prereg/PREREG_y.md, which") for b in bad)
+    errors, counts = _verify(repo, out)
+    assert counts["plan_mismatches"] == 3 and len([e for e in errors if "digest of prereg/" in e]) == 3
+    # the hash as registered of a plan amended later is accepted too
+    rec = {"prereg/PREREG_x.md": {"sha256_committed": "d" * 64, "sha256_as_registered": "b" * 64, "replaced": []}}
+    n, named, bad = ex.plan_digests(out, rec)
+    assert n == 4 and len(bad) == 3 and not any("other.json" in b for b in bad)
+
+
+def test_committed_hashes_follow_the_package_rename(tmp_path):
+    repo, _out, _red, files = _fixture_export(tmp_path)
+    got = ex.committed_hashes([f"src/{ex.PKG_ANON}/core.py", "code/plain.py", "no/such/file.py", "code"], repo)
+    assert got == {f"src/{ex.PKG_ANON}/core.py": _sha(files[f"src/{ex.PKG}/core.py"]), "code/plain.py": _sha("x = 1\n"), "no/such/file.py": None, "code": None}
+    assert ex.dev_path(f"tests/test_{ex.PKG_ANON}.py") == f"tests/test_{ex.PKG}.py" and ex.dev_path("code/plain.py") == "code/plain.py"
+    assert ex.in_prereg_record("prereg/deviations.md") and not ex.in_prereg_record("prereg/timestamps/README.md") and not ex.in_prereg_record("prereg/prereg_redaction.txt")
+
+
+def test_the_g0_lists_name_shipped_files_that_no_exact_rewrite_touches():
+    g0 = set(ex.STAMPED) | set(ex.G0_EXPLICIT)
+    assert len(ex.STAMPED) == 4 and "prereg/PREREG_v2_capsel.md" in ex.STAMPED
+    assert all(ex.allowed(rel) and not ex.never(rel) for rel in g0)
+    assert g0.isdisjoint({e[0] for e in ex.EXACT}) and g0.isdisjoint({e[0] for e in ex.PREREG_UTC}) and g0.isdisjoint({s[0] for s in ex.GUIDE_SPANS})
+    if all((ROOT / rel).is_file() for rel in g0) and (ROOT / ex.STAMP_README).is_file():
+        readme = (ROOT / ex.STAMP_README).read_text(encoding="utf-8")
+        assert all(ex.sha256(ROOT / rel) in readme for rel in ex.STAMPED)
+
+
+def test_the_development_tree_records_registered_plan_digests():
+    """The dev-side form of the export's plan-digest check: every digest a result JSON records equals the committed
+    (or, for a plan amended later, the registered) hash of the plan it names."""
+    plans = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "prereg").glob("*.md")) if (ROOT / "prereg").is_dir() else []
+    if not plans or not (ROOT / "artifacts" / "results").is_dir():
+        pytest.skip("the registered files or the result files are not part of this tree")
+    try:
+        committed = ex.committed_hashes(plans, ROOT)
+        rec = {rel: {"sha256_committed": h, "replaced": []} for rel, h in committed.items() if h}
+        for rel, commit in ex.REGISTERED_AS.items():
+            data = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{rel}"], check=True, capture_output=True).stdout
+            rec[rel]["sha256_as_registered"] = hashlib.sha256(data).hexdigest()
+    except (subprocess.CalledProcessError, OSError):
+        pytest.skip("not a git checkout")
+    n, _named, bad = ex.plan_digests(ROOT, rec, ("artifacts/results", "data", "publications/shared/figures"))
+    assert bad == [] and n >= 89
+
+
+def test_public_history_tokens_fail_the_anonymous_scan(tmp_path):
+    hits = crs.public_commit_hits
+    assert len(crs.PUBLIC_COMMITS) == 38 and len(set(crs.PUBLIC_COMMITS)) == 38 and set(crs.PUBLIC_REFS) <= set(crs.PUBLIC_COMMITS)
+    full = crs.PUBLIC_REFS[0]
+    assert hits(f"at commit {full}.") == [full] and hits(f"({full[:7]})") == [full[:7]] and hits(f"git={full[:12]} x") == [full[:12]]
+    assert hits(f"v0.0.0-3-g{full[:9]}") == [full[:9]]  # the letter g is no hexadecimal digit
+    assert hits(f"commit {full[:6]} is too short") == [] and hits("commit 0123abc and deadbeef12 are not public") == []
+    assert hits(full + "ab") == []  # 42 digits: not a commit name
+    # two public commits begin with seven or more decimal digits: a number is not a commit name, a bare token is
+    digits = sorted(c for c in crs.PUBLIC_COMMITS if c[:7].isdigit())
+    assert [c[:7] for c in digits] == ["3806007", "4301866"]
+    assert hits("map = 0.4301866, n = 4301866.5, v = 3806007.25") == []
+    assert hits("see 4301866.") == ["4301866"] and hits("rows 38060077814") == ["38060077814"] and hits("rows 38060077815") == []
+    p = tmp_path / "note.md"
+    p.write_text(f"Fixed in {full[:8]} (an early commit).\nNothing here: 1234567.\n", encoding="utf-8")
+    assert _anon_scan(p) == [("public_commit", 1, full[:8])]
+    assert crs.scan_file(p) == []  # the plain scan of the public repository does not apply it
+    commits, from_git = crs.public_commits(ROOT)
+    if from_git:  # the objects are present: the carried list is exactly git's answer
+        assert commits == frozenset(crs.PUBLIC_COMMITS)
+    commits, from_git = crs.public_commits(tmp_path)  # no repository: the carried list
+    assert commits == frozenset(crs.PUBLIC_COMMITS) and from_git is False
