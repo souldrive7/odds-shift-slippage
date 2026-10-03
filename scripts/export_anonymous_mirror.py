@@ -1309,9 +1309,9 @@ TESTS_NOTE = (
     "skipped:\n\n" + "".join(f"- `{t}`\n" for t in GIT_TESTS) + "\n"
 )
 
-# The README's "Reviewer's path". Numbering of the paper (mirror v12, revision B9): Fig. 1 = the per-draw forest
+# The README's "Reviewer's path". Numbering of the paper (mirror v13, revision ZERO; v12 was B9): Fig. 1 = the per-draw forest
 # (make_fig_forest.py --plain), Fig. 2 = the realized share by start and cap (make_fig_configmap.py --plain), Table 1 = the
-# five models by weight and start (hand-written, no generator), Table 2 = the registered verdicts as a decision table
+# four models by weight and start (hand-written, no generator), Table 2 = the registered verdicts as a decision table
 # (make_verdict_ladder_table.py --layout plain), Table 3 = the calibration readings under the deployment protocol.
 # Sections: 3 the audit and its answer (3.1 after the results, 3.2 robustness), 4 the diagnostics, 5 Recipe, 7 Limitations.
 REVIEWER_PATH = """## Reviewer's path: the submitted paper's displays
@@ -1322,7 +1322,7 @@ PDFs come out byte for byte, with the two exceptions noted under the table.
 
 | Submitted element | Shipped inputs | Command (from the repository root) |
 |---|---|---|
-| Table 1 (the five models by weight and start, with the names used in the text: W, W0, the twin N, the same-cap reference R, the start-matched control N0) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
+| Table 1 (the four models by weight and start, with the names used in the text: W, W0, the twin N, the start-matched control N0; the same-cap reference R is defined in Section 4) | none: the table is typed by hand in the paper's LaTeX source, which is not shipped | no generator |
 | Table 2 (the registered verdicts as a decision table: per setting and start the model the rule keeps, the utilities on which it was ahead and the MAP@7 median; the start-matched control; the two keeps of the weight revisited after the results; `tab_verdict_plain_body.tex`, its sidecar `.json` and `tab_verdict_plain_macros.tex`, the caption's list of the settings compared at cap 2) | `artifacts/results/factorial/*_factorial.json` (25 analyses), `artifacts/results/factorial/crossed/`, and the shipped `factorial_numbers.tex`, `tab_factorial_table2_body.tex`, `crossed_numbers.tex`, `keep_facts_numbers.tex`, `tab_crossed_supp.tex`, `tab_halves_bibtex_supp.tex` | `python scripts/make_verdict_ladder_table.py --layout plain --out <dir>` (it checks every category, kept model and median against those files and refuses on a mismatch; without `--layout plain` it writes `tab_verdict_ladder_body.tex`, the verdict table of an earlier layout, shipped but not typeset) |
 | Table 3 (calibrating only the weighted ranker can reverse a comparison: the uncapped LightGBM pairs on Santander and Instacart under the deployment protocol; the counts over the public pairs) | `artifacts/results/canonical/{santander,instacart}_deploy.json`, `artifacts/results/canonical/mulan_dose_response.json` (the public pairs) | `python publications/shared/verify_numbers.py` (below) regenerates `numbers.tex`; the table's cells are its macros `\\ndepNraw`, `\\ndepSraw`, `\\ndepSelkan`, `\\ndepSplIsoPrior`, `\\ndepNplIsoPrior` (Santander) and `\\ndepINraw`, `\\ndepISraw`, `\\ndepISelkan`, `\\ndepISplIsoPrior`, `\\ndepINplIsoPrior` (Instacart), the nine counts `\\nnMulanShip{Raw,Inv,Cal}{TwinAhead,Within,WeightAhead}` (the public pairs), and in its caption `\\nnMulanTwinCells`; the table itself is set by hand over these macros |
 | Figure 1 (the registered audit, draw by draw: each draw's difference, both models calibrated) | the same 25 analyses | `python scripts/make_fig_forest.py --plain --in artifacts/results/factorial --out <dir>` (writes `fig_forest_plain.pdf` and `.png`; without `--plain`, `fig_forest_ecir.*`, the figure of an earlier layout) |

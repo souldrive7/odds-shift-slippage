@@ -233,7 +233,7 @@ compact MULAN table and by the six-part split); the two cap-sweep bodies are typ
 
 The figure scripts are named after an older numbering, and the numbering is a trap. The body of the ECIR version
 typesets two figures and three tables: Fig. 1 = `scripts/make_fig_forest.py --plain` (`fig_forest_plain.pdf`); Fig. 2 =
-`make_fig_configmap.py --plain` (`fig_configmap_plain.pdf`); Table 1 (the five models by weight and start, with the
+`make_fig_configmap.py --plain` (`fig_configmap_plain.pdf`); Table 1 (the four models by weight and start, with the
 names used in the text) is typed by hand in the paper's LaTeX source; Table 2 (the registered verdicts: which model the
 rule keeps) = `scripts/make_verdict_ladder_table.py --layout plain` (`tab_verdict_plain_body.tex`, with the caption's
 macro in `tab_verdict_plain_macros.tex`); Table 3 (calibrating only the weighted ranker can reverse a comparison) is a

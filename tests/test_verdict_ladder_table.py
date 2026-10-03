@@ -83,7 +83,7 @@ needs_plain = pytest.mark.skipif(not (INPUTS / "crossed").is_dir() or not (FIGUR
 PLAIN_CLAUSES = (r"the draws are unresolved, so the rule keeps the control by default",
                  r"on the two complementary halves of the training set the weight was ahead of the tuned control on $\mapseven$ beyond the margin",
                  r"the weight stayed within the margin of the twin in every draw on both utilities, so the rule keeps the twin",
-                 r"bibtex at its tuned cap and trees only: unresolved at 60 trees, \Supp{Table~S-AB}")
+                 r"On bibtex this holds at its tuned cap and trees only; at 60 trees the draws are unresolved.")
 
 
 def _run(out: Path, *extra: str) -> subprocess.CompletedProcess:

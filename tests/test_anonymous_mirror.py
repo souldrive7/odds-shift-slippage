@@ -532,14 +532,14 @@ def test_the_first_screen_of_the_mirror_readme(guides):
 
 
 def test_the_numbering_of_the_final_paper_in_the_guides(guides):
-    """T6, mirror v12 (revision B9): Table 1 = the five models by weight and start (no generator), Table 2 = the registered
+    """T6, mirror v13 (revision ZERO; v12 was B9): Table 1 = the four models by weight and start (no generator), Table 2 = the registered
     verdicts as a decision table (make_verdict_ladder_table.py --layout plain), Table 3 = the calibration readings under the
     deployment protocol; two main-text figures in their plain modes; B9's sections (3 the audit, 3.1 after the results, 3.2
     robustness, 4 the diagnostics, 7 Limitations); the stale section, figure, table and proposition numbers are gone."""
     readme = (guides / "README.md").read_text(encoding="utf-8")
     repro = (guides / "REPRODUCE.md").read_text(encoding="utf-8")
     flat_readme, flat_repro = " ".join(readme.split()), " ".join(repro.split())
-    for needle in ("| Table 1 (the five models by weight and start, with the names used in the text:", "| Table 2 (the registered verdicts as a decision table:",
+    for needle in ("| Table 1 (the four models by weight and start, with the names used in the text:", "| Table 2 (the registered verdicts as a decision table:",
                    "| Table 3 (calibrating only the weighted ranker can reverse a comparison:",
                    "`\\ndepNraw`, `\\ndepSraw`, `\\ndepSelkan`, `\\ndepSplIsoPrior`, `\\ndepNplIsoPrior` (Santander)",
                    "`\\ndepINraw`, `\\ndepISraw`, `\\ndepISelkan`, `\\ndepISplIsoPrior`, `\\ndepINplIsoPrior` (Instacart)",
