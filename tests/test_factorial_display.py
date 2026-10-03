@@ -1818,8 +1818,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert "selection metric" not in intro and r"\nStartTwinCapGapIc" not in intro
     # C119, C121; C124 (VERIFY_rev1 V1): the Introduction's answer, the same-start comparison with its scope
     assert (r"From the weighted prior, the rule kept the weight only on bibtex and Instacart. Yet in neither setting did that weight lead a "
-            r"\emph{start-matched control}, an unweighted model given the same start, at the compared cap and trees (bibtex: cap 2). Analyses filed after "
-            r"the results kept an unweighted model in both settings (\cref{sec:keeps}).") in intro  # C125 (3)
+            r"\emph{start-matched control}, an unweighted model given the same start, at the compared cap and trees (bibtex: cap 2, below which the "
+            r"control's first tree can be constant). Analyses filed after the results, a tuned control on bibtex and both models capped on Instacart, "
+            r"kept an unweighted model in both settings; the registered verdicts stand (\cref{sec:keeps}).") in intro  # C125 (3); the Introduction line table
     assert "unresolved" not in intro and "halves" not in intro  # C109 (2): no bibtex extension fact in the Introduction without its scope
     assert "fail" not in intro  # VERIFY_rev1 V4: PREREG_v4 section 6 ("fails" without "from the default start")
     assert re.findall(r"\\Fx[A-Za-z]+", three[three.index(r"\paragraph{From the default start.}"):]) == []  # C100 (3): plain words, verbatim in S8
@@ -1843,7 +1844,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
                    r"(R5), so the rule keeps the twin by default, although there, on the two complementary training halves, W0 was ahead on $\mapseven$ beyond the "
                    r"margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo{} (descriptive; Table~S-Y).")
     assert (r"An extension repeated this on the five draws, both capped at \nIScapSelected: the weight stayed within the margin of the twin in every draw on "
-            r"both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$).") in keeps  # C125 (5)
+            r"both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$); the start-matched "
+            r"control's cell is uncapped too.") in keeps  # C125 (5); the control's cell folded into the sentence (Introduction line table)
     # C114 (1)'s parenthesis is replaced by the two levels themselves (C120): the uncapped level is the registered cell, the other the earlier stage's cap
     assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the earlier stage's cap for the default-start "
             r"weight. The weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So with both models at that cap") in keeps  # C125 (5)
@@ -2075,7 +2077,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # Figure 1's caption: the control column at W0's cap and trees, or both at cap 2 where marked (the lever study; VERIFY_rev1 R11)
     f1 = tex[tex.index(r"\caption{\textbf{The registered audit, draw by draw.}"):tex.index(r"\label{fig:one}")]
     assert ("W and W0 are compared with the twin at their own tuned cap and trees. W0 is also compared with the control; both run at W0's cap and trees, "
-            "except where ``cap~2'' marks both at cap~2 with W0's trees (W0's own cap is below 2 there). Below the line: the fixed, untuned Instacart cell.") in f1
+            "except where ``cap~2'' marks both at cap~2 with W0's trees (W0's own cap is below 2 there, and below 2 the control's first tree can be "
+            "constant). Below the line: the fixed, untuned Instacart cell.") in f1
     # Section 4: the opener's label, the exceptions of the guarantee (C108 (7)'s free wording, shortened; no "fails", PREREG_v4 section 6), Table 3's public
     # pairs' calibration split (Supp. S6)
     assert "Unless marked, the numbers of this section come from single full-data runs" in four
