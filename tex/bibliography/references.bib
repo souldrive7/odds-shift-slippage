@@ -146,7 +146,7 @@
   title     = {Calibrating for Class Weights by Modeling Machine Learning},
   howpublished = {arXiv:2205.04613},
   year      = {2022},
-  annotation = {verified: arXiv API record (v2 2022-07-31); no published version found; abstract re-read 2026-09-12: calibration is 'seemingly incompatible with class weighting', a model of the learner explains why and yields a method to recover likelihoods from a classifier miscalibrated by class weighting (binary pneumonia task) -- i.e. it is prior work on the failure of the naive inversion, not an instance of it}
+  annotation = {verified: arXiv API record (v2 2022-07-31); no published version found; abstract re-read 2026-09-12: calibration is 'seemingly incompatible with class weighting', a model of the learner explains why and yields a method to recover likelihoods from a classifier miscalibrated by class weighting (binary pneumonia task) -- re-read in full 2026-10-03 (v2, Fig. 3 and 4, Section 4): the class-weighted network is 'always very close to being loss-calibrated', i.e. it stays at the weighted optimum, and the analytic correction, equivalent to the Elkan/Saerens prior-shift inverse, 'successfully induces calibration'; so it is an instance of the inverse working in a deep network, not of its failure}
 }
 
 @misc{Liu2026Resampling,
@@ -242,8 +242,9 @@
   author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
   title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
   booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
+  pages     = {3146--3154},
   year      = {2017},
-  annotation = {verified: https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree}
+  annotation = {verified: https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree (pages added 2026-10-03)}
 }
 
 @inproceedings{Chen2016XGBoost,
@@ -744,7 +745,7 @@
 
 @inproceedings{FerrariDacrema2019Progress,
   author    = {Ferrari Dacrema, Maurizio and Cremonesi, Paolo and Jannach, Dietmar},
-  title     = {Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches},
+  title     = {Are We Really Making Much Progress? {A} Worrying Analysis of Recent Neural Recommendation Approaches},
   booktitle = {Proceedings of the 13th ACM Conference on Recommender Systems (RecSys)},
   pages     = {101--109},
   year      = {2019},
@@ -766,7 +767,7 @@
   author    = {Menon, Aditya Krishna and Narasimhan, Harikrishna and Agarwal, Shivani and Chawla, Sanjay},
   title     = {On the Statistical Consistency of Algorithms for Binary Classification under Class Imbalance},
   booktitle = {Proceedings of the 30th International Conference on Machine Learning (ICML)},
-  series    = {PMLR},
+  series    = {Proceedings of Machine Learning Research},
   volume    = {28},
   pages     = {603--611},
   year      = {2013},
@@ -777,10 +778,10 @@
   author    = {Cui, Yin and Jia, Menglin and Lin, Tsung-Yi and Song, Yang and Belongie, Serge},
   title     = {Class-Balanced Loss Based on Effective Number of Samples},
   booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-  pages     = {9268--9277},
+  pages     = {9260--9269},
   year      = {2019},
   doi       = {10.1109/CVPR.2019.00949},
-  annotation = {verified: CVF open access page and DOI (2026-10-03); the class-balanced re-weighting by the effective number of samples that Luo et al.\ (2025) test for GBDT}
+  annotation = {verified: DOI and Crossref record (2026-10-03; the IEEE printing's pages, 9260--9269; the CVF open-access printing has 9268--9277); the class-balanced re-weighting by the effective number of samples, which raises long-tailed accuracy for deep classifiers. Luo et al.\ (2025) list it among the losses of their package but evaluate weighted cross-entropy, focal and asymmetric losses (audit 2026-10-03)}
 }
 
 @misc{LightGBMDocs,

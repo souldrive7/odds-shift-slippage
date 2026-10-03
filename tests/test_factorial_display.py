@@ -1895,8 +1895,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
     # C124 is the deviation that records this revision (drafted in the records folder; appended to prereg/deviations.md with the author's
     # approval, with row P106 of Table S-P, whose assertion joins the P98-P105 ones below then)
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C127 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109, C112 and C127 move print locations or wording only; C99--C127 were filed after every result and after internal reader panels; "
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C128 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109, C112, C127 and C128 move print locations or wording only; C99--C128 were filed after every result and after internal reader panels; "
             "C126 opened the results of PREREG\\_v16)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
@@ -1915,6 +1915,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P107 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C125: ", supp, flags=re.M)  # C125
     assert re.search(r"^P108 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C126: ", supp, flags=re.M)  # C126
     assert re.search(r"^P109 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C127: ", supp, flags=re.M)  # C127
+    assert re.search(r"^P110 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C128: ", supp, flags=re.M)  # C128
     # C123: the co-primary disclosure's values are those of the earlier stage, not those of Table 2; since C124 the sentence says so itself; the
     # registered sentence (C59, C71; lock 22) verbatim but for its pointers in S8's list of the exceptions
     assert (r"One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage "
@@ -2078,11 +2079,12 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert ("The supplement holds the plans and dates (Table~S-P), every comparison's category per utility (Tables~S-AB, S-Z), the per-draw intervals, "
             "secondary metrics, halves, seed and margins (Figs.~S6--S7, Tables~S-G to S-AA) and, in S8, a glossary, the library starts and the verbatim "
             "registered sentences the body rewords.") in setup
-    # Figure 1's caption: the control column at W0's cap and trees, or both at cap 2 where marked (the lever study; VERIFY_rev1 R11)
+    # Figure 1's caption: the control column at W0's cap and trees, or both at cap 2 where marked (the lever study; VERIFY_rev1 R11); since Z12
+    # (2026-10-03, the figure at full text width) the caption names the cap rule and the first-tree reason stays in the Introduction and Section 3
     f1 = tex[tex.index(r"\caption{\textbf{The registered audit, draw by draw.}"):tex.index(r"\label{fig:one}")]
     assert ("W and W0 are compared with the twin at their own tuned cap and trees. W0 is also compared with the control; both run at W0's cap and trees, "
-            "except where ``cap~2'' marks both at cap~2 with W0's trees (W0's own cap is below 2 there, and below 2 the control's first tree can be "
-            "constant). Below the line: the fixed, untuned Instacart cell.") in f1
+            "except where ``cap~2'' marks both at cap~2 with W0's trees (W0's own cap is below 2 there). Below the line: the fixed, untuned Instacart cell.") in f1
+    assert "below which the control's first tree can be constant" in tex  # the reason, in the Introduction
     # Section 4: the opener's label, the exceptions of the guarantee (C108 (7)'s free wording, shortened; no "fails", PREREG_v4 section 6), Table 3's public
     # pairs' calibration split (Supp. S6)
     assert "Unless marked, the numbers of this section come from single full-data runs" in four
