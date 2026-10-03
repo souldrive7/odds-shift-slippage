@@ -761,3 +761,33 @@
   doi       = {10.1145/383952.384005},
   annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex), 2026-09-26: per-engine score distributions mapped to probabilities before combining}
 }
+
+@inproceedings{Menon2013Consistency,
+  author    = {Menon, Aditya Krishna and Narasimhan, Harikrishna and Agarwal, Shivani and Chawla, Sanjay},
+  title     = {On the Statistical Consistency of Algorithms for Binary Classification under Class Imbalance},
+  booktitle = {Proceedings of the 30th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {28},
+  pages     = {603--611},
+  year      = {2013},
+  annotation = {verified: proceedings.mlr.press/v28/menon13a.html (2026-10-03); the abstract states that applying an empirically determined threshold to a class probability estimate, and empirically balanced risk minimization, are consistent for the arithmetic mean of TPR and TNR}
+}
+
+@inproceedings{Cui2019ClassBalanced,
+  author    = {Cui, Yin and Jia, Menglin and Lin, Tsung-Yi and Song, Yang and Belongie, Serge},
+  title     = {Class-Balanced Loss Based on Effective Number of Samples},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {9268--9277},
+  year      = {2019},
+  doi       = {10.1109/CVPR.2019.00949},
+  annotation = {verified: CVF open access page and DOI (2026-10-03); the class-balanced re-weighting by the effective number of samples that Luo et al.\ (2025) test for GBDT}
+}
+
+@misc{LightGBMDocs,
+  author       = {{LightGBM developers}},
+  title        = {{LightGBM} Parameters},
+  howpublished = {\url{https://lightgbm.readthedocs.io/en/stable/Parameters.html}},
+  year         = {2026},
+  note         = {Accessed 2026-10-03},
+  annotation   = {verified: page fetched 2026-10-03; for is\_unbalance and scale\_pos\_weight (binary and multiclassova) it states ``while enabling this should increase the overall performance metric of your model, it will also result in poor estimates of the individual class probabilities''}
+}
