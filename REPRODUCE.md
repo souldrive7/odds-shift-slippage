@@ -1,8 +1,10 @@
 # Reproduce
 
 Every result number in the paper is either a macro in `publications/shared/figures/numbers.tex` or a cell in a
-generated table body `publications/shared/figures/tab_*.tex`. Both are written by `publications/shared/make_tables.py` from
-`artifacts/results/canonical/*.json`. The exceptions are typed by hand in the `.tex` sources: design constants (split
+generated table body `publications/shared/figures/tab_*.tex`. Those of the earlier stage are written by `publications/shared/make_tables.py` from
+`artifacts/results/canonical/*.json`; those of the registered factorial (the verdict table, the per-draw figure, the configuration map and the
+factorial, diagnostic, calsel and resplit macros) by `scripts/make_*.py` from `artifacts/results/factorial/` (the factorial rows of the map below).
+The exceptions are typed by hand in the `.tex` sources: design constants (split
 fractions, hyper-parameters, the CI level), listed under Fixed choices below; and the body rows of
 Supplement Table S7, which are literal LaTeX in `supplement.tex` (last row of the map below, and its
 count macro is likewise a literal in `make_tables.py`). This file maps each

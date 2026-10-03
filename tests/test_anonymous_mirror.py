@@ -603,6 +603,14 @@ def test_the_readme_names_exactly_the_tests_that_need_git(guides):
     assert marked == set(ex.GIT_TESTS) and len(ex.GIT_TESTS) == 9
     readme = (guides / "README.md").read_text(encoding="utf-8")
     assert "9 tests run a trainer to completion" in readme and all(f"- `{t}`\n" in readme for t in ex.GIT_TESTS)
+    # the two LaTeX-source checks also skip in a download (mirror v14 audit, m12): the README names them and the total of 11
+    assert "Two more tests read the paper's LaTeX sources" in readme and "11 skipped tests" in readme
+    for t in (
+        "tests/test_factorial_display.py::test_c63_print_locations_and_unchanged_registered_text",
+        "tests/test_verdict_ladder_table.py::test_plain_layout_checks_the_main_text_clauses",
+    ):
+        path, name = t.split("::")
+        assert f"def {name}(" in (ROOT / path).read_text(encoding="utf-8") and f"`{t}`" in readme
     assert (ROOT / ".git").exists(), "this test file is not shipped: it runs in a checkout"
 
 

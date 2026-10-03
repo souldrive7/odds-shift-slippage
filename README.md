@@ -46,8 +46,9 @@ sel = select_calibrator_cv(p_cal, y_cal, prior, k=7); p_sel = apply_selection(se
 ```
 
 Every result number in the paper and in its supplement is either a macro or a cell in a generated
-table body, both written by one script (`publications/shared/make_tables.py`) from the JSON files in
-`artifacts/results/canonical/`.
+table body: those of the earlier stage are written by one script (`publications/shared/make_tables.py`) from the JSON files in
+`artifacts/results/canonical/`; those of the registered factorial (the verdict table, the per-draw figure, the configuration
+map and the factorial, diagnostic, calsel and resplit macros) by `scripts/make_*.py` from `artifacts/results/factorial/` (`REPRODUCE.md`).
 The exceptions are few and named. Typed by hand in the `.tex` sources, and listed in `REPRODUCE.md`:
 design constants (split fractions, the CI level, hyper-parameter values) and the body rows of Supplement
 Table S7. Set by `make_tables.py` from

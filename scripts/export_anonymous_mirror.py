@@ -1327,6 +1327,10 @@ TESTS_NOTE = (
     "folders, so `sha256sum -c SHA256SUMS.txt` passes afterwards as before. " + f"{len(GIT_TESTS)} tests" + " run a trainer to completion, and a\n"
     "trainer records the commit of the repository through git; in a downloaded copy, which has no `.git` folder, they are\n"
     "skipped:\n\n" + "".join(f"- `{t}`\n" for t in GIT_TESTS) + "\n"
+    "Two more tests read the paper's LaTeX sources, which are not shipped, and skip as well\n"
+    "(`tests/test_factorial_display.py::test_c63_print_locations_and_unchanged_registered_text` and\n"
+    "`tests/test_verdict_ladder_table.py::test_plain_layout_checks_the_main_text_clauses`), so a downloaded copy reports\n"
+    "11 skipped tests.\n\n"
 )
 
 # The README's "Reviewer's path". Numbering of the paper (mirror v13, revision ZERO; v12 was B9): Fig. 1 = the per-draw forest

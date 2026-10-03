@@ -11,7 +11,8 @@ is here, and which parts need files that are not.
 
 Shipped:
 
-- `artifacts/results/canonical/*.json` — every *result* number in the paper and the supplement. `REPRODUCE.md` maps each
+- `artifacts/results/canonical/*.json` — every *result* number of the earlier stage in the paper and the supplement (the registered
+  factorial's numbers come from `artifacts/results/factorial/`, below). `REPRODUCE.md` maps each
   table, figure and claim to its result file and to the command that regenerates it. Seven macros are
   computed by `make_tables.py` from code rather than read from a result file (`\nnLabels`,
   `\nnSurveyImpl`, `\nshiftSearchBound`, `\nshiftClipLogit`, `\nMulanSatThresholdPct`, and the `\nsatMarginF` / `\nsatMarginD`
