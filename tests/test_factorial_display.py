@@ -1909,6 +1909,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P104 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C122: ", supp, flags=re.M)  # C122
     assert re.search(r"^P105 & 2026-10-02 & prereg/deviations\.md & [0-9a-f]{16} & deviation C123: ", supp, flags=re.M)  # C123
     assert re.search(r"^P106 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C124: ", supp, flags=re.M)  # C124
+    assert re.search(r"^P107 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C125: ", supp, flags=re.M)  # C125
     # C123: the co-primary disclosure's values are those of the earlier stage, not those of Table 2; since C124 the sentence says so itself; the
     # registered sentence (C59, C71; lock 22) verbatim but for its pointers in S8's list of the exceptions
     assert (r"One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage "
