@@ -128,7 +128,8 @@
     "w": "+.0234",
     "w0": "+.0034"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": null
   },
   {
    "setting": "santander_xgb",
@@ -151,7 +152,8 @@
     "w": "+.0186",
     "w0": "+.0038"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": null
   },
   {
    "setting": "mulan_corel5k",
@@ -177,7 +179,8 @@
     "w": "+.0223",
     "w0": "+.0176"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": "twin; twin"
   },
   {
    "setting": "mulan_bibtex",
@@ -203,7 +206,8 @@
     "w": "+.0116",
     "w0": "-.0112"
    },
-   "extension_phrase": "control kept (tuned~N0; unresolved)"
+   "extension_phrase": "control kept (tuned~N0; unresolved)",
+   "replicates": "twin; twin"
   },
   {
    "setting": "mulan_corel16k",
@@ -229,7 +233,8 @@
     "w": "+.0102",
     "w0": "+.0107"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": "twin; twin"
   },
   {
    "setting": "mulan_enron",
@@ -255,7 +260,8 @@
     "w": "+.0120",
     "w0": "+.0089"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": "twin; twin"
   },
   {
    "setting": "mulan_bookmarks",
@@ -278,7 +284,8 @@
     "w": "+.0163",
     "w0": "+.0093"
    },
-   "extension_phrase": null
+   "extension_phrase": null,
+   "replicates": null
   },
   {
    "setting": "instacart",
@@ -304,7 +311,8 @@
     "w": "+.0315",
     "w0": "-.0296"
    },
-   "extension_phrase": "twin kept (both capped at~5)"
+   "extension_phrase": "twin kept (both capped at~5)",
+   "replicates": null
   }
  ],
  "cap_two_settings": [

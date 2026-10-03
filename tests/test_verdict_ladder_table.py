@@ -139,7 +139,9 @@ def test_plain_layout_prints_the_ladders_categories_medians_and_keeps(regenerate
     # the settings compared at cap 2 with W0's trees (the caption's \nVtCapTwoSettings) are the ladder's dagger rows
     moved = [L["label"] for L in lad.values() if L["comparisons"]["n0"] and L["comparisons"]["n0"]["moved"]]
     assert plain["cap_two_settings"] == ["bibtex", "corel16k", "enron"] and len(moved) == 3
-    assert (regenerated_plain / MACROS_PLAIN).read_text(encoding="utf-8").endswith("\\newcommand{\\nVtCapTwoSettings}{bibtex, corel16k and enron}\n")
+    macros_plain = (regenerated_plain / MACROS_PLAIN).read_text(encoding="utf-8")
+    assert "\\newcommand{\\nVtCapTwoSettings}{bibtex, corel16k and enron}\n" in macros_plain
+    assert macros_plain.endswith(r"\newcommand{\nVtReplicatesNote}{Replicates: the models kept over the re-partitioned replicates, W vs N and W0 vs N}" + "\n")  # Z14
     # one line per setting: kept, ahead on and the MAP@7 median per start, the control's lead; every word re-derived here
     body = (regenerated_plain / TABLE_PLAIN).read_text(encoding="utf-8")
     rows = body.split(r"\midrule")[1].strip().split("\n")
@@ -151,9 +153,18 @@ def test_plain_layout_prints_the_ladders_categories_medians_and_keeps(regenerate
         expected = ["twin", _ahead_on(cats["w"]["map"], cats["w"]["rare"], "unweighted"), "$" + r["map_medians"]["w"] + "$",
                     r"\textbf{weight}" if kept["w0"] == "W0" else "twin",
                     _ahead_on(cats["w0"]["map"], cats["w0"]["rare"], "weighted" if kept["w0"] == "W0" else "unweighted"), "$" + r["map_medians"]["w0"] + "$",
-                    r"\mbox{--}" if cats["n0"] is None else _ahead_on(cats["n0"]["map"], cats["n0"]["rare"], "unweighted")]
+                    r"\mbox{--}" if cats["n0"] is None else _ahead_on(cats["n0"]["map"], cats["n0"]["rare"], "unweighted"),
+                    r["replicates"] or r"\mbox{--}"]  # Z14: the replicate keeps (resplit_numbers.tex) or a dash
         assert [c.strip() for c in ln[:-2].split(" & ")][1:] == expected, ln
-    assert re.findall(r"\\textbf\{([^}]*)\}", body) == ["weight", "weight"]  # the two weighted-prior keeps: bibtex and Instacart
+    assert re.findall(r"\\textbf\{([^}]*)\}", body) == ["weight", "weight"]  # the two weighted-prior keeps: bibtex and Instacart (no weight kept in a replicate)
+    # Z14: the replicates column prints the arms PREREG_v16 kept (resplit_numbers.tex), the four benchmarks only
+    rs = dict(re.findall(r"\\newcommand\{\\(nRs\w+)\}\{([^}]*)\}", (FIGURES / "resplit_numbers.tex").read_text(encoding="utf-8")))
+    stems = {"mulan_corel5k": "CorelFive", "mulan_bibtex": "Bibtex", "mulan_corel16k": "CorelSixteen", "mulan_enron": "Enron"}
+    for r in plain["rows"]:
+        if r["setting"] in stems:
+            assert r["replicates"] == rs[f"nRsKeep{stems[r['setting']]}WN"] + "; " + rs[f"nRsKeep{stems[r['setting']]}WzN"], r["setting"]
+        else:
+            assert r["replicates"] is None, r["setting"]
     assert [r["setting"] for r in plain["rows"] if r["kept"]["w0"] == "W0"] == ["mulan_bibtex", "instacart"]
     # fewer symbols: no star, no dagger, no plan-known column (Supp. Table S-E), no R code
     table = body.split(r"\toprule", 1)[1].split(r"\bottomrule", 1)[0]
@@ -161,10 +172,10 @@ def test_plain_layout_prints_the_ladders_categories_medians_and_keeps(regenerate
     # the two keeps revisited after the results, with the medians of keep_facts_numbers.tex and crossed_numbers.tex
     kf = dict(re.findall(r"\\newcommand\{\\(nKf\w+)\}\{([^}]*)\}", (FIGURES / "keep_facts_numbers.tex").read_text(encoding="utf-8")))
     xc = dict(re.findall(r"\\newcommand\{\\(nXc\w+)\}\{([^}]*)\}", (FIGURES / "crossed_numbers.tex").read_text(encoding="utf-8")))
-    assert (r"\multicolumn{4}{@{}l}{\quad bibtex, against the tuned control} & control & neither & $+" + kf["nKfBibtexExtMedian"].lstrip("0") + r"$ & \\") in body
+    assert (r"\multicolumn{4}{@{}l}{\quad bibtex, against the tuned control} & control & neither & $+" + kf["nKfBibtexExtMedian"].lstrip("0") + r"$ & & \\") in body
     assert xc["nXcIcMapMedian"].startswith("-")  # crossed_numbers.tex: weighted-role arm minus twin; the table prints twin minus weighted
     assert (r"\multicolumn{4}{@{}l}{\quad Instacart cell, both models capped at~\nIScapSelected} & twin & neither & $+"
-            + xc["nXcIcMapMedian"].lstrip("-").lstrip("0") + r"$ & \\") in body
+            + xc["nXcIcMapMedian"].lstrip("-").lstrip("0") + r"$ & & \\") in body
 
 
 @needs_plain

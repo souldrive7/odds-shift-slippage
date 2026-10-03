@@ -221,6 +221,7 @@ EXACT: list[tuple] = [
         # the integrity command, one command that regenerates the verdict table, and the guide to prereg/ -- all within the
         # first 30 lines (a test counts them); the TL;DR follows (README_TLDR), the library block moves down
         "**Reviewer quick links:** [main paper](publications/ecir/main.pdf) · [online supplement](publications/ecir/supplement.pdf) · "
+        "[reviewer's path: every display of the paper](#reviewers-path-the-submitted-papers-displays) · "
         "[result files](artifacts/results/factorial/) (the registered audit; the diagnostics: [canonical](artifacts/results/canonical/)) · "
         "[plans and deviations](prereg/README.md) · [reproduction map](REPRODUCE.md) · [data and provenance](DATA.md) · "
         "[integrity ledger](SHA256SUMS.txt) · [what this mirror redacts](REDACTIONS.txt)\n\n"
@@ -232,7 +233,7 @@ EXACT: list[tuple] = [
         "                                                                        # from artifacts/results/factorial/ and checked\n"
         "```\n\n"
         "How the plans, the deviations log and the time stamps fit together, and which plans have no third-party time\n"
-        "anchor: [`prereg/README.md`](prereg/README.md). Every other display of the paper: \"Reviewer's path\" below.\n",
+        "anchor: [`prereg/README.md`](prereg/README.md). Every other display of the paper: [\"Reviewer's path\"](#reviewers-path-the-submitted-papers-displays) below.\n",
         1,
     ),
     (

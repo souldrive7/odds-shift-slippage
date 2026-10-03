@@ -1812,7 +1812,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             r"included (Santander XGBoost lacks draws at some re-selected configurations).") in keeps and "re-selected" not in intro  # C125: shorter sentences
     moved_verbatim(r"Re-selected on calibrated validation $\mapseven$ (registered after the results), the rule keeps the twin from both starts in the six tuned "
                    "settings with draws, bibtex included; Santander XGBoost lacks draws at some re-selected cells (this section).")
-    assert (r"Two choices of the design can move a keep verdict (\cref{sec:keeps}). One is the twin's tuning: on Instacart no model is tuned, and in a "
+    assert (r"Two design choices can move a keep verdict (\cref{sec:keeps}). One is the twin's tuning: on Instacart no model is tuned; in a "  # Z14 (page fit)
             r"single run, not registered, capping the registered twin at $c=\nIScapSelected$ raises its full-data $\mapseven$ by $\nStartTwinCapGapIc$. The "
             r"other is the selection metric: caps and trees are chosen on raw validation $\mapseven$, which the weight distorts.") in three  # C125 (3)
     assert "selection metric" not in intro and r"\nStartTwinCapGapIc" not in intro
@@ -1823,19 +1823,19 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             r"kept an unweighted model in both settings; the registered verdicts stand (\cref{sec:keeps}).") in intro  # C125 (3); the Introduction line table
     assert "unresolved" not in intro and "halves" not in intro  # C109 (2): no bibtex extension fact in the Introduction without its scope
     assert "fail" not in intro  # VERIFY_rev1 V4: PREREG_v4 section 6 ("fails" without "from the default start")
-    assert re.findall(r"\\Fx[A-Za-z]+", three[three.index(r"\paragraph{From the default start.}"):]) == []  # C100 (3): plain words, verbatim in S8
+    assert re.findall(r"\\Fx[A-Za-z]+", three[three.index(r"\paragraph{From the default start: the twin is kept.}"):]) == []  # C100 (3): plain words, verbatim in S8
     # C104 / C115: the utilities sentence in plain words; since C124 Table 2's columns "ahead on" carry its content (tests/test_verdict_ladder_table.py)
     # and the registered sentence prints verbatim in S8 (\nFxInterpUtility, below)
     assert "Its twin led by more than the margin at the median (R1 or R4)" not in tex and "Per-utility splits" not in tex
     assert "Table~2's columns ``ahead on'' give the utilities sentence's content" in supp
     # C59 (5), second clause (C71 (2); C100 (4); C120 (2)): since C124 Section 3.1 in plain words, the C120 sentence verbatim in S8 (locks 7, 35)
-    assert "So with both models at that cap, on the full data the twin still leads." in keeps
+    assert "So at that cap the twin still leads on the full data." in keeps  # Z14 (page fit)
     moved_verbatim("So with both arms at that cap, on the full data the Instacart twin still leads (single runs).")
     # C109 (2), (4); C114 (1); C118-C121: the bibtex extension's facts with their sizes (keep_facts_numbers.tex); C124 (VERIFY_rev1 V2, R4): steps
     # (ii)-(iv) of Section 3.1, each with its label and scope; the B8.0.2 sentence verbatim in S8 (lock 25)
-    assert r"(ii)~Registered: the untuned control, both models at cap 2, was ahead of the weight in every draw." in keeps
+    assert r"(i)~Registered: the weight is kept over the twin. (ii)~Registered: the untuned control, both at cap 2, was ahead of the weight in every draw." in keeps  # Z14
     assert (r"(iii)~After the results, at the tuned caps and trees: the tuned control (\nKfBibtexExtNzeroCap, \nKfBibtexExtNzeroTrees{} trees) was ahead of "
-            r"the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the draws), inside the margin; "
+            r"the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax), inside the margin; "  # Z14 (page fit)
             r"the draws are unresolved, so the rule keeps the control by default. (iv)~After the results, descriptive, same caps and trees: on the "
             r"two complementary halves of the training set the weight was ahead of the tuned control on $\mapseven$ beyond the margin, by \nKfBibtexHalfOne{} and "
             r"\nKfBibtexHalfTwo.") in keeps  # C125 (5)
@@ -1848,7 +1848,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # uncapped cell: S8's C58 (4) item and Table 2 (the Section 3 line table removed the clause)
     # C114 (1)'s parenthesis is replaced by the two levels themselves (C120): the uncapped level is the registered cell, the other the earlier stage's cap
     assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the earlier stage's cap for the default-start "
-            r"weight. The weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So with both models at that cap") in keeps  # C125 (5)
+            r"weight. The weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So at that cap the twin still leads") in keeps  # C125 (5); Z14
     assert "In single full-data runs under the deployment protocol, not registered, the twin scores" in keeps  # C118: one protocol in the sentence
     # PREREG_v11 section 3 (a selected cap below 2: every sentence reporting that cell states the count); C100 (6) (fulfilment); C118 (the counts'
     # denominator: labels with a training positive); C121 (3) ("one tree behind", PREREG_v8 0 (vii)); C124 (VERIFY_final R2): Section 3.1 states both
@@ -1860,7 +1860,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert r"the main text's Section~3.1 states both counts with the caps (PREREG\_v11 section 3;" in supp
     assert r"(corel5k: \nKfCorelfiveFitted{} of \nKfCorelfiveLabels{}, the other \nKfCorelfiveUntrained{} have none and get a constant prediction" in supp
     # C115 (fix iv): bibtex's weighted-prior keep is a B* keep (unresolved at 60 trees, Supp. Table S-AB's B60 marks); C124: at its tuned cap and trees
-    assert (r"From the weighted prior the rule keeps the weight on bibtex and Instacart, where it was ahead of the twin on both utilities. On bibtex this "
+    assert (r"\paragraph{From the weighted prior: two keeps.} The rule keeps the weight on bibtex and Instacart, where it was ahead of the twin on both utilities. On bibtex this "  # Z14-1
             r"holds at its tuned cap and trees only; at 60 trees the draws are unresolved.") in three  # C125 (5)
     # C119: the plan's "margin 0" is the weighted prior; C124: the comparison against the start-matched control at cap 2, with its size
     assert (r"On bibtex the comparison runs at cap \nKfBibtexCtlCap{} with the weighted ranker's trees: the weight's own cap is below 2, and below 2 the "
@@ -1895,8 +1895,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
     # C124 is the deviation that records this revision (drafted in the records folder; appended to prereg/deviations.md with the author's
     # approval, with row P106 of Table S-P, whose assertion joins the P98-P105 ones below then)
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C129 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109, C112, C127, C128 and C129 move print locations or wording only; C99--C129 were filed after every result and after internal reader panels; "
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C130 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109, C112, C127, C128 and C129 move print locations or wording only, C130 wording and one column of Table~2; C99--C130 were filed after every result and after internal reader panels; "
             "C126 opened the results of PREREG\\_v16)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
@@ -1917,6 +1917,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P109 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C127: ", supp, flags=re.M)  # C127
     assert re.search(r"^P110 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C128: ", supp, flags=re.M)  # C128
     assert re.search(r"^P111 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C129: ", supp, flags=re.M)  # C129
+    assert re.search(r"^P112 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C130: ", supp, flags=re.M)  # C130
     # C123: the co-primary disclosure's values are those of the earlier stage, not those of Table 2; since C124 the sentence says so itself; the
     # registered sentence (C59, C71; lock 22) verbatim but for its pointers in S8's list of the exceptions
     assert (r"One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage "
@@ -1933,7 +1934,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert supp.count(r"a threshold (the inverse helped in \nnInvHelped{} of \nnTwinPoints{}).") == 1 and "A registered third reading" not in tex
     # C119: C59 (1)'s start-control sentences (locks 36, 4); C124: Section 3 in plain words (the weighted-prior arm against the same-cap reference),
     # their last clause verbatim; the registered form and C113 (7)'s two sentences of the full-data contrast (locks 1, 2) verbatim in S8
-    assert (r"A registered start control (not the later start-matched control) ran the weight from the weighted prior in the same Santander LightGBM draws, "
+    assert (r"This stage's registered weighted-prior check (not the later start-matched control) ran the weight from the weighted prior in the same Santander LightGBM draws, "  # Z14 L2 (C130)
             r"at that cap, chosen for the default-start weight: it was within $0.005$ $\mapseven$ of the reference (\nCapselSlgbmWzeroMin{} to "
             r"\nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together.") in three  # C125 (5); the Section 3 line table
     moved_verbatim(r"A registered start control ran W0 in the same Santander LightGBM draws. Started at its own weighted prior the weighted arm was within $0.005$ "
@@ -2016,8 +2017,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     t2 = tex[tex.index(r"\caption{\textbf{The registered verdicts: which model the rule keeps.}"):tex.index(r"\label{tab:factorial}")]
     assert r"Five draws, both models calibrated, each at its own tuned cap and trees (Instacart: the fixed, untuned cell)." in t2  # VERIFY_rev1 R11
     assert "(categories per utility: " not in t2 and "every comparison's category per utility (Tables~S-AB, S-Z)" in setup  # C125 (4): the Labels paragraph
-    assert (r"Control: the start-matched control, untuned and outside the rule. On \nVtCapTwoSettings{} that comparison has both models at cap 2 with W0's "
-            r"trees. \mbox{--}: no control registered.") in t2  # C124 (page fit): "registered once related results were known" prints in Section 3's paragraph
+    assert (r"Control: start-matched, untuned, outside the rule; on \nVtCapTwoSettings{} both models at cap 2 with W0's "
+            r"trees. \nVtReplicatesNote{} (\cref{sec:robust}, whose twelve verdicts add W0 vs N0). \mbox{--}: none.") in t2  # Z14 L4: the replicates column (C130)  # C124 (page fit): "registered once related results were known" prints in Section 3's paragraph
     assert r"\input{../shared/figures/tab_verdict_plain_body.tex}" in tex and "tab_verdict_ladder_body" not in tex_code
     # C118-C121's legend under the table: since C124 the category words are defined where the rule is (Section 3), the column "plan known" is
     # Supp. Table S-E's classes (the author's ruling 3), the dagger is the caption's list of the cap-2 settings
@@ -2071,7 +2072,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     raw, cal = (int(re.search(r"\\newcommand\{\\" + m + r"\}\{(\d+)\}", nums).group(1)) for m in ("nnMulanShipRawTwinAhead", "nnMulanShipCalTwinAhead"))
     assert raw == 2 * cal, (raw, cal)
     # R4: what was known at filing is named claim by claim in Table S-E, and for Santander in the design paragraph
-    assert (r"\emph{Registered}: its plan was filed before its runs; where related results of the same setting were already known, "
+    assert (r"\emph{Registered}: its plan was filed before its runs; where related results of the setting were already known, "  # Z14 (page fit)
             r"\Supp{Table~\mbox{S-E}} says so, claim by claim.") in setup
     assert r"Registered before its runs (on Santander the earlier stage's results were known)" in three and "plans and dates (Table~S-P)" in setup  # C125 (4)
     assert "names the reading of the rule's utility clause" not in supp and "in its design paragraph, that on Santander the earlier stage's results were known" in supp
@@ -2088,7 +2089,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert "below which the control's first tree can be constant" in tex  # the reason, in the Introduction
     # Section 4: the opener's label, the exceptions of the guarantee (C108 (7)'s free wording, shortened; no "fails", PREREG_v4 section 6), Table 3's public
     # pairs' calibration split (Supp. S6)
-    assert "Unless marked, the numbers of this section come from single full-data runs" in four
+    assert ("The bound and diagnostics pre-screen a weight and locate its shortfall; none predicts a keep verdict. "
+            "Unless marked, the numbers are single full-data runs of the released LightGBM and XGBoost pairs") in four  # Z14 L1
     assert (r"The two exceptions lack a training positive, so the premise of \cref{thm:correction}(b) is unmet; the count checks the implementation.") in four
     assert re.search(r"\bfails?\b", re.sub(r"(?<!\\)%[^\n]*", "", four)) is None
     assert r"$\mathrm{MAP}@\min(7,L)$, calibrated on 30\% of each training file; not registered; \Supp{S6, S8})" in four

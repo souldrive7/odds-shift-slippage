@@ -518,7 +518,8 @@ def test_the_first_screen_of_the_mirror_readme(guides):
     top = "\n".join(lines[:30])
     assert lines[0] == "# Class-Weight Slippage" and lines[4].startswith("> **Does a Class Weight Pay?") and lines[5] == "> Anonymous submission to ECIR 2027."
     for needle in ("[result files](artifacts/results/factorial/)", "(artifacts/results/canonical/)", "sha256sum -c SHA256SUMS.txt",
-                   "python scripts/make_verdict_ladder_table.py --layout plain --out <dir>", "(prereg/README.md)", "(REDACTIONS.txt)", "**TL;DR.**"):
+                   "python scripts/make_verdict_ladder_table.py --layout plain --out <dir>", "(prereg/README.md)", "(REDACTIONS.txt)", "**TL;DR.**",
+                   "[reviewer's path: every display of the paper](#reviewers-path-the-submitted-papers-displays)", "[\"Reviewer's path\"](#reviewers-path-the-submitted-papers-displays) below."):  # Z14 (C4 MAJOR 2)
         assert needle in top, needle
     # mirror v12 (B9): the first screen's command regenerates the typeset Table 2, not the earlier layout's ladder
     assert "python scripts/make_verdict_ladder_table.py --out <dir>" not in top
