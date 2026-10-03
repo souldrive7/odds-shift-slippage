@@ -1785,7 +1785,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # C109 (2), (3); C114 (2); C124 (VERIFY_rev1 V1, V2): the Conclusion's weighted-prior and extension clauses with their scope words
     assert ("From the weighted prior the weight was kept only on bibtex and Instacart. At the compared cap and trees (bibtex: cap 2) it led the "
             "start-matched control in neither. Extensions filed after the results kept an unweighted model in both; on bibtex, at the tuned cap and trees, "
-            r"by the rule's default, the draws unresolved and the weight ahead on $\mapseven$ on both halves.") in conclusion  # C125: split in three
+            r"the draws were unresolved and the rule kept the control by default, although the weight was ahead on $\mapseven$ on both halves.") in conclusion
     assert r"\mbox{\url{\anonurl}}" in conclusion  # C114 (9)
     # C44 / C59 (8): the popularity clause as C44 fixed it (C71 (5) removed the inserted "small") prints verbatim once in Supp. S8; the Conclusion
     # scopes it to its registered direction (C102); PREREG_v3 section 8's sentence with the two Santander quantities prints in Section 4 (VERIFY_rev1 R10)
@@ -1808,9 +1808,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     robust = tex[tex.index(r"\subsection{Robustness}"):tex.index(r"\section{Why the Promised Shift Slips}")]
     # C118: the E2 clause with its label (C109 (5)); C124: Section 3.1 under the subsection's label (after the results), the C118 form verbatim in S8;
     # the Introduction names the selection metric as a choice that can move a verdict and points to Section 3.1
-    assert (r"Re-selected on calibrated validation $\mapseven$ (the registered selection used raw $\mapseven$, which the weight distorts), the rule keeps "
-            r"the twin from both starts in the six tuned settings with draws, bibtex included (Santander XGBoost lacks draws at some re-selected "
-            r"configurations).") in keeps and "re-selected" not in intro  # C125: shorter sentences; the Section 3 line table
+    assert (r"Re-selected on calibrated validation $\mapseven$, the rule keeps the twin from both starts in the six tuned settings with draws, bibtex "
+            r"included (Santander XGBoost lacks draws at some re-selected configurations).") in keeps and "re-selected" not in intro  # C125: shorter sentences
     moved_verbatim(r"Re-selected on calibrated validation $\mapseven$ (registered after the results), the rule keeps the twin from both starts in the six tuned "
                    "settings with draws, bibtex included; Santander XGBoost lacks draws at some re-selected cells (this section).")
     assert (r"Two choices of the design can move a keep verdict (\cref{sec:keeps}). One is the twin's tuning: on Instacart no model is tuned, and in a "
@@ -1836,7 +1835,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # (ii)-(iv) of Section 3.1, each with its label and scope; the B8.0.2 sentence verbatim in S8 (lock 25)
     assert r"(ii)~Registered: the untuned control, both models at cap 2, was ahead of the weight in every draw." in keeps
     assert (r"(iii)~After the results, at the tuned caps and trees: the tuned control (\nKfBibtexExtNzeroCap, \nKfBibtexExtNzeroTrees{} trees) was ahead of "
-            r"the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the five draws), inside the margin; "
+            r"the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax{} over the draws), inside the margin; "
             r"the draws are unresolved, so the rule keeps the control by default. (iv)~After the results, descriptive, same caps and trees: on the "
             r"two complementary halves of the training set the weight was ahead of the tuned control on $\mapseven$ beyond the margin, by \nKfBibtexHalfOne{} and "
             r"\nKfBibtexHalfTwo.") in keeps  # C125 (5)
@@ -1960,7 +1959,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             r"\FxLabelDiagSentence{}") in four
     moved_verbatim(r"A label-level diagnostic, descriptive and fixed after the first opening of sealed results, pairs slippage with the recall@7 difference "
                    r"(Table~S-O).")
-    assert "and in our runs a weight shared by every label saturated a booster too (\\Supp{S8}, T5)" in tex  # T5's consequence
+    assert "and in our runs a weight shared by every label saturated a booster too (a share of its scores sat at exactly $1.0$; \\Supp{S8}, T5)" in tex  # T5's consequence
     assert "Recipe (1) of the main text prints the note (deviation C59 (7); deviation C124 keeps it there)." in supp
     # C58 (4): the start handicap of the control in plain words (Section 3), the two sentences verbatim in S8 (lock 9)
     assert (r"The control has a handicap of its own: started at the weighted prior, it begins $\ln w_j$ away from the best constant of its own loss, as the "
@@ -1981,8 +1980,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # plain words; since C124 with the same-cap reference named where C118's words name the twin (lock 28 reworded; VERIFY_final R5)
     recipe = tex[tex.index(r"\section{Recipe}"):tex.index(r"\section{Related Work}")]
     assert (r"(2)~\textbf{Tune each model's cap and trees on validation and calibrate both alike} (\cref{tab:protocol}); keep the weight only under the "
-            r"registered rule of \cref{sec:decision}. In the earlier registered stage the same-cap reference was ahead in every draw on all three settings; "
-            r"started at its weighted prior the weight was within the margin (Santander LightGBM). (3)~") in recipe
+            r"registered rule of \cref{sec:decision}. In the earlier registered stage (Santander LightGBM and XGBoost, Instacart; \cref{sec:decision}) the "
+            r"same-cap reference was ahead in every draw on all three settings; started at its weighted prior the weight was within the margin "
+            r"(Santander LightGBM). (3)~") in recipe
     assert "The main text's Recipe (2) gives it in plain words (deviation C118;" in supp and "gave it in plain words from deviation C118 until" not in supp
     assert "(Recipe (2) gives it in plain words, deviations C118 and C124;" in supp and "Recipe (2) did from deviation C118 until deviation C124" not in supp
     assert (r"The reference, calibrated alike, led by more than $0.005$ $\mapseven$ in every draw on Santander LightGBM, Santander XGBoost and Instacart "
@@ -2032,7 +2032,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     body = re.sub(r"(?<!\\)%[^\n]*", "", tex[tex.index(r"\begin{abstract}"):tex.index(r"\label{end:body}")])
     assert [ln for ln in body.split("\n") if re.search(r"PREREG\\_v|\bC\d\d\b", ln)] == []
     # VERIFY_rev1 R6: the labels, defined once (Section 2)
-    assert r"\emph{Single run}: one full-data run per model, not registered unless marked." in setup and r"\emph{After the results}: filed, or for a count chosen" in setup
+    assert r"\emph{Single run}: one full-data run per model, not registered unless marked." in setup and r"\emph{After the results}: its plan (or, for a count, its choice) was filed after" in setup
     # PREREG_v9 6 (e): where the control exists and that each was registered once related results were known (Section 3); the literal list with the
     # filing points prints verbatim once in Supp. S8
     start = tex.index(r"\paragraph{The start-matched control.}")
