@@ -193,7 +193,7 @@ LABEL_LINES_PLAIN = {**LABEL_LINES, "instacart": ("Instacart", "(untuned)")}
 EXT_PHRASE_PLAIN = {"mulan_bibtex": r"control kept (tuned~N0; unresolved)", "instacart": r"twin kept (both capped at~5)"}
 EXT_LINES_PLAIN = {"mulan_bibtex": 2, "instacart": 2}
 EXT_WIDTH_PLAIN = "56pt"
-# Revision of the plain layout (the author on draft 1: "table2はよみづらい"): one line per setting; three groups (default start,
+# Revision of the plain layout (the author on draft 1: Table 2 is hard to read): one line per setting; three groups (default start,
 # weighted prior, start-matched control), each MAP@7 | rare | kept; one-word cells; the extension's qualifiers in the legend.
 SHORT_WORD = {"R1": "twin", "R4": "twin", "R2": "weight", "R3": "within", "R5": "unres."}
 LABEL_ONE_LINE = {"santander_lgbm": "Santander LGBM", "santander_xgb": "Santander XGB", "mulan_corel5k": "corel5k", "mulan_bibtex": "bibtex",
