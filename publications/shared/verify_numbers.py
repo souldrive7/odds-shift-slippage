@@ -63,6 +63,8 @@ DESIGN = {
     "50\\%",  # PREREG_v4: the factorial's training-row draws
     "0.02",  # PREREG_v4: the registered margin of rare-tercile recall@7
     "10,000",  # PREREG_v5: the size rule that chose bookmarks (test rows)
+    # PREREG_v16 section 0 (vi): the pooled rows and a replicate's fit rows per benchmark, and the checkpoints of one root
+    "5,000", "7,395", "6,932", "1,702", "1,500", "2,218", "2,079", "4,800",
 }
 
 fail = 0

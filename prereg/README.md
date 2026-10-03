@@ -14,7 +14,7 @@ in time and which it has not, and where to find the things the paper refers to.
 | `PREREG_v4_factorial.md` | the factorial of weight, start and budget: the paper's main registered audit |
 | `PREREG_v5_factorial.md`, `PREREG_v6_factorial.md`, `PREREG_v8_factorial.md`, `PREREG_v9_factorial.md` | extensions of the factorial, each filed before the models it lists were trained |
 | `PREREG_v10_calsel.md` | two sensitivity analyses, filed after the factorial's results had been read and before their own quantities were computed |
-| `PREREG_v11_crossed.md`, `PREREG_v12_folds.md`, `PREREG_v13_halves.md`, `PREREG_v15_seed.md` | extensions and sensitivity analyses planned after the registered results were known |
+| `PREREG_v11_crossed.md`, `PREREG_v12_folds.md`, `PREREG_v13_halves.md`, `PREREG_v15_seed.md`, `PREREG_v16_resplit.md` | extensions and sensitivity analyses planned after the registered results were known (PREREG_v16: 5x2 cross-validation re-partitioned replicates on the four benchmarks, opened by deviation C126) |
 | `deviations.md` | the deviations log: one table row per entry (C1, C2, ...) |
 | `ECIR_PLAN_T1-T7_excerpt.md` | the rules T1 to T7 and their amendment, quoted from a working record that is not shipped |
 | `prereg_redaction.txt` | what this mirror's copies of the files above replace, with each file's SHA-256 as committed and as shipped |
@@ -38,7 +38,7 @@ The OpenTimestamps proofs in `timestamps/` cover four files of the PREREG_v2 sta
 `PREREG_v2_capsel.md`, two draw-diagnostic scripts and the hand wording of the analysis day. `timestamps/README.md`
 lists them with their digests and Bitcoin blocks.
 
-PREREG_v4 to PREREG_v15 have no third-party time anchor. Their order rests on two things: the commit order recorded
+PREREG_v4 to PREREG_v16 have no third-party time anchor. Their order rests on two things: the commit order recorded
 in the supplement's Table S-P, and the plan digest recorded inside the result files (the `plan` block of an analysis
 under `artifacts/results/factorial/` gives the plan's path, its commit and its SHA-256). PREREG_v1 and PREREG_v3 have
 no proof in this folder either.

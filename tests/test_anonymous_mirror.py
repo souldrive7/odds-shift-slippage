@@ -694,7 +694,7 @@ def test_the_prereg_readme_states_what_the_files_show():
     # 2. the proofs: four, of the PREREG_v2 stage, and of no other plan
     proofs = sorted(p.name for p in (ROOT / "prereg" / "timestamps").glob("*.ots"))
     assert proofs == sorted(Path(rel).name + ".ots" for rel in ex.STAMPED)
-    assert "cover four files of the PREREG_v2 stage only" in flat and "PREREG_v4 to PREREG_v15 have no third-party time anchor" in flat
+    assert "cover four files of the PREREG_v2 stage only" in flat and "PREREG_v4 to PREREG_v16 have no third-party time anchor" in flat
     # 3. the keep rule: item (5) of deviation C46, not PREREG_v4; row P43 of Table S-P
     rule = "keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin."
     assert rule in flat
