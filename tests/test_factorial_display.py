@@ -1808,8 +1808,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     robust = tex[tex.index(r"\subsection{Robustness}"):tex.index(r"\section{Why the Promised Shift Slips}")]
     # C118: the E2 clause with its label (C109 (5)); C124: Section 3.1 under the subsection's label (after the results), the C118 form verbatim in S8;
     # the Introduction names the selection metric as a choice that can move a verdict and points to Section 3.1
-    assert (r"Re-selected on calibrated validation $\mapseven$, the rule keeps the twin from both starts in the six tuned settings with draws, bibtex "
-            r"included (Santander XGBoost lacks draws at some re-selected configurations).") in keeps and "re-selected" not in intro  # C125: shorter sentences
+    assert (r"Re-selected on calibrated validation $\mapseven$ (the registered selection used raw $\mapseven$, which the weight distorts), the rule keeps "
+            r"the twin from both starts in the six tuned settings with draws, bibtex included (Santander XGBoost lacks draws at some re-selected "
+            r"configurations).") in keeps and "re-selected" not in intro  # C125: shorter sentences; the Section 3 line table
     moved_verbatim(r"Re-selected on calibrated validation $\mapseven$ (registered after the results), the rule keeps the twin from both starts in the six tuned "
                    "settings with draws, bibtex included; Santander XGBoost lacks draws at some re-selected cells (this section).")
     assert (r"Two choices of the design can move a keep verdict (\cref{sec:keeps}). One is the twin's tuning: on Instacart no model is tuned, and in a "
@@ -1844,8 +1845,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
                    r"(R5), so the rule keeps the twin by default, although there, on the two complementary training halves, W0 was ahead on $\mapseven$ beyond the "
                    r"margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo{} (descriptive; Table~S-Y).")
     assert (r"An extension repeated this on the five draws, both capped at \nIScapSelected: the weight stayed within the margin of the twin in every draw on "
-            r"both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$); the start-matched "
-            r"control's cell is uncapped too.") in keeps  # C125 (5); the control's cell folded into the sentence (Introduction line table)
+            r"both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$).") in keeps  # C125 (5); the control's
+    # uncapped cell: S8's C58 (4) item and Table 2 (the Section 3 line table removed the clause)
     # C114 (1)'s parenthesis is replaced by the two levels themselves (C120): the uncapped level is the registered cell, the other the earlier stage's cap
     assert (r"without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the earlier stage's cap for the default-start "
             r"weight. The weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So with both models at that cap") in keeps  # C125 (5)
@@ -1928,9 +1929,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert supp.count(r"a threshold (the inverse helped in \nnInvHelped{} of \nnTwinPoints{}).") == 1 and "A registered third reading" not in tex
     # C119: C59 (1)'s start-control sentences (locks 36, 4); C124: Section 3 in plain words (the weighted-prior arm against the same-cap reference),
     # their last clause verbatim; the registered form and C113 (7)'s two sentences of the full-data contrast (locks 1, 2) verbatim in S8
-    assert (r"A registered start control ran the weight from the weighted prior in the same Santander LightGBM draws, at that cap, chosen for the default-start "
-            r"weight: it was within $0.005$ $\mapseven$ of the reference (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score "
-            r"have to be reported together.") in three  # C125 (5)
+    assert (r"A registered start control (not the later start-matched control) ran the weight from the weighted prior in the same Santander LightGBM draws, "
+            r"at that cap, chosen for the default-start weight: it was within $0.005$ $\mapseven$ of the reference (\nCapselSlgbmWzeroMin{} to "
+            r"\nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together.") in three  # C125 (5); the Section 3 line table
     moved_verbatim(r"A registered start control ran W0 in the same Santander LightGBM draws. Started at its own weighted prior the weighted arm was within $0.005$ "
                    r"$\mapseven$ of the twin (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together.")
     moved_verbatim(r"On Santander LightGBM at $c=2$, calibrated, the twin leads W0 by $\SuppUnsigned{\nStartWzeroDeltaZeroTwoLgbmPoint}$ on the full data, inside "
@@ -1969,9 +1970,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
                    r"arm scores $\nStartTwinCapGapIc$ $\mapseven$ below its capped self while W0 does not move (this section), so an N0 lead or trail there is "
                    r"read with both facts.")
     # C46 (5): the rule verbatim, its reading's timing in plain words beside it (VERIFY_rev1 R1); the B8.0.2 frame verbatim in S8 (lock 13)
-    assert (r"The rule, registered before any result of the audit: \FxRecipeRule{} The plan did not say which utility is the one fixed in advance; that either "
-            r"may serve was settled after the four smaller benchmarks' results. No verdict depends on this, since both weighted-prior keeps win on both "
-            r"utilities.") in three  # C125 (5)
+    assert (r"The rule, registered before any result of the audit: \FxRecipeRule{} No verdict depends on which utility counts as the one fixed in advance: "
+            r"both weighted-prior keeps win on both utilities. The plan did not say which; that either may serve was settled after the four smaller "
+            r"benchmarks' results and before any other result of the audit was opened.") in three  # C125 (5); the Section 3 line table (C49's timing)
     moved_verbatim(r"The rule, fixed before any factorial result: \nFxRecipeRule{} Its reading that either utility can serve was fixed after the four "
                    r"benchmarks' results; both weight keeps below are R2 on both utilities, so either reading keeps them.")
     # C118: PREREG_v2 section 11's verdict (the analysis day's hand wording) and T6's rule print verbatim once in Supp. S8; C124: Recipe (2) applies the
@@ -2088,7 +2089,8 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     # Section 3.2: the registered secondaries' label; the seed sentence (PREREG_v15 section 3: in the Limitations until C124, in Section 3.2 since)
     assert "Registered descriptive secondary metrics (MAP@3/5/10, NDCG@7, P@7, PSP@7)" in robust
     assert (r"A second learner seed alters only LightGBM's bin-boundary sample on Santander (the other boosted fits do not use the seed); "
-            r"there it left \nSeedCatSame{} of the \nSeedCategories{} categories and \nSeedKeepSame{} of \nSeedKeeps{} keep verdicts unchanged.") in robust
+            r"there it left \nSeedCatSame{} of the \nSeedCategories{} categories (\nSeedContrasts{} comparisons by two utilities) and \nSeedKeepSame{} of "
+            r"\nSeedKeeps{} keep verdicts unchanged.") in robust
     assert "seed" not in limitations.replace("one learner seed (a second only on Santander", "")
     # V1, S2, S8 in the supplement: the abstract's same-start label, Table S-P's section map, the S8 opener lists T5's note
     assert ("the Introduction and the Conclusion give them in plain words, scoped to the compared cap and trees (bibtex: cap 2); since deviation C125 the "
