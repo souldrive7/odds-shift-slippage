@@ -507,6 +507,8 @@ GLOBAL_MD: list[tuple[str, str]] = [
     ("publications/ecir/make_ecir.sh", "the build script"),
     # deviation C125 (10) names the build script by its bare file name
     ("Gates: make_ecir.sh (all checks passed)", "Gates: the build script (all checks passed)"),
+    # deviation C127 (6) names the build script by its bare file name once more (after the C125 form above)
+    ("make_ecir.sh (all checks)", "the build script (all checks)"),
 ]
 # Written into the mirror as its own .gitignore (the repository's carries version-specific comments).
 GITIGNORE = "*.npz\n*.npy\n__pycache__/\n.venv/\n*.pyc\n"

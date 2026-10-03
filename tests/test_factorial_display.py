@@ -1895,8 +1895,9 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
             "default-start twin's draw scores at both cells known too") in supp and "known too" not in tex
     # C124 is the deviation that records this revision (drafted in the records folder; appended to prereg/deviations.md with the author's
     # approval, with row P106 of Table S-P, whose assertion joins the P98-P105 ones below then)
-    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C125 (C59, C63, C69, C71, C102, C103, C104, "
-            "C108, C109 and C112 move print locations or wording only; C99--C125 were filed after every result and after internal reader panels)" in supp)
+    assert ("PREREG\\_v4--v6, v8, v9 and v10 and deviations C45--C60, C63--C65, C69, C71 and C99--C127 (C59, C63, C69, C71, C102, C103, C104, "
+            "C108, C109, C112 and C127 move print locations or wording only; C99--C127 were filed after every result and after internal reader panels; "
+            "C126 opened the results of PREREG\\_v16)" in supp)
     # C113 (7); C114 (10): C99 adds displays; C116 (3); C117; C118: C100 adds displays too and C102 moves wording (the B7.9 release audit's note)
     # C116 (2), (3): Table S-P's caption names the shipped OpenTimestamps proofs; row P98 lists deviations.md as committed with C115-C116;
     # C117 (3): "the plan's first results" (was "its"); row P99 lists deviations.md as committed with C117
@@ -1913,6 +1914,7 @@ def test_c63_print_locations_and_unchanged_registered_text(v8_cases):
     assert re.search(r"^P106 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C124: ", supp, flags=re.M)  # C124
     assert re.search(r"^P107 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C125: ", supp, flags=re.M)  # C125
     assert re.search(r"^P108 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C126: ", supp, flags=re.M)  # C126
+    assert re.search(r"^P109 & 2026-10-0\d & prereg/deviations\.md & [0-9a-f]{16} & deviation C127: ", supp, flags=re.M)  # C127
     # C123: the co-primary disclosure's values are those of the earlier stage, not those of Table 2; since C124 the sentence says so itself; the
     # registered sentence (C59, C71; lock 22) verbatim but for its pointers in S8's list of the exceptions
     assert (r"One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage "
