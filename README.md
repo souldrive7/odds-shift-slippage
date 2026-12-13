@@ -10,8 +10,7 @@ Graduate School of Data Science, Shiga University.
 2. **Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-$K$ Ranking.**
    2026. arXiv preprint (identifier to be added). Sources: [`publications/arxiv-audit/`](publications/arxiv-audit/);
    supplement: [`publications/arxiv-audit/supplement.pdf`](publications/arxiv-audit/supplement.pdf); build with
-   `bash publications/arxiv-audit/make_arxiv.sh`. The text is the version submitted to ECIR 2027 (not accepted),
-   with the author block and the code link added.
+   `bash publications/arxiv-audit/make_arxiv.sh`.
 
 Code and results are archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions).
 
@@ -37,11 +36,8 @@ XGBoost on genbase). Prefer an unweighted fit; if label-specific weights are kep
 |---|---|---|
 | Canonical (arXiv) | [`publications/arxiv/`](publications/arxiv/) | acmart, 10 pages incl. references + supplement |
 | arXiv, paper 2 (the audit) | [`publications/arxiv-audit/`](publications/arxiv-audit/) | LNCS, 12 pages + references; supplement as a separate PDF |
-| ECIR 2027 submission of paper 2 | [`publications/ecir/`](publications/ecir/) | LNCS, anonymised; kept as submitted (not accepted) |
-| Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |
-| Anonymous review mirror | exported by `scripts/export_anonymous_mirror.py` (an allowlist of this tree plus the two ECIR PDFs) | retired after notification; this repository supersedes it |
 
-See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and
+See [`publications/README.md`](publications/README.md) for how the versions share one set of numbers and
 figures. The recipe is packaged as a small library:
 
 ```bash
@@ -160,7 +156,7 @@ then works, was unmeasured. We call the gap between the promised shift and the r
 
 **The decomposition.** On Santander (2,538,132 test rows, 24 products) and Instacart (top-4,000
 products), each with a LightGBM one-vs-rest pair and a shared-trunk MLP pair (Santander also with an XGBoost pair
-and a raw-margin arm, ECIR version) differing only in the
+and a raw-margin arm, paper 2) differing only in the
 weights, MAP@7 falls from 0.808 to 0.117 on Santander and from 0.131 to 0.001 on Instacart. Applying
 the ideal odds shift to the unweighted model reproduces only 23% of the Santander fall and 32% of the
 Instacart one; the rest is slippage. Where the realized shift is identifiable at all, how much of it
@@ -211,13 +207,11 @@ that carry it are released as `oddslip`.
 
 ```
 publications/arxiv/       main.tex, supplement.tex, make_bundle.sh -- the canonical (arXiv) version
-publications/ecir/        main.tex, supplement.tex (+ supplement_extra.tex, the ECIR-only S8), make_ecir.sh,
-                          make_abstract.py -- the anonymised LNCS version for ECIR 2027
-publications/full-paper/  main.tex, supplement.tex -- the archived long version (frozen)
+publications/arxiv-audit/ main.tex, supplement.tex, supplement.pdf, make_arxiv.sh -- paper 2 (the audit)
 publications/shared/      figures/ (numbers.{tex,json}, every tab_*.tex, every fig*.pdf) shared by all versions
             make_tables.py   artifacts/results/canonical/*.json -> figures/numbers.{tex,json} and every tab_*.tex
             make_fig1.py (Fig. 1), make_fig_regime.py (Fig. 2), make_fig_mulan.py (Fig. 3), make_fig2.py (Supp. Fig. S1);
-            --ecir on the first three writes the LNCS-width variants (fig*_ecir.pdf) the ECIR version uses
+            --ecir on the first three writes the LNCS-width variants (fig*_ecir.pdf) paper 2 uses
             verify_numbers.py (the number gate, run over every version)
 code/       run_experiment.py (--dataset santander|instacart|santander_mlp|instacart_mlp|santander_xgb|santander_margin, --part ...),
             datasets.py, chunked.py, learners.py, leaf_check.py, mulan_io.py, mulan_dose.py, topk_metrics.py,
@@ -235,10 +229,12 @@ artifacts/results/canonical/    the JSON result files the paper is generated fro
 data/       PRIMARY_ARRAYS.sha256; the run_meta.json of every training run under santander/ and
             instacart/; instacart/results/eda.json; instacart/SHA256SUMS_raw.txt.
             No source data and no prediction arrays (see DATA.md)
-docs/       dead_label_survey.md, the implementation survey behind Supplement Table S7
+docs/       dead_label_survey.md (the implementation survey behind Supplement Table S7); ecir_plan.md and
+            ecir_capsel_hand_wording.md, registered records of paper 2 (Supplement Table S-P; not edited)
+prereg/     the registered analysis plans of paper 2, deviations.md and the OpenTimestamps proofs
 tests/      test_oddslip.py, test_topk_metrics.py
-scripts/    check_release_safety.py (the scan this repository is exported through), export_anonymous_mirror.py
-            (the allowlist export for double-anonymous review), build_primary_arrays.py, check_result_provenance.py
+scripts/    check_release_safety.py (the scan this repository is exported through), build_primary_arrays.py,
+            check_result_provenance.py, and the make_*.py generators of paper 2's tables, figures and macros
 DATA.md         where every input comes from, what is pinned, what is not shipped
 REPRODUCE.md    each paper element -> its result file -> the command that regenerates it
 REPORT.md       a stub; that map now lives in REPRODUCE.md only
@@ -283,7 +279,7 @@ To rebuild the PDFs:
 ```bash
 python publications/shared/verify_numbers.py                    # macro file and table bodies (all versions)
 (cd publications/shared && python make_fig1.py && python make_fig_regime.py && python make_fig2.py && python make_fig_mulan.py)
-cd publications/arxiv                                           # or full-paper / ecir
+cd publications/arxiv                                           # paper 1; paper 2: bash publications/arxiv-audit/make_arxiv.sh
 for doc in main supplement; do
   pdflatex $doc && bibtex $doc && pdflatex $doc && pdflatex $doc
 done
@@ -294,8 +290,7 @@ The supplement is built too because it travels with the upload as an ancillary P
 PDFs are shipped), packs the arXiv upload
 (`main.tex`, `main.bbl`, the figures and table bodies `main.tex` actually pulls in, and the compiled
 supplement as the ancillary file `anc/supplement.pdf`), and compiles the packed copy standalone as a
-check. The ECIR version is built by `publications/ecir/make_ecir.sh` (same gate, the freeze check against
-the arXiv macros, the 12-page check, the anonymity checks, the submission copies).
+check.
 
 ## Citation and license
 
@@ -307,10 +302,7 @@ Every release is archived on Zenodo under the concept DOI [10.5281/zenodo.227191
 See `CITATION.cff`. Code and documentation are under the MIT license (`LICENSE`); the datasets keep
 their own terms.
 
-## Development history and working records
+## Development history
 
-Paper 2 was developed in a private repository whose full history (release-b6, commit `ea35879`) is merged here, so
-every registered plan's commit can be checked against the result commits it governs. `docs/` keeps the working
-records of that period as they were: session handoffs, internal audits, and reader and reviewer simulations run
-with AI assistants (`docs/audits/`). They document the process; they are not peer review and are not part of
-either paper.
+Paper 2's full development history is part of this repository's history, so every registered plan's commit
+(`prereg/`, Supplement Table S-P) can be checked against the result commits it governs.

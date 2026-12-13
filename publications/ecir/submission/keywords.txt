@@ -1,6 +1,0 @@
-top-K recommendation
-one-vs-rest ranking
-class weights
-score normalization
-probability calibration
-gradient boosting

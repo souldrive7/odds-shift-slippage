@@ -1,12 +1,4 @@
-% PREREG_v4/v5 factorial: the sentences the plans (PREREG_v4 section 6 with the printed forms of deviations C45,
-% C46, C49, C51 and C53, PREREG_v5 section 6 and PREREG_v6 section 6) fix for each outcome. When ../shared/figures/factorial_numbers.tex exists (written by
-% scripts/make_factorial_display.py from the analysis files), these names point at its macros. Otherwise they are
-% PLACEHOLDERS of the length of a hybrid outcome, for page fit only, marked [FX]; a build with a placeholder is never
-% submitted.
-% a sentence that is empty for an outcome removes the space before it (no double space in the PDF)
 \newcommand{\FxOpt}[1]{\if\relax\detokenize\expandafter{#1}\relax\unskip\else#1\fi}
-% Deviation C64 (3): the one Discussion sentence of the label-level diagnostic (registered descriptive diagnostic; enters no rule),
-% written by scripts/make_label_diagnostic_table.py into ../shared/figures/label_c64_numbers.tex; empty until that file exists
 \providecommand{\nFxLabelDiagSentence}{}
 \newcommand{\FxLabelDiagSentence}{\FxOpt{\nFxLabelDiagSentence}}
 \ifdefined\nFxThesis
@@ -24,12 +16,9 @@
 \newcommand{\FxAbstractOverride}{\FxOpt{\nFxAbstractOverride}}
 \newcommand{\FxKeepVerdict}{\nFxKeepVerdict}
 \newcommand{\FxKeepVerdictShort}{\nFxKeepVerdictShort}
-% PREREG_v6: empty until its analysis files exist
 \providecommand{\nFxMildKeepVerdict}{}\providecommand{\nFxMildLeads}{}\providecommand{\nFxIcNzero}{}
 \providecommand{\nFxIcNzeroRare}{}\providecommand{\nFxAbstractMild}{}
 \providecommand{\nFxAbstractPointer}{Every primary factorial comparison is tabulated in the paper.}
-% PREREG_v6 6 (d) with C54 (2) and C55 (3): 6 (d)'s sentence when the abstract-length rule moves it out of the abstract
-% (then \nFxAbstractMild is empty and \nFxAbstractPointer prints); empty otherwise. Printed once, in the Conclusion.
 \providecommand{\nFxConclMild}{}
 \newcommand{\FxMild}{\FxOpt{\nFxMildKeepVerdict}}
 \newcommand{\FxConclMild}{\FxOpt{\nFxConclMild}}
@@ -38,11 +27,9 @@
 \newcommand{\FxNzeroRare}{\FxOpt{\nFxIcNzeroRare}}
 \newcommand{\FxAbstractMild}{\FxOpt{\nFxAbstractMild}}
 \newcommand{\FxAbstractPointer}{\FxOpt{\nFxAbstractPointer}}
-% Table 2's caption keys (C55 (1)), written by the generator with the "(k)" clause of its --k-placement (C60 (6))
 \newcommand{\FxCatTableKey}{\nFxCatTableKey}
 \newcommand{\FxCatTableLnWKey}{\nFxCatTableLnWKey}
 \newcommand{\FxCatTableKeptKey}{\nFxCatTableKeptKey}
-% PREREG_v8 6 (a)-(e), PREREG_v9 6 (a)-(e) and C63 (1): empty (or the pre-v8 wording) until the generator ran with the plan in force
 \providecommand{\nFxKeepVerdictSameStart}{\nFxKeepVerdict}
 \providecommand{\nFxVeightNzeroBstar}{}\providecommand{\nFxVeightNzeroRareBstar}{}\providecommand{\nFxVeightNzeroBsixty}{}\providecommand{\nFxVeightNzeroRareBsixty}{}
 \providecommand{\nFxVnineNzeroBstar}{}\providecommand{\nFxVnineNzeroRareBstar}{}\providecommand{\nFxVnineNzeroBsixty}{}\providecommand{\nFxVnineNzeroRareBsixty}{}
@@ -51,8 +38,6 @@
 \providecommand{\nFxNoSameStartSettings}{Santander, corel5k, bibtex, corel16k, enron and bookmarks}
 \newcommand{\FxKeepVerdictSameStart}{\nFxKeepVerdictSameStart}
 \newcommand{\FxCatTableCtwoKey}{\FxOpt{\nFxCatTableCtwoKey}}
-% Table 2's caption: "; " + the c2 key when PREREG_v8 is in force (the generator writes \nFxCatTableCtwoClause), nothing otherwise;
-% no TeX conditional here, not even in a comment: the gates cut the branch above at the first conditional-closing token they meet
 \providecommand{\nFxCatTableCtwoClause}{}
 \newcommand{\FxCatTableCtwoClause}{\FxOpt{\nFxCatTableCtwoClause}}
 \newcommand{\FxAbstractOverflowNote}{\FxOpt{\nFxAbstractOverflowNote}}
@@ -82,12 +67,9 @@
 \newcommand{\FxAbstractPointer}{\unskip}
 \newcommand{\FxConclMild}{\unskip}
 \newcommand{\FxRecipeRule}{[FX] keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.}
-% Table 2's caption keys (C55 (1)); the generator writes the real ones (\nFxCatTableKey with the "(k)" clause of its --k-placement);
-% main.tex uses the \Fx... names so that the numbers gate sees no undefined \n... macro while the generated file is absent
 \newcommand{\FxCatTableKey}{[FX] the mark key of the generated category table (R1, R4, R2, R3, R5 by sign pattern; inc.; (k) draws)}
 \newcommand{\FxCatTableLnWKey}{[FX] $\ln w$: the median over labels of $\ln(n_-/n_+)$, from the label counts}
 \newcommand{\FxCatTableKeptKey}{[FX] Kept at B$^{*}$, default / weighted-prior start: N, W or W0; the $\sqrt{\cdot}$ column: Wh, W0h}
-% PREREG_v8 and C63 placeholders (the length of a hybrid outcome)
 \newcommand{\FxKeepVerdictSameStart}{[FX] Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight led a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.}
 \newcommand{\FxCatTableCtwoKey}{[FX] c2: both arms at cap 2 with W0's trees (W0's own cap is below 2, where a label's first tree can revert to its prior)}
 \newcommand{\FxCatTableCtwoClause}{; \FxCatTableCtwoKey}

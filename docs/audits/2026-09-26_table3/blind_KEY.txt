@@ -1,1 +1,0 @@
-r1: X=d13 matrix, Y=V1 numeric; r2: X=V1 numeric, Y=d13 matrix; mock v6_diff (hypothetical values)

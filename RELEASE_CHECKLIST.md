@@ -11,7 +11,7 @@ moved on. Nothing in the old checklist would have caught it, because no step ran
 
 Commands are written for this repository (plain `python`, dependencies from `requirements.txt`).
 **Every fenced block below starts at the repository root**; a `cd` inside a block applies to that
-block only. The paper versions live under `publications/` (`arxiv/` canonical, `ecir/`, `full-paper/` archived;
+block only. The paper versions live under `publications/` (`arxiv/` paper 1, `arxiv-audit/` paper 2;
 generated numbers and figures in `shared/`), the public package under
 `src/oddslip/`, and the release validator under `scripts/export_public_release.py`.
 
@@ -25,8 +25,7 @@ generated numbers and figures in `shared/`), the public package under
 | 6 | No arrays committed | `git ls-files \| grep -E '\.(npy\|npz)$'` | no output |
 | 7 | Manifest matches the tree | `python scripts/export_public_release.py` (regenerate), then `sha256sum -c SHA256SUMS.txt \| grep -v ': OK$'` | no output. Regenerate and commit the manifest **in the same commit as any content change**, or CI's `export_public_release.py --check` fails. The manifest hashes working-tree bytes, so a file that carries CRLF locally while `.gitattributes` normalises to LF passes here and fails on a Linux checkout |
 | 7a | One array, one hash; ledger current | `python scripts/check_result_provenance.py && python scripts/build_primary_arrays.py --check` | `[check_result_provenance] OK: …` and `[build_primary_arrays] OK: 54 lines` |
-| 7c | **Mirror rewrite anchors still match** | `python scripts/export_anonymous_mirror.py --out <tmp>` | `[export_anonymous_mirror] OK: <dir>`. The `EXACT` rewrites in that script are *counted* anchors quoted verbatim from `README.md`, `DATA.md`, `REPRODUCE.md` and two shared scripts, and the exporter fails closed when a count is wrong. Any edit to a shipped document must update its anchor in the same commit — a "seven macros" edit to `README.md` once left the mirror unexportable |
-| 7b | arXiv macros frozen at v0.4.1 (ECIR branch) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
+| 7b | arXiv macros frozen at v0.4.1 (paper 1's text) | `git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex` | second column 0 (no line removed or changed); `make_ecir.sh` runs the same check by value on `numbers.json` |
 | 8 | Fresh clone is the current export | clone, `sha256sum -c SHA256SUMS.txt`, then `diff` its manifest against the exported tree's | every line `OK`; `diff` silent |
 
 Steps 1-3 run in the source repository before the export; steps 5-7 run here after it; step 8 runs
@@ -70,10 +69,7 @@ Two limits are worth knowing. **The pattern leaks on three shapes.** It matches 
 still carries a hand-typed factor of `$1.2$` in the Limitations paragraph and the gate passes — and
 a thousands separator written the LaTeX way escapes it as well, because the braces break the digit
 run: `$500{,}000$` in Sec. 3 passes, as does the "10 code bases" of the Table S7 caption. All three
-are hand-typed today and `REPRODUCE.md` lists the same three survivors. And in the **source**
-repository — where steps 1-3 are run — both the macro check and the hand-typed-number check also cover
-`publications/ecir/` and `publications/full-paper/`, so a hand-typed-number
-or undefined-macro line there names a file this tree does not contain.
+are hand-typed today and `REPRODUCE.md` lists the same three survivors. 
 
 It does not check that a macro was placed in the right sentence, that a table body says what its
 caption says, or that the results themselves are right. A number moved from one claim to another
@@ -311,7 +307,7 @@ stay true.
 
 - [ ] Tag the release, and optionally mint a Zenodo DOI from the tag. Tag only a commit that passed
       steps 1-8 in order. The order that keeps every identifier consistent is:
-      1. `CITATION.cff` `version:` and `pyproject.toml` `version` agree (currently `0.5.0`); the tag is `v` + that version. No tag is pushed before the 2026-12-07 notification (`docs/ecir_plan.md`).
+      1. `CITATION.cff` `version:` and `pyproject.toml` `version` agree (currently `0.6.0`); the tag is `v` + that version.
       2. `git tag -a v0.4.1 -m "arXiv version" && git push origin v0.4.1` (after the final push of the branch).
       3. Make the repository public; confirm the CI workflow (`.github/workflows/ci.yml`) is green on `main`.
       4. Enable the repository on Zenodo and create a GitHub release from the tag; Zenodo reads `.zenodo.json`
@@ -319,31 +315,5 @@ stay true.
       5. Submit to arXiv (`publications/arxiv/arxiv_upload.tar.gz`) — DONE 2026-09-12 as submit/8069900 from
          release v0.4.1 (bundle sha256 28584d04...); once the identifier is assigned, fill it in
          `CITATION.cff` and `README.md`, re-export (step 4 above) and push.
-      6. Only then issue the anonymous mirror for ECIR (`publications/ecir/main.tex`, `\anonurl`) and submit;
-         the ECIR version must not cite the arXiv version.
-
-## Before the ECIR upload
-
-`bash publications/ecir/make_ecir.sh` (MiKTeX on PATH with `cm-super` installed, so that `[T1]{fontenc}` text is Type 1 rather than bitmap Type 3; `PYTHON=.venv/Scripts/python`) is the whole gate: numbers gate,
-v0.4.1 macros frozen, both PDFs built, the body ends on page 12 (`\label{end:body}` in `main.aux` and the
-`pdftotext` reading of pages 12 and 13), no unresolved reference, no `XXXX` placeholder (set `\anonurl` first),
-anonymity grep over the sources and the PDF text, PDF metadata (empty Author), every font embedded, no link to the
-code host, preprint or archive, copies under `publications/ecir/submission/` with SHA-256, and the EasyChair text
-fields (`make_abstract.py`). Upload the PDF only (no logs), paste `submission/abstract.txt` into the abstract field
-(it changed after the abstract registration), and record the submission's sha256 in `docs/ecir_plan.md`.
-
-The anonymous mirror is written by `python scripts/export_anonymous_mirror.py --out <dir> --with-pdfs
-[--anon-url <url>]` from a clean tree after `make_ecir.sh`: an allowlist copy (code, src, tests, the shipped
-documents with counted rewrites, `publications/shared/{make_tables.py,verify_numbers.py,tex2txt.py,figures/*}`,
-the two PDFs, every `run_meta.json`, the array ledger, the result files, the dead-label survey), its own
-`SHA256SUMS.txt`, one commit by "Anonymous", and `check_release_safety.py --anonymous` over the whole tree
-(identity tokens, version leaks, PDF text, and no commit of the public repository's history). Since mirror v11 the
-export also writes `REDACTIONS.txt` (every shipped file that differs from the committed file, with both hashes and
-the replacements by class and count; `prereg/*.md` stay in `prereg/prereg_redaction.txt`) and checks itself before
-the scan: every file equals the commit or is recorded, no G0 file (timestamped, hash printed elsewhere, the explicit
-list in the script) differs by a byte, every plan digest in a result JSON equals the registered file's, the stamped
-hashes are those of `prereg/timestamps/README.md`. `python scripts/export_anonymous_mirror.py --verify <dir>` repeats
-the check and the scan on an existing export or a fresh copy of it. Expected last line: `[export_anonymous_mirror] OK: <dir>`. Push
-`<dir>` to a private repository, anonymise it on anonymous.4open.science, set `\anonurl`, rebuild, export
-again with `--anon-url`, force-push, and update the mirror; then, logged out, fetch `README.md` and
-`publications/ecir/supplement.pdf` from the issued URL.
+      6. Paper 2: `bash publications/arxiv-audit/make_arxiv.sh`, upload `publications/arxiv-audit/arxiv_upload.tar.gz`;
+         once the identifier is assigned, fill it in `CITATION.cff` and `README.md`, then tag `v0.6.0` and create the release.

@@ -2,8 +2,8 @@
 ``figures/numbers.json``, drop the preamble and floats' plumbing, and strip the common TeX markup so that
 every reviewer (human or model) reads the same numbers the PDF shows.
 
-Usage:  python publications/shared/tex2txt.py publications/ecir/main.tex > main_flat.txt
-        python publications/shared/tex2txt.py publications/ecir/supplement_extra.tex
+Usage:  python publications/shared/tex2txt.py publications/arxiv-audit/main.tex > main_flat.txt
+        python publications/shared/tex2txt.py publications/arxiv-audit/supplement.tex
 Table bodies (``\\inputbody{figures/...}``) are inlined from figures/, so the flattened text carries them.
 """
 

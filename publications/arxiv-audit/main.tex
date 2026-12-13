@@ -1,16 +1,4 @@
 \documentclass[runningheads,a4paper]{llncs}
-% arXiv preprint (non-anonymous), derived from ../ecir/main.tex at release-b6 (ea35879); text unchanged except the author block, the code link; the supplement is a separate PDF in the public repository.
-% ECIR 2027 submission (double-anonymous). Condensed from ../arxiv/main.tex (same macros; derive_from_arxiv.py
-% regenerates the un-trimmed skeleton). Every number is a macro from ../shared/figures/numbers.tex.
-% Build: pdflatex main && bibtex main && pdflatex main x2
-% Anonymity: no author block, no acknowledgments, no non-anonymous URL; do not cite the arXiv version.
-% Track W (2026-09-25): restructured around the registered weight x start x budget factorial (PREREG_v4); the
-% factorial's sentences come from fx_text.tex (placeholders) or the generated factorial_numbers.tex.
-% Stage 2 skeleton (2026-09-26, H-prime; docs/audits/2026-09-27_stage1/out/10-13): ten sections, four floats
-% (Fig. 1 top of p. 2, Fig. 2, Table 1 diagnostic, Table 2 category table), the registered sentences at the
-% locations that deviations C55 and C59 fix, the Discussion variants V-A..V-E as switchable blocks. Table 2 is a
-% STAND-IN (draft 13's word-coded matrix) until the numeric category table writer of C55 (1) exists. Every factorial
-% value in a page-fit build comes from a HYPOTHETICAL mock (scripts/make_factorial_display.py --mock).
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \graphicspath{{../shared/}}
@@ -26,44 +14,31 @@
 \usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-K Ranking}}
-\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}% as the supplement sets them: no engine or distribution name in the PDF
+\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}%
 \usepackage[capitalise,noabbrev]{cleveref}
 \definecolor{figblue}{HTML}{0072B2}
 \definecolor{figorange}{HTML}{D55E00}
 \definecolor{figgray}{HTML}{7F7F7F}
 \input{../shared/figures/numbers.tex}
 \IfFileExists{../shared/figures/factorial_numbers.tex}{\input{../shared/figures/factorial_numbers.tex}}{}
-% The C58 (4) accompaniment's "0.041" (Limitations): the calibrated Instacart twin's MAP@7 at c=5 minus uncapped, from the two
-% numbers.tex macros (0.298 - 0.257; exact decimal arithmetic, three decimals). \providecommand yields to numbers.tex if it exports the name.
 \providecommand{\nStartTwinCapGapIc}{\fpeval{round(\nStartTwinCalFiveIc-\nStartTwinCalUncIc,3)}}
-% The registered descriptive diagnostic C55 (6) (score-level slippage of the factorial arms; enters no rule): macros written by
-% scripts/make_slippage_macros.py from the diagnostic's JSON; since B7.8 Section 2 prints the B60 ranges of W and W0 (deviation C105;
-% C55 (6) had kept them in the supplement only). The \providecommand lines are fallbacks for a build
-% without the file (they print "--") and let the numbers gate see the names as defined.
 \IfFileExists{../shared/figures/slippage_c55_6_numbers.tex}{\input{../shared/figures/slippage_c55_6_numbers.tex}}{}
 \providecommand{\nSlipDiagWBstarShareMin}{--}\providecommand{\nSlipDiagWBstarShareMax}{--}\providecommand{\nSlipDiagWzeroBstarShareMin}{--}\providecommand{\nSlipDiagWzeroBstarShareMax}{--}
 \providecommand{\nSlipDiagWBsixtyShareMin}{--}\providecommand{\nSlipDiagWBsixtyShareMax}{--}\providecommand{\nSlipDiagWzeroBsixtyShareMin}{--}
 \providecommand{\nSlipDiagWzeroBsixtyShareMax}{--}\providecommand{\nSlipDiagBstarShareMin}{--}\providecommand{\nSlipDiagBstarShareMax}{--}
 \providecommand{\nSlipDiagWOnePctMax}{--}
-% The registered descriptive diagnostic C64 (score-level slippage against the recall@7 difference, label by label; enters no rule):
-% macros written by scripts/make_label_diagnostic_table.py from the diagnostic's JSON; the Discussion prints its one fixed sentence
-% (\FxLabelDiagSentence, fx_text.tex), which is empty while the file is absent.
 \IfFileExists{../shared/figures/label_c64_numbers.tex}{\input{../shared/figures/label_c64_numbers.tex}}{}
-% PREREG_v10 (E2, I1): scripts/make_calsel_display.py writes it once every setting is computed; until then the single-run example prints
 \IfFileExists{../shared/figures/calsel_numbers.tex}{\input{../shared/figures/calsel_numbers.tex}}{}
-\IfFileExists{../shared/figures/crossed_numbers.tex}{\input{../shared/figures/crossed_numbers.tex}}{}% PREREG_v11 (an extension planned after the results)
+\IfFileExists{../shared/figures/crossed_numbers.tex}{\input{../shared/figures/crossed_numbers.tex}}{}%
 \IfFileExists{../shared/figures/seed_numbers.tex}{\input{../shared/figures/seed_numbers.tex}}{}
-\IfFileExists{../shared/figures/resplit_numbers.tex}{\input{../shared/figures/resplit_numbers.tex}}{}\providecommand{\nRsReplicates}{--}\providecommand{\nRsPairs}{--}\providecommand{\nRsBenchDone}{--}\providecommand{\nRsCategories}{--}\providecommand{\nRsCatSame}{--}\providecommand{\nRsKeeps}{--}\providecommand{\nRsKeepSame}{--}\providecommand{\nRsBodySentence}{}\providecommand{\nRsLimitSentence}{}% PREREG_v16 (deviation C126)
-\IfFileExists{../shared/figures/halves_numbers.tex}{\input{../shared/figures/halves_numbers.tex}}{}\IfFileExists{../shared/figures/keep_interval_numbers.tex}{\input{../shared/figures/keep_interval_numbers.tex}}{}% deviation C99
-\providecommand{\nHalvesSettings}{--}\providecommand{\nHalvesTotal}{--}\providecommand{\nHalvesDefaultTrail}{--}\providecommand{\nHalvesDefaultCiAbove}{--}\providecommand{\nHalvesPriorLeads}{--}\providecommand{\nKeepCiDraws}{--}\providecommand{\nKeepCiBibtexMap}{--}\providecommand{\nKeepCiBibtexRare}{--}\providecommand{\nKeepCiInstacartMap}{--}\providecommand{\nKeepCiInstacartRare}{--}% PREREG_v15 (a second learner seed at the registered cells); until the file exists the Limitations print the earlier admission
+\IfFileExists{../shared/figures/resplit_numbers.tex}{\input{../shared/figures/resplit_numbers.tex}}{}\providecommand{\nRsReplicates}{--}\providecommand{\nRsPairs}{--}\providecommand{\nRsBenchDone}{--}\providecommand{\nRsCategories}{--}\providecommand{\nRsCatSame}{--}\providecommand{\nRsKeeps}{--}\providecommand{\nRsKeepSame}{--}\providecommand{\nRsBodySentence}{}\providecommand{\nRsLimitSentence}{}%
+\IfFileExists{../shared/figures/halves_numbers.tex}{\input{../shared/figures/halves_numbers.tex}}{}\IfFileExists{../shared/figures/keep_interval_numbers.tex}{\input{../shared/figures/keep_interval_numbers.tex}}{}%
+\providecommand{\nHalvesSettings}{--}\providecommand{\nHalvesTotal}{--}\providecommand{\nHalvesDefaultTrail}{--}\providecommand{\nHalvesDefaultCiAbove}{--}\providecommand{\nHalvesPriorLeads}{--}\providecommand{\nKeepCiDraws}{--}\providecommand{\nKeepCiBibtexMap}{--}\providecommand{\nKeepCiBibtexRare}{--}\providecommand{\nKeepCiInstacartMap}{--}\providecommand{\nKeepCiInstacartRare}{--}%
 \providecommand{\nSeedSentence}{Independent seeds were not run.}\providecommand{\nSeedContrasts}{--}\providecommand{\nSeedCategories}{--}\providecommand{\nSeedCatSame}{--}\providecommand{\nSeedKeeps}{--}\providecommand{\nSeedKeepSame}{--}\providecommand{\nSeedBenchCells}{--}\providecommand{\nSeedBenchIdentical}{--}
 \providecommand{\nXcLimitSentence}{}\providecommand{\nXcKeepSentence}{}\providecommand{\nXcSettingsDone}{}\providecommand{\nXcIcMapMedian}{--}
 \providecommand{\nCalselKeepClause}{}\providecommand{\nCalselKeepSentence}{}\providecommand{\nCalselLaSentence}{}\providecommand{\nCalselNComputed}{}
-% Deviation C106: display macros of the default-start MAP@7 lead (scripts/make_default_cost_macros.py), read like the other generated
-% files; the fallbacks print -- and let the numbers gate see the names (with Table 1's SE range of deviation C107, factorial_numbers.tex).
-\IfFileExists{../shared/figures/keep_facts_numbers.tex}{\input{../shared/figures/keep_facts_numbers.tex}}{}\providecommand{\nKfBibtexCtlMedian}{--}\providecommand{\nKfBibtexCtlMin}{--}\providecommand{\nKfBibtexCtlMax}{--}\providecommand{\nKfBibtexCtlCap}{--}\providecommand{\nKfBibtexCtlTrees}{--}\providecommand{\nKfBibtexExtMedian}{--}\providecommand{\nKfBibtexExtMin}{--}\providecommand{\nKfBibtexExtMax}{--}\providecommand{\nKfBibtexExtNzeroCap}{--}\providecommand{\nKfBibtexExtNzeroTrees}{--}\providecommand{\nKfBibtexNzeroOverN}{--}\providecommand{\nKfBibtexHalfOne}{--}\providecommand{\nKfBibtexHalfTwo}{--}\providecommand{\nKfBibtexCalselWzeroCap}{--}\providecommand{\nKfBibtexCalselWzeroTrees}{--}\providecommand{\nKfCorelfiveLabels}{--}\providecommand{\nKfCorelfiveFitted}{--}\providecommand{\nKfCorelfiveUntrained}{--}\providecommand{\nKfBookmarksLabels}{--}\providecommand{\nKfBookmarksFitted}{--}\providecommand{\nKfBookmarksUntrained}{--}% deviation C118: scripts/make_keep_facts_macros.py
+\IfFileExists{../shared/figures/keep_facts_numbers.tex}{\input{../shared/figures/keep_facts_numbers.tex}}{}\providecommand{\nKfBibtexCtlMedian}{--}\providecommand{\nKfBibtexCtlMin}{--}\providecommand{\nKfBibtexCtlMax}{--}\providecommand{\nKfBibtexCtlCap}{--}\providecommand{\nKfBibtexCtlTrees}{--}\providecommand{\nKfBibtexExtMedian}{--}\providecommand{\nKfBibtexExtMin}{--}\providecommand{\nKfBibtexExtMax}{--}\providecommand{\nKfBibtexExtNzeroCap}{--}\providecommand{\nKfBibtexExtNzeroTrees}{--}\providecommand{\nKfBibtexNzeroOverN}{--}\providecommand{\nKfBibtexHalfOne}{--}\providecommand{\nKfBibtexHalfTwo}{--}\providecommand{\nKfBibtexCalselWzeroCap}{--}\providecommand{\nKfBibtexCalselWzeroTrees}{--}\providecommand{\nKfCorelfiveLabels}{--}\providecommand{\nKfCorelfiveFitted}{--}\providecommand{\nKfCorelfiveUntrained}{--}\providecommand{\nKfBookmarksLabels}{--}\providecommand{\nKfBookmarksFitted}{--}\providecommand{\nKfBookmarksUntrained}{--}%
 \IfFileExists{../shared/figures/default_cost_numbers.tex}{\input{../shared/figures/default_cost_numbers.tex}}{}\providecommand{\nFxDefaultMapLeadMin}{--}\providecommand{\nFxDefaultMapLeadMax}{--}\providecommand{\nFxDefaultMapLeadNRone}{--}\providecommand{\nFxDefaultMapLeadNSettings}{--}\providecommand{\nFxDefaultMapLeadTunedMin}{--}\providecommand{\nFxDefaultMapLeadTunedMax}{--}\providecommand{\nFxDefaultMapLeadTunedNRone}{--}\providecommand{\nFxDefaultMapLeadIc}{--}\providecommand{\nFxSeMapRange}{--}
-% Deviation C110 (2): the keep-or-drop reading of the registered margin grid (scripts/make_margin_summary_macros.py); the fallback prints --.
 \IfFileExists{../shared/figures/margin_summary_numbers.tex}{\input{../shared/figures/margin_summary_numbers.tex}}{}\providecommand{\nMsFlipSetting}{--}
 \input{fx_text.tex}
 \crefname{theorem}{Theorem}{Theorems}
@@ -84,48 +59,15 @@
 \newcommand{\mapk}{\mathrm{MAP}@K\xspace}
 \newcommand{\mapseven}{\mathrm{MAP}@7\xspace}
 \newcommand{\Msh}{M_{\mathrm{shift}}}
-\def\Unsigned#1{\expandafter\UnsignedX#1\relax}\def\UnsignedX#1#2\relax{\if#1+\else\if#1-\else#1\fi\fi#2}  % a value without its leading sign
-\newcommand{\Supp}[1]{Supp.~#1}% the supplement: a separate PDF in the public repository (publications/arxiv-audit/supplement.pdf)  % the online supplement: a separate PDF in the anonymous repository, not an appendix
+\def\Unsigned#1{\expandafter\UnsignedX#1\relax}\def\UnsignedX#1#2\relax{\if#1+\else\if#1-\else#1\fi\fi#2}%
+\newcommand{\Supp}[1]{Supp.~#1}%
 \newcommand{\anonurl}{https://github.com/souldrive7/odds-shift-slippage}
-% B9: the float and caption spacing of llncs.cls is kept (8 mm between a float and the text, 10 pt under a table caption); until
-% B8.0.2 it was set to 4 pt / 6 pt / 2 pt / 0 pt to fit the page, which ran captions into the text (the author on draft 1).
-\raggedbottom  % no stretched paragraph gaps when a heading moves past a float
-\clubpenalty=150 \widowpenalty=150  % let a page end one line into or out of a paragraph rather than leave it short (page fit)
-\setlength{\emergencystretch}{2em}  % interval macros are unbreakable; let TeX stretch a line rather than overrun the margin
-% ---- H-prime switches -------------------------------------------------------------------------------------------------
-% Fig. 1: design C (fig1_slippage_ecir, promise against delivery per label) is the candidate; it is adopted only if it
-% wins the pre-specified blind paired reader test (12_FIGURE_TABLE_PLAN section 2.6); otherwise \FigOneDesignCfalse
-% prints draft 13's decomposition figure (fallback D) with the ranking-consequence label.
-\newif\ifFigOneDesignC \FigOneDesignCfalse % design D final (ruling of 2026-09-26 evening: design C' lost its second reader test)
-% Discussion variant (Section 7, P7.1): one of the pre-written readings V-A..V-E, selected BY HAND from the printed
-% registered start and keep-weight forms (no selector code; the mapping is written in a dated note before opening):
-%   1 = V-A: from the weighted prior the weight led its twin on some settings (S-A)
-%   2 = V-B: it led its twin in no setting / within the margin everywhere; the twin kept from both starts (S-B)
-%   3 = V-C: mixed verdicts across settings (S-C)
-%   4 = V-D: even from the weighted prior the weight trailed everywhere (S-D)
-%   5 = V-E: the Instacart same-start clause prints (S-E; combine with the reading of the other settings by hand)
-% Mapping from the PRINTED registered forms to the variant (to be copied into the dated note before opening; read the
-% forms as factorial_numbers.tex prints them, never from the analysis files directly):
-%   - \nFxInterpStart names one or more settings where, from its weighted prior, the weight led its twin, but not all
-%     of them, and \nFxKeepVerdict keeps W0 somewhere                                   -> 1 (V-A)
-%   - \nFxInterpStart says the weight led its twin from the weighted prior in no setting (within the margin or
-%     trailing everywhere) and \nFxKeepVerdict keeps the twin from both starts            -> 2 (V-B)
-%   - the per-setting forms split with no common direction (\nFxThesis / \nFxKeepVerdict name settings on both
-%     sides for the same start)                                                           -> 3 (V-C)
-%   - \nFxInterpStart / \nFxThesis say the weight trailed its twin beyond the margin at the median in every
-%     setting from the weighted prior                                                     -> 4 (V-D)
-%   - \nFxIcNzero is non-empty (the Instacart N0 comparison printed) and the author wants the same-start reading
-%     as the lead                                                                         -> 5 (V-E), the reading of
-%     the other settings appended by hand from 1-4
-%   Ties: when 5 applies together with one of 1-4, the note records both and the author picks; the page measurement
-%   of the chosen variant must be redone (V-C is about half a line shorter than V-A).
+\raggedbottom%
+\clubpenalty=150 \widowpenalty=150%
+\setlength{\emergencystretch}{2em}%
+\newif\ifFigOneDesignC \FigOneDesignCfalse%
 \newcommand{\HVariantNumber}{1}
-% Table 2's form (C55 (1)): the numeric category table by default; \FxCategoryTableWordstrue when the generator ran with
-% --category-table words (then tab_factorial_table2_body.tex holds the word-coded matrix and its caption prints).
 \newif\ifFxCategoryTableWords \FxCategoryTableWordsfalse
-% Abstract opening (P0): S (105 words) by default; M (82 words) when the registered tail leaves no room under 250 words
-% (C47 (4): only the unregistered opening is shortened; then PREREG_v6 6 (d)'s sentence moves to the Conclusion, C54 (2)).
-% The choice is made by hand in the abstract's source (a comment holds the alternative), never by a TeX conditional.
 \newcommand{\VarA}{The verdicts of \cref{sec:decision} differ by start on bibtex and Instacart, but the audit does not separate the start's effect from the weight's: the start is a boundary condition of each configuration.}
 \newcommand{\VarB}{The audit kept the own-tuned twin from both starts. From the weighted prior, where slippage begins at zero, the weight still did not lead its twin beyond the margin, so in these settings the keep decision did not turn on the start, which remains a boundary condition of each configuration, not a cause of the verdict. The bound is consistent with this reading and does not predict it: inside the feasible region it says nothing about size, and the audit measures no slippage.}
 \newcommand{\VarC}{The verdicts split by setting: the registered sentences name where the default-start weight still trailed its twin at its own selection and where it did not, and where from the weighted prior it led. Each is a verdict on a configuration, a weight with its start. The settings that differ share no property the audit was designed to test, so we read the split as heterogeneity to be registered next, not as a finding about the start; the bound is silent on it.}
@@ -133,19 +75,10 @@
 \newcommand{\VarE}{On the one cell where a twin also starts at the weighted prior, the registered sentence names the direction of W0 against that twin; that twin begins $\ln w_j$ away from the best constant of its own loss, and on Instacart every model trails a repeat-purchase baseline, so the cell separates weight from start on one configuration and under two handicaps. Elsewhere the verdicts remain verdicts on configurations, and the start is a boundary condition of each, not a cause of the verdict.}
 \newcommand{\PrintVariant}{\ifcase\HVariantNumber\relax\or\VarA\or\VarB\or\VarC\or\VarD\or\VarE\fi}
 
-% Abstract fit (deviation C114 (3)): the abstract paragraph is set one line shorter than TeX's optimum where its tolerance allows
-% (\looseness=-1 set after the environment's \item, before the first word; the paragraph's \par resets it). Typesetting only:
-% the abstract's text, make_abstract.py and submission/abstract.txt do not see it.
 \let\OrigAbstract\abstract\renewcommand{\abstract}{\OrigAbstract\looseness=-1\relax}
 \begin{document}
 
-% Z12 (2026-10-03): the figures at their designed width; llncs's 8 mm text-float separation reduced so that the body stays on 12 pages
 \setlength{\textfloatsep}{14pt plus 2pt minus 4pt}\setlength{\floatsep}{8pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
-% ---- Candidate ZERO (branch zero-base, 2026-10-03): B9.0 with the abstract rebuilt (K3'), the Introduction rebuilt (K1: the design before
-% the answer, the answer told in two acts and stated once), Section 3 compressed (3.1 and 3.2 one sentence per check), the sentences that
-% stopped all three readers of the sentence ledger rewritten, and most inline supplement pointers collected in the Labels paragraph.
-% Numbers, categories and verdicts are those of B9.0 (6837478); registered sentences keep their B9.0 wording or print verbatim in Supp. S8
-% (deviation C125 lists every move). Records: C:/dev/odds-shift-reviews/2026-10-03_zero/.
 \IfFileExists{../shared/figures/tab_verdict_plain_macros.tex}{\input{../shared/figures/tab_verdict_plain_macros.tex}}{}\providecommand{\nVtCapTwoSettings}{--}\providecommand{\nVtReplicatesNote}{}
 
 \title{Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-$K$ Ranking\thanks{An earlier preprint by the author, arXiv:2609.13810, diagnoses and repairs the shift a class weight induces; this paper is a separate, registered keep-or-drop audit of weighted configurations.}}

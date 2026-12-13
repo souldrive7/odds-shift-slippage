@@ -30,8 +30,26 @@ echo "== bundle"
 B=_bundle
 rm -rf "$B" arxiv_upload.tar.gz
 mkdir -p "$B"
+cp fx_text.tex "$B/"
 sed -e 's|\.\./shared/|shared/|g' -e 's|\\bibliography{\.\./\.\./tex/bibliography/references}|\\bibliography{main}|' main.tex > "$B/main.tex"
-cp fx_text.tex main.bbl "$B/"
+# strip comments from the uploaded copy (arXiv shows the source); a trailing % is kept so line ends do not change
+python3 - "$B/main.tex" "$B/fx_text.tex" <<'PYEOF'
+import re, sys
+for p in sys.argv[1:]:
+    out = []
+    for line in open(p, encoding="utf-8").read().split("\n"):
+        if re.match(r"^\s*%", line):
+            continue
+        m = re.search(r"(?<!\\)%", line)
+        if m:
+            head = line[:m.start()]
+            if not head.strip():
+                continue
+            line = head.rstrip() + "%"
+        out.append(line)
+    open(p, "w", encoding="utf-8").write("\n".join(out) + "\n")
+PYEOF
+cp main.bbl "$B/"
 grep '^INPUT \.\./shared/' main.fls | awk '{print $2}' | sort -u | while read -r f; do
   t="$B/${f#../}"; mkdir -p "$(dirname "$t")"; cp "$f" "$t"
 done

@@ -21,7 +21,7 @@ Shipped:
   by hand in the `.tex` sources; `README.md` and `REPRODUCE.md` enumerate both.
 - `publications/shared/figures/numbers.json` — the resolved value of every macro used in the text.
 - `data/santander/outputs_*/<config>/run_meta.json` and `data/instacart/outputs_*/<config>/run_meta.json`
-  — 70 files (37 at the arXiv release; the ECIR revision adds the ten XGBoost configurations, the two
+  — 70 files (37 at the arXiv release; the paper-2 revision adds the ten XGBoost configurations, the two
   XGBoost-default arms, the four margin-arm configurations, the three Instacart capped unweighted
   twins, the two 600-round Instacart configurations, the four prior-initialized MLP arms, the two
   common-weight arms and the six P4 train-row draws): row counts,
@@ -115,12 +115,12 @@ Santander root only. Every path below is relative to `data/`.
 | `santander/outputs_matched_pair/<config>/predictions.npz` | 27: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,0.7,1,2,5}` (the unweighted twins of the cap sweep, added 2026-09-12; read by `_capsweep` only), `weighted_sqrt`, `weighted_10r`, `weighted_common` (the T5 common-weight arm), `weighted_sub{0,...,5}`, `unweighted_sub{0,...,5}` (draws 3-5 added 2026-09-16 for P4) | `p_te`, `p_va` (float32), `Y_te`, `Y_va` (int8) | `santander_ladder`, `_whatif`, `_tie`, `_capsweep`, `_calsize`, `_bootstrap`, `_deploy`, `_seeds`, `_odds_share_draws` |
 | `santander/outputs_matched_pair/features_cache/` | — | `X_{tr,va,te}.npy` (float32), `Y_{tr,va,te}.npy` (int8) | input to the Santander MLP only |
 | `santander/outputs_mlp/<w1\|wr>/predictions.npz` | 2 | same keys as above | `santander_mlp_ladder`, `santander_mlp_whatif` |
-| `santander/outputs_matched_pair_xgb/<config>/{predictions,margins}.npz` | 10: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (XGBoost, ECIR revision) | `p_te`, `p_va`, `Y_te`, `Y_va`; `m_te`, `m_va` (float32 margins) | `santander_xgb_*` |
-| `santander/outputs_matched_pair_margin/<config>/{predictions,margins}.npz` | 2: `unweighted`, `weighted` (LightGBM retrained with margins stored, ECIR revision) | `p_te`, `p_va`, `Y_te`, `Y_va`; `m_te`, `m_va`, `p_te_f64`, `p_va_f64` | `santander_margin` |
+| `santander/outputs_matched_pair_xgb/<config>/{predictions,margins}.npz` | 10: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (XGBoost, paper-2 revision) | `p_te`, `p_va`, `Y_te`, `Y_va`; `m_te`, `m_va` (float32 margins) | `santander_xgb_*` |
+| `santander/outputs_matched_pair_margin/<config>/{predictions,margins}.npz` | 2: `unweighted`, `weighted` (LightGBM retrained with margins stored, paper-2 revision) | `p_te`, `p_va`, `Y_te`, `Y_va`; `m_te`, `m_va`, `p_te_f64`, `p_va_f64` | `santander_margin` |
 | `santander/outputs_uq_regen/uq_arrays.npz` | 1 | `Y_te`, `p_te_br` (earlier weighted run), `p_te_wg` (WGBoost) | `santander_ladder`, `_bootstrap`, `_calsize`, `_whatif` |
 | `santander/outputs_lgbm_baseline/predictions.npz` | 1 | `p_te_lgbm` (earlier unweighted 100-tree run) | `santander_ladder`, `_bootstrap`, `_calsize`, `_whatif` |
 | `instacart/data/processed/{features,labels_topN,labels_all,split}.npz` | — | features, top-4,000 labels, all-product labels, split index | written by `code/instacart_train/build_features.py`; read by `train_matched_pair.py` and `train_mlp_posweight.py`; label bundles are re-checked against every `Y_te` |
-| `instacart/outputs_matched_pair/<config>/predictions.npz` | 23: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (the capped unweighted twins, ECIR revision), `weighted_common` (the T5b common-weight arm), `weighted_sub{0,1,2}`, `unweighted_sub{0,1,2}` (no dose variants), `{unweighted,weighted}_t{200,400,600}` (the checkpoints of the 600-round pair, ECIR revision; read by `tuned_curve.py` and the `instacart_t200` parts; one `run_meta.json` per arm, under `{unweighted,weighted}_t600`) | `p_te`, `p_va` (float32), `Y_te`, `Y_va` (int8) | `instacart_ladder`, `_whatif`, `_tie`, `_capsweep`, `_calsize`, `_bootstrap`, `_deploy`, `_seeds`, `instacart_common_ladder` |
+| `instacart/outputs_matched_pair/<config>/predictions.npz` | 23: `unweighted`, `weighted`, `weighted_mds{0.3,0.7,1,2,5}`, `unweighted_mds{0.3,1,5}` (the capped unweighted twins, paper-2 revision), `weighted_common` (the T5b common-weight arm), `weighted_sub{0,1,2}`, `unweighted_sub{0,1,2}` (no dose variants), `{unweighted,weighted}_t{200,400,600}` (the checkpoints of the 600-round pair, paper-2 revision; read by `tuned_curve.py` and the `instacart_t200` parts; one `run_meta.json` per arm, under `{unweighted,weighted}_t600`) | `p_te`, `p_va` (float32), `Y_te`, `Y_va` (int8) | `instacart_ladder`, `_whatif`, `_tie`, `_capsweep`, `_calsize`, `_bootstrap`, `_deploy`, `_seeds`, `instacart_common_ladder` |
 | `instacart/outputs_mlp/<w1\|wr>/predictions.npz` | 2 | same keys, top-4,000 columns | `instacart_mlp_ladder`, `instacart_mlp_whatif` |
 | `instacart/outputs_mlp/<w1\|wr>/{p_te_all,p_va_all}.npy` | 4 | float32 label-major `(L, n)` memmaps over all products | `instacart_mlp_all_ladder_w1`, `..._wr` (via `code/chunked.py`) |
 
@@ -276,7 +276,7 @@ Three files cover less than their names suggest. A reader who assumes otherwise 
   `PRIMARY_ARRAYS.sha256`): `santander_ladder`, `santander_whatif`, `santander_tie`,
   `santander_capsweep`, `santander_calsize`, `santander_bootstrap`, `santander_deploy`,
   `santander_seeds`, `santander_mlp_ladder`, `santander_mlp_whatif`, and the same ten for Instacart,
-  plus `instacart_mlp_all_ladder_w1` and `..._wr`; from the ECIR revision, every `*_metrics.json`,
+  plus `instacart_mlp_all_ladder_w1` and `..._wr`; from the paper-2 revision, every `*_metrics.json`,
   `instacart_ptopfreq` (it also pins the processed feature bundle), `santander_margin`, the seven
   `santander_xgb_*` files, `instacart_capsweep_twins`, the three `*_capsweep_twins_bootstrap` files, the three `*_slippage_bootstrap` files, the two `*_capsweep_twins_bootstrap_customer` files, the two `*_ir_normalization` files and the two `*_mlp_seeds` files (one key
   per seed and arm, `<dataset>/seed<k>/<config>/predictions.npz`; the per-seed `run_meta` blocks are inside the file).
@@ -289,7 +289,7 @@ Three files cover less than their names suggest. A reader who assumes otherwise 
   `cal_split`), `dead_label_frequency.json` (`generated_at`, `n_seeds`, `last_dataset`,
   `elapsed_sec`).
 - **No `_meta` block at all**: `mulan_dose_response.json`, `mulan_tau_select.json` and, from the
-  ECIR revision, `mulan_tau_select_wide.json` and `mulan_metrics.json`. Their
+  paper-2 revision, `mulan_tau_select_wide.json` and `mulan_metrics.json`. Their
   provenance is the top-level `fetch_provenance` map, and their configuration is in the top-level
   `learners`, `weight_schemes` / `weights`, `taus`, `cv` and `bootstrap` keys. Do not look for
   `_meta` in these four.
