@@ -222,7 +222,8 @@ def write_outputs(blocks: dict, ic: dict, fixed: dict, out: Path) -> None:
         lines.append(rf"\newcommand{{\{macro_name(tag, 'Keep')}}}{{{b['keep_vs_n0']}}}")
         for bud in BUDGETS:
             sel = b["n0_selection"][bud]
-            lines.append(rf"\newcommand{{\{macro_name(tag, 'NzeroCell', 'Bsixty' if bud == 'B60' else 'Bstar')}}}{{{'--' if sel is None else f'c{sel['cap']}/{sel['trees']}'}}}")
+            cell = '--' if sel is None else 'c{}/{}'.format(sel['cap'], sel['trees'])  # Python 3.10: no nested quotes in f-strings
+            lines.append(rf"\newcommand{{\{macro_name(tag, 'NzeroCell', 'Bsixty' if bud == 'B60' else 'Bstar')}}}{{{cell}}}")
             for m in METRICS:
                 for cmp, ctag in (("w0_vs_n0", "WzeroNzero"), ("n0_vs_n", "NzeroN")):
                     lines.append(rf"\newcommand{{\{macro_name(tag, ctag, 'Bsixty' if bud == 'B60' else 'Bstar', m.capitalize())}}}{{{b[cmp][bud][m]['code']}}}")
@@ -278,7 +279,8 @@ def write_outputs(blocks: dict, ic: dict, fixed: dict, out: Path) -> None:
         sel = ["--" if b["n0_selection"][x] is None else f"c{b['n0_selection'][x]['cap']}/{b['n0_selection'][x]['trees']}" for x in BUDGETS]
         md.append(f"| {lab} | {b['complete']} | {sel[0]} | {sel[1]} | {cell(b, 'w0_vs_n0', 'Bstar', 'map')} | {cell(b, 'w0_vs_n0', 'Bstar', 'rare')} | "
                   f"{b['keep_vs_n0']} | {cell(b, 'n0_vs_n', 'Bstar', 'map')} | {cell(b, 'n0_vs_n', 'Bstar', 'rare')} |")
-    md += ["", f"Instacart c5: complete {ic['complete']}, MAP {icm['code']} (median weighted minus twin {'--' if icm['median'] is None else f'{-icm['median']:+.4f}'}), rare {icr['code']}, keep {ic['keep']}", ""]
+    icm_med = '--' if icm['median'] is None else '{:+.4f}'.format(-icm['median'])  # Python 3.10: no nested quotes in f-strings
+    md += ["", f"Instacart c5: complete {ic['complete']}, MAP {icm['code']} (median weighted minus twin {icm_med}), rare {icr['code']}, keep {ic['keep']}", ""]
     md += [f"- {k}: {v}" for k, v in sents.items()]
     md += ["", "First tree constant (N0's selected full-data configuration): " + "; ".join(f"{lab}: {blocks[k]['first_tree_constant']}" for k, lab, _ in SETTINGS)]
     (out / "crossed_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
