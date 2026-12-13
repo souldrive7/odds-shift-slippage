@@ -44,3 +44,4 @@ publications/ecir/*_layout_mock.pdf
 publications/ecir/MOCK_*.pdf
 # layout proofs with hypothetical outcomes (never part of the paper)
 publications/ecir/main_mock.*
+!publications/arxiv-audit/supplement.pdf

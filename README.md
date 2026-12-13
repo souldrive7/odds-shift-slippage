@@ -1,12 +1,22 @@
 # Odds-Shift Slippage
 
-This repository holds the code, the result files and the LaTeX source of
+This repository holds the code, the result files, the registered analysis plans and the LaTeX sources of two
+papers by Akifumi Goto ([0009-0004-8305-6436](https://orcid.org/0009-0004-8305-6436)),
+Graduate School of Data Science, Shiga University.
 
-> **Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors**
-> Akifumi Goto ([0009-0004-8305-6436](https://orcid.org/0009-0004-8305-6436)),
-> Graduate School of Data Science, Shiga University, Hikone, Japan.
-> 2026. arXiv preprint (identifier to be added).
-> Code and results archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions; v0.4.0: [10.5281/zenodo.22719149](https://doi.org/10.5281/zenodo.22719149)).
+1. **Odds-Shift Slippage in One-vs-Rest Rankers: Diagnosing and Repairing Reweighting-Induced Top-$K$ Errors.**
+   2026. arXiv preprint [arXiv:2609.13810](https://arxiv.org/abs/2609.13810) [cs.IR] ([PDF](https://arxiv.org/pdf/2609.13810)).
+   Sources: [`publications/arxiv/`](publications/arxiv/); release tag `v0.4.1`.
+2. **Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-$K$ Ranking.**
+   2026. arXiv preprint (identifier to be added). Sources: [`publications/arxiv-audit/`](publications/arxiv-audit/);
+   supplement: [`publications/arxiv-audit/supplement.pdf`](publications/arxiv-audit/supplement.pdf); build with
+   `bash publications/arxiv-audit/make_arxiv.sh`. The text is the version submitted to ECIR 2027 (not accepted),
+   with the author block and the code link added.
+
+Code and results are archived on Zenodo under the concept DOI [10.5281/zenodo.22719148](https://doi.org/10.5281/zenodo.22719148) (all versions).
+
+The rest of this README describes paper 1; paper 2's registered plans, deviations and their dated order are in
+[`prereg/`](prereg/) and in Supplement Table S-P of paper 2.
 
 **TL;DR.** A per-label class weight `scale_pos_weight = n_-/n_+` promises to shift each label's
 log-odds by `ln w_j`; a finite one-vs-rest learner realizes something else, and the gap --
@@ -26,9 +36,10 @@ XGBoost on genbase). Prefer an unweighted fit; if label-specific weights are kep
 | Version | Where | Format |
 |---|---|---|
 | Canonical (arXiv) | [`publications/arxiv/`](publications/arxiv/) | acmart, 10 pages incl. references + supplement |
-| ECIR 2027 submission | [`publications/ecir/`](publications/ecir/) | LNCS, 12 pages + references, anonymised |
+| arXiv, paper 2 (the audit) | [`publications/arxiv-audit/`](publications/arxiv-audit/) | LNCS, 12 pages + references; supplement as a separate PDF |
+| ECIR 2027 submission of paper 2 | [`publications/ecir/`](publications/ecir/) | LNCS, anonymised; kept as submitted (not accepted) |
 | Archived long version | [`publications/full-paper/`](publications/full-paper/) | acmart, 14 + 7 pages, frozen |
-| Anonymous review mirror | exported by `scripts/export_anonymous_mirror.py` (an allowlist of this tree plus the two ECIR PDFs) | review-only; superseded by this repository after notification |
+| Anonymous review mirror | exported by `scripts/export_anonymous_mirror.py` (an allowlist of this tree plus the two ECIR PDFs) | retired after notification; this repository supersedes it |
 
 See [`publications/README.md`](publications/README.md) for how the three share one set of numbers and
 figures. The recipe is packaged as a small library:
@@ -295,3 +306,11 @@ Every release is archived on Zenodo under the concept DOI [10.5281/zenodo.227191
 
 See `CITATION.cff`. Code and documentation are under the MIT license (`LICENSE`); the datasets keep
 their own terms.
+
+## Development history and working records
+
+Paper 2 was developed in a private repository whose full history (release-b6, commit `ea35879`) is merged here, so
+every registered plan's commit can be checked against the result commits it governs. `docs/` keeps the working
+records of that period as they were: session handoffs, internal audits, and reader and reviewer simulations run
+with AI assistants (`docs/audits/`). They document the process; they are not peer review and are not part of
+either paper.
