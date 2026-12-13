@@ -81,6 +81,7 @@ def test_sizes_match_the_design() -> None:
 
 
 def test_trainer_writes_the_layout_and_resumes(tmp_path: Path) -> None:
+    pytest.importorskip("lightgbm")  # the trainer fits LightGBM; the [test] extra does not install it
     x_tr, y_tr, x_te, y_te, names = mf.synthetic_dataset()
     x, y = mr.pool(x_tr, y_tr, x_te, y_te)
     data = mr.prepare_replicate(x, y, names, "rep1B", len(x_tr))
@@ -96,6 +97,7 @@ def test_trainer_writes_the_layout_and_resumes(tmp_path: Path) -> None:
 
 
 def test_pilot_gate_compares_content_hashes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("lightgbm")  # the trainer fits LightGBM; the [test] extra does not install it
     """The pilot passes when the recomputed checkpoints equal the hashes a registered analysis records, and does not pass when one
     hash differs."""
     x_tr, y_tr, x_te, y_te, names = mf.synthetic_dataset()
@@ -116,6 +118,7 @@ def test_pilot_gate_compares_content_hashes(tmp_path: Path, monkeypatch: pytest.
 
 
 def test_double_computation_compares_every_checkpoint(tmp_path: Path) -> None:
+    pytest.importorskip("lightgbm")  # the trainer fits LightGBM; the [test] extra does not install it
     x_tr, y_tr, x_te, y_te, names = mf.synthetic_dataset()
     x, y = mr.pool(x_tr, y_tr, x_te, y_te)
     data = mr.prepare_replicate(x, y, names, "rep4A", len(x_tr))

@@ -35,6 +35,7 @@ ALLOW = {
     "1/\\pi",
     "4 leaves",
     "30 trees",
+    "arXiv:2609.13810",  # arxiv-audit: the title footnote cites the earlier preprint by its identifier
 }
 # design constants that are not results: split fractions, CI level, hyper-parameter sets
 DESIGN = {
@@ -115,6 +116,9 @@ LATEX_N = {
     "numberwithin",
     "noalign",
     "nolinkurl",
+    "newcounter",  # arxiv-audit/supplement.tex: the fittab environment that fits wide tables
+    "newenvironment",
+    "newsavebox",
 }
 # a source may provide a generated macro itself (\providecommand), e.g. the factorial display's sentences in the
 # supplement, which factorial_numbers.tex defines once the analysis files exist

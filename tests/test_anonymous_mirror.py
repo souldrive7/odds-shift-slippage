@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+pytest.skip("the anonymous review mirror was retired after the ECIR 2027 notification; scripts/export_anonymous_mirror.py is kept for the record only", allow_module_level=True)
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
