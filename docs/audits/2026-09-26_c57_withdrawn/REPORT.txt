@@ -1,0 +1,366 @@
+C57 CHECK REPORT (2026-09-26)
+Deviation C57: PREREG_v5 (b), Instacart's weighted arm W from the default start, cancelled before it was run.
+Every outcome below is a HYPOTHETICAL synthetic mock. No factorial result was opened. Sealed paths (msc-thesis
+experiments/*factorial*, capsel_run_2026-09-24/fx_results and fx_logs, G:/) were not opened, listed or read.
+
+======================================================================================================================
+0. BOTTOM LINE
+======================================================================================================================
+- The display code falls back cleanly. With no arm w in the Instacart analysis, layout_of() gives ic_arms ("w0",).
+  \nFxThesisIc is then PREREG_v4 section 6's sentence, and the kept marks and the verdict matrix put an en dash in
+  Instacart's default-start slots. Instacart also drops out of the condition of the second start sentence. No
+  sentence says "incomplete" for W.
+- Five things printed wrong without a patch:
+  (a) Supp. S8 labels PREREG_v4's Instacart sentence "(PREREG_v5 section 6)".
+  (b) Section 6's design paragraph says "on Instacart W and W0 against the twin".
+  (c) The Scope paragraph says "whose W and W0 draws recheck known full-data results".
+  (d) The supplement's factorial paragraph lists Instacart's W as registered, without saying it was cancelled.
+  (e) The Registration (Limitations) timing statement, which C51 (1) and PREREG_v6 6 (e) require, omits C57.
+  One more is silent rather than false: the keep-weight verdict's default-start "in every setting" and
+  "elsewhere" leave Instacart out without saying so, while the abstract says "one Instacart cell".
+- All of these are fixed by a patch (code, tests and TeX). All 11 mock layouts end the body on page 12, with 0
+  overfull boxes, and the supplement builds. The abstract's word count does not change.
+- MAIN CONTENT CONSEQUENCE (F1), for the author. Without W, Instacart can never meet the condition of C46 (4)'s
+  second start sentence, "Whether a class weight pays therefore depends on where the booster starts." Take the
+  likely-shaped outcome: Instacart is the only setting whose W0 led, and W0 leads N0 (v6_same). With W the sentence
+  printed in the abstract, Introduction and Conclusion; without W it does not
+  (mocks_code627/c57_v6_same.log against d13_2026-09-25/mocks/v6_same.log line 31).
+- Draft row: C:/dev/capsel_run_2026-09-24/C57_draft.md (one table row, 4,6xx characters).
+  Patch: C:/dev/capsel_run_2026-09-24/c57_2026-09-26/c57_patch.diff
+  (SHA-256 86d91447cfd23fab81039a4a9c4c86d1d480ead032a2faa0c2ef1041f9074507). It applies cleanly to 627d2d7
+  (checked with git apply --check on C:/dev/oss-d13; nothing was written there).
+  Nothing was committed. deviations.md was not touched.
+
+======================================================================================================================
+1. THE EVIDENCE THAT STANDS IN W's PLACE (exact values, files, macros)
+======================================================================================================================
+(A) Descriptive, one full-data run, the released uncapped pair of 60 trees (\ncapT = 60).
+    File: C:/dev/odds-shift-slippage/artifacts/results/canonical/instacart_start_control.json
+      start_control_full.lgbm_uncapped.N_minus_W.deployment.delta
+    Values:
+      point 0.029416704804753478; ci95 [0.028486, 0.030362]; boot_se 0.000479; B = 2000, users resampled
+      N_cal map7 0.25653, W_cal map7 0.22712
+      W stores 19.36% of its cells at exactly 1.0 (saturation_frac_exact_1.W)
+      _meta.registration: "... descriptive"; generated 2026-09-19
+    Macro: \nStartTwinGapUncIcPoint = +0.0294 (C:/dev/oss-d13/publications/shared/figures/numbers.tex:2702),
+      printed in Table 1 (main.tex:147) under "full data, one run each". main.tex:155 says "These are single
+      full-data runs, outside any plan except the start control".
+    Disclosed at filing: PREREG_v5 section 0 (v), PREREG_v5_factorial.md:22-23.
+    For information only (not in the row): the same block's rare_tercile_recall7 is N_cal 0.0557 and W_cal 0.0014.
+(B) Registered, PREREG_v2_capsel, Experiment A, setting S3.
+    Setting: Instacart LightGBM, c = 5 (the validation-selected cap), T = 60, W from the default start against its
+      same-cap twin, five 90% draws (default_rng(s) < 0.9), deployment protocol.
+      (PREREG_v2_capsel.md:21-26)
+    File: C:/dev/odds-shift-slippage/artifacts/results/canonical/instacart_capsel_draws.json
+      summary_A.deployment: category "R1 stable twin advantage", n = 5
+      values +0.03952, +0.03924, +0.03903, +0.03911, +0.03948 (min +0.0390, median +0.0392, max +0.0395)
+      n_above_eps 5 of 5; test-split protocol also R1; eps = 0.0015 sensitivity also R1
+    Macros (numbers.tex:2794-2800): \nCapselIcCategory R1, \nCapselIcMin +0.0390, \nCapselIcMax +0.0395,
+      \nCapselIcMedian +0.0392, \nCapselIcNAboveEps 5; \nIScapSelected 5 (numbers.tex:2456).
+    Recorded in deviations.md:79 (C43: "R1 on Santander LightGBM, Santander XGBoost and Instacart (n = 5 each").
+    The paper prints it at main.tex:226.
+Neither is the cancelled comparison. (A) is full data, not draws. (B) is capped at c = 5, uses 90% draws and a
+same-cap twin; the cancelled comparison is uncapped, on 50% draws, against the twin at PREREG_v4's fixed cell.
+The row therefore cites them as context and lets neither enter any category, sentence, condition or verdict.
+
+======================================================================================================================
+2. EVERY RULE THAT REFERS TO INSTACART'S W OR THAT ITS ABSENCE CHANGES (exact quotes), AND THE REPLACEMENT
+======================================================================================================================
+Paths: prereg/ = C:/dev/odds-shift-slippage/prereg/; the drafts are in C:/dev/capsel_run_2026-09-24/.
+All quotes are verbatim: quotes.txt in this folder was generated from the files.
+For each rule: CHANGED marks a rule that changes, and the arrow gives the replacement; UNCHANGED gives the reason.
+
+PREREG_v5
+[1] PREREG_v5_factorial.md:38-41, 2 (b): "(b) Instacart: the weighted arm from the DEFAULT start (W), uncapped, 60
+    trees, on the five 50% draws h0..h4 of PREREG_v4 (configurations fx_w_cinf_h0..h4), compared with PREREG_v4's
+    twin arms fx_n_cinf_h0..h4. The full-data reference is the released pair (weighted / unweighted). PREREG_v4's W0
+    comparison on these draws is unchanged and stays PREREG_v4's result."
+    CHANGED -> cancelled. The Instacart cell keeps W0 against the twin (PREREG_v4) and W0 against N0 (PREREG_v6 (b)).
+[2] PREREG_v5_factorial.md:45-46, sections 3-5: "Instacart (b): the fixed-cell mode, comparison W against N at the
+    fixed cell, both metrics, the same margins."
+    CHANGED -> lapses.
+[3] PREREG_v5_factorial.md:55-56, section 6: "Instacart's sentence becomes: "On Instacart, uncapped with 60 trees,
+    from the default start the weighted arm {p}; started at its weighted prior it {p}." with the predicates of C45;
+    the rare-label form as in C45."
+    CHANGED -> lapses. PREREG_v4 section 6's sentence prints in C45's forms:
+      "On Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted arm {p}."
+      "On rare-tercile recall@7 on Instacart, started at its weighted prior, uncapped, with 60 trees, the weighted
+      arm {p}."
+    These are the exact strings the code prints.
+[4] PREREG_v5_factorial.md:28, section 1: "(b) Instacart, with both starts at PREREG_v4's fixed cell."
+    CHANGED -> answered for the weighted-prior start only, by PREREG_v4's comparison.
+[5] PREREG_v5_factorial.md:60-61, section 7: "this plan adds one setting and one arm and changes no rule of PREREG_v4."
+    CHANGED -> adds one setting (bookmarks) and no arm.
+[6] PREREG_v5_factorial.md:64-66 and 70-71, section 8: "workstation A runs (b) after PREREG_v4's queue on it has
+    ended." and "a setting with fewer than five draws by then is analysed with "(n = k)" or reported incomplete"
+    CHANGED -> (b) is never run, and the cut-off clause does not apply. W is "not run", never "incomplete",
+    "(n = k)" or undecided. Without this clause a literal reading of the cut-off rule would print W as
+    "was analysed in too few draws" and make Instacart's default start "undecided". The code can no longer do
+    that: --with-instacart-w is refused.
+[7] PREREG_v5_factorial.md:22-23, 0 (v): the disclosure of the +0.0294 full-data result.
+    UNCHANGED. It is the basis of the author's reason.
+
+PREREG_v4 (governs Instacart again, unchanged)
+[8] PREREG_v4_factorial.md:38-40: "Instacart LightGBM, the start contrast only ...: W0 against N, uncapped, at the
+    fixed 60 trees, on the five 50% draws"; :72 "Instacart: Delta_W0 at its one fixed cell."; :92-95 the Instacart
+    sentence and the override.
+    UNCHANGED.
+[9] PREREG_v4_factorial.md:85-86: "a statement "in every setting" only if all settings of that comparison share the
+    category".
+    UNCHANGED. For the default-start comparisons, "the settings of that comparison" are the factorial settings,
+    which is consistent with the C53 domain below.
+
+Deviations (deviations.md; each row is one line)
+[10] C45, deviations.md:81: "The override for an R2 of W0 prints "On {settings} the weighted arm led its twin when
+     started at its weighted prior." and counts Instacart's fixed cell."
+     UNCHANGED. It concerns W0 only. The abstract override (C50 (b)) never includes Instacart.
+[11] C46 (4), deviations.md:82: "Start (W0 at B*, and Instacart's fixed cell): any P -> "From its weighted prior the
+     weight led its twin on {P settings}.", followed by "Whether a class weight pays therefore depends on where the
+     booster starts." only if on at least one of those settings W at B* is H;"
+     CHANGED IN EFFECT. The text is unchanged, but through C51 (2) lapsing, Instacart never meets the condition.
+     The sentence prints only when a factorial setting in the P list has W at B* H. (This is F1.)
+     The budget sentence (W at B*) never included Instacart and is unchanged.
+[12] C46 (7), deviations.md:82: "Instacart's fixed cell is named in the text as "the one registered cell on the
+     4,000-label data", with the note that its full-data result was known at filing, so its draws check
+     stability."
+     UNCHANGED as a rule. Its text implementation (Scope, main.tex:267) said "W and W0 draws" and is patched to
+     W0.
+[13] C47 (1), deviations.md:83: "(1) The abstract prints the headline sentence on MAP@7 and the Instacart sentence
+     in the printed forms of C45, C46 and PREREG_v5, unchanged."
+     CHANGED (reference only) -> PREREG_v4's form. It is superseded for the abstract by C48 and C50 anyway.
+[14] C47 (2), deviations.md:83: "... for every part of the headline sentence and for Instacart's cell ... and
+     Instacart's sentence)"
+     CHANGED (reference only) -> W0's cell and PREREG_v4's sentence. The rule is superseded (C48, C50): RareShort
+     is computed but not printed.
+[15] C47 (3), deviations.md:83: "... is met for a setting where the headline's weighted-prior part (W0 at B*) or the
+     Instacart sentence prints a sentence beginning "led its twin";"
+     CHANGED (reference only) -> PREREG_v4's Instacart sentence. It also removes an ambiguity: the lapsed two-start
+     form could print "led its twin" for W.
+[16] C47 (5), deviations.md:83: "in the start sentences "any setting" and "every setting" mean the seven factorial
+     settings, Instacart counting only through its own sentence and the P list."
+     UNCHANGED.
+[17] C48, deviations.md:84: "The abstract prints the MAP@7 headline sentence and the Instacart sentence in their
+     registered forms"
+     CHANGED (reference only) -> PREREG_v4's form. It is superseded by C50.
+[18] C49 (1), deviations.md:85: "... per setting and start at B* ... and at Instacart's fixed cell" and "Instacart
+     named like a setting in this sentence only".
+     CHANGED -> Instacart is decided from the weighted prior only, and its default start has no verdict (neither
+     kept nor undecided). It is named only in the weighted-prior clause.
+[19] C49 (2), deviations.md:85: "(2) Section 6's result paragraph prints the headline sentence, the Instacart
+     sentence".
+     CHANGED (reference only) -> PREREG_v4's form. C51 (3) and C55 have moved it to Supp. S8.
+[20] C50, deviations.md:86: "The headline, the Instacart and the rare-label statements leave the abstract and are
+     printed verbatim in Section 6, the headline and the Instacart sentence also in the Conclusion (C49 (2))"
+     CHANGED (reference only) -> PREREG_v4's form.
+[21] C51 (1), deviations.md:87: the Limitations' timing statement.
+     CHANGED (extended) -> it lists C57 with C48-C55 and PREREG_v6. Patched in main.tex:271.
+[22] C51 (2), deviations.md:87: "(2) Instacart's default-start cell (PREREG_v5) counts as the default-start
+     comparison of Instacart wherever C46 (4) and C49 refer to W at B*: in the condition of the start sentence's
+     second sentence and in the verdict."
+     CHANGED -> lapses.
+[23] C51 (3), deviations.md:87: "(3) Section 6 prints the Instacart rare-label sentence (PREREG_v5 section 6) beside
+     the full rare-label statement"
+     CHANGED -> PREREG_v4's rare-label form. It prints in Supp. S8 (C55 (2)).
+[24] C51 (4), deviations.md:87: "the kept column prints "W" or "W0" for the kept weighted arm and "N" for the twin."
+     CHANGED -> Instacart's default-start slot prints an en dash, as under PREREG_v4. The code already did this.
+[25] C53, deviations.md:89: "Each start's clause is therefore printed as follows, over the settings that have a
+     comparison from that start (Instacart counts from both starts, C51 (2))"
+     CHANGED -> the parenthesis lapses. The default-start clause runs over the factorial settings (PREREG_v4's six
+     and bookmarks), and its "every setting" and "elsewhere" mean those settings. The weighted-prior clause runs
+     over them plus Instacart. Because this would otherwise be silent, C57 (3)(e) names W as not run in fixed
+     text (section 4 below).
+[26] C54 (1), deviations.md:90: "Where it prints, its condition and PREREG_v6 6 (c)'s second bullet are unchanged."
+     UNCHANGED in text. The N0 clause still ends the start sentence whenever Instacart is in P. The second bullet
+     has no case.
+[27] C55 draft, C55_draft.md:1: "(1) The body's category table prints every registered category of the primary
+     comparisons (both utilities, B60 and B*, each start, Instacart's cell)" and "the Instacart sentences (PREREG_v5
+     section 6)".
+     CHANGED -> Instacart's cell has only W0 (plus the N0 row). S8 prints PREREG_v4 section 6's two sentences under
+     a corrected label (patched).
+[28] C56 draft, C56_draft.md:1: "PREREG_v5's Instacart W is not run; the author cancelled it, and deviation C57
+     records why and the print rules it touches."
+     Consistent.
+
+PREREG_v6
+[29] PREREG_v6_factorial.md:64: "The printed forms of C45-C51 and C53 apply."
+     CHANGED -> with C51 (2) lapsed.
+[30] PREREG_v6_factorial.md:74-77, 6 (b): "Section 6 prints, after PREREG_v5's Instacart sentences, ..."
+     CHANGED (reference only) -> after the Instacart sentences of PREREG_v4 section 6 (in S8, per C55).
+[31] PREREG_v6_factorial.md:78-85, 6 (c), second bullet: "Its second sentence ... counts Instacart among the
+     settings of its condition only if W0 against N0 on MAP@7 is R2"
+     CHANGED IN EFFECT -> no case. "Only if" is necessary, not sufficient, so N0 R2 cannot stand in for the missing
+     default-start H. The first bullet (the N0 clause) is unchanged.
+[32] PREREG_v6_factorial.md:91-93, 6 (e): the timing extension.
+     CHANGED (extended) -> C57 is included (see [21]).
+[33] PREREG_v6_factorial.md:100-102, section 7: "The keep-weight verdict for n_neg/n_pos, including Instacart's, uses
+     PREREG_v4's twin as before."
+     CHANGED IN EFFECT -> Instacart's verdict is W0's only.
+[34] PREREG_v6_factorial.md:108, section 8: "(b) on workstation A after PREREG_v5's Instacart configurations".
+     Covered by C56 (the execution order). No change is needed in C57.
+None of the replacements depends on an outcome: each holds for every category combination (section 3 tests them).
+
+======================================================================================================================
+3. WHAT THE CODE DOES WITHOUT W (task 3)
+======================================================================================================================
+Worktree: C:/dev/capsel_run_2026-09-24/c57_2026-09-26/wt, branch c57-scratch at 627d2d7; changes uncommitted.
+Mock driver: make_mocks.py. Build, text extraction and page fit: fit_c57.py.
+
+3.1 Findings on the unpatched code (627d2d7)
+- layout_of() (make_factorial_display.py:172-176): has_w is false unless --with-instacart-w is passed or the
+  Instacart analysis holds arm w. PREREG_v4's analysis (fx_queue_eb.sh:56 and fx_resume_eb_2026-09-26.sh:50,
+  --fixed "w0=...,n=...") holds only w0, so the fallback is ("w0",). YES, it falls back.
+- ic_sentence(): PREREG_v4's INSTACART_TEMPLATE. Correct.
+- interpretive(): ic_w is None, so Instacart never counts in the second start sentence. This is correct under the
+  replacement and already pinned by an existing test (test_start_sentence_with_n0_for_every_category, last assert).
+- keep_cells() / keep_clauses(): Instacart is in the weighted-prior clause only, and the default-start "every
+  setting" means the seven factorial settings. Nothing says so in print (silent). Fixed by the disclosures.
+- Tables: Instacart's default-start cells and its W selection print \mbox{--}, and the kept mark prints "--/W0".
+  Verdict matrix: grey en dashes, key "- none". Per-draw figure: the Instacart row is blank in the default-start
+  panels.
+- Static TeX that was wrong: supplement_extra.tex:497 (S8 label "PREREG_v5 section 6"), main.tex:235 ("W and W0"),
+  main.tex:267 ("W and W0 draws recheck known full-data results"), supplement_extra.tex:485 (no "cancelled"),
+  main.tex:271 (C57 missing), and the fx_text.tex placeholders (PREREG_v5 two-start form; unused by main.tex).
+- Latent gap, now moot: PREREG_v5's queued Instacart analysis (fx_queue_eb_v5.sh:32,
+  fx_resume2_eb_2026-09-26.sh:70) would have written instacart_w_factorial.json (--setting instacart_w), which the
+  display never reads. Had W run, W would have needed a merge step, or --with-instacart-w, which would have printed
+  it as "incomplete".
+
+3.2 Patch (c57_patch.diff; 6 files, +147/-19)
+scripts/make_factorial_display.py:
+  - C57_NOT_RUN constant.
+  - layout_of() refuses a real (non-synthetic) Instacart analysis that holds arm w; synthetic PREREG_v5 mocks still
+    load, so the old tests keep their coverage.
+  - The command line refuses --with-instacart-w.
+  - factorial_display.json records "instacart_default_start": "not run: ... (deviation C57)".
+  - KEPT_COMMENT and the docstring are updated.
+  - Two mock cases, v6_same_c57 and v6_diff_c57 (the layout as it will run: bookmarks, the milder weight, N0, and a
+    W0-only Instacart).
+  - Sentences are byte-identical to 627d2d7 in all 7 C57 mocks (checked by diff of the printed sentence logs).
+tests/test_factorial_display.py: 6 new tests.
+  - Fallback layout and record.
+  - PREREG_v4 Instacart sentences, never "from the default start".
+  - The verdict has no Instacart 'w', and the default-start clause runs over the factorial settings (the weight kept
+    everywhere; Instacart undecided).
+  - The second start sentence never rests on Instacart whatever N0 shows, but still prints on a factorial P setting.
+  - The flag and a real w file are refused.
+  - The verdict matrix and figure build without W.
+  Result: 65 passed (59 old + 6 new).
+publications/ecir/main.tex:
+  - Abstract: "and one Instacart cell," -> "and Instacart's weighted-prior cell," (3 words for 3 words).
+  - Table 2's PREREG_v5 row: "bookmarks; Instacart's default start (cancelled: C57)". The row stays 2 lines.
+  - Table 3 caption: "(Instacart: its cell; its W was not run, deviation C57)".
+  - Section 6 design: "on Instacart W0 against the twin at one fixed cell, uncapped at 60 trees (W there, registered
+    in PREREG\_v5, was cancelled before it ran: deviation C57)."
+  - Scope: "whose W0 draws recheck a known full-data result; its W was not run (C57)."
+  - Registration: "deviations C45--C55 and C57" and "C48--C55, C57 and PREREG\_v6 after the four smaller benchmarks'
+    results and before any other".
+publications/ecir/supplement_extra.tex, with supplement.tex regenerated by derive_supplement.py:
+  - The factorial paragraph: "(cancelled before it was run: deviation C57)" and "C45 to C55 and C57 ... C48 to C55
+    and C57".
+  - S8 label: "The Instacart sentences (PREREG\_v4 section 6 with C45; PREREG\_v5's two-start form lapsed with its
+    cancelled default-start arm, C57)".
+  - Table S-F caption: "-- no such comparison; Instacart's default start was not run, deviation C57".
+publications/ecir/fx_text.tex: the placeholders \FxInstacart and \FxRareIc in PREREG_v4's form, and the header note.
+Gates run on the patched tree: scripts/check_claims.py OK (9 claims); publications/shared/verify_numbers.py OK.
+
+3.3 Page fit and printed text (trackw_build.sh + supplement build; reports in fit_*/fit_report.txt, PDFs beside them)
+Case (no Instacart W)  body end  lines on p.12 base->patched  abstract words base=patched  supplement
+c57_hybrid             p.12      25 -> 26                     204                           31 pp, ok
+c57_v6_same            p.12      29 -> 31                     226                           31 pp, ok
+c57_v6_diff            p.12      30 -> 32                     250                           31 pp, ok
+c57_w_kept_all         p.12      38 -> 39                     261 (*)                       31 pp, ok
+c57_w_kept_some        p.12      38 -> 39                     284 (*)                       31 pp, ok
+c57_p_sant             p.12      36 -> 36                     263 (*)                       31 pp, ok
+c57_undecided          p.12      42 -> 42                     286 (*)                       31 pp, ok
+d13 clean/mixed/w0_leads/incomplete (PREREG_v4-only layouts), patched:
+                       p.12      24/25/37/38 (d13 fit) -> 25/25/39/41   211/216/267(*)/306(*)  30 pp, ok
+Table 3 on p.9 and Fig. 3 on p.10 in every case. Overfull hboxes: 0 in every case.
+Word counts come from pdftotext, whose sqrt glyph can add one stray "p" token.
+(*) Over 250 words in the base as well. This is a pre-existing edge-case issue, independent of C57 (see R9).
+Printed text, patched (v6_same; fit_final/fit_report.txt):
+  Abstract: "... five multi-label benchmarks and Instacart's weighted-prior cell, on MAP@7 and rare-label recall. On
+  MAP@7, choosing each arm's cap and training budget on validation did not remove the default-start weight's cost,
+  and from its weighted prior the weight led its twin on Instacart; on Instacart it led a twin also started at that
+  prior in every draw. Under the registered rule (...), from the default start the rule keeps the twin in every
+  setting; from the weighted prior it keeps the weight on Instacart and the twin elsewhere. The milder weight ..."
+  Section 6, the Conclusion and the Introduction print the same verdict and start sentences.
+  Supp. S8: "The Instacart sentences (PREREG_v4 section 6 with C45; ...C57). On Instacart, started at its weighted
+  prior, uncapped, with 60 trees, the weighted arm led its twin in every draw. On rare-tercile recall@7 on
+  Instacart, ..."
+  The edge case c57_w_kept_all prints "from the default start the rule keeps the weight in every setting; from the
+  weighted prior it keeps the weight on Instacart and the twin elsewhere". The abstract's "Instacart's
+  weighted-prior cell" and the design paragraph are what keep a reader from putting Instacart inside that "every
+  setting".
+
+======================================================================================================================
+4. THE C57 ROW (task 4)
+======================================================================================================================
+Where: C:/dev/capsel_run_2026-09-24/C57_draft.md.
+Form: one row in the style of C52-C54: 3 cells, no time-zone names. It ends "Filed before any Santander, bookmarks
+or Instacart result was opened."
+Contents:
+  (1) What was cancelled and when (2026-09-26).
+  (2) Why (the author's judgement), and the evidence with its labels: (A) descriptive, (B) registered. It states that
+      neither is substituted.
+  (3) (a) to (e): every changed rule and how, including the named "not run" places.
+  (4) Nothing else changes.
+
+======================================================================================================================
+5. ADVERSARIAL RE-READ AND REMAINING RISKS (task 5)
+======================================================================================================================
+Each registered branch was checked against C57 with the mocks and tests:
+  - interpretive(): budget (all H / none H / some H / none analysed); start (P with Instacart only; P with a
+    factorial setting; all E; all H; other); utilities.
+  - keep_clauses(): the C53 forms, U empty (twin in all / weight in all / some) and U non-empty.
+  - The N0 clause for every category.
+  - ic_sentence(); rare_short(); override_lead() and abstract_override(); se_macros().
+  - The kept marks, the tables, the per-draw figure and the verdict matrix; the JSON record.
+C57 matches the code in every branch. Remaining risks, most important first:
+F1 (content, author decision). "Whether a class weight pays therefore depends on where the booster starts." can no
+   longer rest on Instacart. In the v6_same-shaped outcome it disappears from the abstract, the Introduction and the
+   Conclusion; it can still print through a factorial setting (c57_p_sant). With W, the expected R1 plus N0 R2 would
+   have printed it. The author's reason ("little new knowledge") holds epistemically, but W was the registered
+   default-start half of that sentence's condition. Running W costs about as much as N0 (5 configurations, under a
+   day on workstation A) and would finish before the 10-02 cut-off.
+R2 (reader inference, mitigated, not eliminated). In one verdict sentence, "every setting" means seven settings in
+   the default-start clause and eight in the weighted-prior clause. A reader of the Conclusion alone could still
+   read Instacart into the default-start clause. The mitigation is the abstract wording, the design paragraph, the
+   Table 3 caption and the Scope. Stronger alternative, not chosen because it changes a registered form: write the
+   clause as "from the default start (not run on Instacart) the rule ...". That costs 4 words in the abstract, and
+   v6_diff is already at 250 words.
+R3 (filing order). C57 cites C55 (2) and C56 (1), which are unfiled drafts. File C55, C56 and C57 together, in
+   order, and all before any Santander, bookmarks or Instacart result is opened. Santander LightGBM v4 may already
+   be finished; keep it closed.
+R4 (code and text must ship with the row). C57 (3)(e) says the display refuses W and the paper names it. That is
+   true only once c57_patch.diff is committed. The patch is on top of d13 (627d2d7), which is 30 commits ahead of
+   ecir27 (71c0f89). Commit it where the display and paper will be generated.
+R5 (records outside the patch). Add ledger rows (Table S-P) for C55-C57 at filing; they need commit hashes. Update
+   "P41 to P53" in the supplement's factorial paragraph. Regenerate SHA256SUMS.txt in its own commit.
+R6 (abstract edit). The PDF abstract changes by a word-neutral swap. The EasyChair text (frozen 2026-09-21) does not
+   mention the factorial and is unaffected. The PDF edit still needs the author's approval.
+R7 (dead code kept). The PREREG_v5-with-W code path and its tests remain for synthetic mocks. render(instacart_w=True)
+   is still callable from Python (not from the command line).
+R8 (queue scripts). fx_queue_eb_v5.sh:32 and fx_resume2_eb_2026-09-26.sh:70 still contain the Instacart W analysis.
+   They must never be restarted. Without trained configurations the analysis would fail anyway, and its output file
+   would not be read.
+R9 (pre-existing, not C57). In edge mocks the abstract exceeds 250 words (up to 306). PREREG_v6 6's fallback (C47
+   (4), then moving 6 (d)) is manual. Separately, C46 (4)'s "so its cost at 60 trees depends on the budget" prints
+   even when W also leads at B60 (c57_w_kept_all).
+R10 (row length). The row is about 4.6k characters, longer than C46 (4.0k). It could be split into C57 (the
+   cancellation) and a print-rule row, but one row keeps "every rule it changes" in one place.
+
+Decisions for the author:
+  D1: File C57 as drafted and keep the cancellation, after the author explicitly accepts F1. Recommended: the
+      remaining replacements are minimal, fixed and verified, and the lost sentence would have rested on the one
+      Instacart cell that reviewers already flagged. Alternative: reinstate W (5 configurations) and drop C57.
+  D2: Approve the PDF-abstract wording "Instacart's weighted-prior cell". Recommended: it is word-neutral and removes
+      the silent exclusion in R2.
+  D3: Commit order: C55, C56, C57 and the code/TeX patch, then the ledger rows, then SHA256SUMS in its own commit.
+      All of this before any result is opened.
+
+Files in C:/dev/capsel_run_2026-09-24/c57_2026-09-26/:
+  REPORT.txt (this file), quotes.txt (verbatim rule quotes), c57_patch.diff, make_mocks.py, fit_c57.py,
+  tests_c57_block.py, mocks_code627/ and mocks_patched/ (inputs and outputs of 7 HYPOTHETICAL cases),
+  fit_base_627/ (unpatched builds), fit_patched/ and fit_final/ (patched builds), fit_patched_v4cases/ and
+  fit_final_v4cases/, *.log.
+  Scratch worktree wt/ (branch c57-scratch) is left in place for inspection; remove it only with approval.

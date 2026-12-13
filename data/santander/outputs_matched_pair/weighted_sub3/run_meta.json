@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-09-16T05:40:39.726879+00:00",
+  "config": "weighted_sub3",
+  "csv": "train_ver2.csv",
+  "n_train": 7425107,
+  "n_train_full": 8248933,
+  "n_val": 1903599,
+  "n_test": 2538132,
+  "n_labels": 24,
+  "n_trees": 60,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "random_state": 42,
+  "weighted": true,
+  "scale_pos_weight": "1.0 * (n_neg/n_pos) ** 1.0 per label",
+  "weight_power": 1.0,
+  "weight_multiplier": 1.0,
+  "common_weight": null,
+  "train_subsample": 0.9,
+  "subsample_seed": 3,
+  "max_delta_step": 0.0,
+  "subsampling": "none (feature_fraction=1.0, bagging off; LightGBM defaults)",
+  "api": "lightgbm.LGBMClassifier via PerLabelScalePosLGBM, force_row_wise=True",
+  "split_strategy": "time-based via fecha_dato (matches run_uq.py / train_lightgbm_baseline.py)",
+  "max_rows": null,
+  "features_cache": "features_cache",
+  "margins": null,
+  "label_names": [
+    "ind_ahor_fin_ult1",
+    "ind_aval_fin_ult1",
+    "ind_cco_fin_ult1",
+    "ind_cder_fin_ult1",
+    "ind_cno_fin_ult1",
+    "ind_ctju_fin_ult1",
+    "ind_ctma_fin_ult1",
+    "ind_ctop_fin_ult1",
+    "ind_ctpp_fin_ult1",
+    "ind_deco_fin_ult1",
+    "ind_dela_fin_ult1",
+    "ind_deme_fin_ult1",
+    "ind_ecue_fin_ult1",
+    "ind_fond_fin_ult1",
+    "ind_hip_fin_ult1",
+    "ind_nom_pens_ult1",
+    "ind_nomina_ult1",
+    "ind_plan_fin_ult1",
+    "ind_pres_fin_ult1",
+    "ind_reca_fin_ult1",
+    "ind_recibo_ult1",
+    "ind_tjcr_fin_ult1",
+    "ind_valo_fin_ult1",
+    "ind_viv_fin_ult1"
+  ],
+  "total_fit_sec": 180.1,
+  "per_label": [
+    {
+      "label": "ind_ahor_fin_ult1",
+      "n_pos": 0,
+      "scale_pos_weight": 7425107.0,
+      "fit_sec": 4.52
+    },
+    {
+      "label": "ind_aval_fin_ult1",
+      "n_pos": 2,
+      "scale_pos_weight": 3712552.5,
+      "fit_sec": 9.48
+    },
+    {
+      "label": "ind_cco_fin_ult1",
+      "n_pos": 45544,
+      "scale_pos_weight": 162.0315079922712,
+      "fit_sec": 8.03
+    },
+    {
+      "label": "ind_cder_fin_ult1",
+      "n_pos": 92,
+      "scale_pos_weight": 80706.68478260869,
+      "fit_sec": 5.84
+    },
+    {
+      "label": "ind_cno_fin_ult1",
+      "n_pos": 23591,
+      "scale_pos_weight": 313.7432071552711,
+      "fit_sec": 7.42
+    },
+    {
+      "label": "ind_ctju_fin_ult1",
+      "n_pos": 266,
+      "scale_pos_weight": 27912.936090225565,
+      "fit_sec": 6.4
+    },
+    {
+      "label": "ind_ctma_fin_ult1",
+      "n_pos": 3809,
+      "scale_pos_weight": 1948.3586243108427,
+      "fit_sec": 6.81
+    },
+    {
+      "label": "ind_ctop_fin_ult1",
+      "n_pos": 2486,
+      "scale_pos_weight": 2985.768704746581,
+      "fit_sec": 6.36
+    },
+    {
+      "label": "ind_ctpp_fin_ult1",
+      "n_pos": 1546,
+      "scale_pos_weight": 4801.785899094437,
+      "fit_sec": 6.6
+    },
+    {
+      "label": "ind_deco_fin_ult1",
+      "n_pos": 2775,
+      "scale_pos_weight": 2674.714234234234,
+      "fit_sec": 6.15
+    },
+    {
+      "label": "ind_dela_fin_ult1",
+      "n_pos": 10158,
+      "scale_pos_weight": 729.9615081708998,
+      "fit_sec": 7.63
+    },
+    {
+      "label": "ind_deme_fin_ult1",
+      "n_pos": 221,
+      "scale_pos_weight": 33596.769230769234,
+      "fit_sec": 8.76
+    },
+    {
+      "label": "ind_ecue_fin_ult1",
+      "n_pos": 13783,
+      "scale_pos_weight": 537.7148661394472,
+      "fit_sec": 6.33
+    },
+    {
+      "label": "ind_fond_fin_ult1",
+      "n_pos": 2945,
+      "scale_pos_weight": 2520.258743633277,
+      "fit_sec": 7.93
+    },
+    {
+      "label": "ind_hip_fin_ult1",
+      "n_pos": 49,
+      "scale_pos_weight": 151531.79591836734,
+      "fit_sec": 5.62
+    },
+    {
+      "label": "ind_nom_pens_ult1",
+      "n_pos": 49490,
+      "scale_pos_weight": 149.0324712063043,
+      "fit_sec": 9.72
+    },
+    {
+      "label": "ind_nomina_ult1",
+      "n_pos": 43406,
+      "scale_pos_weight": 170.0617656545178,
+      "fit_sec": 9.85
+    },
+    {
+      "label": "ind_plan_fin_ult1",
+      "n_pos": 392,
+      "scale_pos_weight": 18940.599489795917,
+      "fit_sec": 6.73
+    },
+    {
+      "label": "ind_pres_fin_ult1",
+      "n_pos": 105,
+      "scale_pos_weight": 70714.30476190476,
+      "fit_sec": 6.0
+    },
+    {
+      "label": "ind_reca_fin_ult1",
+      "n_pos": 6342,
+      "scale_pos_weight": 1169.7831914222643,
+      "fit_sec": 7.08
+    },
+    {
+      "label": "ind_recibo_ult1",
+      "n_pos": 93430,
+      "scale_pos_weight": 78.47240714973778,
+      "fit_sec": 10.73
+    },
+    {
+      "label": "ind_tjcr_fin_ult1",
+      "n_pos": 44698,
+      "scale_pos_weight": 165.117208823661,
+      "fit_sec": 10.25
+    },
+    {
+      "label": "ind_valo_fin_ult1",
+      "n_pos": 3134,
+      "scale_pos_weight": 2368.2109125717934,
+      "fit_sec": 9.25
+    },
+    {
+      "label": "ind_viv_fin_ult1",
+      "n_pos": 43,
+      "scale_pos_weight": 172675.90697674418,
+      "fit_sec": 6.6
+    }
+  ]
+}

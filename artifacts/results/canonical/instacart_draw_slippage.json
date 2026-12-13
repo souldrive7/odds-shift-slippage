@@ -1,0 +1,119 @@
+{
+  "draws": {
+    "0": {
+      "5": {
+        "map7_twin_raw": 0.28525658815327304,
+        "map7_shifted_twin": 0.21407502274855766,
+        "map7_weighted_raw": 0.21271868326219065,
+        "promised_shift": 0.07118156540471537,
+        "slippage": 0.0013563394863670142,
+        "raw_gap_twin_minus_weighted": 0.07253790489108239,
+        "n_rows": 89525,
+        "inputs": {
+          "weighted_mds5_sub0/predictions.npz": "44f34975562fd982cb45a2eeecefe99a41611852c148efc2868ad8d17909c4dd",
+          "unweighted_mds5_sub0/predictions.npz": "1e31af523cac82c97bbf321a2c7c0a3c475d054660b68f0c37b6ba5b247d50cb"
+        },
+        "selected_cap": true
+      }
+    },
+    "1": {
+      "5": {
+        "map7_twin_raw": 0.28486706369786113,
+        "map7_shifted_twin": 0.2137972954387005,
+        "map7_weighted_raw": 0.21240522947706494,
+        "promised_shift": 0.07106976825916064,
+        "slippage": 0.0013920659616355469,
+        "raw_gap_twin_minus_weighted": 0.07246183422079619,
+        "n_rows": 89525,
+        "inputs": {
+          "weighted_mds5_sub1/predictions.npz": "34ceba7b2d4406d4838af548def519b6a183e94a4607d4db027524efbe4c4620",
+          "unweighted_mds5_sub1/predictions.npz": "6bc93b378e017cd1923ce016ce33c190e6ddac33d9e43ac6c39f8a99693ea3a9"
+        },
+        "selected_cap": true
+      }
+    },
+    "2": {
+      "5": {
+        "map7_twin_raw": 0.2854336860388761,
+        "map7_shifted_twin": 0.2140473957096568,
+        "map7_weighted_raw": 0.21265797928219038,
+        "promised_shift": 0.07138629032921928,
+        "slippage": 0.0013894164274664278,
+        "raw_gap_twin_minus_weighted": 0.07277570675668571,
+        "n_rows": 89525,
+        "inputs": {
+          "weighted_mds5_sub2/predictions.npz": "1f0ce866558be99369b5d39e3e0c4ba67cc4f6a63aa7b2853e0fb10a1fb30f2e",
+          "unweighted_mds5_sub2/predictions.npz": "b00ebd3280f7ea524ce6acf72d148fc3f88a3da142569dd2a563d20976ab93b2"
+        },
+        "selected_cap": true
+      }
+    },
+    "3": {
+      "5": {
+        "map7_twin_raw": 0.28534508906606487,
+        "map7_shifted_twin": 0.21413661875063716,
+        "map7_weighted_raw": 0.21303410194013375,
+        "promised_shift": 0.07120847031542771,
+        "slippage": 0.0011025168105034122,
+        "raw_gap_twin_minus_weighted": 0.07231098712593112,
+        "n_rows": 89525,
+        "inputs": {
+          "weighted_mds5_sub3/predictions.npz": "c098cf72118060de8d89ac274cf76cdfc901e788347299a34bc9f0191cf7fc45",
+          "unweighted_mds5_sub3/predictions.npz": "730a8c7ef8d7e083806afbdbabe439995a324ad8d2667b45bec2563f899dc305"
+        },
+        "selected_cap": true
+      }
+    },
+    "4": {
+      "5": {
+        "map7_twin_raw": 0.28525583265420096,
+        "map7_shifted_twin": 0.21379672984338485,
+        "map7_weighted_raw": 0.21273220999467457,
+        "promised_shift": 0.0714591028108161,
+        "slippage": 0.0010645198487102825,
+        "raw_gap_twin_minus_weighted": 0.07252362265952639,
+        "n_rows": 89525,
+        "inputs": {
+          "weighted_mds5_sub4/predictions.npz": "145b0e0d7257685c35a7c393b1a4c9de2ffd8a08c20a4b22d17a7d0d27860bda",
+          "unweighted_mds5_sub4/predictions.npz": "1c2d50e4f5f5289507df31f64fe27eb99ae325733a8866a8c3d87f1f8e2d6598"
+        },
+        "selected_cap": true
+      }
+    }
+  },
+  "over_draws_by_cap": {
+    "5": {
+      "promised_shift": {
+        "n": 5,
+        "min": 0.07106976825916064,
+        "median": 0.07120847031542771,
+        "max": 0.0714591028108161
+      },
+      "slippage": {
+        "n": 5,
+        "min": 0.0010645198487102825,
+        "median": 0.0013563394863670142,
+        "max": 0.0013920659616355469,
+        "n_negative": 0,
+        "n_positive": 5
+      },
+      "raw_gap_twin_minus_weighted": {
+        "n": 5,
+        "min": 0.07231098712593112,
+        "median": 0.07252362265952639,
+        "max": 0.07277570675668571
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-24T05:16:24.626682+00:00",
+    "setting": "instacart",
+    "selected_cap": 5.0,
+    "draws_from": {
+      "file": "instacart_capsel_draws.json",
+      "sha256": "8f89338aca437bfa8c816bf8cf204ad064962ff3a1d1a82fe52ec3c87a92661d"
+    },
+    "status": "descriptive; not registered; the script was committed before T_a with no draw read",
+    "rows": "70% evaluation split of the test-split protocol, rows with at least one positive"
+  }
+}

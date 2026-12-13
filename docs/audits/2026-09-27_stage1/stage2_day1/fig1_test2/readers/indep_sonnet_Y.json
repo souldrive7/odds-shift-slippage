@@ -1,0 +1,46 @@
+{
+  "reader_id": "indep_sonnet_Y",
+  "order_seen": ["Y"],
+  "answers": {
+    "Y": {
+      "Q1": "It promises to shift that label's logit by ln w_j, measured in nats (panel a x-axis 'promised shift ln w_j (nat)').",
+      "Q2": "No: from the default start, W falls below the 1:1 'promise kept' line for most labels; the caption states it realizes less than half the promise on 9 of 24 labels.",
+      "Q3": "In panel (a), as the vertical drop from a W point down to the diagonal 1:1 line ('drop to the line = slippage'); yes, it is drawn/defined as positive when the arm under-delivers (realizes less than promised).",
+      "Q4": "Close but not exact: W0 points sit near but mostly still under the 1:1 line (e.g. commonest label promise 4.4 vs W0 4.1; rarest label promise 15.9 vs W0 15.2); the caption itself says only that it 'comes close', not that it is exact.",
+      "Q5": "W0 ends up closer to the twin in both settings shown in panel (c): at cap c=2 the twin leads W0 by only 0.009 MAP@7 versus 0.056 for W, and with no cap the twin leads W by 0.681 while W0 actually edges ahead of its twin by 0.006.",
+      "Q6": "Some labels' scores saturate at exactly 1.0 (panel b), a value at which no shift can be read; the caption gives 16.6% of all W test scores stored at exactly 1.0, and 6 labels have very high percentages (up to roughly 90%) with 'no readable shift'.",
+      "Q7": "One full-data run per arm ('Observed: one full-data run per arm, dated, not registered'); the figure does not show repeated draws or error bars, so the vertical drops/spread reflect per-label slippage, not run-to-run uncertainty. Registered multi-draw results are pointed to elsewhere (Table 1), not shown here.",
+      "Q8": "No: the caption labels this result 'Observed: one full-data run per arm, dated, not registered,' distinct from 'the registered draws at the same cap' in Table 1.",
+      "Q9": "No. The figure/caption distinguish 'Guaranteed' (follows from Theorem 1(b), and only bounds W, not W0), 'Built-in' (fixed by configuration), and 'Observed' (a single dated, unregistered run); it does not state that the start causes the MAP@7 difference.",
+      "Q10": "Santander dataset, LightGBM learner, cap c=2 (60 trees), 24 labels, 2,538,132 test rows."
+    }
+  },
+  "read_twice": {
+    "Y": [
+      {
+        "what": "the shaded region and dashed 2Tηc=12 nat line in panel (a)",
+        "first_reading": "assumed the shaded 'must fall short' zone (promise > 12 nat) applied to any weighted arm shown, including W0",
+        "settled_reading": "the caption clarifies the 12-nat reach bound is 'built-in' from the default start and 'bounds W only, not W0' -- W0 points inside the shaded zone (e.g. rarest label, W0=15.2) are not guaranteed to fall short",
+        "class": "other"
+      },
+      {
+        "what": "the 16.6% figure tied to panel (b)'s y-axis",
+        "first_reading": "read the percentage as being out of that label's own test rows, matching the axis label 'test scores of that label stored at exactly 1.0 (%)'",
+        "settled_reading": "the caption's headline number is instead a share of all W test scores across labels ('W: 16.6% of all test scores'), a different denominator than the per-label axis suggests",
+        "class": "denominator"
+      },
+      {
+        "what": "the 'ahead by' labels in panel (c)",
+        "first_reading": "briefly read each row as reporting which arm (W/W0) leads",
+        "settled_reading": "in three of four rows it is the twin that leads (twin ahead by 0.056 / 0.009 / 0.681); only in the uncapped W0 row does the weighted arm itself lead (W0 ahead by 0.006), consistent with the paper's twin-minus-weighted sign convention",
+        "class": "direction"
+      }
+    ]
+  },
+  "form": {
+    "Y": {"clarity": 3, "significance": 4}
+  },
+  "one_sentence_takeaway": {
+    "Y": "Starting a weighted LightGBM ranker from the default logit under-delivers its promised per-label shift on most labels (and can saturate scores entirely without a cap), whereas starting from the weighted prior nearly realizes the promise and, after subtracting ln w_j, brings the weighted arm's MAP@7 much closer to (or past) its twin."
+  }
+}

@@ -104,3 +104,60 @@ def test_select_calibrator_cv_is_deterministic_and_applies():
     out = apply_selection(sel1, p[cal], y[cal], p[ev], prior)
     assert out.shape == p[ev].shape
     assert np.isfinite(map_at_k(y[ev], out, 3))
+
+
+def test_audit_tiers():
+    import numpy as np
+    from oddslip import audit
+
+    rng = np.random.default_rng(0)
+    n, L = 400, 6
+    prev = np.array([0.3, 0.2, 0.1, 0.05, 0.02, 0.01])
+    y = (rng.random((n, L)) < prev).astype(np.int8)
+    y_cal = (rng.random((n, L)) < prev).astype(np.int8)
+    y_cal[:, 5] = 0  # a label without calibration positives
+    p_twin = np.clip(prev + 0.2 * y + 0.05 * rng.standard_normal((n, L)), 1e-4, 1 - 1e-4)
+    w = (1 - prev) / prev
+    p_weighted = np.where(rng.random((n, L)) < 0.1, 1.0, np.clip(p_twin * 3, 0, 0.999))
+    r = audit(p_twin, w, y, p_weighted, p_twin, p_weighted, y_cal, prev, k=3, n_trees=60, learning_rate=0.05, cap=1.0, margin=0.005)
+    t0, t1, t2 = r["tier0_no_training"], r["tier1_one_unweighted_fit"], r["tier2_matched_twin"]
+    assert 0.05 < t0["share_of_weighted_scores_at_exactly_one"] < 0.15
+    assert t0["labels_without_calibration_positives"] == 1
+    assert t0["step_budget_T_eta_c"] == 3.0 and t0["labels_with_ln_w_beyond_the_budget"] == int((np.log(w) > 3.0).sum())
+    assert abs(t1["promised_shift"] + t1["slippage"] - t1["raw_gap_twin_minus_weighted"]) < 1e-12
+    assert t2["against_the_margin"] in ("twin ahead by more than the margin", "weighted arm ahead by more than the margin", "inside the margin")
+    assert "tier2_matched_twin" not in audit(p_twin, w, y, p_weighted, k=3)  # without calibration inputs the third tier is not reported
+
+
+def test_audit_pre_screen_and_score_level():
+    import numpy as np
+    from oddslip import audit
+
+    rng = np.random.default_rng(1)
+    n, L = 500, 5
+    prev = np.array([0.3, 0.1, 0.03, 0.01, 0.002])
+    y = (rng.random((n, L)) < prev).astype(np.int8)
+    p_twin = np.clip(prev + 0.1 * y + 0.02 * rng.standard_normal((n, L)), 1e-4, 0.9)
+    w = (1 - prev) / prev
+    ln_w = np.log(w)
+    z = np.log(p_twin) - np.log1p(-p_twin) + 0.5 * ln_w  # the weighted arm realizes half of every promise
+    p_weighted = 1 / (1 + np.exp(-z))
+    p_weighted[:25, 4] = 1.0  # censored cells of the rarest label
+    d = audit(p_twin, w, y, p_weighted, k=3, n_trees=60, learning_rate=0.05, cap=0.7, start="default")
+    ps = d["tier0_no_training"]["pre_screen"]
+    assert ps["two_T_eta_c"] == 2 * 60 * 0.05 * 0.7
+    assert ps["labels_whose_promise_exceeds_the_budget"] == [int(j) for j in np.flatnonzero(ln_w > 4.2)]
+    wp = audit(p_twin, w, y, p_weighted, k=3, n_trees=60, learning_rate=0.05, cap=0.7, start="weighted_prior")
+    assert wp["tier0_no_training"]["pre_screen"]["n_labels_in_I"] == 0
+    sc = d["tier1_one_unweighted_fit"]["score_level"]
+    assert all(abs(r - 0.5) < 1e-9 for r in sc["realized_share_by_label"])
+    assert abs(sc["censored_share"] - 25 / (n * L)) < 1e-12
+    assert sc["start_term_by_label"] == [float(v) for v in ln_w]
+    card = audit(p_twin, w, y, p_weighted, k=3, n_trees=60, learning_rate=0.05, cap=0.7, start="default", card={"learner": "LightGBM"})["audit_card"]
+    assert card["2_start_offset"] == "0" and card["stated_by_the_caller"] == {"learner": "LightGBM"} and abs(card["8_realized_share_median_over_labels"] - 0.5) < 1e-9
+    try:
+        audit(p_twin, w, start="prior")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown start must be refused")

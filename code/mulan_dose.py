@@ -33,7 +33,7 @@ DATASETS = [
     "corel5k",
     "delicious",
 ]
-FILE_STEM = {"corel5k": "Corel5k"}
+FILE_STEM = {"corel5k": "Corel5k", "corel16k": "Corel16k001"}  # Corel16k: sample 001 of the ten (ECIR revision, a verification run)
 WEIGHT_SCHEMES = {"w=1": (0.0, 1.0), "w=sqrt(r)": (0.5, 1.0), "w=r": (1.0, 1.0), "w=10r": (1.0, 10.0)}
 
 
@@ -179,6 +179,10 @@ def cell_metrics(q_cal, q_te, y_cal, y_te, w, pi_train, kk, q_te_w1=None):
 
 
 TAUS = (0, 1, 2, 5, 10)
+# ECIR revision: the same rule on a grid that continues past 10, so that a pick at the top of the
+# narrow grid can be read as a boundary or not (written to mulan_tau_select_wide.json; the canonical
+# mulan_tau_select.json keeps TAUS)
+TAUS_WIDE = (0, 1, 2, 5, 10, 20, 50, 100)
 
 
 def select_tau_cv(q_cal, y_cal, prior, kk, taus=TAUS, n_folds=5, seed=42):
@@ -230,13 +234,15 @@ def _boot_diff(y, s_a, s_b, k, B=2000, seed=42):
     return {"point": float((a - b).mean()), "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]}
 
 
-def run_tau_selection(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong", "xgb", "logreg", "mlp_posweight"), weights=("w=1", "w=r"), B=2000):
+def run_tau_selection(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong", "xgb", "logreg", "mlp_posweight"), weights=("w=1", "w=r"), B=2000, taus=TAUS):
     """Recipe check: choose tau (and per-label vs shared) inside the calibration split, then
     report the test MAP@K of the chosen calibrator against raw and against tau=0. Adds
     row-bootstrap CIs for the default LightGBM cells (the ones quoted in the paper)."""
     p4 = _load_p4()
     datasets = datasets or DATASETS
-    out = {"datasets": {}, "taus": list(TAUS), "learners": list(learners), "weights": list(weights), "cv": {"n_folds": 5, "seed": 42}, "bootstrap": {"B": B, "seed": 42}}
+    taus = tuple(int(t) for t in taus)
+    narrow = tuple(t for t in TAUS if t in taus)  # the canonical grid, re-read from the same out-of-fold scores
+    out = {"datasets": {}, "taus": list(taus), "narrow_taus": list(narrow), "learners": list(learners), "weights": list(weights), "cv": {"n_folds": 5, "seed": 42}, "bootstrap": {"B": B, "seed": 42}}
     for name in datasets:
         t0 = time.time()
         x_fit, y_fit, x_cal, y_cal, x_te, y_te = load_split(p4, name)
@@ -255,7 +261,11 @@ def run_tau_selection(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong
                 except Exception as e:  # noqa: BLE001
                     d["cells"][f"{lname}|{w_name}"] = {"error": repr(e)}
                     continue
-                choice, tau, oof = select_tau_cv(q_cal, y_cal, pi_train, kk)
+                choice, tau, oof = select_tau_cv(q_cal, y_cal, pi_train, kk, taus=taus)
+                # what the narrow grid would have picked from the SAME out-of-fold scores (same tie rule)
+                ncands = [f"per_label_tau{t}" for t in narrow] + ["shared", "raw"]
+                nbest = max(ncands, key=lambda c: (oof[c], -ncands.index(c)))
+                n_choice, n_tau = (nbest, None) if nbest in ("shared", "raw") else ("per_label", int(nbest.replace("per_label_tau", "")))
                 p0, _ = per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=0)
                 if choice == "shared":
                     p_sel = pooled_iso(q_cal, y_cal, q_te)
@@ -271,9 +281,14 @@ def run_tau_selection(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong
                     "map_per_label_iso_prior_tau0": map_at_k(y_te, p0, kk),
                     "map_selected": map_at_k(y_te, p_sel, kk),
                     "map_shared": map_at_k(y_te, pooled_iso(q_cal, y_cal, q_te), kk),
-                    "map_per_label_iso_prior_by_tau": {str(t): map_at_k(y_te, per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=t)[0], kk) for t in TAUS},
-                    "n_dead_by_tau": {str(t): int(per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=t)[1]) for t in TAUS},
+                    "map_per_label_iso_prior_by_tau": {str(t): map_at_k(y_te, per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=t)[0], kk) for t in taus},
+                    "n_dead_by_tau": {str(t): int(per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=t)[1]) for t in taus},
                 }
+                if tuple(narrow) != tuple(taus):
+                    p_n = q_te if n_choice == "raw" else (pooled_iso(q_cal, y_cal, q_te) if n_choice == "shared" else per_label_iso(q_cal, y_cal, q_te, pi_train, "prior", tau=n_tau)[0])
+                    c["choice_narrow_grid"] = n_choice
+                    c["tau_selected_narrow_grid"] = n_tau
+                    c["map_selected_narrow_grid"] = map_at_k(y_te, p_n, kk)
                 if lname == "lgbm_default":
                     c["ci_tau0_minus_raw"] = _boot_diff(y_te, p0, q_te, kk, B)
                     c["ci_selected_minus_raw"] = _boot_diff(y_te, p_sel, q_te, kk, B)
@@ -287,6 +302,49 @@ def run_tau_selection(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong
             print(f"  [{name}] {lname} tau-selection done", flush=True)
         for c in d["cells"].values():
             c.pop("_q_te", None)
+        d["elapsed_sec"] = round(time.time() - t0, 1)
+        out["datasets"][name] = d
+        print(f"[{name}] done in {d['elapsed_sec']}s", flush=True)
+    out["fetch_provenance"] = dict(p4._FETCH_PROV)
+    return out
+
+
+def run_metrics(datasets=None, k=7, learners=("lgbm_default", "lgbm_strong", "xgb", "logreg", "mlp_posweight"), weights=("w=1", "w=r")):
+    """Precision@K, Recall@K and NDCG@K beside MAP@K for the raw, per-label-isotonic (prior fallback)
+    and shared-map rungs of every (dataset, learner, weight) cell. The dose-response run keeps no
+    predictions, so the learners are refitted with the same seeds; ``map_raw`` is kept so that the
+    drift against mulan_dose_response.json can be reported (mulan_metrics.json)."""
+    from topk_metrics import metrics_at_k
+
+    p4 = _load_p4()
+    datasets = datasets or DATASETS
+    out = {"datasets": {}, "learners": list(learners), "weights": list(weights), "k_rule": "min(7, L)", "fetch_provenance": {}}
+    for name in datasets:
+        t0 = time.time()
+        x_fit, y_fit, x_cal, y_cal, x_te, y_te = load_split(p4, name)
+        n_pos = y_fit.sum(0).astype(float)
+        pi_train = n_pos / len(y_fit)
+        r = np.where(n_pos > 0, (len(y_fit) - n_pos) / np.maximum(n_pos, 1), 1.0)
+        kk = min(k, y_te.shape[1])
+        d = {"L": int(y_te.shape[1]), "n_test": int(len(y_te)), "k": kk, "popularity": metrics_at_k(y_te, np.tile(pi_train, (len(y_te), 1)), kk), "cells": {}}
+        for lname in learners:
+            fit = LEARNERS[lname]
+            for w_name in weights:
+                expo, mult = WEIGHT_SCHEMES[w_name]
+                w = r**expo * mult
+                try:
+                    q_cal, q_te = fit(x_fit, y_fit, [x_cal, x_te], w)
+                except Exception as e:  # noqa: BLE001
+                    d["cells"][f"{lname}|{w_name}"] = {"error": repr(e)}
+                    continue
+                p_prior, nd = per_label_iso(q_cal, y_cal, q_te, pi_train, "prior")
+                d["cells"][f"{lname}|{w_name}"] = {
+                    "raw": metrics_at_k(y_te, q_te, kk),
+                    "per_label_iso_prior": metrics_at_k(y_te, p_prior, kk),
+                    "pooled_iso": metrics_at_k(y_te, pooled_iso(q_cal, y_cal, q_te), kk),
+                    "n_dead_in_cal": int(nd),
+                }
+            print(f"  [{name}] {lname} metrics done", flush=True)
         d["elapsed_sec"] = round(time.time() - t0, 1)
         out["datasets"][name] = d
         print(f"[{name}] done in {d['elapsed_sec']}s", flush=True)

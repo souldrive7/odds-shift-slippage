@@ -4,7 +4,8 @@ One network scores every label: Linear(d, h) - ReLU - Linear(h, h) - ReLU - Line
 with BCE-with-logits and per-label ``pos_weight`` = w_j (config ``wr``: w_j = n_-/n_+ on the fit
 rows; config ``w1``: 1). Same recipe as learners.py:mlp_posweight,
 scaled up: sparse inputs, minibatches with dense per-batch targets, width 256, fixed 20 epochs,
-no early stopping, seed fixed, CPU only.
+no early stopping, seed fixed, CPU only. Configs ``w1p`` / ``wrp`` (ECIR revision, T1) are the same pair with the
+output bias initialized at the logit of each label's training prevalence instead of PyTorch's default.
 
 Datasets:
   --dataset instacart   features.npz (CSR, top-N product columns + dense block) and labels_all.npz
@@ -18,7 +19,7 @@ Outputs (<output-dir>/<config>/):
   p_te_all.npy, p_va_all.npy   float32 label-major (L, n) memmaps, all labels (instacart) [gitignored]
   run_meta.json     configuration, per-label n_pos / pos_weight (top-N), n_pos of every label [tracked]
 
-Launch at full scale through pythonw.exe + Task Scheduler (scripts/run_mlp_posweight.bat).
+Launch at full scale detached from a console (pythonw.exe or a scheduler).
 Smoke: python code/instacart_train/train_mlp_posweight.py --dataset instacart --processed-dir data/processed_smoke --n-labels 50 --epochs 1 --output-dir outputs_smoke_mlp
 """
 
@@ -40,7 +41,23 @@ sys.path.insert(0, str(HERE))
 from build_features import load_csr_bundle  # noqa: E402
 from instacart_io import atomic_savez, atomic_write_json, log, redirect_log, sha256  # noqa: E402
 
-CONFIGS = {"w1": {"weighted": False}, "wr": {"weighted": True}}
+CONFIGS = {
+    "w1": {"weighted": False, "bias_init": "default", "flush_denormal": False},
+    "wr": {"weighted": True, "bias_init": "default", "flush_denormal": False},
+    # ECIR revision, T1 (docs/ecir_plan.md, pre-registered 2026-09-15): the same pair with the output bias of
+    # label j initialized at logit(n_pos_j / n) on the fit rows; the released w1 ended above the
+    # prevalence-only loss on Instacart. Subnormal floats are flushed to zero (amendment 2026-09-15): without it
+    # transient subnormal values slowed an epoch from 61 s to 932 s on the full data
+    "w1p": {"weighted": False, "bias_init": "prior", "flush_denormal": True},
+    "wrp": {"weighted": True, "bias_init": "prior", "flush_denormal": True},
+}
+
+
+def prior_bias(n_pos: np.ndarray, n: int) -> np.ndarray:
+    """logit of the training prevalence per label, clipped to [0.5/n, 1 - 0.5/n] so that labels without
+    positives (or without negatives) get a finite bias."""
+    p = np.clip(np.asarray(n_pos, dtype=np.float64) / n, 0.5 / n, 1.0 - 0.5 / n)
+    return np.log(p / (1.0 - p)).astype(np.float32)
 
 
 def dense_rows(X, idx: np.ndarray) -> np.ndarray:
@@ -96,6 +113,10 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
 
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
+    torch.set_flush_denormal(bool(cfg["flush_denormal"]))
+    dev = torch.device(args.device)
+    if dev.type == "cuda":
+        torch.cuda.manual_seed_all(args.seed)
     X_tr, Y_tr = data["X_tr"], data["Y_tr"]
     n, d = X_tr.shape
     L = Y_tr.shape[1]
@@ -110,8 +131,11 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
 
     net = torch.nn.Sequential(
         torch.nn.Linear(d, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, args.hidden), torch.nn.ReLU(), torch.nn.Linear(args.hidden, L)
-    )
-    loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w))
+    ).to(dev)
+    if cfg["bias_init"] == "prior":
+        with torch.no_grad():
+            net[-1].bias.copy_(torch.from_numpy(prior_bias(n_pos, n)).to(dev))
+    loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w).to(dev))
     opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     rng = np.random.default_rng(args.seed)
     bs = min(args.batch_size, n)
@@ -123,8 +147,8 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
         tot, cnt = 0.0, 0
         for b0 in range(0, n, bs):
             idx = np.sort(perm[b0 : b0 + bs])
-            xb = torch.from_numpy(dense_rows(X_tr, idx) * inv_scale)
-            yb = torch.from_numpy(dense_rows(Y_tr, idx))
+            xb = torch.from_numpy(dense_rows(X_tr, idx) * inv_scale).to(dev)
+            yb = torch.from_numpy(dense_rows(Y_tr, idx)).to(dev)
             opt.zero_grad()
             loss = loss_fn(net(xb), yb)
             loss.backward()
@@ -149,8 +173,8 @@ def fit_predict(data: dict, cfg: dict, args: argparse.Namespace, out_dir: Path) 
         with torch.no_grad():
             for r0 in range(0, m, args.predict_batch):
                 r1 = min(r0 + args.predict_batch, m)
-                xb = torch.from_numpy(dense_rows(X, np.arange(r0, r1)) * inv_scale)
-                pb = torch.sigmoid(net(xb)).numpy().astype(np.float32)
+                xb = torch.from_numpy(dense_rows(X, np.arange(r0, r1)) * inv_scale).to(dev)
+                pb = torch.sigmoid(net(xb)).cpu().numpy().astype(np.float32)
                 p_top[r0:r1] = pb[:, top_pos]
                 if mm is not None:
                     mm[:, r0:r1] = pb.T
@@ -178,6 +202,7 @@ def main() -> None:
     p.add_argument("--weight-decay", type=float, default=1e-4)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=12)
+    p.add_argument("--device", type=str, default="cpu", help="cpu (the released runs) or cuda (seed replications on a GPU host)")
     p.add_argument("--max-rows", type=int, default=None, help="smoke: first rows of every split")
     p.add_argument("--n-labels", type=int, default=None, help="smoke (instacart): first k top-N products as the label set")
     p.add_argument("--no-save-all", dest="save_all", action="store_false", help="skip the all-label memmaps")
@@ -233,8 +258,11 @@ def main() -> None:
             "lr": float(args.lr),
             "weight_decay": float(args.weight_decay),
             "early_stopping": False,
+            "bias_init": cfg["bias_init"] if cfg["bias_init"] == "default" else "prior: logit(n_pos/n) per label on the fit rows, clipped to [0.5/n, 1-0.5/n]",
+            "flush_denormal": bool(cfg["flush_denormal"]),
             "random_state": int(args.seed),
             "threads": int(args.threads),
+            "device": str(args.device),
             "scaler": "StandardScaler(with_mean=False) fitted on the train rows",
             "split_strategy": data["split_strategy"],
             "max_rows": args.max_rows,

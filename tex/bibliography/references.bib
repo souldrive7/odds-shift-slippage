@@ -55,7 +55,7 @@
 
 @inproceedings{Ullah2025XMLCCalib,
   author    = {Ullah, Nasib and Schultheis, Erik and Zhang, Jinbin and Babbar, Rohit},
-  title     = {How Well Calibrated are Extreme Multi-label Classifiers? An Empirical Analysis},
+  title     = {How Well Calibrated are Extreme Multi-label Classifiers? {A}n Empirical Analysis},
   booktitle = {Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)},
   year      = {2025},
   pages     = {1397--1408},
@@ -146,7 +146,7 @@
   title     = {Calibrating for Class Weights by Modeling Machine Learning},
   howpublished = {arXiv:2205.04613},
   year      = {2022},
-  annotation = {verified: arXiv API record (v2 2022-07-31); no published version found; abstract re-read 2026-09-12: calibration is 'seemingly incompatible with class weighting', a model of the learner explains why and yields a method to recover likelihoods from a classifier miscalibrated by class weighting (binary pneumonia task) -- i.e. it is prior work on the failure of the naive inversion, not an instance of it}
+  annotation = {verified: arXiv API record (v2 2022-07-31); no published version found; abstract re-read 2026-09-12: calibration is 'seemingly incompatible with class weighting', a model of the learner explains why and yields a method to recover likelihoods from a classifier miscalibrated by class weighting (binary pneumonia task) -- re-read in full 2026-10-03 (v2, Fig. 3 and 4, Section 4): the class-weighted network is 'always very close to being loss-calibrated', i.e. it stays at the weighted optimum, and the analytic correction, equivalent to the Elkan/Saerens prior-shift inverse, 'successfully induces calibration'; so it is an instance of the inverse working in a deep network, not of its failure}
 }
 
 @misc{Liu2026Resampling,
@@ -171,7 +171,7 @@
   title     = {Post-Calibration Reliability Reranking of Relevance Decisions via Label-wise Monotone Projection},
   booktitle = {Proceedings of the 35th ACM International Conference on Information and Knowledge Management (CIKM)},
   year      = {2026},
-  note      = {arXiv:2608.10406},
+  note      = {To appear; arXiv:2608.10406},
   annotation = {verified: arXiv abstract page and HTML full text 2026-09-12 (submitted 2026-08-11; comment: accepted at CIKM 2026); no DOI yet. Setting: multiclass relevance grades (2-5 classes) on six information-access datasets, per-item reliability of a fixed predicted label, metrics NLL/AUPR-error/AURC; the text contains no rule for a label without calibration examples}
 }
 
@@ -219,7 +219,7 @@
 
 @inproceedings{Sato2024TopN,
   author    = {Sato, Masahiro},
-  title     = {Calibrating the Predictions for Top-N Recommendations},
+  title     = {Calibrating the Predictions for Top-{N} Recommendations},
   booktitle = {Proceedings of the 18th ACM Conference on Recommender Systems (RecSys)},
   year      = {2024},
   pages     = {963--968},
@@ -229,7 +229,7 @@
 
 @inproceedings{Abdelrahman2025SmartCal,
   author    = {Abdelrahman, Mohamed Maher and Oun, Osama Fayez and Medhat, Youssef and Elseedawy, Mariam Magdy and Marei, Yara Mostafa and Ibrahim, Abdullah and El Shawi, Radwa Mohamed},
-  title     = {SmartCal: A Novel Automated Approach to Classifier Probability Calibration},
+  title     = {{SmartCal}: A Novel Automated Approach to Classifier Probability Calibration},
   booktitle = {Proceedings of the Fourth International Conference on Automated Machine Learning (AutoML)},
   series    = {Proceedings of Machine Learning Research},
   volume    = {293},
@@ -240,15 +240,16 @@
 
 @inproceedings{Ke2017LightGBM,
   author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
-  title     = {LightGBM: A Highly Efficient Gradient Boosting Decision Tree},
+  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
   booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
+  pages     = {3146--3154},
   year      = {2017},
-  annotation = {verified: https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree}
+  annotation = {verified: https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree (pages added 2026-10-03)}
 }
 
 @inproceedings{Chen2016XGBoost,
   author    = {Chen, Tianqi and Guestrin, Carlos},
-  title     = {XGBoost: A Scalable Tree Boosting System},
+  title     = {{XGBoost}: A Scalable Tree Boosting System},
   booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
   year      = {2016},
   pages     = {785--794},
@@ -269,7 +270,7 @@
 
 @article{Tsoumakas2011MULAN,
   author    = {Tsoumakas, Grigorios and Spyromitros-Xioufis, Eleftherios and Vilcek, Jozef and Vlahavas, Ioannis},
-  title     = {MULAN: A Java Library for Multi-Label Learning},
+  title     = {{MULAN}: A {J}ava Library for Multi-Label Learning},
   journal   = {Journal of Machine Learning Research},
   volume    = {12},
   pages     = {2411--2414},
@@ -278,7 +279,7 @@
 }
 
 @misc{KaggleSantander2016,
-  title        = {Santander Product Recommendation},
+  title        = {{Santander Product Recommendation}},
   author       = {{Kaggle and Banco Santander}},
   year         = {2016},
   howpublished = {\url{https://www.kaggle.com/c/santander-product-recommendation}},
@@ -404,7 +405,7 @@
   pages     = {116:1--116:29},
   publisher = {ACM},
   doi       = {10.1145/3587153},
-  annotation = {Verified 2026-09-07: Crossref DOI record (vol. 41, no. 4, 2023) and the ACM-typeset author copy (irlab.science.uva.nl: Article 116, 29 pages, April 2023; the arXiv v2 still carries a placeholder volume). Datasets TaFeng, Dunnhumby, Instacart (all items of one order = one basket; 13,897 items / 19,435 users after sampling); formulation: recommend the next basket from the sequence of prior baskets; Recall@K, NDCG@K, PHR@K at fixed K. Sections 2.2 and 3.2 give the baseline canon (G-TopFreq / P-TopFreq / GP-TopFreq, TIFU-KNN, UP-CF@r, DREAM, Beacon, CLEA, Sets2Sets, DNNTSP). Supports: yes; also the source for "the standard NBR baselines".}
+  annotation = {Verified 2026-09-07: Crossref DOI record (vol. 41, no. 4, 2023) and the ACM-typeset author copy (irlab.science.uva.nl: Article 116, 29 pages, April 2023; the arXiv v2 still carries a placeholder volume). Datasets TaFeng, Dunnhumby, Instacart (all items of one order = one basket; 13,897 items / 19,435 users after sampling); formulation: recommend the next basket from the sequence of prior baskets; Recall@K, NDCG@K, PHR@K at fixed K. Sections 2.2 and 3.2 give the baseline canon (G-TopFreq / P-TopFreq / GP-TopFreq, TIFU-KNN, UP-CF@r, DREAM, Beacon, CLEA, Sets2Sets, DNNTSP). Supports: yes; also the source for "the standard NBR baselines". Re-read 2026-09-13 (arXiv 2109.14233 v2 text; TOIS copy not re-read): Sect. 3.2.1 defines P-TopFreq as "a personalized top frequency method that treats the most frequent items in the users' historical records as the next basket" and GP-TopFreq as "first uses P-TopFreq to fill a basket, and then uses G-TopFreq to fill any remaining slots"; the results state that "P-TopFreq and GP-TopFreq achieve a highly competitive performance and outperform four deep learning-based methods (i.e., Dream, Beacon, CLEA and Sets2sets), by a large margin in the Dunnhumby and Instacart datasets" (TIFU-KNN, UP-CF@r and DNNTSP beat them). Supports the ECIR supplement's "in that reality check such baselines beat several learned next-basket models".}
 }
 @inproceedings{Ariannezhad2022ReCANet,
   author    = {Ariannezhad, Mozhdeh and Jullien, Sami and Li, Ming and Fang, Min and Schelter, Sebastian and de Rijke, Maarten},
@@ -424,6 +425,13 @@
   howpublished = {Kaggle competition ``Instacart Market Basket Analysis'', \url{https://www.kaggle.com/c/instacart-market-basket-analysis}},
   annotation   = {The original URL https://www.instacart.com/datasets/grocery-shopping-2017 returns 404 (2026-09-07); the Kaggle competition page is unreachable through the API and the six CSV files were obtained from the Kaggle dataset mirror psparks/instacart-market-basket-analysis (zip 207,073,669 B, byte-identical to yasserh/instacart-online-grocery-basket-analysis-dataset; SHA-256 in data/instacart/SHA256SUMS_raw.txt). Hu et al. 2020, Li et al. 2023 and Ariannezhad et al. 2022 all cite the dataset by the Kaggle competition URL in a footnote. Sizes: 3,421,083 orders, 206,209 users, 49,688 products, 134 aisles, 21 departments.}
 }
+@misc{Instacart2017Data,
+  author       = {{Instacart}},
+  title        = {The {Instacart} Online Grocery Shopping Dataset 2017},
+  year         = {2017},
+  howpublished = {Released for the Kaggle competition ``Instacart Market Basket Analysis''; files mirrored at \url{https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis}},
+  annotation   = {ECIR version only (2026-09-15): the competition URL used by Instacart2017 returns 404 at both /c/ and /competitions/; the dataset mirror returns 200 and is the one the six CSV files were obtained from (DATA.md section 2). Instacart2017 is kept unchanged for the frozen arXiv text.}
+}
 @article{Friedman2001GBM,
   author    = {Friedman, Jerome H.},
   title     = {Greedy Function Approximation: A Gradient Boosting Machine},
@@ -435,4 +443,498 @@
   publisher = {Institute of Mathematical Statistics},
   doi       = {10.1214/aos/1013203451},
   annotation = {Verified 2026-09-07 on Project Euclid (vol. 29, no. 5, October 2001, pp. 1189--1232). Method reference for gradient boosting (the round-by-round additive update behind Proposition prop:budget).}
+}
+
+@inproceedings{Steck2018Calibrated,
+  author    = {Steck, Harald},
+  title     = {Calibrated Recommendations},
+  booktitle = {Proceedings of the 12th ACM Conference on Recommender Systems (RecSys)},
+  year      = {2018},
+  pages     = {154--162},
+  doi       = {10.1145/3240323.3240372},
+  annotation = {verified: Crossref record for DOI 10.1145/3240323.3240372 (2026-09-13). Cited only to disambiguate the word: Steck's calibration matches the genre proportions of a recommended list to the user's history; this paper calibrates per-item probabilities}
+}
+
+@inproceedings{Hu2008Implicit,
+  author    = {Hu, Yifan and Koren, Yehuda and Volinsky, Chris},
+  title     = {Collaborative Filtering for Implicit Feedback Datasets},
+  booktitle = {Proceedings of the Eighth IEEE International Conference on Data Mining (ICDM)},
+  year      = {2008},
+  pages     = {263--272},
+  doi       = {10.1109/ICDM.2008.22},
+  annotation = {verified: Crossref record for DOI 10.1109/ICDM.2008.22 (2026-09-13). Cited for the confidence weights c_ui = 1 + alpha r_ui that up-weight observed interactions in the factorization objective, the recommender-side analogue of a positive-class training weight}
+}
+
+@inproceedings{Abdollahpouri2017PopBias,
+  author    = {Abdollahpouri, Himan and Burke, Robin and Mobasher, Bamshad},
+  title     = {Controlling Popularity Bias in Learning-to-Rank Recommendation},
+  booktitle = {Proceedings of the Eleventh ACM Conference on Recommender Systems (RecSys)},
+  year      = {2017},
+  pages     = {42--46},
+  doi       = {10.1145/3109859.3109912},
+  annotation = {verified: Crossref record for DOI 10.1145/3109859.3109912 (2026-09-13). Cited as a popularity-bias correction applied inside a learning-to-rank objective (a regularizer that balances the exposure of long-tail items); this paper's per-label weight is the training-time analogue}
+}
+
+@inproceedings{He2014FacebookCTR,
+  author    = {He, Xinran and Pan, Junfeng and Jin, Ou and Xu, Tianbing and Liu, Bo and Xu, Tao and Shi, Yanxin and Atallah, Antoine and Herbrich, Ralf and Bowers, Stuart and Qui{\~n}onero Candela, Joaquin},
+  title     = {Practical Lessons from Predicting Clicks on Ads at {Facebook}},
+  booktitle = {Proceedings of the Eighth International Workshop on Data Mining for Online Advertising (ADKDD)},
+  year      = {2014},
+  pages     = {1--9},
+  doi       = {10.1145/2648584.2648589},
+  annotation = {verified: Crossref record for DOI 10.1145/2648584.2648589 (2026-09-16). Cited for the analytic re-calibration of a model trained on negatively downsampled data, q = p/(p + (1-p)/w); content statement from knowledge of the paper, not re-read}
+}
+
+@inproceedings{Yi2019SamplingBias,
+  author    = {Yi, Xinyang and Yang, Ji and Hong, Lichan and Cheng, Derek Zhiyuan and Heldt, Lukasz and Kumthekar, Aditee and Zhao, Zhe and Wei, Li and Chi, Ed},
+  title     = {Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations},
+  booktitle = {Proceedings of the 13th ACM Conference on Recommender Systems (RecSys)},
+  year      = {2019},
+  pages     = {269--277},
+  doi       = {10.1145/3298689.3346996},
+  annotation = {verified: Crossref record for DOI 10.1145/3298689.3346996 (2026-09-16). Cited for the logQ correction of in-batch softmax scores by the item sampling probability; content statement from knowledge of the paper, not re-read}
+}
+
+@article{King2001RareEvents,
+  author    = {King, Gary and Zeng, Langche},
+  title     = {Logistic Regression in Rare Events Data},
+  journal   = {Political Analysis},
+  volume    = {9},
+  number    = {2},
+  pages     = {137--163},
+  year      = {2001},
+  doi       = {10.1093/oxfordjournals.pan.a004868},
+  annotation = {verified: Crossref record for DOI 10.1093/oxfordjournals.pan.a004868 (2026-09-16). Cited for the prior correction of the intercept after choice-based sampling and for weighting as its alternative; content statement from knowledge of the paper, not re-read}
+}
+
+@inproceedings{Joachims2017UnbiasedLTR,
+  author    = {Joachims, Thorsten and Swaminathan, Adith and Schnabel, Tobias},
+  title     = {Unbiased Learning-to-Rank with Biased Feedback},
+  booktitle = {Proceedings of the Tenth ACM International Conference on Web Search and Data Mining (WSDM)},
+  year      = {2017},
+  pages     = {781--789},
+  doi       = {10.1145/3018661.3018699},
+  annotation = {verified: Crossref record for DOI 10.1145/3018661.3018699 (2026-09-16). Cited as the inference-time counterpart of a training-time correction: propensity weighting of biased click feedback; content statement from knowledge of the paper, not re-read}
+}
+
+@inproceedings{Saito2020UnbiasedRec,
+  author    = {Saito, Yuta and Yaginuma, Suguru and Nishino, Yuta and Sakata, Hayato and Nakata, Kazuhide},
+  title     = {Unbiased Recommender Learning from Missing-Not-At-Random Implicit Feedback},
+  booktitle = {Proceedings of the 13th International Conference on Web Search and Data Mining (WSDM)},
+  year      = {2020},
+  pages     = {501--509},
+  doi       = {10.1145/3336191.3371783},
+  annotation = {verified: Crossref record for DOI 10.1145/3336191.3371783 (2026-09-16). Cited for propensity-weighted learning from implicit feedback, where the weight corrects exposure bias rather than class imbalance; content statement from knowledge of the paper, not re-read}
+}
+
+@inproceedings{Callan1995CORI,
+  author    = {Callan, James P. and Lu, Zhihong and Croft, W. Bruce},
+  title     = {Searching Distributed Collections with Inference Networks},
+  booktitle = {Proceedings of the 18th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  pages     = {21--28},
+  year      = {1995},
+  doi       = {10.1145/215206.215328},
+  annotation = {verified: Crossref record 2026-09-17 (title, authors, SIGIR '95, pages 21-28); cited for per-collection score normalization in distributed retrieval (CORI)}
+}
+
+@inproceedings{Montague2001Normalization,
+  author    = {Montague, Mark and Aslam, Javed A.},
+  title     = {Relevance Score Normalization for Metasearch},
+  booktitle = {Proceedings of the Tenth International Conference on Information and Knowledge Management (CIKM)},
+  pages     = {427--433},
+  year      = {2001},
+  doi       = {10.1145/502585.502657},
+  annotation = {verified: Crossref record 2026-09-17 (title, authors, CIKM 2001, pages 427-433); cited for normalizing scores of different retrieval systems before fusion}
+}
+
+@article{Nottelmann2003RSV,
+  author    = {Nottelmann, Henrik and Fuhr, Norbert},
+  title     = {From Retrieval Status Values to Probabilities of Relevance for Advanced {IR} Applications},
+  journal   = {Information Retrieval},
+  volume    = {6},
+  number    = {3--4},
+  pages     = {363--388},
+  year      = {2003},
+  doi       = {10.1023/A:1026080230789},
+  annotation = {verified: Crossref record 2026-09-17 (title, authors, Information Retrieval 6(3-4):363-388); cited for learned per-system maps from scores to probabilities of relevance}
+}
+
+@article{Si2003Merge,
+  author    = {Si, Luo and Callan, Jamie},
+  title     = {A Semisupervised Learning Method to Merge Search Engine Results},
+  journal   = {ACM Transactions on Information Systems},
+  volume    = {21},
+  number    = {4},
+  pages     = {457--491},
+  year      = {2003},
+  doi       = {10.1145/944012.944017},
+  annotation = {verified: Crossref record 2026-09-17 (title, authors, TOIS 21(4):457-491); cited for learned source-specific score maps in results merging}
+}
+
+@inproceedings{Yang2001Thresholding,
+  author    = {Yang, Yiming},
+  title     = {A Study of Thresholding Strategies for Text Categorization},
+  booktitle = {Proceedings of the 24th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  pages     = {137--145},
+  year      = {2001},
+  doi       = {10.1145/383952.383975},
+  annotation = {verified: Crossref record 2026-09-17 (title, authors, SIGIR 2001, pages 137-145); cited for rank-based per-document category assignment (RCut) versus per-category score thresholds}
+}
+
+@inproceedings{Wydmuch2021PSPLT,
+  author    = {Wydmuch, Marek and Jasinska-Kobus, Kalina and Babbar, Rohit and Dembczy{\'n}ski, Krzysztof},
+  title     = {Propensity-Scored Probabilistic Label Trees},
+  booktitle = {Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2021},
+  pages     = {2252--2256},
+  doi       = {10.1145/3404835.3463084},
+  annotation = {verified 2026-09-25: Crossref record for the DOI (pages 2252-2256); full text arXiv:2110.10803 Sect. 3: "the Bayes optimal classifier for PSP@k is determined by the conditional probabilities of labels scaled by the inverse of the label propensity"; applies to binary relevance trained with proper composite losses; Conclusion: "does not require any retraining of underlining classifiers if the propensities change"; compared against PW-DiSMEC with a re-balanced loss}
+}
+
+@inproceedings{Schultheis2023GenUtil,
+  author    = {Schultheis, Erik and Wydmuch, Marek and Kot{\l}owski, Wojciech and Babbar, Rohit and Dembczy{\'n}ski, Krzysztof},
+  title     = {Generalized Test Utilities for Long-Tail Performance in Extreme Multi-Label Classification},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
+  year      = {2023},
+  pages     = {22269--22303},
+  doi       = {10.52202/075280-0978},
+  annotation = {verified 2026-09-25: Crossref record for the DOI and the NeurIPS proceedings BibTeX (vol. 36, pp. 22269-22303); arXiv:2311.05081 v2 text: macro-recall@k is linear in the predictions and its optimal strategy is "selection of k labels with the highest p_j^{-1} eta_j, with p estimated on the training set"; propensity-scored metrics "confound the problems of long-tail and missing labels"}
+}
+
+@inproceedings{Steck2011Popularity,
+  author    = {Steck, Harald},
+  title     = {Item Popularity and Recommendation Accuracy},
+  booktitle = {Proceedings of the Fifth ACM Conference on Recommender Systems (RecSys)},
+  year      = {2011},
+  pages     = {125--132},
+  doi       = {10.1145/2043932.2043957},
+  annotation = {verified 2026-09-25: Crossref record (pages 125-132) and the OpenAlex abstract: an accuracy measure "that can be gradually tuned towards the long tail" (popularity-stratified recall), "a refinement for training collaborative-filtering approaches", and a user study in which "only a small, if any, bias of the recommendations towards less popular items is appreciated by users"}
+}
+
+@inproceedings{Zhang2021PDA,
+  author    = {Zhang, Yang and Feng, Fuli and He, Xiangnan and Wei, Tianxin and Song, Chonggang and Ling, Guohui and Zhang, Yongdong},
+  title     = {Causal Intervention for Leveraging Popularity Bias in Recommendation},
+  booktitle = {Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2021},
+  pages     = {11--20},
+  doi       = {10.1145/3404835.3462875},
+  annotation = {verified 2026-09-25: Crossref record (pages 11-20); arXiv:2105.06067 text: training models the click probability as a matching score times popularity^gamma (Eq. 5) and removes it; inference ranks by the matching score times the predicted popularity^gamma-tilde (Eq. 9), gamma-tilde a hyper-parameter tuned on validation}
+}
+
+@article{Luo2025GBDTImbalance,
+  author    = {Luo, Jiaqi and Yuan, Yuan and Xu, Shixin},
+  title     = {Improving {GBDT} Performance on Imbalanced Datasets: An Empirical Study of Class-Balanced Loss Functions},
+  journal   = {Neurocomputing},
+  volume    = {634},
+  pages     = {129896},
+  year      = {2025},
+  doi       = {10.1016/j.neucom.2025.129896},
+  annotation = {verified 2026-09-25: Crossref record (vol. 634, article 129896, June 2025); arXiv:2407.14381 v1 text: weighted cross-entropy, focal and asymmetric losses in LightGBM, XGBoost and SketchBoost; 15 binary, 15 multi-class and 10 multi-label datasets (incl. Corel5k and bibtex, multi-label run with SketchBoost only); Optuna tuning with early stopping; primary metric F1; reports gains from class-balanced losses, largest in multi-label; the start (initial score) and probability calibration are not discussed}
+}
+
+@inproceedings{Krichene2020Sampled,
+  author    = {Krichene, Walid and Rendle, Steffen},
+  title     = {On Sampled Metrics for Item Recommendation},
+  booktitle = {Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
+  year      = {2020},
+  pages     = {1748--1757},
+  doi       = {10.1145/3394486.3403226},
+  annotation = {verified 2026-09-25: Crossref record (pages 1748-1757) and the OpenAlex abstract: sampled metrics "are inconsistent with their exact version", do not persist "recommender A is better than B", and a correction improves them; an audit of a widely used evaluation shortcut}
+}
+
+
+% ---- Stage 2 (2026-09-26): the ten missing citations of docs/audits/2026-09-27_stage1/out/05_LITERATURE_NOVELTY_MAP.md
+% section 5a (plus Fithian and Hastie, item 4's alternative); references as verified in that map's per-lineage tables.
+
+@article{Caplin2025JET,
+  author    = {Caplin, Andrew and Martin, Daniel and Marx, Philip},
+  title     = {Modeling machine learning: A cognitive economic approach},
+  journal   = {Journal of Economic Theory},
+  volume    = {224},
+  pages     = {105970},
+  year      = {2025},
+  doi       = {10.1016/j.jet.2025.105970},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex, RePEc), 2026-09-26: the peer-reviewed companion of Caplin2022ClassWeights; varying the loss (class weights) of a CNN changes what is learned}
+}
+
+@inproceedings{Kini2021Overparameterized,
+  author    = {Kini, Ganesh Ramachandra and Paraskevas, Orestis and Oymak, Samet and Thrampoulidis, Christos},
+  title     = {Label-Imbalanced and Group-Sensitive Classification under Overparameterization},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  pages     = {18970--18983},
+  year      = {2021},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (proceedings.neurips.cc), 2026-09-26: weighted cross-entropy loses its effect in the terminal phase of training; only multiplicative logit adjustments change the margins}
+}
+
+@article{Zhang2005EarlyStopping,
+  author    = {Zhang, Tong and Yu, Bin},
+  title     = {Boosting with early stopping: Convergence and consistency},
+  journal   = {The Annals of Statistics},
+  volume    = {33},
+  number    = {4},
+  pages     = {1538--1579},
+  year      = {2005},
+  doi       = {10.1214/009053605000000255},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref, Project Euclid), 2026-09-26: numerical convergence, early stopping for consistency, the importance of restricting the greedy step sizes}
+}
+
+@article{Prentice1979CaseControl,
+  author    = {Prentice, Ross L. and Pyke, Ronald},
+  title     = {Logistic disease incidence models and case-control studies},
+  journal   = {Biometrika},
+  volume    = {66},
+  number    = {3},
+  pages     = {403--411},
+  year      = {1979},
+  doi       = {10.1093/biomet/66.3.403},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref), 2026-09-26: under case-control sampling a correctly specified prospective logistic model keeps its odds ratios and only the intercept absorbs the sampling}
+}
+
+@article{Fithian2014LocalCaseControl,
+  author    = {Fithian, William and Hastie, Trevor},
+  title     = {Local case-control sampling: Efficient subsampling in imbalanced data sets},
+  journal   = {The Annals of Statistics},
+  volume    = {42},
+  number    = {5},
+  pages     = {1693--1724},
+  year      = {2014},
+  doi       = {10.1214/14-AOS1220},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref, Project Euclid), 2026-09-26: subsampling corrected by a post-hoc analytic adjustment; consistent under misspecification unlike standard case-control sampling}
+}
+
+@article{Rifkin2004OvA,
+  author    = {Rifkin, Ryan and Klautau, Aldebaro},
+  title     = {In Defense of One-Vs-All Classification},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {5},
+  pages     = {101--141},
+  year      = {2004},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (jmlr.org), 2026-09-26: one-vs-all is as accurate as any other scheme when the binary classifiers are well-tuned regularized classifiers}
+}
+
+@article{Buhlmann2007Boosting,
+  author    = {B{\"u}hlmann, Peter and Hothorn, Torsten},
+  title     = {Boosting Algorithms: Regularization, Prediction and Model Fitting},
+  journal   = {Statistical Science},
+  volume    = {22},
+  number    = {4},
+  pages     = {477--505},
+  year      = {2007},
+  doi       = {10.1214/07-STS242},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex; arXiv:0804.2752), 2026-09-26: the offset (start) of functional gradient descent as an explicit choice, the loss's best constant or zero}
+}
+
+@inproceedings{Drummond2000Splitting,
+  author    = {Drummond, Chris and Holte, Robert C.},
+  title     = {Exploiting the Cost (In)sensitivity of Decision Tree Splitting Criteria},
+  booktitle = {Proceedings of the 17th International Conference on Machine Learning (ICML)},
+  pages     = {239--246},
+  year      = {2000},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (mlanthology.org), 2026-09-26: splitting criteria insensitive to costs and class distribution do as well as cost-sensitive ones}
+}
+
+@inproceedings{Zadrozny2003CostWeighting,
+  author    = {Zadrozny, Bianca and Langford, John and Abe, Naoki},
+  title     = {Cost-sensitive learning by cost-proportionate example weighting},
+  booktitle = {Proceedings of the Third IEEE International Conference on Data Mining (ICDM)},
+  pages     = {435--442},
+  year      = {2003},
+  doi       = {10.1109/ICDM.2003.1250950},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (Crossref), 2026-09-26: the reduction that weights examples by cost and learns with any cost-insensitive learner}
+}
+
+@inproceedings{FerrariDacrema2019Progress,
+  author    = {Ferrari Dacrema, Maurizio and Cremonesi, Paolo and Jannach, Dietmar},
+  title     = {Are We Really Making Much Progress? {A} Worrying Analysis of Recent Neural Recommendation Approaches},
+  booktitle = {Proceedings of the 13th ACM Conference on Recommender Systems (RecSys)},
+  pages     = {101--109},
+  year      = {2019},
+  doi       = {10.1145/3298689.3347058},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex), 2026-09-26: baselines tuned alike; the matched twin tuned on its own follows this lesson}
+}
+
+@inproceedings{Manmatha2001ScoreDist,
+  author    = {Manmatha, R. and Rath, T. and Feng, F.},
+  title     = {Modeling score distributions for combining the outputs of search engines},
+  booktitle = {Proceedings of the 24th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval},
+  pages     = {267--275},
+  year      = {2001},
+  doi       = {10.1145/383952.384005},
+  annotation = {verified in 05_LITERATURE_NOVELTY_MAP (OpenAlex), 2026-09-26: per-engine score distributions mapped to probabilities before combining}
+}
+
+@inproceedings{Menon2013Consistency,
+  author    = {Menon, Aditya Krishna and Narasimhan, Harikrishna and Agarwal, Shivani and Chawla, Sanjay},
+  title     = {On the Statistical Consistency of Algorithms for Binary Classification under Class Imbalance},
+  booktitle = {Proceedings of the 30th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {28},
+  pages     = {603--611},
+  year      = {2013},
+  annotation = {verified: proceedings.mlr.press/v28/menon13a.html (2026-10-03); the abstract states that applying an empirically determined threshold to a class probability estimate, and empirically balanced risk minimization, are consistent for the arithmetic mean of TPR and TNR}
+}
+
+@inproceedings{Cui2019ClassBalanced,
+  author    = {Cui, Yin and Jia, Menglin and Lin, Tsung-Yi and Song, Yang and Belongie, Serge},
+  title     = {Class-Balanced Loss Based on Effective Number of Samples},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {9260--9269},
+  year      = {2019},
+  doi       = {10.1109/CVPR.2019.00949},
+  annotation = {verified: DOI and Crossref record (2026-10-03; the IEEE printing's pages, 9260--9269; the CVF open-access printing has 9268--9277); the class-balanced re-weighting by the effective number of samples, which raises long-tailed accuracy for deep classifiers. Luo et al.\ (2025) list it among the losses of their package but evaluate weighted cross-entropy, focal and asymmetric losses (audit 2026-10-03)}
+}
+
+@misc{LightGBMDocs,
+  author       = {{LightGBM developers}},
+  title        = {{LightGBM} Parameters},
+  howpublished = {\url{https://lightgbm.readthedocs.io/en/stable/Parameters.html}},
+  year         = {2026},
+  note         = {Accessed 2026-10-03},
+  annotation   = {verified: page fetched 2026-10-03; for is\_unbalance and scale\_pos\_weight (binary and multiclassova) it states ``while enabling this should increase the overall performance metric of your model, it will also result in poor estimates of the individual class probabilities''}
+}
+
+@article{NadeauBengio2003,
+  author    = {Nadeau, Claude and Bengio, Yoshua},
+  title     = {Inference for the Generalization Error},
+  journal   = {Machine Learning},
+  volume    = {52},
+  number    = {3},
+  pages     = {239--281},
+  year      = {2003},
+  doi       = {10.1023/A:1024068626366},
+  annotation = {verified: Crossref record for the DOI (2026-10-03, sweep A6); cited for: on overlapping training sets the naive variance of a resampled difference is biased low, so overlapping subsamples support a stability reading, not a significance test}
+}
+
+@inproceedings{Schultheis2024MacroAtK,
+  author    = {Schultheis, Erik and Kot{\l}owski, Wojciech and Wydmuch, Marek and Babbar, Rohit and Borman, Strom and Dembczy{\'n}ski, Krzysztof},
+  title     = {Consistent Algorithms for Multi-Label Classification with Macro-at-$k$ Metrics},
+  booktitle = {The Twelfth International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  note      = {arXiv:2401.16594},
+  annotation = {verified: ICLR 2024 proceedings page (hash 3a02da3f...) and arXiv HTML (2026-10-03, sweeps A3/A5); cited for: the Bayes-optimal macro-at-k classifier is top-k of an affine transformation of the unweighted label marginals (macro-recall@k: sort by eta_j(x)/P(y_j=1)), i.e. the reweighting happens at inference}
+}
+
+@article{Carriero2025Harms,
+  author    = {Carriero, Alex and Luijken, Kim and de Hond, Anne and Moons, Karel G. M. and Van Calster, Ben and van Smeden, Maarten},
+  title     = {The Harms of Class Imbalance Corrections for Machine Learning Based Prediction Models: A Simulation Study},
+  journal   = {Statistics in Medicine},
+  volume    = {44},
+  number    = {3--4},
+  pages     = {e10320},
+  year      = {2025},
+  doi       = {10.1002/sim.10320},
+  annotation = {verified: Crossref record and PMC11771573 full text (2026-10-03, sweeps A3/A4); cited for: resampling corrections (RUS, ROS, SMOTE, SMOTE-ENN) left models no better calibrated than no correction in every scenario, XGBoost included; class weights are not studied}
+}
+
+@inproceedings{Shehzad2025IntentAware,
+  author    = {Shehzad, Faisal and Ferrari Dacrema, Maurizio and Jannach, Dietmar},
+  title     = {A Worrying Reproducibility Study of Intent-Aware Recommendation Models},
+  booktitle = {Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2025},
+  pages     = {3155--3164},
+  doi       = {10.1145/3726302.3730307},
+  annotation = {verified: Crossref record and arXiv:2501.10143 (2026-10-03, sweeps A6/A9); reproducibility paper; cited for: all five intent-aware models were beaten by at least one tuned traditional model (the reality-check lineage of Ferrari Dacrema et al. 2019)}
+}
+
+@inproceedings{Shin2026RevisitIPS,
+  author    = {Shin, Wonhyung and Jeon, Jong-June},
+  title     = {Revisiting {IPS} in Recommendation Models: Unveiling Its Impact on Model Performance},
+  booktitle = {Proceedings of the 19th ACM International Conference on Web Search and Data Mining (WSDM)},
+  year      = {2026},
+  pages     = {585--595},
+  pages     = {585--595},
+  doi       = {10.1145/3773966.3777953},
+  annotation = {verified: WSDM 2026 proceedings table of contents and the Semantic Scholar record of the DOI (2026-10-03, sweeps A2/A9; no open PDF read, gist from the abstract); cited for: the benefit of propensity reweighting comes from a regularization effect rather than from the weights, and reweighting alone can lower ranking quality}
+}
+
+@misc{Hofman2023Prereg,
+  author    = {Hofman, Jake M. and Chatzimparmpas, Angelos and Sharma, Amit and Watts, Duncan J. and Hullman, Jessica},
+  title     = {Pre-registration for Predictive Modeling},
+  howpublished = {arXiv:2311.18807},
+  year      = {2023},
+  annotation = {verified: arXiv abstract page and HTML full text (2026-10-03, sweep A6); no venue found; cited for: a pre-registration template for predictive modelling whose lightweight form is committing timestamped pre-registration forms to a code repository, with deviations stated}
+}
+
+@inproceedings{Khrylchenko2025LogQ,
+  author    = {Khrylchenko, Kirill and Baikalov, Vladimir and Makeev, Sergei and Matveev, Artem and Liamaev, Sergei},
+  title     = {Correcting the {LogQ} Correction: Revisiting Sampled Softmax for Large-Scale Retrieval},
+  booktitle = {Proceedings of the 19th ACM Conference on Recommender Systems (RecSys)},
+  year      = {2025},
+  pages     = {545--550},
+  pages     = {545--550},
+  doi       = {10.1145/3705328.3748033},
+  annotation = {verified: arXiv:2507.09331 (comment: accepted at RecSys 2025) and the DOI (2026-10-03, sweeps A2/A9); cited for: the logQ correction of sampled softmax is a log-prior logit offset at serving, whose textbook derivation the paper corrects}
+}
+
+@inproceedings{Herrmann2024Rethink,
+  author    = {Herrmann, Moritz and Lange, F. Julian D. and Eggensperger, Katharina and Casalicchio, Giuseppe and Wever, Marcel and Feurer, Matthias and R{\"u}gamer, David and H{\"u}llermeier, Eyke and Boulesteix, Anne-Laure and Bischl, Bernd},
+  title     = {Position: Why We Must Rethink Empirical Research in Machine Learning},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {18228--18247},
+  year      = {2024},
+  annotation = {verified: PMLR v235 herrmann24b and arXiv:2405.02200 (2026-10-03, sweep A6); cited for: most empirical ML is framed as confirmatory when it is exploratory; the registered / exploratory split}
+}
+
+@inproceedings{Milogradskii2024BPR,
+  author    = {Milogradskii, Aleksandr and Lashinin, Oleg and P, Alexander and Ananyeva, Marina and Kolesnikov, Sergey},
+  title     = {Revisiting {BPR}: A Replicability Study of a Common Recommender System Baseline},
+  booktitle = {Proceedings of the 18th ACM Conference on Recommender Systems (RecSys)},
+  year      = {2024},
+  pages     = {267--277},
+  pages     = {267--277},
+  doi       = {10.1145/3640457.3688073},
+  annotation = {verified: arXiv:2409.14217 (comment: Reproducibility track, RecSys 2024) and the DOI (2026-10-03, sweep A2); cited for: a properly tuned baseline nears the state of the art}
+}
+
+@misc{Zhao2026StopEarly,
+  author    = {Zhao, Yize and Thrampoulidis, Christos},
+  title     = {Why Loss Re-weighting Works If You Stop Early: Training Dynamics of Unconstrained Features},
+  howpublished = {arXiv:2601.12011},
+  year      = {2026},
+  annotation = {verified: arXiv abstract and HTML (2026-10-03, sweep A3); preprint, no venue; cited for: loss re-weighting changes early training but not the terminal phase, so its effect depends on the training budget}
+}
+
+@inproceedings{Onishi2025XMLC,
+  author    = {Onishi, Kazuma and Hayashi, Katsuhiko},
+  title     = {A Simple but Effective Closed-Form Solution for Extreme Multi-label Learning},
+  booktitle = {Advances in Information Retrieval: 47th European Conference on Information Retrieval (ECIR), Part III},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {15574},
+  year      = {2025},
+  pages     = {265--274},
+  doi       = {10.1007/978-3-031-88714-7_25},
+  annotation = {verified: Crossref record for the DOI (pages, ISBN) and arXiv:2501.10179 (2026-10-03, sweeps A5/A8); authors, title, Part III and LNCS 15574 from Crossref and arXiv:2501.10179 (citation audit CITE_AUDIT_Z13, 2026-10-03); short paper; cited for: inverse-propensity label weights on the training targets of a closed-form ridge model lift tail labels on PSP@k, which in a linear model multiplies each label's score by a constant}
+}
+
+@article{Jarvelin2002NDCG,
+  author    = {J{\"a}rvelin, Kalervo and Kek{\"a}l{\"a}inen, Jaana},
+  title     = {Cumulated Gain-Based Evaluation of {IR} Techniques},
+  journal   = {ACM Transactions on Information Systems},
+  volume    = {20},
+  number    = {4},
+  pages     = {422--446},
+  year      = {2002},
+  doi       = {10.1145/582415.582418},
+  annotation = {to verify by the citation audit (added 2026-10-03 from the CITE_AUDIT leftover: NDCG@7 used uncited)}
+}
+
+@inproceedings{Sakai2025Equivalence,
+  author    = {Sakai, Tetsuya},
+  title     = {My System Is As Effective As Yours: Reproducibility, Sustainability, and More},
+  booktitle = {Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)},
+  year      = {2025},
+  pages     = {3943--3953},
+  doi       = {10.1145/3726302.3730345},
+  annotation = {verified: Crossref, Semantic Scholar and OpenAlex records of the DOI (citation audit CITE_AUDIT_Z13, 2026-10-03); perspectives paper; cited for: equivalence and noninferiority testing with a margin set in advance, the logic of a 'within the margin' category; the paper's draws run no such test}
+}
+
+@inproceedings{Rodriguez2026Seeds,
+  author    = {Rodriguez, Juan Manuel and Lesota, Oleg and Tommasel, Antonela},
+  title     = {Training Seeds and Model-Selection Stability in Recommender-System Evaluation},
+  booktitle = {Proceedings of the 20th ACM Conference on Recommender Systems (RecSys)},
+  year      = {2026},
+  note      = {Research and practice note; arXiv:2609.02499},
+  annotation = {verified: arXiv:2609.02499 and the RecSys 2026 contributions list (sweeps A6/A9/A10b, 2026-10-03); title and authors from arXiv:2609.02499 (citation audit CITE_AUDIT_Z13, 2026-10-03); cited for: with the data partition fixed, varying the training seed shows that single-seed results overstate stability}
 }

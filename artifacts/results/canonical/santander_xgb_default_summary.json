@@ -1,0 +1,92 @@
+{
+  "params": {
+    "weighted": {
+      "reg_lambda": 1.0,
+      "min_child_weight": 1.0,
+      "xgboost_version": "3.2.0",
+      "n_trees": 60,
+      "learning_rate": 0.05,
+      "max_leaves": 31,
+      "grow_policy": "lossguide"
+    },
+    "unweighted": {
+      "reg_lambda": 1.0,
+      "min_child_weight": 1.0,
+      "xgboost_version": "3.2.0",
+      "n_trees": 60,
+      "learning_rate": 0.05,
+      "max_leaves": 31,
+      "grow_policy": "lossguide"
+    }
+  },
+  "map7_te": {
+    "S_raw": 0.05521696204501683,
+    "N_raw": 0.8222310228944084,
+    "S_inversion": 0.10779181407792578,
+    "S_per_label_iso_prior": 0.7875568006190732,
+    "S_pooled_iso": 0.12204059719199886,
+    "N_per_label_iso_prior": 0.8275242304120969,
+    "N_whatif": 0.611601551728344
+  },
+  "loss_te": 0.7670140608493916,
+  "sigma": {
+    "S": 0.1853674276987958,
+    "N": 0.0,
+    "S_ci95_normal": [
+      0.18519312697084067,
+      0.18554172842675093
+    ]
+  },
+  "R_inv": {
+    "point": 0.06854483472530808,
+    "ci95_row_bootstrap": [
+      0.06648738695563512,
+      0.07068051493571581
+    ]
+  },
+  "odds_shift_share": 0.2746096609139255,
+  "rho": {
+    "median_over_labels": 0.52775538396861,
+    "quartiles": [
+      -5.164950086524069,
+      0.788657321258453
+    ]
+  },
+  "b_prior": {
+    "median": 40.0,
+    "n_at_search_bound": 13
+  },
+  "max_margin_S": 151417.015625,
+  "within_label_auc": {
+    "S": 0.8145951823153512,
+    "N": 0.9324059854999287
+  },
+  "interpretation": {
+    "case": "D",
+    "reading": "robust to library defaults",
+    "borderline": false,
+    "threshold_sigma": 0.0001
+  },
+  "released_reg_lambda_0": {
+    "S_raw": 0.1334866997139627,
+    "N_raw": 0.807918398623513,
+    "S_per_label_iso_prior": 0.7835685984605306,
+    "S_inversion": 0.17279248648016035,
+    "sigma_S": 0.14085367046841274
+  },
+  "n_evaluation_rows_with_positives": 51403,
+  "_meta": {
+    "generated_at": "2026-09-15T17:10:47.689443+00:00",
+    "dataset": "santander_xgb_default",
+    "k": 7,
+    "elapsed_sec": 67.7,
+    "prereg_dir_commit": "7b911d51bc58e78a14a6c8d240814a13755f5317",
+    "smoke_on_released": false,
+    "inputs": {
+      "santander_xgb_default/weighted/predictions.npz": "d36273642b06bef9ddfee8719f9cb880ef71b8a07572b10df56f4258dbe9e25b",
+      "santander_xgb_default/weighted/margins.npz": "85c66164c71c05a129ddb45bbe2f53b2b995fdd338d0579ffb55935279720242",
+      "santander_xgb_default/unweighted/predictions.npz": "f7d71f500da289d246a2eb30dcf60f2fa6f18b737901454363f3515cadc635c0",
+      "santander_xgb_default/unweighted/margins.npz": "0b358459caa6457ad84765e2c4febf81a9319c2e96926006c213177d8489e833"
+    }
+  }
+}

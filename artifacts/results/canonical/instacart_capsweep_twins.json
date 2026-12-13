@@ -1,0 +1,199 @@
+{
+  "N_raw": 0.13085622154948817,
+  "models": {
+    "S_weighted_mds0.3": {
+      "cap": 0.3,
+      "T_eta_c": 0.8999999999999999,
+      "weighted_ref": {
+        "map_raw": {
+          "map7_all": 0.07043925753164486,
+          "map7_te": 0.07027633098850636
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.07452674603491215
+        },
+        "map_elkan_inversion_known_w": {
+          "map7_te": 0.06627802359517762
+        },
+        "saturation": {
+          "frac_exact_1": 0.0,
+          "frac_ge_1m1e9": 0.0,
+          "frac_exact_0": 0.0
+        }
+      },
+      "unweighted_twin": {
+        "config": "unweighted_mds0.3",
+        "map_raw": {
+          "map7_all": 0.1214522251106625,
+          "map7_te": 0.12139043838702751
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.20156339119097325
+        },
+        "oracle_in_sample_per_label_iso": {
+          "map7_all": 0.20605924034286274
+        },
+        "map_whatif_N_plus_lnw": {
+          "map7_te": 0.07736707826200387
+        },
+        "loss_te": 0.05111410739852115,
+        "odds_shift_share_te": 0.8612761205392259,
+        "saturation": {
+          "frac_exact_1": 0.0
+        },
+        "within_label_auc_mean_sub200k": 0.8379740837633423,
+        "note": "same max_delta_step, no scale_pos_weight; the weighted values it is compared with are the canonical entries of this model"
+      }
+    },
+    "S_weighted_mds1": {
+      "cap": 1.0,
+      "T_eta_c": 3.0,
+      "weighted_ref": {
+        "map_raw": {
+          "map7_all": 0.11364014876682182,
+          "map7_te": 0.11368869708546175
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.1323873880223224
+        },
+        "map_elkan_inversion_known_w": {
+          "map7_te": 0.09865539332367033
+        },
+        "saturation": {
+          "frac_exact_1": 0.0,
+          "frac_ge_1m1e9": 0.0,
+          "frac_exact_0": 0.0
+        }
+      },
+      "unweighted_twin": {
+        "config": "unweighted_mds1",
+        "map_raw": {
+          "map7_all": 0.22312293717192844,
+          "map7_te": 0.22340086624987887
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.25902084268129666
+        },
+        "oracle_in_sample_per_label_iso": {
+          "map7_all": 0.2704301090012499
+        },
+        "map_whatif_N_plus_lnw": {
+          "map7_te": 0.17777993928652164
+        },
+        "loss_te": 0.10971216916441712,
+        "odds_shift_share_te": 0.4158237624031359,
+        "saturation": {
+          "frac_exact_1": 0.0
+        },
+        "within_label_auc_mean_sub200k": 0.8607304290554353,
+        "note": "same max_delta_step, no scale_pos_weight; the weighted values it is compared with are the canonical entries of this model"
+      }
+    },
+    "S_weighted_mds5": {
+      "cap": 5.0,
+      "T_eta_c": 15.0,
+      "weighted_ref": {
+        "map_raw": {
+          "map7_all": 0.21411969027883707,
+          "map7_te": 0.21457938059334314
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.2525895359800813
+        },
+        "map_elkan_inversion_known_w": {
+          "map7_te": 0.20161078766049845
+        },
+        "saturation": {
+          "frac_exact_1": 0.0,
+          "frac_ge_1m1e9": 0.0,
+          "frac_exact_0": 0.0
+        }
+      },
+      "unweighted_twin": {
+        "config": "unweighted_mds5",
+        "map_raw": {
+          "map7_all": 0.2868881961526344,
+          "map7_te": 0.2870140433796156
+        },
+        "map_per_label_iso_prior": {
+          "map7_te": 0.2888672708252993
+        },
+        "oracle_in_sample_per_label_iso": {
+          "map7_all": 0.31628884829396986
+        },
+        "map_whatif_N_plus_lnw": {
+          "map7_te": 0.21297740734197432
+        },
+        "loss_te": 0.07243466278627247,
+        "odds_shift_share_te": 1.0221161138845312,
+        "saturation": {
+          "frac_exact_1": 0.0
+        },
+        "within_label_auc_mean_sub200k": 0.8728767169664865,
+        "note": "same max_delta_step, no scale_pos_weight; the weighted values it is compared with are the canonical entries of this model"
+      }
+    }
+  },
+  "retrain_check": {
+    "note": "arrays retrained on a second machine with the same data, script and configuration (the canonical arrays live on the machine that trained them); LightGBM 4.6 with force_row_wise and 8 threads did not reproduce them bit for bit",
+    "models": {
+      "weighted": {
+        "sha256": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+        "canonical_sha256": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+        "identical_file": true,
+        "map_raw": {
+          "map7_all": 0.0013053964023003468,
+          "map7_te": 0.0012679661048073702
+        },
+        "canonical_map_raw": {
+          "map7_all": 0.0013053964023003468,
+          "map7_te": 0.0012679661048073702
+        },
+        "saturation": {
+          "frac_exact_1": 0.19356626069858013
+        },
+        "canonical_saturation_frac_exact_1": 0.19356626069858013,
+        "run_meta_generated_at": "2026-09-07T16:12:06.706652+00:00"
+      },
+      "unweighted": {
+        "sha256": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+        "canonical_sha256": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+        "identical_file": true,
+        "map_raw": {
+          "map7_all": 0.13085622154948817,
+          "map7_te": 0.13072858238333962
+        },
+        "canonical_map_raw": {
+          "map7_all": 0.13085622154948817,
+          "map7_te": 0.13072858238333962
+        },
+        "saturation": {
+          "frac_exact_1": 0.0003230380537920417
+        },
+        "canonical_saturation_frac_exact_1": 0.0003230380537920417,
+        "run_meta_generated_at": "2026-09-07T13:21:35.908022+00:00"
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-13T01:05:40.464389+00:00",
+    "dataset": "instacart",
+    "learner": "lightgbm",
+    "k": 7,
+    "elapsed_sec": 776.9,
+    "source_capsweep": "instacart_capsweep.json",
+    "inputs": {
+      "instacart/weighted/predictions.npz": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+      "instacart/unweighted/predictions.npz": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+      "instacart/unweighted_mds0.3/predictions.npz": "44f001c2adc33ed9f2b901587f0261a0fd8a9d704ea4352b0f0efa24632e9030",
+      "instacart/unweighted_mds1/predictions.npz": "1c0a94c4db17ca479970228fd5fc07cf5d31a90faf39dfef96678f0656bfd963",
+      "instacart/unweighted_mds5/predictions.npz": "07788e8d60885d8b18661480d7770aa944e4b10413dd36f15a31fb4530077f2b"
+    },
+    "twins_added": [
+      "unweighted_mds0.3",
+      "unweighted_mds1",
+      "unweighted_mds5"
+    ],
+    "note": "sidecar of the canonical cap sweep: the weighted entries are copied from it, the twins are new"
+  }
+}

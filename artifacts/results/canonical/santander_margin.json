@@ -1,0 +1,305 @@
+{
+  "thresholds_nat": {
+    "float32_rounds_to_one": 17.32867948419631,
+    "float64_rounds_to_one": 37.42994775023705
+  },
+  "arms": {
+    "N": {
+      "representations": {
+        "p32": {
+          "raw": {
+            "te": {
+              "map7": 0.8077990383490063,
+              "prec7": 0.17491197011847553,
+              "rec7": 0.9691058887613563,
+              "ndcg7": 0.8500676512156111
+            },
+            "all": {
+              "map7": 0.8078026493541834,
+              "prec7": 0.17503231512347775,
+              "rec7": 0.9694326144635689,
+              "ndcg7": 0.8502088185532348
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.8194197083796911,
+              "prec7": 0.17599584237718194,
+              "rec7": 0.9765979936320188,
+              "ndcg7": 0.8607817171261455
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "p64": {
+          "raw": {
+            "te": {
+              "map7": 0.8077990383490063,
+              "prec7": 0.17491197011847553,
+              "rec7": 0.9691058887613563,
+              "ndcg7": 0.8500676512156111
+            },
+            "all": {
+              "map7": 0.8078026493541834,
+              "prec7": 0.17503231512347775,
+              "rec7": 0.9694326144635689,
+              "ndcg7": 0.8502088185532348
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.819478209690065,
+              "prec7": 0.17599584237718194,
+              "rec7": 0.9765979936320188,
+              "ndcg7": 0.86082544427501
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "m32": {
+          "raw": {
+            "te": {
+              "map7": 0.8077990383490063,
+              "prec7": 0.17491197011847553,
+              "rec7": 0.9691058887613563,
+              "ndcg7": 0.8500676512156111
+            },
+            "all": {
+              "map7": 0.8078026493541834,
+              "prec7": 0.17503231512347775,
+              "rec7": 0.9694326144635689,
+              "ndcg7": 0.8502088185532348
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.819478209690065,
+              "prec7": 0.17599584237718194,
+              "rec7": 0.9765979936320188,
+              "ndcg7": 0.86082544427501
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "m64": {
+          "raw": {
+            "te": {
+              "map7": 0.8077990383490063,
+              "prec7": 0.17491197011847553,
+              "rec7": 0.9691058887613563,
+              "ndcg7": 0.8500676512156111
+            },
+            "all": {
+              "map7": 0.8078026493541834,
+              "prec7": 0.17503231512347775,
+              "rec7": 0.9694326144635689,
+              "ndcg7": 0.8502088185532348
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.819478209690065,
+              "prec7": 0.17599584237718194,
+              "rec7": 0.9765979936320188,
+              "ndcg7": 0.86082544427501
+            },
+            "n_dead_in_cal": 3
+          }
+        }
+      },
+      "saturation": {
+        "frac_p32_exact_1": 0.0001895586990747526,
+        "frac_p64_exact_1": 0.00015979599695103853,
+        "frac_m64_ge_float32_threshold": 0.0001895586990747526,
+        "frac_m64_ge_float64_threshold": 0.0001591557623217915,
+        "max_margin": 8369.92898089411,
+        "frac_p32_ne_p64_cast": 0.0
+      },
+      "ties": {
+        "n_rows_with_ge2_saturated_cells": 25,
+        "frac_rows_with_ge2_saturated_cells": 9.849763526877247e-06,
+        "saturated_cells_in_those_rows": 50,
+        "frac_tied_cells_resolved_by_m64": 1.0,
+        "frac_tied_cells_resolved_by_m32": 1.0,
+        "frac_tied_cells_resolved_by_p64": 0.96,
+        "frac_rows_fully_resolved_by_m64": 1.0
+      },
+      "model": "N_lgbm_unweighted",
+      "config": "unweighted"
+    },
+    "S": {
+      "representations": {
+        "p32": {
+          "raw": {
+            "te": {
+              "map7": 0.11149972872313979,
+              "prec7": 0.07542083424814003,
+              "rec7": 0.4518967764527362,
+              "ndcg7": 0.19393748522439835
+            },
+            "all": {
+              "map7": 0.11127011177739118,
+              "prec7": 0.07548229714363464,
+              "rec7": 0.45220105676123085,
+              "ndcg7": 0.1938298540219008
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.7848329748217401,
+              "prec7": 0.17507316137746268,
+              "rec7": 0.9722211414379186,
+              "ndcg7": 0.83408998273438
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "p64": {
+          "raw": {
+            "te": {
+              "map7": 0.11019983084181671,
+              "prec7": 0.07520405979639876,
+              "rec7": 0.4506987270522473,
+              "ndcg7": 0.19259009316092565
+            },
+            "all": {
+              "map7": 0.10995604981226452,
+              "prec7": 0.07526653902597842,
+              "rec7": 0.4509685466131483,
+              "ndcg7": 0.19246953850798368
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.7847948848949277,
+              "prec7": 0.17506482389854952,
+              "rec7": 0.9721498096738842,
+              "ndcg7": 0.8340446938694522
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "m32": {
+          "raw": {
+            "te": {
+              "map7": 0.10086480191230887,
+              "prec7": 0.07384505073355917,
+              "rec7": 0.4418788786646694,
+              "ndcg7": 0.18299822098849805
+            },
+            "all": {
+              "map7": 0.10089780483933147,
+              "prec7": 0.07391950861574645,
+              "rec7": 0.44221987890332676,
+              "ndcg7": 0.18310343716131378
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.8021622911886126,
+              "prec7": 0.17545390624782875,
+              "rec7": 0.9744278868289139,
+              "ndcg7": 0.8477715008392466
+            },
+            "n_dead_in_cal": 3
+          }
+        },
+        "m64": {
+          "raw": {
+            "te": {
+              "map7": 0.10086480191230887,
+              "prec7": 0.07384505073355917,
+              "rec7": 0.4418788786646694,
+              "ndcg7": 0.18299822098849805
+            },
+            "all": {
+              "map7": 0.10089780483933147,
+              "prec7": 0.07391950861574645,
+              "rec7": 0.44221987890332676,
+              "ndcg7": 0.18310343716131378
+            }
+          },
+          "per_label_iso_prior": {
+            "te": {
+              "map7": 0.8020423241309181,
+              "prec7": 0.17545390624782875,
+              "rec7": 0.9744278868289139,
+              "ndcg7": 0.8476812600578942
+            },
+            "n_dead_in_cal": 3
+          }
+        }
+      },
+      "saturation": {
+        "frac_p32_exact_1": 0.17622044479956125,
+        "frac_p64_exact_1": 0.17565350882722675,
+        "frac_m64_ge_float32_threshold": 0.17622044479956125,
+        "frac_m64_ge_float64_threshold": 0.17565311483668566,
+        "max_margin": 467561212.6452277,
+        "frac_p32_ne_p64_cast": 0.0
+      },
+      "ties": {
+        "n_rows_with_ge2_saturated_cells": 2267488,
+        "frac_rows_with_ge2_saturated_cells": 0.8933688240012734,
+        "saturated_cells_in_those_rows": 10479512,
+        "frac_tied_cells_resolved_by_m64": 1.0,
+        "frac_tied_cells_resolved_by_m32": 1.0,
+        "frac_tied_cells_resolved_by_p64": 0.21966776697235524,
+        "frac_rows_fully_resolved_by_m64": 1.0
+      },
+      "model": "S_lgbm_spw",
+      "config": "weighted"
+    }
+  },
+  "recovery": {
+    "loss_te_p32": 0.6962993096258665,
+    "S_delta_map7_te": {
+      "p64": -0.0012998978813230783,
+      "m32": -0.01063492681083092,
+      "m64": -0.01063492681083092
+    },
+    "S_share_of_pair_loss": {
+      "p64": -0.0018668665376410261,
+      "m32": -0.015273499002239779,
+      "m64": -0.015273499002239779
+    },
+    "note": "the loss is this retrained pair's own (N p32 raw - S p32 raw on the te split); every comparison is within the pair"
+  },
+  "retrain_check": {
+    "note": "retrained on a second machine with the same data, script and configuration; LightGBM does not reproduce the canonical arrays bit for bit",
+    "models": {
+      "weighted": {
+        "sha256": "0941d1c6badc634f0b9e72942a8f798d3a1f058a17e26e4fea463c468b84b03d",
+        "canonical_sha256": "2c627d3728d2634e9a0aac048d35e1eb3dcfa827075643f0f3dcea4b325c295c",
+        "identical_file": false,
+        "map7_te_p32": 0.11149972872313979,
+        "canonical_map7_te": 0.11743218464489596
+      },
+      "unweighted": {
+        "sha256": "5dcd80f26efbf5782bc371454130a3cae5300c9d79aa3e7ae7df80f1c541f2ec",
+        "canonical_sha256": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f",
+        "identical_file": false,
+        "map7_te_p32": 0.8077990383490063,
+        "canonical_map7_te": 0.8077137992069514
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-12T10:59:16.600681+00:00",
+    "dataset": "santander_margin",
+    "learner": "lightgbm",
+    "inputs": {
+      "santander_margin/weighted/predictions.npz": "0941d1c6badc634f0b9e72942a8f798d3a1f058a17e26e4fea463c468b84b03d",
+      "santander_margin/unweighted/predictions.npz": "5dcd80f26efbf5782bc371454130a3cae5300c9d79aa3e7ae7df80f1c541f2ec"
+    },
+    "k": 7,
+    "elapsed_sec": 168.6,
+    "second_machine_pair": true,
+    "cal_split": {
+      "seed": 42,
+      "frac": 0.3,
+      "n_val": 761439
+    },
+    "representations": "p32 = predictions.npz p_te (float32, the stored array every other part reads); p64 = the same probabilities before the float32 cast; m32/m64 = raw margins (log-odds) in float32/float64"
+  }
+}

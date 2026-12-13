@@ -1,0 +1,51 @@
+{
+  "N_raw": {
+    "map7_all": 0.07787062174275779,
+    "map7_te": 0.07779749471416603
+  },
+  "models": {
+    "S_lgbm_spw": {
+      "cap": null,
+      "saturated_cells_per_row": {
+        "mean": 889.2417517091053,
+        "p50": 896.0,
+        "p90": 1004.0,
+        "frac_rows_ge1": 1.0,
+        "frac_rows_ge_k": 1.0
+      },
+      "frac_cells_exact_1": 0.22231043792727634,
+      "column_order": {
+        "map7_all": 0.0011528431241068049,
+        "map7_te": 0.0011066920969262694
+      },
+      "random": {
+        "map7_all_mean": 0.0008828981903085478,
+        "map7_all_sd": 4.452215259706338e-05,
+        "map7_te_mean": 0.0008845741159723686,
+        "n_seeds": 5
+      },
+      "unweighted_order": {
+        "map7_all": 0.05655266597151879,
+        "map7_te": 0.05654904126781496
+      },
+      "oracle": {
+        "map7_all": 0.29857182329597226,
+        "map7_te": 0.298863020438558
+      },
+      "recovered_share_unweighted_order": 0.7221249604057703,
+      "recovered_share_oracle": 3.876793430767552
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-14T03:01:49.458315+00:00",
+    "dataset": "instacart_t200",
+    "learner": "lightgbm",
+    "inputs": {
+      "instacart_t200/weighted_t200/predictions.npz": "cede981dcde8e02cfb37071df417704f7d4ba5bf6bfce0fae05dfbfbc18cc7f7",
+      "instacart_t200/unweighted_t200/predictions.npz": "86368f9731fea346d403635d7387e8bb2b1901c12eb85d23bc4d1d0b5290bfd3"
+    },
+    "k": 7,
+    "elapsed_sec": 263.5,
+    "definition": "column_order = raw stable argsort (ties resolved by column index, which is arbitrary w.r.t. popularity); other rules re-order only the cells at exactly 1.0"
+  }
+}

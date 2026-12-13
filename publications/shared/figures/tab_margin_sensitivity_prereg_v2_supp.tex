@@ -1,0 +1,19 @@
+% supplement only; every decision, sentence and body table stays at the registered margins 0.005 and 0.02 (deviation C55 (7))
+% PREREG_v2's draws re-categorized at the MAP@7 margins, labelled 'chosen after its results' (C55 (7)): PREREG_v2's results were known when
+% the margins of this table were chosen. Written by scripts/make_margin_sensitivity_table.py (make_margin_sensitivity_table 2026-09-26 (C55 (7))); no number is typed by hand.
+% PREREG_v2 registered MAP@7 only (its files hold no rare-label interval), so no rare-label column exists here. Primary protocol
+% (deployment), the fixed cap, five 90% draws; (reg.) marks the registered margin 0.005; a dagger marks a code that differs from it.
+\begingroup\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{MAP@7 margin} & sd over \\
+\cmidrule(lr){3-5}
+setting & comparison & .0025 & .005 (reg.) & .01 & draws \\
+\midrule
+Santander LightGBM (chosen after its results) & W vs N & R1 & R1 & R1 & .0030 \\
+Santander LightGBM (chosen after its results) & W0 vs N & R1$^{\dagger}$ & R3 & R3 & .0004 \\
+Santander XGBoost (chosen after its results) & W vs N & R1 & R1 & R1 & .0010 \\
+Instacart (chosen after its results) & W vs N & R1 & R1 & R1 & .0002 \\
+\bottomrule
+\end{tabular}
+\endgroup

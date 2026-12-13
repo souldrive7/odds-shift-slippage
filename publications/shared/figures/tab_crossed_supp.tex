@@ -1,0 +1,15 @@
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Setting & N0$^*$ cell (B60; B$^*$) & W0 vs N0$^*$ B60 (MAP; rare) & W0 vs N0$^*$ B$^*$ (MAP; rare) & Kept & N0$^*$ vs N B$^*$ (MAP; rare) \\
+\midrule
+Santander LightGBM & c2/60; c5/600 & R3 (+0.0017); R5 (+0.0000) & R3 (-0.0036); R5 (-0.0533) & twin & R3 (+0.0002); R5 (+0.0000) \\
+Santander XGBoost & c5/60; c2/300 & R3 (+0.0016); R5 (+0.0067) & R3 (-0.0033); R1 (-0.1267) & twin & R3 (-0.0004); R5 (-0.0067) \\
+corel5k & c1/60; c1/60 & R5 (-0.0019); R3 (+0.0000) & R5 (-0.0217); R3 (+0.0000) & twin & R5 (+0.0018); R3 (+0.0000) \\
+bibtex & cinf/60; cinf/120 & R4 (-0.0096); R4 (-0.0236) & R5+ (-0.0020); R5 (+0.0009) & twin & R2 (+0.0153); R2 (+0.0254) \\
+corel16k & c2/60; c2/60 & R5 (-0.0027); R3 (+0.0042) & R1 (-0.0150); R5- (+0.0042) & twin & R5 (-0.0003); R3 (-0.0021) \\
+enron & c2/60; c2/60 & R5 (-0.0040); R5 (+0.0000) & R5 (-0.0128); R5 (+0.0000) & twin & R5 (+0.0023); R5 (-0.0152) \\
+bookmarks & cinf/60; c1/180 & R5 (-0.0018); R2 (+0.0208) & R1 (-0.0104); R1 (-0.0229) & twin & R3 (+0.0011); R5- (+0.0150) \\
+\midrule
+Instacart (cap 5, 60 trees) & fixed & \multicolumn{2}{l}{W0 vs N: R3; R3} & twin & -- \\
+\bottomrule
+\end{tabular}

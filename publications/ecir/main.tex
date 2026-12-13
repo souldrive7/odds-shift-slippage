@@ -1,0 +1,341 @@
+\documentclass[runningheads,a4paper]{llncs}
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1 % no creation date, a fixed trailer ID, no engine banner in the PDF (double-anonymous submission)
+% ECIR 2027 submission (double-anonymous). Condensed from ../arxiv/main.tex (same macros; derive_from_arxiv.py
+% regenerates the un-trimmed skeleton). Every number is a macro from ../shared/figures/numbers.tex.
+% Build: pdflatex main && bibtex main && pdflatex main x2
+% Anonymity: no author block, no acknowledgments, no non-anonymous URL; do not cite the arXiv version.
+% Track W (2026-09-25): restructured around the registered weight x start x budget factorial (PREREG_v4); the
+% factorial's sentences come from fx_text.tex (placeholders) or the generated factorial_numbers.tex.
+% Stage 2 skeleton (2026-09-26, H-prime; docs/audits/2026-09-27_stage1/out/10-13): ten sections, four floats
+% (Fig. 1 top of p. 2, Fig. 2, Table 1 diagnostic, Table 2 category table), the registered sentences at the
+% locations that deviations C55 and C59 fix, the Discussion variants V-A..V-E as switchable blocks. Table 2 is a
+% STAND-IN (draft 13's word-coded matrix) until the numeric category table writer of C55 (1) exists. Every factorial
+% value in a page-fit build comes from a HYPOTHETICAL mock (scripts/make_factorial_display.py --mock).
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\graphicspath{{../shared/}}
+\makeatletter\newcommand{\inputbody}[1]{\@@input ../shared/#1 }\makeatother
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-K Ranking}}
+\hypersetup{pdfcreator={LaTeX},pdfproducer={pdfTeX}}% as the supplement sets them: no engine or distribution name in the PDF
+\usepackage[capitalise,noabbrev]{cleveref}
+\definecolor{figblue}{HTML}{0072B2}
+\definecolor{figorange}{HTML}{D55E00}
+\definecolor{figgray}{HTML}{7F7F7F}
+\input{../shared/figures/numbers.tex}
+\IfFileExists{../shared/figures/factorial_numbers.tex}{\input{../shared/figures/factorial_numbers.tex}}{}
+% The C58 (4) accompaniment's "0.041" (Limitations): the calibrated Instacart twin's MAP@7 at c=5 minus uncapped, from the two
+% numbers.tex macros (0.298 - 0.257; exact decimal arithmetic, three decimals). \providecommand yields to numbers.tex if it exports the name.
+\providecommand{\nStartTwinCapGapIc}{\fpeval{round(\nStartTwinCalFiveIc-\nStartTwinCalUncIc,3)}}
+% The registered descriptive diagnostic C55 (6) (score-level slippage of the factorial arms; enters no rule): macros written by
+% scripts/make_slippage_macros.py from the diagnostic's JSON; since B7.8 Section 2 prints the B60 ranges of W and W0 (deviation C105;
+% C55 (6) had kept them in the supplement only). The \providecommand lines are fallbacks for a build
+% without the file (they print "--") and let the numbers gate see the names as defined.
+\IfFileExists{../shared/figures/slippage_c55_6_numbers.tex}{\input{../shared/figures/slippage_c55_6_numbers.tex}}{}
+\providecommand{\nSlipDiagWBstarShareMin}{--}\providecommand{\nSlipDiagWBstarShareMax}{--}\providecommand{\nSlipDiagWzeroBstarShareMin}{--}\providecommand{\nSlipDiagWzeroBstarShareMax}{--}
+\providecommand{\nSlipDiagWBsixtyShareMin}{--}\providecommand{\nSlipDiagWBsixtyShareMax}{--}\providecommand{\nSlipDiagWzeroBsixtyShareMin}{--}
+\providecommand{\nSlipDiagWzeroBsixtyShareMax}{--}\providecommand{\nSlipDiagBstarShareMin}{--}\providecommand{\nSlipDiagBstarShareMax}{--}
+\providecommand{\nSlipDiagWOnePctMax}{--}
+% The registered descriptive diagnostic C64 (score-level slippage against the recall@7 difference, label by label; enters no rule):
+% macros written by scripts/make_label_diagnostic_table.py from the diagnostic's JSON; the Discussion prints its one fixed sentence
+% (\FxLabelDiagSentence, fx_text.tex), which is empty while the file is absent.
+\IfFileExists{../shared/figures/label_c64_numbers.tex}{\input{../shared/figures/label_c64_numbers.tex}}{}
+% PREREG_v10 (E2, I1): scripts/make_calsel_display.py writes it once every setting is computed; until then the single-run example prints
+\IfFileExists{../shared/figures/calsel_numbers.tex}{\input{../shared/figures/calsel_numbers.tex}}{}
+\IfFileExists{../shared/figures/crossed_numbers.tex}{\input{../shared/figures/crossed_numbers.tex}}{}% PREREG_v11 (an extension planned after the results)
+\IfFileExists{../shared/figures/seed_numbers.tex}{\input{../shared/figures/seed_numbers.tex}}{}
+\IfFileExists{../shared/figures/resplit_numbers.tex}{\input{../shared/figures/resplit_numbers.tex}}{}\providecommand{\nRsReplicates}{--}\providecommand{\nRsPairs}{--}\providecommand{\nRsBenchDone}{--}\providecommand{\nRsCategories}{--}\providecommand{\nRsCatSame}{--}\providecommand{\nRsKeeps}{--}\providecommand{\nRsKeepSame}{--}\providecommand{\nRsBodySentence}{}\providecommand{\nRsLimitSentence}{}% PREREG_v16 (deviation C126)
+\IfFileExists{../shared/figures/halves_numbers.tex}{\input{../shared/figures/halves_numbers.tex}}{}\IfFileExists{../shared/figures/keep_interval_numbers.tex}{\input{../shared/figures/keep_interval_numbers.tex}}{}% deviation C99
+\providecommand{\nHalvesSettings}{--}\providecommand{\nHalvesTotal}{--}\providecommand{\nHalvesDefaultTrail}{--}\providecommand{\nHalvesDefaultCiAbove}{--}\providecommand{\nHalvesPriorLeads}{--}\providecommand{\nKeepCiDraws}{--}\providecommand{\nKeepCiBibtexMap}{--}\providecommand{\nKeepCiBibtexRare}{--}\providecommand{\nKeepCiInstacartMap}{--}\providecommand{\nKeepCiInstacartRare}{--}% PREREG_v15 (a second learner seed at the registered cells); until the file exists the Limitations print the earlier admission
+\providecommand{\nSeedSentence}{Independent seeds were not run.}\providecommand{\nSeedContrasts}{--}\providecommand{\nSeedCategories}{--}\providecommand{\nSeedCatSame}{--}\providecommand{\nSeedKeeps}{--}\providecommand{\nSeedKeepSame}{--}\providecommand{\nSeedBenchCells}{--}\providecommand{\nSeedBenchIdentical}{--}
+\providecommand{\nXcLimitSentence}{}\providecommand{\nXcKeepSentence}{}\providecommand{\nXcSettingsDone}{}\providecommand{\nXcIcMapMedian}{--}
+\providecommand{\nCalselKeepClause}{}\providecommand{\nCalselKeepSentence}{}\providecommand{\nCalselLaSentence}{}\providecommand{\nCalselNComputed}{}
+% Deviation C106: display macros of the default-start MAP@7 lead (scripts/make_default_cost_macros.py), read like the other generated
+% files; the fallbacks print -- and let the numbers gate see the names (with Table 1's SE range of deviation C107, factorial_numbers.tex).
+\IfFileExists{../shared/figures/keep_facts_numbers.tex}{\input{../shared/figures/keep_facts_numbers.tex}}{}\providecommand{\nKfBibtexCtlMedian}{--}\providecommand{\nKfBibtexCtlMin}{--}\providecommand{\nKfBibtexCtlMax}{--}\providecommand{\nKfBibtexCtlCap}{--}\providecommand{\nKfBibtexCtlTrees}{--}\providecommand{\nKfBibtexExtMedian}{--}\providecommand{\nKfBibtexExtMin}{--}\providecommand{\nKfBibtexExtMax}{--}\providecommand{\nKfBibtexExtNzeroCap}{--}\providecommand{\nKfBibtexExtNzeroTrees}{--}\providecommand{\nKfBibtexNzeroOverN}{--}\providecommand{\nKfBibtexHalfOne}{--}\providecommand{\nKfBibtexHalfTwo}{--}\providecommand{\nKfBibtexCalselWzeroCap}{--}\providecommand{\nKfBibtexCalselWzeroTrees}{--}\providecommand{\nKfCorelfiveLabels}{--}\providecommand{\nKfCorelfiveFitted}{--}\providecommand{\nKfCorelfiveUntrained}{--}\providecommand{\nKfBookmarksLabels}{--}\providecommand{\nKfBookmarksFitted}{--}\providecommand{\nKfBookmarksUntrained}{--}% deviation C118: scripts/make_keep_facts_macros.py
+\IfFileExists{../shared/figures/default_cost_numbers.tex}{\input{../shared/figures/default_cost_numbers.tex}}{}\providecommand{\nFxDefaultMapLeadMin}{--}\providecommand{\nFxDefaultMapLeadMax}{--}\providecommand{\nFxDefaultMapLeadNRone}{--}\providecommand{\nFxDefaultMapLeadNSettings}{--}\providecommand{\nFxDefaultMapLeadTunedMin}{--}\providecommand{\nFxDefaultMapLeadTunedMax}{--}\providecommand{\nFxDefaultMapLeadTunedNRone}{--}\providecommand{\nFxDefaultMapLeadIc}{--}\providecommand{\nFxSeMapRange}{--}
+% Deviation C110 (2): the keep-or-drop reading of the registered margin grid (scripts/make_margin_summary_macros.py); the fallback prints --.
+\IfFileExists{../shared/figures/margin_summary_numbers.tex}{\input{../shared/figures/margin_summary_numbers.tex}}{}\providecommand{\nMsFlipSetting}{--}
+\input{fx_text.tex}
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\Crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+\newcommand{\Sm}{\textsf{LGBM-w}\xspace}
+\newcommand{\Wm}{\textsf{WGB}\xspace}
+\newcommand{\Nm}{\textsf{LGBM-0}\xspace}
+\newcommand{\mapk}{\mathrm{MAP}@K\xspace}
+\newcommand{\mapseven}{\mathrm{MAP}@7\xspace}
+\newcommand{\Msh}{M_{\mathrm{shift}}}
+\def\Unsigned#1{\expandafter\UnsignedX#1\relax}\def\UnsignedX#1#2\relax{\if#1+\else\if#1-\else#1\fi\fi#2}  % a value without its leading sign
+\newcommand{\Supp}[1]{Supp.~#1}  % the online supplement: a separate PDF in the anonymous repository, not an appendix
+\newcommand{\anonurl}{https://anonymous.4open.science/r/wtslip-anon-src-B771}  % neutral slug (no package name), issued 2026-09-24 from the private source repository wtslip-anon-src
+% B9: the float and caption spacing of llncs.cls is kept (8 mm between a float and the text, 10 pt under a table caption); until
+% B8.0.2 it was set to 4 pt / 6 pt / 2 pt / 0 pt to fit the page, which ran captions into the text (the author on draft 1).
+\raggedbottom  % no stretched paragraph gaps when a heading moves past a float
+\clubpenalty=150 \widowpenalty=150  % let a page end one line into or out of a paragraph rather than leave it short (page fit)
+\setlength{\emergencystretch}{2em}  % interval macros are unbreakable; let TeX stretch a line rather than overrun the margin
+% ---- H-prime switches -------------------------------------------------------------------------------------------------
+% Fig. 1: design C (fig1_slippage_ecir, promise against delivery per label) is the candidate; it is adopted only if it
+% wins the pre-specified blind paired reader test (12_FIGURE_TABLE_PLAN section 2.6); otherwise \FigOneDesignCfalse
+% prints draft 13's decomposition figure (fallback D) with the ranking-consequence label.
+\newif\ifFigOneDesignC \FigOneDesignCfalse % design D final (ruling of 2026-09-26 evening: design C' lost its second reader test)
+% Discussion variant (Section 7, P7.1): one of the pre-written readings V-A..V-E, selected BY HAND from the printed
+% registered start and keep-weight forms (no selector code; the mapping is written in a dated note before opening):
+%   1 = V-A: from the weighted prior the weight led its twin on some settings (S-A)
+%   2 = V-B: it led its twin in no setting / within the margin everywhere; the twin kept from both starts (S-B)
+%   3 = V-C: mixed verdicts across settings (S-C)
+%   4 = V-D: even from the weighted prior the weight trailed everywhere (S-D)
+%   5 = V-E: the Instacart same-start clause prints (S-E; combine with the reading of the other settings by hand)
+% Mapping from the PRINTED registered forms to the variant (to be copied into the dated note before opening; read the
+% forms as factorial_numbers.tex prints them, never from the analysis files directly):
+%   - \nFxInterpStart names one or more settings where, from its weighted prior, the weight led its twin, but not all
+%     of them, and \nFxKeepVerdict keeps W0 somewhere                                   -> 1 (V-A)
+%   - \nFxInterpStart says the weight led its twin from the weighted prior in no setting (within the margin or
+%     trailing everywhere) and \nFxKeepVerdict keeps the twin from both starts            -> 2 (V-B)
+%   - the per-setting forms split with no common direction (\nFxThesis / \nFxKeepVerdict name settings on both
+%     sides for the same start)                                                           -> 3 (V-C)
+%   - \nFxInterpStart / \nFxThesis say the weight trailed its twin beyond the margin at the median in every
+%     setting from the weighted prior                                                     -> 4 (V-D)
+%   - \nFxIcNzero is non-empty (the Instacart N0 comparison printed) and the author wants the same-start reading
+%     as the lead                                                                         -> 5 (V-E), the reading of
+%     the other settings appended by hand from 1-4
+%   Ties: when 5 applies together with one of 1-4, the note records both and the author picks; the page measurement
+%   of the chosen variant must be redone (V-C is about half a line shorter than V-A).
+\newcommand{\HVariantNumber}{1}
+% Table 2's form (C55 (1)): the numeric category table by default; \FxCategoryTableWordstrue when the generator ran with
+% --category-table words (then tab_factorial_table2_body.tex holds the word-coded matrix and its caption prints).
+\newif\ifFxCategoryTableWords \FxCategoryTableWordsfalse
+% Abstract opening (P0): S (105 words) by default; M (82 words) when the registered tail leaves no room under 250 words
+% (C47 (4): only the unregistered opening is shortened; then PREREG_v6 6 (d)'s sentence moves to the Conclusion, C54 (2)).
+% The choice is made by hand in the abstract's source (a comment holds the alternative), never by a TeX conditional.
+\newcommand{\VarA}{The verdicts of \cref{sec:decision} differ by start on bibtex and Instacart, but the audit does not separate the start's effect from the weight's: the start is a boundary condition of each configuration.}
+\newcommand{\VarB}{The audit kept the own-tuned twin from both starts. From the weighted prior, where slippage begins at zero, the weight still did not lead its twin beyond the margin, so in these settings the keep decision did not turn on the start, which remains a boundary condition of each configuration, not a cause of the verdict. The bound is consistent with this reading and does not predict it: inside the feasible region it says nothing about size, and the audit measures no slippage.}
+\newcommand{\VarC}{The verdicts split by setting: the registered sentences name where the default-start weight still trailed its twin at its own selection and where it did not, and where from the weighted prior it led. Each is a verdict on a configuration, a weight with its start. The settings that differ share no property the audit was designed to test, so we read the split as heterogeneity to be registered next, not as a finding about the start; the bound is silent on it.}
+\newcommand{\VarD}{Even from its weighted prior the weight trailed its twin beyond the margin at the median in every setting. From that start slippage begins at zero, so the shortfall the bound guarantees from the default start is not what these verdicts measure; what remains is the weight's effect on the trees, which the score-level diagnostic of \cref{sec:rq1} does not see and the audit does not decompose. The keep decision is settled against the weight in these configurations, on these utilities, at these margins.}
+\newcommand{\VarE}{On the one cell where a twin also starts at the weighted prior, the registered sentence names the direction of W0 against that twin; that twin begins $\ln w_j$ away from the best constant of its own loss, and on Instacart every model trails a repeat-purchase baseline, so the cell separates weight from start on one configuration and under two handicaps. Elsewhere the verdicts remain verdicts on configurations, and the start is a boundary condition of each, not a cause of the verdict.}
+\newcommand{\PrintVariant}{\ifcase\HVariantNumber\relax\or\VarA\or\VarB\or\VarC\or\VarD\or\VarE\fi}
+
+% Abstract fit (deviation C114 (3)): the abstract paragraph is set one line shorter than TeX's optimum where its tolerance allows
+% (\looseness=-1 set after the environment's \item, before the first word; the paragraph's \par resets it). Typesetting only:
+% the abstract's text, make_abstract.py and submission/abstract.txt do not see it.
+\let\OrigAbstract\abstract\renewcommand{\abstract}{\OrigAbstract\looseness=-1\relax}
+\begin{document}
+
+% Z12 (2026-10-03): the figures at their designed width; llncs's 8 mm text-float separation reduced so that the body stays on 12 pages
+\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}\setlength{\floatsep}{8pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+% ---- Candidate ZERO (branch zero-base, 2026-10-03): B9.0 with the abstract rebuilt (K3'), the Introduction rebuilt (K1: the design before
+% the answer, the answer told in two acts and stated once), Section 3 compressed (3.1 and 3.2 one sentence per check), the sentences that
+% stopped all three readers of the sentence ledger rewritten, and most inline supplement pointers collected in the Labels paragraph.
+% Numbers, categories and verdicts are those of B9.0 (6837478); registered sentences keep their B9.0 wording or print verbatim in Supp. S8
+% (deviation C125 lists every move). Records: C:/dev/odds-shift-reviews/2026-10-03_zero/.
+\IfFileExists{../shared/figures/tab_verdict_plain_macros.tex}{\input{../shared/figures/tab_verdict_plain_macros.tex}}{}\providecommand{\nVtCapTwoSettings}{--}\providecommand{\nVtReplicatesNote}{}
+
+\title{Does a Class Weight Pay? A Matched-Twin Audit of Weighted Configurations in Boosted One-vs-Rest Top-$K$ Ranking}
+\titlerunning{Does a Class Weight Pay?}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous}
+\institute{Anonymous Institution}
+\maketitle
+
+\begin{abstract}
+Per-label class weights are a common remedy for imbalance in one-vs-rest top-$K$ rankers; the textbook inverse reads a weight as a shift of $\ln w_j$ in each label's log-odds. In a boosted ranker the weight comes with a configuration: start, leaf-step cap and tree count. The start is the initial score: each label's prior log-odds by default, or the weighted prior, which adds $\ln w_j$. A self-registered audit compared each weighted ranker, from both starts, with an unweighted twin tuned and calibrated alike, in seven settings and one untuned Instacart cell, on five overlapping subsamples of one training set. A rule registered before any result of the audit kept the weight only where it was ahead on one utility ($\mapseven$ or rare-tercile recall@7) and within the margin or ahead on the other. From the default start the weight was dropped in all \nFxDefaultMapLeadNSettings{} settings; the twin's median $\mapseven$ lead was \nFxDefaultMapLeadTunedMin{} to \nFxDefaultMapLeadTunedMax{} (Instacart: \nFxDefaultMapLeadIc). From the weighted prior the weight was kept only on bibtex and Instacart. Yet in neither did it lead an unweighted control given the same start, and analyses filed after the results kept an unweighted model in both. The draws show stability, not significance; none shows that a class weight cannot help.
+\keywords{top-$K$ recommendation \and one-vs-rest ranking \and class weights \and score normalization \and probability calibration \and gradient boosting}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A one-vs-rest top-$K$ recommender ranks labels by separately fitted scores, so its lists are only as good as those scores' comparability across labels, the problem result merging faces~\cite{Menon2019Reductions,Rifkin2004OvA,Callan1995CORI}. Labels are usually imbalanced, and the common remedy in gradient-boosting practice is a per-label positive-class weight~\cite{Zadrozny2003CostWeighting,XGBoostDocs,LightGBMDocs}, with a textbook identity: the weight moves label $j$'s population log-odds by $\ln w_j$~\cite{Elkan2001,Saerens2002,Prentice1979CaseControl}, so serving can subtract it again~\cite{King2001RareEvents,He2014FacebookCTR}. Practice promises a gain in the performance metric from the weight and warns of poorer probabilities~\cite{LightGBMDocs}; recent reports find the gain for thresholded F1~\cite{Luo2025GBDTImbalance}. Does the gain survive a probability-calibrated top-$K$ comparison against a tuned unweighted model? That is the question of this paper. In a top-$K$ list a per-label weight reorders labels across the list and no threshold is moved, so results for a thresholded decision need not carry over.
+
+\begin{table}[t]
+\setlength{\belowcaptionskip}{6pt}\caption{\textbf{The four models by weight and start, and their names.}}
+\label{tab:arms}
+\centering\fontsize{8}{9.5}\selectfont
+\begin{tabular}{@{}l@{\hspace{8pt}}>{\raggedright\arraybackslash}p{5.0cm}@{\hspace{10pt}}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+weight & default start (prior log-odds) & weighted prior (prior log-odds${}+\ln w_j$)\\
+\midrule
+$w_j$ & \textbf{W}\enspace\emph{the weight from the default start}\newline own cap and trees, tuned
+ & \textbf{W0}\enspace\emph{the weight from the weighted prior}\newline own cap and trees, tuned\\
+\addlinespace[4pt]
+none & \textbf{N}\enspace\emph{the twin}\newline own cap and trees, tuned
+ & \textbf{N0}\enspace\emph{the start-matched control}\newline W0's cap and trees (both at cap~2 where W0's cap is below~2); a control for W0, outside the rule, tuned only after the results (\cref{sec:keeps})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\setlength{\abovecaptionskip}{5pt}\centering
+\includegraphics[width=1.0\textwidth]{figures/fig_forest_plain.pdf}
+\caption{\textbf{The registered audit, draw by draw.} Each dot is one draw's difference between two calibrated models; the bar is the median of the five draws. W and W0 are compared with the twin at their own tuned cap and trees. W0 is also compared with the control; both run at W0's cap and trees, except where ``cap~2'' marks both at cap~2 with W0's trees (W0's own cap is below 2 there). Below the line: the fixed, untuned Instacart cell. Blue marks the weight the rule keeps.}
+\label{fig:one}
+\end{figure}
+
+The closest audit, of cost-sensitive boosting for a thresholded decision, found a calibrated unweighted model sufficient~\cite{Nikolaou2016CSBoost}; for per-label weights in boosted one-vs-rest top-$K$ rankers we found no such audit with both models tuned and calibrated alike and the start named. A booster begins from an initial score, its \emph{start}~\cite{Friedman2001GBM}; the default start is each label's prior log-odds. A weighted ranker may instead start at the \emph{weighted prior}, the prior log-odds plus $\ln w_j$; in LightGBM per-row sample weights do this. We therefore audit the weight per \emph{configuration}: a weight with its start, its leaf-step cap and its number of trees (\cref{tab:arms}).
+
+The audit was registered before its runs~\cite{Hofman2023Prereg,Herrmann2024Rethink}: each weighted ranker, from each start, meets the \emph{twin}, the unweighted model of the same learner with its own tuned cap and trees, in seven tuned settings and one fixed, untuned Instacart cell, on five overlapping 50\% subsamples of one training set, which check stability, not significance~\cite{NadeauBengio2003}. The rule, registered before any result of the audit: keep the weight only where it is ahead of the twin on one utility ($\mapseven$ or rare-tercile recall@7) and within a registered margin or ahead on the other~\cite{Sakai2025Equivalence}. Which of the two utilities counts as the one fixed in advance was settled after the four smaller benchmarks' results and before any other result; no verdict depends on it.
+
+\smallskip\noindent\textbf{The answer} comes in two acts (\cref{fig:one,tab:factorial}): from the default start, the rule kept the twin in all \nFxDefaultMapLeadNSettings{} settings; the twin's median $\mapseven$ lead ran from \nFxDefaultMapLeadTunedMin{} to \nFxDefaultMapLeadTunedMax, and \nFxDefaultMapLeadIc{} on Instacart. From the weighted prior, the rule kept the weight only on bibtex and Instacart. Yet in neither setting did that weight lead a \emph{start-matched control}, an unweighted model given the same start, at the compared cap and trees (bibtex: cap 2, below which the control's first tree can be constant). Analyses filed after the results, a tuned control on bibtex and both models capped on Instacart, kept an unweighted model in both settings; the registered verdicts stand (\cref{sec:keeps}). A verdict on a class weight is therefore a verdict on a configuration, and it has to name the start. The practical message: judge a class weight only against an unweighted model tuned and calibrated alike, from a named start, and read a start-matched control where the two starts disagree.
+
+The textbook inverse rests on a promise, the \emph{promised shift} $\ln w_j$, which a finite booster can miss: whatever the start, training moves the shift by at most $2T\eta c$, twice the step budget $T\eta c$ (trees times rate times cap) (\cref{thm:correction}). The gap between the promised and the realized shift is \emph{class-weight slippage} (\cref{def:slippage}). The start can change a verdict (\cref{tab:factorial}), but nothing known before training, the bound included, forecasts which way; \cref{sec:rq1} shows where the promise falls short and what calibration cannot repair.
+
+\smallskip\noindent\textbf{Contributions.} (1)~\textbf{A registered keep-or-drop audit of class weights in boosted one-vs-rest top-$K$ rankers, with its answer from both starts} (\cref{sec:decision}). (2)~\textbf{Two protocol facts a keep comparison must state} (\cref{sec:rq1}, \cref{tab:protocol}): the start, which in LightGBM depends on how the weight is passed, and that both models are calibrated alike. Calibrating only the weighted ranker reversed which model led on Instacart (one unregistered run), and on public pairs outside the audit (single runs) calibrating both alike halved the number of pairs the unweighted model led. (3)~\textbf{Diagnostics of the promised shift} (\cref{sec:rq1}): how much of $\ln w_j$ a trained ranker realizes, a step-budget bound with a pre-screen, and what per-label calibration cannot repair.
+
+\section{Setup: Data, Starts and the Twin}
+\label{sec:setup}
+
+Rows $i=1,\dots,n$ carry features $x_i$ and binary labels $y_{ij}$, $j=1,\dots,L$; label $j$ has $n_{+,j}$ positive and $n_{-,j}$ negative training rows, training prevalence $\hat\pi_j$ and, unless stated, weight $w_j=n_{-,j}/n_{+,j}$, as XGBoost's documentation suggests~\cite{XGBoostDocs}. Each row's list shows its $K=7$ largest scores; logits in nat. The two utilities are $\mapk$ (average precision normalized by the smaller of $K$ and the row's positives) and \emph{rare-tercile recall@$K$} (``rare'' in the tables): micro recall at $K$ over the positives of the rarest third of the labels, both over test rows with a positive. A \emph{leaf-step cap} $c$ (\texttt{max\_delta\_step}~\cite{LightGBMDocs,XGBoostDocs}) clips every leaf value to $[-c,c]$, so $T$ trees at rate $\eta$ have the \emph{step budget} $T\eta c$. A booster's \emph{start} is its initial score: the \emph{default start} $\operatorname{logit}\hat\pi_j$, or the \emph{weighted prior} $\operatorname{logit}\hat\pi_j+\ln w_j$~\cite{Friedman2001GBM,Buhlmann2007Boosting}.
+
+\paragraph{Data and models.} Santander~\cite{KaggleSantander2016} has \nnLabels{} products (\nnTrain{} training, \nnValRows{} validation and \nnTest{} test rows by date; the label: the products added next month). On Instacart~\cite{Instacart2017Data} we rank the next order's products for the \nInTest{} users whose last order is labeled~\cite{Li2023NBRRealityCheck}, with the top-\nInLabels{} products as labels. The boosters are LightGBM~\cite{Ke2017LightGBM} and XGBoost~\cite{Chen2016XGBoost} one-vs-rest models (31 leaves, rate \ncapEta, no bagging or column sampling, one seed). The seven tuned settings: Santander with LightGBM and with XGBoost and, with LightGBM, the MULAN benchmarks~\cite{Tsoumakas2011MULAN} corel5k, bibtex, corel16k, enron (the four smaller benchmarks) and bookmarks, chosen by rules fixed in the plan; Instacart is one fixed cell.
+
+\paragraph{Calibration and draws.} Every model is calibrated separately by the same protocol: per-label isotonic regression~\cite{Zadrozny2002} on the same calibration rows, with the training prevalence as fallback where those rows hold one class. Under the \emph{deployment} protocol the calibrator is fitted on the validation period and evaluated on the test period. A \emph{draw} is a 50\% row subsample of the one training set; the audit retrains every model on five draws and scores each on the same test set. Paired bootstraps over the test rows (\nbootB{} resamples; clusters: Santander customers, Instacart users, otherwise rows) give the intervals without retraining.
+
+\paragraph{Labels, and where the detail is.} Every result of Sections 3 and 4 carries at least one of four labels. \emph{Registered}: its plan was filed before its runs; where related results of the setting were already known, \Supp{Table~\mbox{S-E}} says so, claim by claim. \emph{After the results}: its plan (or, for a count, its choice) was filed after the results it concerns were seen; it still precedes its own runs and is reported beside the registered verdict, which stands. \emph{Descriptive}: registered or not, it enters no rule. \emph{Single run}: one full-data run per model, not registered unless marked. The supplement holds the plans and dates (Table~S-P), every comparison's category per utility (Tables~S-AB, S-Z), the per-draw intervals, secondary metrics, halves, seed and margins (Figs.~S6--S7, Tables~S-G to S-AA) and, in S8, a glossary, the library starts and the verbatim registered sentences the body rewords.
+
+\section{The Audit and Its Answer}
+\label{sec:decision}
+
+\paragraph{The question and the rule.} The audit asks one question per configuration: keep the weight, or drop it for the twin? For each draw we take the twin's utility minus the weighted ranker's, both models calibrated under the deployment protocol, with a 90\% bootstrap interval. The five draws of a comparison then fall, per utility, into one of four categories. With a margin of $0.005$ $\mapseven$ or $0.02$ rare recall, they are \emph{twin ahead} (all five differences above zero, the median beyond the margin), \emph{weight ahead} (the mirror image), \emph{within margin} (every draw and its interval inside the margin), and \emph{unresolved} (anything else). In the text, ``led (trailed) in every draw'' names \emph{weight ahead} (\emph{twin ahead}). The rule, registered before any result of the audit: \FxRecipeRule{} No verdict depends on which utility counts as the one fixed in advance: both weighted-prior keeps win on both utilities. The plan did not say which; that either may serve was settled after the four smaller benchmarks' results and before any other result of the audit was opened. The rule puts the burden of proof on the weight: where the draws do not resolve a comparison, the twin is kept by default. This default kept the twin on enron from both starts, on Santander LightGBM from the weighted prior and in most settings with the milder weight (\cref{tab:factorial}; \Supp{Table~S-H}). From the default start the twin was ahead on at least one utility in every setting but enron. The draws show stability under subsampling, not recurrence on new data: there is no test across draws and no error rate controlled across settings, and the margins are the resolution a decision needs, not a noise estimate. On the four smaller benchmarks a draw's interval can be wider than the $\mapseven$ margin, so they can show a lead but rarely \emph{within margin}; we stated this before the results.
+
+\paragraph{An earlier registered stage.} This stage, whose $0.005$ $\mapseven$ margin and four categories the audit reuses, compared the weight from the default start with its same-cap reference (an unweighted model at the weighted ranker's cap and trees, \cref{sec:rq1}) on five 90\% subsamples (the audit's draws are 50\%), at the cap a registered rule had chosen for that weight ($c=\nScapSelected$ on Santander, $c=\nIScapSelected$ on Instacart); on Santander LightGBM and Instacart the full-data effect was already known, so there it checked stability only. The reference, calibrated alike, led by more than $0.005$ $\mapseven$ in every draw on Santander LightGBM, Santander XGBoost and Instacart (ranges: \Supp{S8}). This stage's registered weighted-prior check (not the later start-matched control) ran the weight from the weighted prior in the same Santander LightGBM draws, at that cap, chosen for the default-start weight: it was within $0.005$ $\mapseven$ of the reference (\nCapselSlgbmWzeroMin{} to \nCapselSlgbmWzeroMax), so the weight and its initial score have to be reported together.
+
+\paragraph{The audit's design.} The audit runs the weight from both starts; every tuned model chooses its own cap and trees. Registered before its runs (on Santander the earlier stage's results were known), it covers caps $c\in\{0.3,0.7,1,2,5,\infty\}$ and fits of up to 600 trees (XGBoost 300), scores stored every 60 trees. Each model's cap and trees are tuned once on full-data validation, then fixed. The plan also reads each model at 60 trees, with a cap chosen on validation for that budget; this registered reading enters no keep verdict; at that budget bibtex's weighted-prior keep is unresolved. Each fixed configuration is retrained on the five draws, so the draws omit selection uncertainty. On Instacart, where one model takes more than a day to train, the audit adds the one registered cell on the \nInLabels-label data (Instacart): both weighted rankers against the twin, all uncapped at 60 trees, untuned, whose full-data result was known at filing, so its draws check stability. Two design choices can move a keep verdict (\cref{sec:keeps}). One is the twin's tuning: on Instacart no model is tuned; in a single run, not registered, capping the registered twin at $c=\nIScapSelected$ raises its full-data $\mapseven$ by $\nStartTwinCapGapIc$. The other is the selection metric: caps and trees are chosen on raw validation $\mapseven$, which the weight distorts. The milder weight $\sqrt{n_{-,j}/n_{+,j}}$ runs from both starts on Santander LightGBM and the four smaller benchmarks.
+
+\paragraph{The start-matched control.} A lead from the weighted prior mixes the weight with its start. The start-matched control is an unweighted model also started at the weighted prior; it gives both models the same start at the compared cap and trees. It exists on \FxNSameStartSettings{} settings, Instacart's cell counted as one; \FxNoSameStartSettings{} have none. Each was registered once related results were known, and the control is untuned and outside the rule. The control has a handicap of its own: started at the weighted prior, it begins $\ln w_j$ away from the best constant of its own loss, as the weighted ranker does from the default start, so the comparison exchanges one start handicap for the other. The control therefore does not replace the twin; it asks whether the weight still leads once both models share the start.
+
+\begin{table}[t]
+\setlength{\belowcaptionskip}{6pt}\caption{\textbf{The registered verdicts: which model the rule keeps.} Five draws, both models calibrated, each at its own tuned cap and trees (Instacart: the fixed, untuned cell). \emph{Ahead on}: the utilities on which the kept model (or the control) was ahead, five draws on its side, median beyond the margin, the other ahead on none; \emph{Neither}: no model ahead. $\mapseven$: median over the draws, unweighted minus weighted. Control: start-matched, untuned, outside the rule; on \nVtCapTwoSettings{} both models at cap 2 with W0's trees. \nVtReplicatesNote{} (\cref{sec:robust}, whose twelve verdicts add W0 vs N0). \mbox{--}: none.}
+\label{tab:factorial}
+\centering
+\IfFileExists{../shared/figures/tab_verdict_plain_body.tex}{\input{../shared/figures/tab_verdict_plain_body.tex}}{\fbox{\parbox[c][4cm][c]{0.96\textwidth}{\centering [placeholder: the registered verdicts, generated from the factorial's analysis files.]}}}
+\end{table}
+
+\paragraph{From the default start: the twin is kept.} The rule keeps the twin in every setting (\cref{tab:factorial}, left). On bibtex and enron the $\mapseven$ draws had mixed signs, hence unresolved, though the medians lie beyond the margin. With the milder weight (five settings) the rule keeps the twin everywhere, from both starts.
+
+\paragraph{From the weighted prior: two keeps.} The rule keeps the weight on bibtex and Instacart, where it was ahead of the twin on both utilities. On bibtex this holds at its tuned cap and trees only; at 60 trees the draws are unresolved. Elsewhere the rule keeps the twin.
+
+\paragraph{Against the start-matched control: no lead.} The weight from the weighted prior led the control in no setting (\cref{tab:factorial}, right). On bibtex the comparison runs at cap \nKfBibtexCtlCap{} with the weighted ranker's trees: the weight's own cap is below 2, and below 2 the control's first tree can be constant. There the weight trailed the control in every draw, by a median of \nKfBibtexCtlMedian{} $\mapseven$ (\nKfBibtexCtlMin{} to \nKfBibtexCtlMax). On Instacart it stayed within the margin of the control in every draw. In sum: the rule keeps the weight twice from the weighted prior, but no comparison with a start-matched control, registered or later, shows it ahead; only the descriptive halves favour it (\cref{sec:keeps}).
+
+\subsection{After the Results: The Two Keeps Revisited}
+\label{sec:keeps}
+
+In short: on Instacart the twin is kept once both models are capped at \nIScapSelected. On bibtex, at the tuned configurations, the draws are unresolved and the rule keeps the unweighted model by default, although on $\mapseven$ both training halves favour the weight beyond the margin. The verdict is the rule's; the halves are descriptive, reported for the reader to weigh. When the start-matched control was tuned like every other model (same grid; filed after the results), the rule kept it over the weight in all \nXcSettingsDone{} tuned settings, the two without a registered control included. On bibtex it did so only by default, the draws being unresolved. On corel5k and bookmarks the tuned control's caps, \nXcCorelfiveNzeroCapBstar{} and \nXcBookmarksNzeroCapBstar, leave the first tree constant for \nXcCorelfiveFirstTreeConstBstar{} and \nXcBookmarksFirstTreeConstBstar{} labels with a training positive; those labels continue as an unweighted model from the default start, one tree behind. Re-selected on calibrated validation $\mapseven$, the rule keeps the twin from both starts in the six tuned settings with draws, bibtex included (Santander XGBoost lacks draws at some re-selected configurations).
+
+\emph{bibtex, step by step.} (i)~Registered: the weight is kept over the twin. (ii)~Registered: the untuned control, both at cap 2, was ahead of the weight in every draw. (iii)~After the results, at the tuned caps and trees: the tuned control (\nKfBibtexExtNzeroCap, \nKfBibtexExtNzeroTrees{} trees) was ahead of the weight by a median of only \nKfBibtexExtMedian{} $\mapseven$ (\nKfBibtexExtMin{} to \nKfBibtexExtMax), inside the margin; the draws are unresolved, so the rule keeps the control by default. (iv)~After the results, descriptive, same caps and trees: on the two complementary halves of the training set the weight was ahead of the tuned control on $\mapseven$ beyond the margin, by \nKfBibtexHalfOne{} and \nKfBibtexHalfTwo.
+
+\emph{Instacart.} In single full-data runs under the deployment protocol, not registered, the twin scores \nStartTwinCalUncIc{} $\mapseven$ without a cap, its registered cell, and \nStartTwinCalFiveIc{} at $c=\nIScapSelected$, the earlier stage's cap for the default-start weight. The weight from the weighted prior scores \nStartWzeroCalUncIc{} at both. So at that cap the twin still leads on the full data. An extension repeated this on the five draws, both capped at \nIScapSelected: the weight stayed within the margin of the twin in every draw on both utilities, so the rule keeps the twin (median $\mapseven$ lead of the twin $\Unsigned{\nXcIcMapMedian}$).
+
+\subsection{Robustness}
+\label{sec:robust}
+
+Registered descriptive secondary metrics (MAP@3/5/10, NDCG@7~\cite{Jarvelin2002NDCG}, P@7, PSP@7~\cite{Jain2016XMLLoss}) share $\mapseven$'s sign in every draw of the primary comparisons where one model was ahead; the other checks were filed after the results. On complementary training halves (descriptive; \nHalvesSettings{} settings, one test set, $\mapseven$ at the tuned cap and trees) the default-start weight trailed the twin in \nHalvesDefaultTrail{} of \nHalvesTotal{} halves; the weighted-prior weight was ahead only on \nHalvesPriorLeads. A second learner seed~\cite{Rodriguez2026Seeds} alters only LightGBM's bin-boundary sample on Santander (the other boosted fits do not use the seed); there it left \nSeedCatSame{} of the \nSeedCategories{} categories (\nSeedContrasts{} comparisons by two utilities) and \nSeedKeepSame{} of \nSeedKeeps{} keep verdicts unchanged. \nRsBodySentence{} One competing remedy was run as a sensitivity analysis filed after the results, post-hoc logit adjustment~\cite{Menon2021LogitAdjust} of the twin at serving: \nCalselLaSentence{} In the six other settings the rule keeps the twin.
+
+\section{Why the Promised Shift Slips}
+\label{sec:rq1}\label{sec:rq2}\label{sec:rq3}
+
+The bound and diagnostics pre-screen a weight and locate its shortfall; none predicts a keep verdict. Unless marked, the numbers are single full-data runs of the released LightGBM and XGBoost pairs (\ncapT{} trees, one weight). Slippage is measured against the \emph{same-cap reference} (R): the default-start unweighted model at the weighted ranker's cap and trees (unlike the twin).
+
+\begin{proposition}[Population shift, after Elkan]
+\label{prop:odds}
+Let $q_{ij}$ minimize the $w_j$-weighted risk of a strictly proper binary loss over all measurable scorers; then $\operatorname{logit}q_{ij}=\operatorname{logit}p_{ij}+\ln w_j$ wherever $p_{ij}\in(0,1)$~\cite{Elkan2001,Saerens2002}. Hence (a) a common weight $w_j\equiv w$ keeps the within-row order, and (b) the \emph{shifted reference}, an unweighted model's logits plus $\ln w_j$, is computable before weighted training~\cite{Prentice1979CaseControl}.
+\end{proposition}
+
+\begin{definition}[Class-weight slippage]
+\label{def:slippage}
+Let $f^{W}_{ij}$ and $f^{R}_{ij}$ be the test logits of a weighted ranker and its same-cap reference. The slippage of entry $(i,j)$ is $s_{ij}=(f^{R}_{ij}+\ln w_j)-f^{W}_{ij}$, positive for a shortfall and negative for an overshoot (for $\ln w_j>0$); label $j$'s \emph{realized share} $r_j$ is the median over test rows of $(f^{W}_{ij}-f^{R}_{ij})/\ln w_j$, so at the median its slippage is $\ln w_j(1-r_j)$.
+\end{definition}
+\noindent\emph{Censoring.} Single precision stores a logit of $\nmarginThrF$ nat or more as $1.0$; slippage is censored there, and every summary reports that share. \emph{Decomposition.} With $a_j$ the weighted ranker's start offset above the reference's ($0$ from the default start, $\ln w_j$ from the weighted prior) and $\Delta_{ij}$ the difference of the two tree sums, $s_{ij}=(\ln w_j-a_j)-\Delta_{ij}$ exactly: a \emph{start term} fixed before training, minus a \emph{training residual}. \emph{Ranking consequence.} For a top-$K$ metric $M$ on the reference ($M_0$), the shifted reference ($\Msh$) and the weighted ranker ($M_w$), $M_0-M_w=(M_0-\Msh)+(\Msh-M_w)$: the cost the promise predicts plus the \emph{ranking consequence} of slippage (positive: the ranker loses more than the promise predicts).
+
+\begin{theorem}[Step-budget feasibility bound]
+\label{thm:correction}
+Fix a row $x$; let $f^{W}_j$ and $f^{R}_j$ be the logits of the weighted ranker and its same-cap reference, $D_j=f^{W}_j(x)-f^{R}_j(x)$, and $\delta_j=D_j-\ln w_j=-s_j$.
+(a) If $\delta_j$ does not depend on $j$, subtracting $\ln w_j$ returns the within-row order of $f^{R}$.
+\newline(b) Let the reference of label $j$ start from a finite constant $\kappa_j$ and the weighted ranker from $\kappa_j+a_j$, and let both add $T$ trees whose leaf values are clipped to $[-c,c]$ and scaled by $\eta$. Then $|D_j-a_j|\le 2T\eta c$: slippage stays within $2T\eta c$ of its start value $\ln w_j-a_j$. So from the default start ($a_j\equiv0$) every label with $\ln w_j>2T\eta c$ falls short in every row; from the weighted prior ($a_j=\ln w_j$), $|\delta_j|\le 2T\eta c$.
+\newline(c) If moreover the weighted ranker starts at $\operatorname{logit}\hat\pi_j$ and $w_j=n_{-,j}/n_{+,j}$, the corrected score $f^{W}_j-\ln w_j$ of label $j$ exceeds that of label $k$ in every row whenever $\ln w_k-\ln w_j>T\eta c$.
+\end{theorem}
+\noindent\emph{Pre-screen} (corollary of (b)): label $j$'s promise is deliverable from start $a_j$ only if $\ln w_j-a_j\le 2T\eta c$, and every promise from the default start only if $T\eta c\ge\max_j\ln w_j/2$; both are known before training.\par\noindent\emph{Sketch.} Each round moves a model by at most $\eta c$~\cite{Zhang2005EarlyStopping}, which gives (b); (a) is an identity; (c) follows from the default start, $-\ln w_j$ for this weight (proofs and the case $w_j=(n_{-,j}/n_{+,j})^{e}$: \Supp{S9}).
+
+\begin{figure}[t]
+\setlength{\abovecaptionskip}{5pt}\centering
+\includegraphics[width=1.0\textwidth]{figures/fig_configmap_plain.pdf}
+\caption{\textbf{How much of the promised shift $\ln w_j$ a weighted ranker realizes, by start and leaf-step cap.} Marker: median over labels of the realized share $r_j$ against the same-cap reference; bar: interquartile range over labels; one full-data run per marker. Dashed: the ceiling $2T\eta c/\ln w_j$ at the median $\ln w_j$ over labels, from the default start (\cref{thm:correction}(b)). No cap: W saturates at $1.0$ (not drawn); W0 does not.}
+\label{fig:mechanism}
+\end{figure}
+
+\paragraph{From the default start the shift falls short, or saturates.} Under a cap the default-start rankers realize only part of $\ln w_j$: a median of \nSratioCapMin{} at $c=0.3$ to \nSratioCapMax{} at $c=5$ on Santander, and \nISmdsPointThreeTwinRatio{} to \nISmdsFiveTwinRatio{} on Instacart (\cref{fig:mechanism}). No score sits at $1.0$. Part of the shortfall is guaranteed by \cref{thm:correction}(b): at $c\le0.7$ and 60 trees, all \nSmdsPointSevennLnwAboveTwoBudget{} Santander labels have $\ln w_j>2T\eta c$. At $c=5$ no label is excluded, yet the median share is only \nSmdsFiveTwinRatio; the bound does not predict this (both label counts above chosen after the results). Without a cap the rankers saturate (the tie share was registered): they store \nSsatOne\% of the Santander (LightGBM) scores and \nIStieCellsExactOne\% of the Instacart scores at exactly $1.0$, at least $K$ per Instacart row. Uncapped, the Santander LightGBM ranker falls from $\nwhatifN$ to $\nwhatifS$ raw $\mapseven$; of that drop the promise predicts $\nSprom$ and the ranking consequence is $\Unsigned{\nSslip}$ (after calibration: \cref{tab:protocol}, row (3)).
+
+\paragraph{From the weighted prior the shift is largely kept.} In LightGBM per-row sample weights train the weighted-prior model, up to float rounding; \texttt{scale\_pos\_weight} keeps the default start (\Supp{S8}). From the weighted prior slippage begins at zero; the ranker stores no score at $1.0$ uncapped and realizes \nStartWzeroRatioTwoLgbm{} of $\ln w_j$ on Santander at $c=2$ and \nStartWzeroRatioUncLgbm{} uncapped, in both learners, and \nStartWzeroRatioFiveIc{} to \nStartWzeroRatioUncIc{} on Instacart (\cref{fig:mechanism}; one run each, descriptive).
+
+\paragraph{In the audit's draws.} At 60 trees the median realized share over the draws was \nSlipDiagWBsixtyShareMin{} to \nSlipDiagWBsixtyShareMax{} from the default start and \nSlipDiagWzeroBsixtyShareMin{} to \nSlipDiagWzeroBsixtyShareMax{} from the weighted prior (registered, descriptive; the tuned settings but bookmarks). A second diagnostic, descriptive and fixed after the first results were opened, pairs slippage with the recall@7 difference: \FxLabelDiagSentence{} The two exceptions lack a training positive, so the premise of \cref{thm:correction}(b) is unmet; the count checks the implementation.
+
+\begin{table}[t]
+\setlength{\belowcaptionskip}{6pt}\caption{\textbf{Calibrating only the weighted ranker can reverse a comparison (Instacart).} $\mapseven$ on all test rows of the uncapped LightGBM pairs, W and its same-cap reference R (one full-data run each, not registered); rows (1)--(2) use no calibrator, rows (3)--(4) the deployment protocol (\cref{sec:setup}). Underlined: the model ahead by more than $0.005$. Right: rows (1)--(3) on \nnMulanTwinCells{} public learner-dataset pairs outside the audit (MULAN; five learners including an MLP; uncapped, untuned, single runs, $\mathrm{MAP}@\min(7,L)$, calibrated on 30\% of each training file; not registered; \Supp{S6, S8}), counted by the same margin.}
+\label{tab:protocol}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Santander} & \multicolumn{2}{c}{Instacart} & \multicolumn{3}{c}{public pairs}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+comparison & R & W & R & W & R ahead & within & W ahead\\
+\midrule
+(1) both as trained & \underline{\ndepNraw} & \ndepSraw & \underline{\ndepINraw} & \ndepISraw & \nnMulanShipRawTwinAhead & \nnMulanShipRawWithin & \nnMulanShipRawWeightAhead\\
+(2) W minus $\ln w_j$ & \underline{\ndepNraw} & \ndepSelkan & \underline{\ndepINraw} & \ndepISelkan & \nnMulanShipInvTwinAhead & \nnMulanShipInvWithin & \nnMulanShipInvWeightAhead\\
+(3) both calibrated alike & \underline{\ndepNplIsoPrior} & \ndepSplIsoPrior & \underline{\ndepINplIsoPrior} & \ndepISplIsoPrior & \nnMulanShipCalTwinAhead & \nnMulanShipCalWithin & \nnMulanShipCalWeightAhead\\
+\addlinespace[3pt]
+(4) only W calibrated & \underline{\ndepNraw} & \ndepSplIsoPrior & \ndepINraw & \underline{\ndepISplIsoPrior} & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What calibration can and cannot repair.} Calibrating both models per label removes, in the population limit, any slippage that keeps each label's row order. It cannot restore within-label order the weight has cost. A \emph{separable} calibrator maps label $j$ by a non-decreasing $g_j$ on its own, as per-label calibrators do~\cite{Platt1999,Zadrozny2002,Kull2017Beta}. It therefore cannot reverse a label's row order, and scores at $1.0$ stay tied within the label; across labels they are ordered by the constants $g_j(1)$ in every row (\Supp{S9}, Proposition 2).\label{prop:separable} Uncapped (\cref{tab:protocol}), isotonic calibration of both models returns most of the Santander loss but leaves the reference ahead (row (3)); calibrating only the weighted ranker reverses which model leads on Instacart (row (4)); the textbook inverse returned only \nelkanShare\% of the uncapped Santander loss (row (2)). Subtracting $\ln w_j$ also moves the lists toward popular labels, as \cref{thm:correction}(c) motivates. A registered check measured the mean training prevalence of the inverse's listed labels \nRpopSArpGainPct\% above the same-cap reference's on Santander at $c=\nScapSelected$, with no slot for the rarest third, a small effect (the reference gives that third \nRpopSApltNPct\% of its slots; \Supp{S8}).
+
+\section{Recipe}
+\label{sec:discussion}
+
+(1)~\textbf{Fit the unweighted twin first} with a proper loss: it is the model every weight must beat, and in our runs a weight shared by every label saturated a booster too (a share of its scores sat at exactly $1.0$; \Supp{S8}, T5). Pre-screen each label's promise with $\ln w_j-a_j\le 2T\eta c$ (\cref{thm:correction}) and measure its slippage and censored share against the same-cap reference (\cref{def:slippage}). (2)~\textbf{Tune each model's cap and trees on validation and calibrate both alike} (\cref{tab:protocol}); keep the weight only under the registered rule of \cref{sec:decision}. In the earlier registered stage (Santander LightGBM and XGBoost, Instacart; \cref{sec:decision}) the same-cap reference was ahead in every draw on all three settings; started at its weighted prior the weight was within the margin (Santander LightGBM). (3)~\textbf{Name the start in every verdict}: run the weight from both starts and, where their verdicts differ, read a start-matched control before the twin decides.
+
+\section{Related Work}
+\label{sec:related}
+
+Elkan's identity~\cite{Elkan2001} and prior-shift correction~\cite{Saerens2002} read a positive-class weight as a log-odds shift of $\ln w$; a correctly specified case-control model realizes it exactly~\cite{Prentice1979CaseControl,Fithian2014LocalCaseControl}; label shift, rare events, logit adjustment and a moved threshold on a calibrated estimate apply it~\cite{Alexandari2020MLLS,King2001RareEvents,Menon2021LogitAdjust,Menon2013Consistency}. Realization is studied less. A class-weighted deep network stayed near the weighted optimum and the inverse recalibrated it~\cite{Caplin2022ClassWeights}; a weight also changes what is learned~\cite{Caplin2025JET}, and importance weights fade in training~\cite{Byrd2019,Kini2021Overparameterized,Zhao2026StopEarly}. For boosting, Nikolaou et al.\ asked whether cost-sensitive variants~\cite{MasnadiShirazi2011CSBoost} are needed at all and found a calibrated unweighted model with a moved threshold sufficient~\cite{Nikolaou2016CSBoost}; we ask the top-$K$ question, where calibration cannot reorder a label (\cref{sec:rq1}). Resampling~\cite{VandenGoorbergh2022,Liu2026Resampling,Carriero2025Harms} and imbalance itself~\cite{Wallace2012} distort probabilities, yet weighted and focal losses raise boosters' thresholded F1~\cite{Luo2025GBDTImbalance}, as class-balanced losses raise long-tailed accuracy~\cite{Cui2019ClassBalanced} and label weights lift tail labels in a closed-form ranker~\cite{Onishi2025XMLC}: the utility decides, and ours is a calibrated list. What we add is the audit and its answer (\cref{sec:decision}); the bound (\cref{sec:rq1}) only says which promises a budget cannot keep.
+
+For propensity-scored precision~\cite{Jain2016XMLLoss} and macro-recall at $K$ the optimum rescales unweighted marginals at inference~\cite{Wydmuch2021PSPLT,Schultheis2023GenUtil,Schultheis2024MacroAtK}; recommenders reweight the tail and adjust popularity~\cite{Steck2011Popularity,Joachims2017UnbiasedLTR,Saito2020UnbiasedRec,Abdollahpouri2017PopBias,Zhang2021PDA,Shin2026RevisitIPS}. One-vs-rest ranking~\cite{Rifkin2004OvA} is result merging, met by normalization and learned maps~\cite{Callan1995CORI,Montague2001Normalization,Manmatha2001ScoreDist,Si2003Merge}; per-label calibration~\cite{Zadrozny2002}, not the one map shared by all labels that an XMLC calibration study fits~\cite{Ullah2025XMLCCalib}, is the map both models receive; the twin follows reality checks~\cite{FerrariDacrema2019Progress,Li2023NBRRealityCheck,Shehzad2025IntentAware}.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\emph{Scope.} No new method; in the audit two boosting libraries and one-vs-rest models only; seven settings of at most a few hundred labels, one untuned Instacart cell, two weights. On Instacart every model trails a repeat-purchase baseline~\cite{Li2023NBRRealityCheck}; the pairs test the keep decision, not the best recommender.
+
+\emph{Strength of the evidence.} The five draws are overlapping subsamples of one training set, with one test set and one learner seed (a second only on Santander, \cref{sec:robust}). The registered design does not separate the weight from its start and tuning, and both weighted-prior keeps were revisited only by extensions filed after the results (\cref{sec:keeps}). Santander's customer-months are not independent (\nScustOverlapPct\% of evaluation rows share a customer with a calibration row); the registered analyses resample customers, and a customer split moves the calibrated weighted ranker's $\mapseven$ by $\nScustDiff$ (calibrated on 30\% of the test rows; \Supp{S8}, T3). \nRsLimitSentence{}
+
+\emph{Registration.} Before computing the corresponding results, we committed written analysis plans (hypotheses, primary contrast, margin, decision rule) to our development repository; each plan's commit precedes the result files it governs. The review mirror is a single anonymous snapshot, so Supp. Table S-P lists every plan file with its SHA-256 and the commit order. The plans were self-registered rather than filed with a third-party registry. Results seen before registration are labelled exploratory in Supp. Table S-P, and deviations are listed there. One exception touches a headline utility: rare-tercile recall@7 was made co-primary after the values of the earlier registered stage (\cref{sec:decision}) had been seen, where the same-cap reference led both weighted rankers on it in every draw (\Supp{S8}); on $\mapseven$ alone every keep verdict is the same (\cref{tab:factorial}). The dated order of every plan and deviation: \Supp{S8}. \FxAbstractOverflowNote{} Registered sentences reworded here print verbatim in \Supp{S8}.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this audit no weighted configuration from the default start was kept in any setting, against an unweighted twin calibrated alike and, outside Instacart's cell, tuned alike, for both weights (the milder one on five settings). From the weighted prior the weight was kept only on bibtex and Instacart. At the compared cap and trees (bibtex: cap 2) it led the start-matched control in neither. Extensions filed after the results kept an unweighted model in both; on bibtex, at the tuned cap and trees, the draws were unresolved and the rule kept the control by default, although the weight was ahead on $\mapseven$ on both halves. Consistent with \cref{thm:correction}(c), subtracting $\ln w_j$ favors prevalent labels, a popularity bias~\cite{Abdollahpouri2017PopBias} whose direction a registered check confirms on Santander; the effect is small (one run, \cref{sec:rq3}). These verdicts, from overlapping subsamples of one training set, do not show that a class weight cannot help (\emph{Supplement~and~code}: \mbox{\url{\anonurl}}).\label{end:body}
+
+\clearpage
+\bibliographystyle{splncs04}
+\bibliography{../../tex/bibliography/references}
+
+\end{document}

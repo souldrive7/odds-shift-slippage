@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-09-16T05:54:55.750308+00:00",
+  "config": "unweighted_sub3",
+  "csv": "train_ver2.csv",
+  "n_train": 7425107,
+  "n_train_full": 8248933,
+  "n_val": 1903599,
+  "n_test": 2538132,
+  "n_labels": 24,
+  "n_trees": 60,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "random_state": 42,
+  "weighted": false,
+  "scale_pos_weight": null,
+  "weight_power": 1.0,
+  "weight_multiplier": 1.0,
+  "common_weight": null,
+  "train_subsample": 0.9,
+  "subsample_seed": 3,
+  "max_delta_step": 0.0,
+  "subsampling": "none (feature_fraction=1.0, bagging off; LightGBM defaults)",
+  "api": "lightgbm.LGBMClassifier via PerLabelScalePosLGBM, force_row_wise=True",
+  "split_strategy": "time-based via fecha_dato (matches run_uq.py / train_lightgbm_baseline.py)",
+  "max_rows": null,
+  "features_cache": "features_cache",
+  "margins": null,
+  "label_names": [
+    "ind_ahor_fin_ult1",
+    "ind_aval_fin_ult1",
+    "ind_cco_fin_ult1",
+    "ind_cder_fin_ult1",
+    "ind_cno_fin_ult1",
+    "ind_ctju_fin_ult1",
+    "ind_ctma_fin_ult1",
+    "ind_ctop_fin_ult1",
+    "ind_ctpp_fin_ult1",
+    "ind_deco_fin_ult1",
+    "ind_dela_fin_ult1",
+    "ind_deme_fin_ult1",
+    "ind_ecue_fin_ult1",
+    "ind_fond_fin_ult1",
+    "ind_hip_fin_ult1",
+    "ind_nom_pens_ult1",
+    "ind_nomina_ult1",
+    "ind_plan_fin_ult1",
+    "ind_pres_fin_ult1",
+    "ind_reca_fin_ult1",
+    "ind_recibo_ult1",
+    "ind_tjcr_fin_ult1",
+    "ind_valo_fin_ult1",
+    "ind_viv_fin_ult1"
+  ],
+  "total_fit_sec": 314.8,
+  "per_label": [
+    {
+      "label": "ind_ahor_fin_ult1",
+      "n_pos": 0,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 4.41
+    },
+    {
+      "label": "ind_aval_fin_ult1",
+      "n_pos": 2,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 12.75
+    },
+    {
+      "label": "ind_cco_fin_ult1",
+      "n_pos": 45544,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 12.76
+    },
+    {
+      "label": "ind_cder_fin_ult1",
+      "n_pos": 92,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 10.71
+    },
+    {
+      "label": "ind_cno_fin_ult1",
+      "n_pos": 23591,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 14.47
+    },
+    {
+      "label": "ind_ctju_fin_ult1",
+      "n_pos": 266,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 10.34
+    },
+    {
+      "label": "ind_ctma_fin_ult1",
+      "n_pos": 3809,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 12.68
+    },
+    {
+      "label": "ind_ctop_fin_ult1",
+      "n_pos": 2486,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 12.27
+    },
+    {
+      "label": "ind_ctpp_fin_ult1",
+      "n_pos": 1546,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 13.1
+    },
+    {
+      "label": "ind_deco_fin_ult1",
+      "n_pos": 2775,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 9.79
+    },
+    {
+      "label": "ind_dela_fin_ult1",
+      "n_pos": 10158,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 15.19
+    },
+    {
+      "label": "ind_deme_fin_ult1",
+      "n_pos": 221,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 11.46
+    },
+    {
+      "label": "ind_ecue_fin_ult1",
+      "n_pos": 13783,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 15.81
+    },
+    {
+      "label": "ind_fond_fin_ult1",
+      "n_pos": 2945,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 14.55
+    },
+    {
+      "label": "ind_hip_fin_ult1",
+      "n_pos": 49,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 13.46
+    },
+    {
+      "label": "ind_nom_pens_ult1",
+      "n_pos": 49490,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 18.11
+    },
+    {
+      "label": "ind_nomina_ult1",
+      "n_pos": 43406,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 17.7
+    },
+    {
+      "label": "ind_plan_fin_ult1",
+      "n_pos": 392,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 11.92
+    },
+    {
+      "label": "ind_pres_fin_ult1",
+      "n_pos": 105,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 11.79
+    },
+    {
+      "label": "ind_reca_fin_ult1",
+      "n_pos": 6342,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 16.43
+    },
+    {
+      "label": "ind_recibo_ult1",
+      "n_pos": 93430,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 18.15
+    },
+    {
+      "label": "ind_tjcr_fin_ult1",
+      "n_pos": 44698,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 17.22
+    },
+    {
+      "label": "ind_valo_fin_ult1",
+      "n_pos": 3134,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 8.93
+    },
+    {
+      "label": "ind_viv_fin_ult1",
+      "n_pos": 43,
+      "scale_pos_weight": 1.0,
+      "fit_sec": 10.83
+    }
+  ]
+}

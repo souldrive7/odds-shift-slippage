@@ -1,0 +1,79 @@
+{
+  "agent": "W3-19 Regression Guard",
+  "date": "2026-09-26",
+  "sealed_exposure": false,
+  "candidates": {
+    "w2_13_phenomenon": {
+      "verdict": "PASS WITH FIXES",
+      "ok": 56,
+      "moved": 15,
+      "missing": 0,
+      "reworded": 2,
+      "partial_inside_ok": 1,
+      "numbers_verified": 43,
+      "numbers_wrong": 2,
+      "numbers_unverified": 2,
+      "scope_violations": 5,
+      "term_violations": 2,
+      "moved_ids": ["IN-03", "S6-04", "S6-05", "S6-06", "S6-07", "S6-08", "S6-09", "S6-10", "V2-02", "V2-03", "V2-06", "V2-07", "T-04", "V3-01", "CO-02"],
+      "reworded_ids": ["V2-04", "V2-05"],
+      "partial_ids": ["T-06"],
+      "numbers_wrong_items": ["P.md:126 every fit to 600 trees (XGBoost T_max is 300, PREREG_v4_factorial.md:45)", "P.md:154 fixed-model intervals two to five times narrower where both measured (ratios 5.2/2.0/1.2/0.4/0.7, STATS.md:14-21,128-135)"],
+      "numbers_unverified_items": ["P.md:117 calibration interaction +0.0145 to +0.034 (audits disagree: +0.0339 vs +0.0366)", "P.md:104 later releases compute a class-weighted intercept (release not verified, THEORY.md:535)"],
+      "key_fixes": ["print V2-04/V2-05 verbatim (E27:229 form); make T-06 conditional explicit", "remove 'never led' and counterfactual start phrasing (P.md:233,235)", "fix none-H budget reading (P.md:238) and file D9 form fix", "fix 600-tree and two-to-five claims", "add SX:372 Figure 3 correction to C59", "title change needs EasyChair update and reopens an author decision"]
+    },
+    "w2_14_diagnostic": {
+      "verdict": "PASS WITH FIXES",
+      "ok": 58,
+      "moved": 14,
+      "missing": 0,
+      "reworded": 1,
+      "partial_inside_ok": 0,
+      "numbers_verified": 33,
+      "numbers_wrong": 0,
+      "numbers_unverified": 1,
+      "scope_violations": 7,
+      "term_violations": 4,
+      "moved_ids": ["IN-03", "S6-04", "S6-05", "S6-06", "S6-07", "S6-08", "S6-09", "S6-10", "V2-02", "V2-03", "V2-06", "V2-07", "T-04", "V3-01"],
+      "reworded_ids": ["V2-04"],
+      "partial_ids": [],
+      "numbers_wrong_items": [],
+      "numbers_unverified_items": ["P.md:84 calibration interaction +0.0145 to +0.0339 under a two-protocol 30-of-30 clause (CLAIMS.md gives +0.0366)"],
+      "key_fixes": ["restore V2-04 in the printed FCS:73/E27:229 form, not CASE:55's", "stop calling the shifted twin 'the promise'", "remove remediation-at-scale and 'each closed part of the gap' claims", "scope 18 nat to LightGBM; scope training-spread claim; restate Cor. 1 conditions", "drop or pre-write the sealed AUC direction sentence (P.md:91)", "move theorem naming map from C55 to C59", "file D9 form fix; correct L-02 timing words for C59"]
+    },
+    "w2_15_mechanism": {
+      "verdict": "PASS WITH FIXES",
+      "ok": 61,
+      "moved": 12,
+      "missing": 0,
+      "reworded": 0,
+      "partial_inside_ok": 0,
+      "numbers_verified": 29,
+      "numbers_wrong": 1,
+      "numbers_unverified": 1,
+      "scope_violations": 4,
+      "term_violations": 5,
+      "moved_ids": ["IN-03", "S6-04", "S6-05", "S6-06", "S6-07", "S6-08", "S6-09", "S6-10", "V2-07", "T-04", "V3-01", "CO-02"],
+      "reworded_ids": [],
+      "partial_ids": [],
+      "numbers_wrong_items": ["P.md:135 'on Santander ... about five times narrower' (LightGBM 5.2x only; XGBoost 2.0x)"],
+      "numbers_unverified_items": ["P.md:73 later releases compute it exactly (release not verified, THEORY.md:535)"],
+      "key_fixes": ["remove 'never kept' and 'fails' from P7.1 variants; reword S-D counterfactual and P10.3", "add metric-to-score slippage terminology map and a reader-visible theorem map, filed in C59", "rename P1-P5/N1-N3 prediction labels", "drop or hedge P7.3 'any intervention' generalization; hedge abstract popularity clause", "scope P9.2 to Santander LightGBM; fix K11 label"]
+    }
+  },
+  "top_regressions": [
+    "V2-04/V2-05 registered Recipe verdict not in its printed form (PH paraphrase P.md:137; DG CASE:55 variant P.md:96 vs printed E27:229 / FCS:73)",
+    "Banned outcome words and counterfactual start readings in pre-written scenario sentences (PH:233,235; MC:121,123,209; DG:187 commentary)",
+    "C58 item K5 as drafted (ANCHORS.md:316) is false per THEORY F3; all three would file C58 with it",
+    "Statistics scope/number errors: 600 trees for all fits (PH:126); fixed-model vs training-spread ratio overgeneralized (PH:154, PH:88, DG:107, MC:135); interaction upper bound unresolved (PH:117, DG:84); DG remediation-at-scale",
+    "Theorem 1 renamed (DG, MC) while PREREG_v3 addendum text (V3-02) names Theorem 1(c); map filed in C55 not C59; MC lacks metric-to-score terminology map"
+  ],
+  "verified_from_opened_files": {
+    "prereg_v2_twin_minus_W_deployment": {"santander_lgbm": [0.01639, 0.02424], "santander_xgb": [0.01504, 0.01762], "instacart": [0.03903, 0.03952]},
+    "start_control_N_minus_W0": {"deployment": [0.00315, 0.00423], "test_split": [-0.00125, 0.00026], "test_split_W0_ahead_draws": 4},
+    "per_draw_metric_slippage_negative": {"santander_lgbm_all_caps": "25 of 25", "santander_xgb_c2": "5 of 5"},
+    "rare_recall_twin_minus_W_santander_lgbm": [0.0333, 0.0533],
+    "calibration_interaction_santander_both_protocols": [0.01451, 0.02753],
+    "one_sided_Wcal_minus_Nraw_santander": "negative in 20 of 20 cells"
+  }
+}

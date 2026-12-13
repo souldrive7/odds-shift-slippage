@@ -15,7 +15,7 @@ build/
 dist/
 
 # LaTeX build products (main.log carries local paths). One rule set for every version under
-# publications/ (full-paper, arxiv, ...); shared generated figures/tables are tracked.
+# publications/ (full-paper, arxiv, ecir, ...); shared generated figures/tables are tracked.
 publications/*/*.aux
 publications/*/*.log
 publications/*/*.out
@@ -34,3 +34,13 @@ publications/*/arxiv_*_upload/
 Thumbs.db
 .idea/
 .vscode/
+publications/*/submission/*.pdf
+publications/ecir/numbers_v041.tmp.json
+
+# a synthetic fill of the result placeholders, built to check the page budget
+publications/ecir/*_layout_mock.pdf
+
+# a rehearsal build with invented replication numbers, for a mock review only
+publications/ecir/MOCK_*.pdf
+# layout proofs with hypothetical outcomes (never part of the paper)
+publications/ecir/main_mock.*

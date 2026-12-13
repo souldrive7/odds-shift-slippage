@@ -1,0 +1,324 @@
+{
+ "script": "scripts/make_verdict_ladder_table.py --layout plain",
+ "candidate": "B9",
+ "inputs": {
+  "santander_lgbm": {
+   "file": "santander_lgbm_factorial.json",
+   "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5"
+  },
+  "santander_xgb": {
+   "file": "santander_xgb_factorial.json",
+   "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e"
+  },
+  "mulan_corel5k": {
+   "file": "mulan_corel5k_factorial.json",
+   "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa"
+  },
+  "mulan_bibtex": {
+   "file": "mulan_bibtex_factorial.json",
+   "sha256": "ee9d3671824dc6e263dd8c4a6b54e3258831656c6f15521845095c17d4cf757a"
+  },
+  "mulan_corel16k": {
+   "file": "mulan_corel16k_factorial.json",
+   "sha256": "f26ea3f7f8bd58afe806d3fa88652b6f5d6ba8462a0db3c0e450b76b246cf6f4"
+  },
+  "mulan_enron": {
+   "file": "mulan_enron_factorial.json",
+   "sha256": "9456555983e6905234f9a32a5898fa3055ea2e335d489df7939df108cc133902"
+  },
+  "mulan_bookmarks": {
+   "file": "mulan_bookmarks_factorial.json",
+   "sha256": "209be79beaf71943c84b52af64e6931e80656286cb23e3f73ef665b995378cde"
+  },
+  "instacart": {
+   "file": "instacart_factorial.json",
+   "sha256": "dde083b88bd897dd707f2820a86d980016ef352d82a13bfffe3d10291a8373ec"
+  },
+  "instacart_w": {
+   "file": "instacart_w_factorial.json",
+   "sha256": "d4281844669469e33fdb41601e13fafdd387baa2e4b7f9c6b949c82896971b9a"
+  },
+  "santander_lgbm_mild": {
+   "file": "santander_lgbm_mild_factorial.json",
+   "sha256": "37b71dd43e33e35a568de03aff2c89bbdcd6debca049bc4b866fcbfb73428d35"
+  },
+  "mulan_corel5k_mild": {
+   "file": "mulan_corel5k_mild_factorial.json",
+   "sha256": "8ddaa4a4825341df77eb2c22e006383774b3ca07f262e536000c56e8199fe020"
+  },
+  "mulan_bibtex_mild": {
+   "file": "mulan_bibtex_mild_factorial.json",
+   "sha256": "f1be4cbfe029c1e83a2b1c45c87cb9ca101d856ee6e81dc72cdc238047c244b7"
+  },
+  "mulan_corel16k_mild": {
+   "file": "mulan_corel16k_mild_factorial.json",
+   "sha256": "0bab25de83334ffcadb0713d4316d599c49076654115976c00b7ff9b11cc7bcb"
+  },
+  "mulan_enron_mild": {
+   "file": "mulan_enron_mild_factorial.json",
+   "sha256": "12898cc2cf6a1705781bbc68a990ca0b384d5e076a36c639f1c748e4d2a1b017"
+  },
+  "instacart_n0": {
+   "file": "instacart_n0_factorial.json",
+   "sha256": "8e990800a19a2368a6f6983146e609ef66c30d472b0f5a136fe6985f77575098"
+  },
+  "santander_lgbm_n0_b60": {
+   "file": "santander_lgbm_n0_b60_factorial.json",
+   "sha256": "13899b78c87e223ee0788a8936c9c0f88dd41d5a0a32145801fad5a79d801680"
+  },
+  "santander_lgbm_n0_bstar": {
+   "file": "santander_lgbm_n0_bstar_factorial.json",
+   "sha256": "f150d113549bfb59a5926cf8e6df83cf5278a78b90e1dfecc375b63845cd349b"
+  },
+  "mulan_corel5k_n0_b60": {
+   "file": "mulan_corel5k_n0_b60_factorial.json",
+   "sha256": "753e4ef8cc8ce3677ee8684f13a1fcb6ca13161704af65076ece372632e2c755"
+  },
+  "mulan_corel5k_n0_bstar": {
+   "file": "mulan_corel5k_n0_bstar_factorial.json",
+   "sha256": "e7c598e394667c0d68057f8c10bca47d800d16f008a4d03e4f5e8632c370ed2f"
+  },
+  "mulan_bibtex_n0_b60": {
+   "file": "mulan_bibtex_n0_b60_factorial.json",
+   "sha256": "3d0f107b283fac98d3c075466ebc2fdecaad127fdb5ded2d1d4bf61b661e0322"
+  },
+  "mulan_bibtex_n0_bstar": {
+   "file": "mulan_bibtex_n0_bstar_factorial.json",
+   "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513"
+  },
+  "mulan_corel16k_n0_b60": {
+   "file": "mulan_corel16k_n0_b60_factorial.json",
+   "sha256": "1c1c4b66a5943b43c0898867fd137ddec8517ec6bf75a14c631001e3e81b0a60"
+  },
+  "mulan_corel16k_n0_bstar": {
+   "file": "mulan_corel16k_n0_bstar_factorial.json",
+   "sha256": "326f3bed91473052b8f95a291ab60a6da342867dd0bc4a6f1e71b7ba86373710"
+  },
+  "mulan_enron_n0_b60": {
+   "file": "mulan_enron_n0_b60_factorial.json",
+   "sha256": "bf3ab3708c4affb9d3ba357ccb280ce0e8a67d1e3a958d4eb9a22dc36d3c7ce7"
+  },
+  "mulan_enron_n0_bstar": {
+   "file": "mulan_enron_n0_bstar_factorial.json",
+   "sha256": "efec295e321bfc54c908888fbca95cd4eda2dc27ed1555742b161965f07e688a"
+  }
+ },
+ "rows": [
+  {
+   "setting": "santander_lgbm",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R5"
+    },
+    "w0": {
+     "map": "R3",
+     "rare": "R5"
+    },
+    "n0": {
+     "map": "R3",
+     "rare": "R5"
+    }
+   },
+   "map_medians": {
+    "w": "+.0234",
+    "w0": "+.0034"
+   },
+   "extension_phrase": null,
+   "replicates": null
+  },
+  {
+   "setting": "santander_xgb",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R4"
+    },
+    "w0": {
+     "map": "R3",
+     "rare": "R1"
+    },
+    "n0": null
+   },
+   "map_medians": {
+    "w": "+.0186",
+    "w0": "+.0038"
+   },
+   "extension_phrase": null,
+   "replicates": null
+  },
+  {
+   "setting": "mulan_corel5k",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R3"
+    },
+    "w0": {
+     "map": "R4",
+     "rare": "R3"
+    },
+    "n0": {
+     "map": "R5",
+     "rare": "R3"
+    }
+   },
+   "map_medians": {
+    "w": "+.0223",
+    "w0": "+.0176"
+   },
+   "extension_phrase": null,
+   "replicates": "twin; twin"
+  },
+  {
+   "setting": "mulan_bibtex",
+   "kept": {
+    "w": "N",
+    "w0": "W0"
+   },
+   "categories": {
+    "w": {
+     "map": "R5",
+     "rare": "R1"
+    },
+    "w0": {
+     "map": "R2",
+     "rare": "R2"
+    },
+    "n0": {
+     "map": "R4",
+     "rare": "R4"
+    }
+   },
+   "map_medians": {
+    "w": "+.0116",
+    "w0": "-.0112"
+   },
+   "extension_phrase": "control kept (tuned~N0; unresolved)",
+   "replicates": "twin; twin"
+  },
+  {
+   "setting": "mulan_corel16k",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R3"
+    },
+    "w0": {
+     "map": "R1",
+     "rare": "R5"
+    },
+    "n0": {
+     "map": "R5",
+     "rare": "R3"
+    }
+   },
+   "map_medians": {
+    "w": "+.0102",
+    "w0": "+.0107"
+   },
+   "extension_phrase": null,
+   "replicates": "twin; twin"
+  },
+  {
+   "setting": "mulan_enron",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R5",
+     "rare": "R5"
+    },
+    "w0": {
+     "map": "R5",
+     "rare": "R5"
+    },
+    "n0": {
+     "map": "R5",
+     "rare": "R5"
+    }
+   },
+   "map_medians": {
+    "w": "+.0120",
+    "w0": "+.0089"
+   },
+   "extension_phrase": null,
+   "replicates": "twin; twin"
+  },
+  {
+   "setting": "mulan_bookmarks",
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R5"
+    },
+    "w0": {
+     "map": "R1",
+     "rare": "R5"
+    },
+    "n0": null
+   },
+   "map_medians": {
+    "w": "+.0163",
+    "w0": "+.0093"
+   },
+   "extension_phrase": null,
+   "replicates": null
+  },
+  {
+   "setting": "instacart",
+   "kept": {
+    "w": "N",
+    "w0": "W0"
+   },
+   "categories": {
+    "w": {
+     "map": "R1",
+     "rare": "R1"
+    },
+    "w0": {
+     "map": "R2",
+     "rare": "R2"
+    },
+    "n0": {
+     "map": "R3",
+     "rare": "R3"
+    }
+   },
+   "map_medians": {
+    "w": "+.0315",
+    "w0": "-.0296"
+   },
+   "extension_phrase": "twin kept (both capped at~5)",
+   "replicates": null
+  }
+ ],
+ "cap_two_settings": [
+  "bibtex",
+  "corel16k",
+  "enron"
+ ],
+ "main_tex_clauses": "ok"
+}

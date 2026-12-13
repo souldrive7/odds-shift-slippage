@@ -1,0 +1,13 @@
+# Allowlist of scripts/check_build_gates.py's banned-words gate (D4): registered wordings quoted verbatim in the body
+# or in the pre-written Discussion variants. One phrase per line; whitespace inside a phrase matches any whitespace;
+# lines starting with # are comments. A phrase here is blanked before the gate matches, so a banned word inside it
+# does not fire; the same word outside the phrase still does. Add a phrase only with the registration that fixes it.
+#
+# PREREG_v2 section 11's Recipe verdict in the printed form of 2026-09-24 (anchors V2-04 and V2-05, as the Stage 1
+# meta-review quotes it; restored in the Recipe under the proposed deviation C59). Its registered word "replication"
+# names PREREG_v2's five 90% draws, not the factorial's.
+In our replication the twin met that bar in every draw of every setting, so we would not keep the weight for this utility, for the weight as LightGBM applies it by default; started at its weighted prior the weight was not worse.
+#
+# C59 (1): the registered word "replication" of PREREG_v2's five 90% draws, glossed once in free text in Section 6 (the gloss
+# the deviation requires); the gate otherwise joins this sentence to the preceding rule macro and reads it as the factorial's.
+The registered word replication names five 90\% subsamples of one training set

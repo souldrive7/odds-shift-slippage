@@ -1,0 +1,203 @@
+{
+  "models": {
+    "S_lgbm_spw": {
+      "config": "weighted",
+      "raw": {
+        "map7_te": 0.11743218464489596
+      },
+      "reproduces_ladder_raw": 0.11743218464489596,
+      "standard": {
+        "map7_te": 0.12058651539391962,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.4097735031214595,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.5214221044784922,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.16567225095726568
+    },
+    "N_lgbm_unweighted": {
+      "config": "unweighted",
+      "raw": {
+        "map7_te": 0.8077137992069514
+      },
+      "reproduces_ladder_raw": 0.8077137992069514,
+      "standard": {
+        "map7_te": 0.6438384178058906,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.6844163641242605,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.7108293707148833,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0001849785590347547
+    },
+    "S_weighted_mds0.3": {
+      "config": "weighted_mds0.3",
+      "raw": {
+        "map7_te": 0.633967374673024
+      },
+      "reproduces_ladder_raw": 0.633967374673024,
+      "standard": {
+        "map7_te": 0.182103829249667,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.17064612914013727,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.16159146260687024,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds0.7": {
+      "config": "weighted_mds0.7",
+      "raw": {
+        "map7_te": 0.642171830654069
+      },
+      "reproduces_ladder_raw": 0.642171830654069,
+      "standard": {
+        "map7_te": 0.187491654801199,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.24651906318234157,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.3413877092900204,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds1": {
+      "config": "weighted_mds1",
+      "raw": {
+        "map7_te": 0.6497595007888181
+      },
+      "reproduces_ladder_raw": 0.6497595007888181,
+      "standard": {
+        "map7_te": 0.19363660449686557,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.3499561826883676,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.4804116962168534,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds2": {
+      "config": "weighted_mds2",
+      "raw": {
+        "map7_te": 0.7850333668994058
+      },
+      "reproduces_ladder_raw": 0.7850333668994058,
+      "standard": {
+        "map7_te": 0.13315572418878646,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.4977905294885821,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.5552038891868766,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds5": {
+      "config": "weighted_mds5",
+      "raw": {
+        "map7_te": 0.7176935159735289
+      },
+      "reproduces_ladder_raw": 0.7176935159735289,
+      "standard": {
+        "map7_te": 0.6104234914335492,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.38049729510568375,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.450504170437832,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_sqrt": {
+      "config": "weighted_sqrt",
+      "raw": {
+        "map7_te": 0.6876393192726384
+      },
+      "reproduces_ladder_raw": 0.6876393192726384,
+      "standard": {
+        "map7_te": 0.683825594300129,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.5574808639419168,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.6261280701608114,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0028245838540574986
+    },
+    "S_weighted_10r": {
+      "config": "weighted_10r",
+      "raw": {
+        "map7_te": 0.03572851809958593
+      },
+      "reproduces_ladder_raw": 0.03572851809958593,
+      "standard": {
+        "map7_te": 0.03616798043718651,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.32186257734941665,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.4531464448835516,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.3484918239082916
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-21T08:08:39.981501+00:00",
+    "dataset": "santander",
+    "learner": "lightgbm",
+    "k": 7,
+    "elapsed_sec": 48.2,
+    "inputs": {
+      "santander/weighted/predictions.npz": "2c627d3728d2634e9a0aac048d35e1eb3dcfa827075643f0f3dcea4b325c295c",
+      "santander/unweighted/predictions.npz": "45f6e1169c33fe8e5917584179ad4b55611e059e2d1a7a305252e0558a917d1f",
+      "santander/weighted_mds0.3/predictions.npz": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+      "santander/weighted_mds0.7/predictions.npz": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+      "santander/weighted_mds1/predictions.npz": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+      "santander/weighted_mds2/predictions.npz": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+      "santander/weighted_mds5/predictions.npz": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+      "santander/weighted_sqrt/predictions.npz": "e0a3bff818fa2737f8f85a89fb32f6a700dceb01892628d783a7753686b10b8f",
+      "santander/weighted_10r/predictions.npz": "515476a1b4a5fdede31ca24ee37689b16b7a36edfc0af5a18706b7fde08201b6"
+    },
+    "note": "descriptive, not registered (2026-09-21): per-label standard, sum and zero-mean-unit-variance normalization of metasearch, statistics from the calibration rows' scores without labels, MAP@K on the 70% evaluation split of the test-split protocol; raw values reproduce the ladder"
+  }
+}

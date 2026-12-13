@@ -1,0 +1,1862 @@
+{
+ "plan": "prereg/PREREG_v4_factorial.md",
+ "inputs": {
+  "santander_lgbm": {
+   "file": "santander_lgbm_factorial.json",
+   "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5"
+  },
+  "santander_xgb": {
+   "file": "santander_xgb_factorial.json",
+   "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e"
+  },
+  "mulan_corel5k": {
+   "file": "mulan_corel5k_factorial.json",
+   "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa"
+  },
+  "mulan_bibtex": {
+   "file": "mulan_bibtex_factorial.json",
+   "sha256": "ee9d3671824dc6e263dd8c4a6b54e3258831656c6f15521845095c17d4cf757a"
+  },
+  "mulan_corel16k": {
+   "file": "mulan_corel16k_factorial.json",
+   "sha256": "f26ea3f7f8bd58afe806d3fa88652b6f5d6ba8462a0db3c0e450b76b246cf6f4"
+  },
+  "mulan_enron": {
+   "file": "mulan_enron_factorial.json",
+   "sha256": "9456555983e6905234f9a32a5898fa3055ea2e335d489df7939df108cc133902"
+  },
+  "mulan_bookmarks": {
+   "file": "mulan_bookmarks_factorial.json",
+   "sha256": "209be79beaf71943c84b52af64e6931e80656286cb23e3f73ef665b995378cde"
+  },
+  "instacart": {
+   "file": "instacart_factorial.json",
+   "sha256": "dde083b88bd897dd707f2820a86d980016ef352d82a13bfffe3d10291a8373ec"
+  },
+  "instacart_w": {
+   "file": "instacart_w_factorial.json",
+   "sha256": "d4281844669469e33fdb41601e13fafdd387baa2e4b7f9c6b949c82896971b9a"
+  },
+  "santander_lgbm_mild": {
+   "file": "santander_lgbm_mild_factorial.json",
+   "sha256": "37b71dd43e33e35a568de03aff2c89bbdcd6debca049bc4b866fcbfb73428d35"
+  },
+  "mulan_corel5k_mild": {
+   "file": "mulan_corel5k_mild_factorial.json",
+   "sha256": "8ddaa4a4825341df77eb2c22e006383774b3ca07f262e536000c56e8199fe020"
+  },
+  "mulan_bibtex_mild": {
+   "file": "mulan_bibtex_mild_factorial.json",
+   "sha256": "f1be4cbfe029c1e83a2b1c45c87cb9ca101d856ee6e81dc72cdc238047c244b7"
+  },
+  "mulan_corel16k_mild": {
+   "file": "mulan_corel16k_mild_factorial.json",
+   "sha256": "0bab25de83334ffcadb0713d4316d599c49076654115976c00b7ff9b11cc7bcb"
+  },
+  "mulan_enron_mild": {
+   "file": "mulan_enron_mild_factorial.json",
+   "sha256": "12898cc2cf6a1705781bbc68a990ca0b384d5e076a36c639f1c748e4d2a1b017"
+  },
+  "instacart_n0": {
+   "file": "instacart_n0_factorial.json",
+   "sha256": "8e990800a19a2368a6f6983146e609ef66c30d472b0f5a136fe6985f77575098"
+  },
+  "santander_lgbm_n0_b60": {
+   "file": "santander_lgbm_n0_b60_factorial.json",
+   "sha256": "13899b78c87e223ee0788a8936c9c0f88dd41d5a0a32145801fad5a79d801680"
+  },
+  "santander_lgbm_n0_bstar": {
+   "file": "santander_lgbm_n0_bstar_factorial.json",
+   "sha256": "f150d113549bfb59a5926cf8e6df83cf5278a78b90e1dfecc375b63845cd349b"
+  },
+  "mulan_corel5k_n0_b60": {
+   "file": "mulan_corel5k_n0_b60_factorial.json",
+   "sha256": "753e4ef8cc8ce3677ee8684f13a1fcb6ca13161704af65076ece372632e2c755"
+  },
+  "mulan_corel5k_n0_bstar": {
+   "file": "mulan_corel5k_n0_bstar_factorial.json",
+   "sha256": "e7c598e394667c0d68057f8c10bca47d800d16f008a4d03e4f5e8632c370ed2f"
+  },
+  "mulan_bibtex_n0_b60": {
+   "file": "mulan_bibtex_n0_b60_factorial.json",
+   "sha256": "3d0f107b283fac98d3c075466ebc2fdecaad127fdb5ded2d1d4bf61b661e0322"
+  },
+  "mulan_bibtex_n0_bstar": {
+   "file": "mulan_bibtex_n0_bstar_factorial.json",
+   "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513"
+  },
+  "mulan_corel16k_n0_b60": {
+   "file": "mulan_corel16k_n0_b60_factorial.json",
+   "sha256": "1c1c4b66a5943b43c0898867fd137ddec8517ec6bf75a14c631001e3e81b0a60"
+  },
+  "mulan_corel16k_n0_bstar": {
+   "file": "mulan_corel16k_n0_bstar_factorial.json",
+   "sha256": "326f3bed91473052b8f95a291ab60a6da342867dd0bc4a6f1e71b7ba86373710"
+  },
+  "mulan_enron_n0_b60": {
+   "file": "mulan_enron_n0_b60_factorial.json",
+   "sha256": "bf3ab3708c4affb9d3ba357ccb280ce0e8a67d1e3a958d4eb9a22dc36d3c7ce7"
+  },
+  "mulan_enron_n0_bstar": {
+   "file": "mulan_enron_n0_bstar_factorial.json",
+   "sha256": "efec295e321bfc54c908888fbca95cd4eda2dc27ed1555742b161965f07e688a"
+  }
+ },
+ "missing_settings": [],
+ "categories": {
+  "santander_lgbm": {
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R4 directional twin advantage",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R4 directional twin advantage",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/same_config/map": "R1 stable twin advantage",
+   "w/Bstar/same_config/rare": "R4 directional twin advantage",
+   "w0/B60/own/map": "R3 practically equivalent",
+   "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/map": "R3 practically equivalent",
+   "w0/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/own/map": "R3 practically equivalent",
+   "w0/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/same_config/map": "R2 stable weighted advantage",
+   "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
+  },
+  "santander_xgb": {
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R4 directional twin advantage",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R4 directional twin advantage",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R4 directional twin advantage",
+   "w/Bstar/same_config/map": "R1 stable twin advantage",
+   "w/Bstar/same_config/rare": "R4 directional twin advantage",
+   "w0/B60/own/map": "R3 practically equivalent",
+   "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/map": "R2 weighted advantage",
+   "w0/B60/same_config/rare": "R2 stable weighted advantage",
+   "w0/Bstar/own/map": "R3 practically equivalent",
+   "w0/Bstar/own/rare": "R1 stable twin advantage",
+   "w0/Bstar/same_config/map": "R2 stable weighted advantage",
+   "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
+  },
+  "mulan_corel5k": {
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R3 practically equivalent",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R3 practically equivalent",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R3 practically equivalent",
+   "w/Bstar/same_config/map": "R5 unresolved",
+   "w/Bstar/same_config/rare": "R3 practically equivalent",
+   "w0/B60/own/map": "R5 unresolved",
+   "w0/B60/own/rare": "R3 practically equivalent",
+   "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/own/map": "R4 directional twin advantage",
+   "w0/Bstar/own/rare": "R3 practically equivalent",
+   "w0/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/same_config/rare": "R3 practically equivalent"
+  },
+  "mulan_bibtex": {
+   "w/B60/own/map": "R4 directional twin advantage",
+   "w/B60/own/rare": "R1 stable twin advantage",
+   "w/B60/same_config/map": "R4 directional twin advantage",
+   "w/B60/same_config/rare": "R1 stable twin advantage",
+   "w/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/own/rare": "R1 stable twin advantage",
+   "w/Bstar/same_config/map": "R4 directional twin advantage",
+   "w/Bstar/same_config/rare": "R1 stable twin advantage",
+   "w0/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/own/rare": "R5 unresolved",
+   "w0/B60/same_config/map": "R2 stable weighted advantage",
+   "w0/B60/same_config/rare": "R2 stable weighted advantage",
+   "w0/Bstar/own/map": "R2 weighted advantage",
+   "w0/Bstar/own/rare": "R2 weighted advantage",
+   "w0/Bstar/same_config/map": "R2 weighted advantage",
+   "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
+  },
+  "mulan_corel16k": {
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R3 practically equivalent",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R3 practically equivalent",
+   "w/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/same_config/rare": "R3 practically equivalent",
+   "w0/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/own/rare": "R3 practically equivalent",
+   "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/rare": "R3 practically equivalent",
+   "w0/Bstar/own/map": "R1 stable twin advantage",
+   "w0/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/same_config/rare": "R3 practically equivalent"
+  },
+  "mulan_enron": {
+   "w/B60/own/map": "R5 unresolved",
+   "w/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w/B60/same_config/map": "R5 unresolved",
+   "w/B60/same_config/rare": "R5 unresolved",
+   "w/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/own/map": "R5 unresolved",
+   "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/same_config/map": "R5 unresolved",
+   "w0/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/own/map": "R5 unresolved",
+   "w0/Bstar/own/rare": "R5 unresolved",
+   "w0/Bstar/same_config/map": "R5 unresolved",
+   "w0/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)"
+  },
+  "mulan_bookmarks": {
+   "w/B60/own/map": "R1 stable twin advantage",
+   "w/B60/own/rare": "R1 stable twin advantage",
+   "w/B60/same_config/map": "R1 stable twin advantage",
+   "w/B60/same_config/rare": "R1 stable twin advantage",
+   "w/Bstar/own/map": "R1 stable twin advantage",
+   "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w/Bstar/same_config/map": "R1 stable twin advantage",
+   "w/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/B60/own/map": "R1 stable twin advantage",
+   "w0/B60/own/rare": "R1 stable twin advantage",
+   "w0/B60/same_config/map": "R1 stable twin advantage",
+   "w0/B60/same_config/rare": "R1 stable twin advantage",
+   "w0/Bstar/own/map": "R1 stable twin advantage",
+   "w0/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+   "w0/Bstar/same_config/map": "R1 stable twin advantage",
+   "w0/Bstar/same_config/rare": "R4 directional twin advantage"
+  },
+  "instacart": {
+   "w/fixed/own/map": "R1 stable twin advantage",
+   "w/fixed/own/rare": "R1 stable twin advantage",
+   "w0/fixed/own/map": "R2 stable weighted advantage",
+   "w0/fixed/own/rare": "R2 stable weighted advantage"
+  }
+ },
+ "sentences": {
+  "SlgbmWBsixtyOwnMapSentence": "the twin led in every draw",
+  "SlgbmWBsixtyOwnRareSentence": "the twin led in every draw",
+  "SlgbmWBsixtySameMapSentence": "the twin led in every draw",
+  "SlgbmWBsixtySameRareSentence": "the twin led in every draw",
+  "SlgbmWBstarOwnMapSentence": "the twin led in every draw",
+  "SlgbmWBstarOwnRareSentence": "the twin led in every draw, by at most the margin at the median",
+  "SlgbmWBstarSameMapSentence": "the twin led in every draw",
+  "SlgbmWBstarSameRareSentence": "the twin led in every draw",
+  "SlgbmWzeroBsixtyOwnMapSentence": "the two stayed within the margin in every draw",
+  "SlgbmWzeroBsixtyOwnRareSentence": "the direction depended on the draw",
+  "SlgbmWzeroBsixtySameMapSentence": "the two stayed within the margin in every draw",
+  "SlgbmWzeroBsixtySameRareSentence": "the direction depended on the draw",
+  "SlgbmWzeroBstarOwnMapSentence": "the two stayed within the margin in every draw",
+  "SlgbmWzeroBstarOwnRareSentence": "the direction depended on the draw",
+  "SlgbmWzeroBstarSameMapSentence": "the weighted arm led in every draw",
+  "SlgbmWzeroBstarSameRareSentence": "the weighted arm led in every draw",
+  "SxgbWBsixtyOwnMapSentence": "the twin led in every draw",
+  "SxgbWBsixtyOwnRareSentence": "the twin led in every draw",
+  "SxgbWBsixtySameMapSentence": "the twin led in every draw",
+  "SxgbWBsixtySameRareSentence": "the twin led in every draw",
+  "SxgbWBstarOwnMapSentence": "the twin led in every draw",
+  "SxgbWBstarOwnRareSentence": "the twin led in every draw",
+  "SxgbWBstarSameMapSentence": "the twin led in every draw",
+  "SxgbWBstarSameRareSentence": "the twin led in every draw",
+  "SxgbWzeroBsixtyOwnMapSentence": "the two stayed within the margin in every draw",
+  "SxgbWzeroBsixtyOwnRareSentence": "the direction depended on the draw",
+  "SxgbWzeroBsixtySameMapSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBsixtySameRareSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBstarOwnMapSentence": "the two stayed within the margin in every draw",
+  "SxgbWzeroBstarOwnRareSentence": "the twin led in every draw",
+  "SxgbWzeroBstarSameMapSentence": "the weighted arm led in every draw",
+  "SxgbWzeroBstarSameRareSentence": "the weighted arm led in every draw",
+  "CorelfivekWBsixtyOwnMapSentence": "the twin led in every draw",
+  "CorelfivekWBsixtyOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWBsixtySameMapSentence": "the twin led in every draw",
+  "CorelfivekWBsixtySameRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWBstarOwnMapSentence": "the twin led in every draw",
+  "CorelfivekWBstarOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWBstarSameMapSentence": "the direction depended on the draw",
+  "CorelfivekWBstarSameRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWzeroBsixtyOwnMapSentence": "the direction depended on the draw",
+  "CorelfivekWzeroBsixtyOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWzeroBsixtySameMapSentence": "the direction depended on the draw",
+  "CorelfivekWzeroBsixtySameRareSentence": "the direction depended on the draw",
+  "CorelfivekWzeroBstarOwnMapSentence": "the twin led in every draw",
+  "CorelfivekWzeroBstarOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelfivekWzeroBstarSameMapSentence": "the direction depended on the draw",
+  "CorelfivekWzeroBstarSameRareSentence": "the two stayed within the margin in every draw",
+  "BibtexWBsixtyOwnMapSentence": "the twin led in every draw",
+  "BibtexWBsixtyOwnRareSentence": "the twin led in every draw",
+  "BibtexWBsixtySameMapSentence": "the twin led in every draw",
+  "BibtexWBsixtySameRareSentence": "the twin led in every draw",
+  "BibtexWBstarOwnMapSentence": "the direction depended on the draw",
+  "BibtexWBstarOwnRareSentence": "the twin led in every draw",
+  "BibtexWBstarSameMapSentence": "the twin led in every draw",
+  "BibtexWBstarSameRareSentence": "the twin led in every draw",
+  "BibtexWzeroBsixtyOwnMapSentence": "the twin led in every draw, by at most the margin at the median",
+  "BibtexWzeroBsixtyOwnRareSentence": "the direction depended on the draw",
+  "BibtexWzeroBsixtySameMapSentence": "the weighted arm led in every draw",
+  "BibtexWzeroBsixtySameRareSentence": "the weighted arm led in every draw",
+  "BibtexWzeroBstarOwnMapSentence": "the weighted arm led in every draw",
+  "BibtexWzeroBstarOwnRareSentence": "the weighted arm led in every draw",
+  "BibtexWzeroBstarSameMapSentence": "the weighted arm led in every draw",
+  "BibtexWzeroBstarSameRareSentence": "the weighted arm led in every draw",
+  "CorelsixteenkWBsixtyOwnMapSentence": "the twin led in every draw",
+  "CorelsixteenkWBsixtyOwnRareSentence": "the twin led in every draw, by at most the margin at the median",
+  "CorelsixteenkWBsixtySameMapSentence": "the twin led in every draw",
+  "CorelsixteenkWBsixtySameRareSentence": "the two stayed within the margin in every draw",
+  "CorelsixteenkWBstarOwnMapSentence": "the twin led in every draw",
+  "CorelsixteenkWBstarOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelsixteenkWBstarSameMapSentence": "the direction depended on the draw",
+  "CorelsixteenkWBstarSameRareSentence": "the two stayed within the margin in every draw",
+  "CorelsixteenkWzeroBsixtyOwnMapSentence": "the direction depended on the draw",
+  "CorelsixteenkWzeroBsixtyOwnRareSentence": "the two stayed within the margin in every draw",
+  "CorelsixteenkWzeroBsixtySameMapSentence": "the direction depended on the draw",
+  "CorelsixteenkWzeroBsixtySameRareSentence": "the two stayed within the margin in every draw",
+  "CorelsixteenkWzeroBstarOwnMapSentence": "the twin led in every draw",
+  "CorelsixteenkWzeroBstarOwnRareSentence": "the direction depended on the draw",
+  "CorelsixteenkWzeroBstarSameMapSentence": "the direction depended on the draw",
+  "CorelsixteenkWzeroBstarSameRareSentence": "the two stayed within the margin in every draw",
+  "EnronWBsixtyOwnMapSentence": "the direction depended on the draw",
+  "EnronWBsixtyOwnRareSentence": "the direction depended on the draw",
+  "EnronWBsixtySameMapSentence": "the direction depended on the draw",
+  "EnronWBsixtySameRareSentence": "the direction depended on the draw",
+  "EnronWBstarOwnMapSentence": "the direction depended on the draw",
+  "EnronWBstarOwnRareSentence": "the direction depended on the draw",
+  "EnronWBstarSameMapSentence": "the direction depended on the draw",
+  "EnronWBstarSameRareSentence": "the direction depended on the draw",
+  "EnronWzeroBsixtyOwnMapSentence": "the direction depended on the draw",
+  "EnronWzeroBsixtyOwnRareSentence": "the direction depended on the draw",
+  "EnronWzeroBsixtySameMapSentence": "the direction depended on the draw",
+  "EnronWzeroBsixtySameRareSentence": "the direction depended on the draw",
+  "EnronWzeroBstarOwnMapSentence": "the direction depended on the draw",
+  "EnronWzeroBstarOwnRareSentence": "the direction depended on the draw",
+  "EnronWzeroBstarSameMapSentence": "the direction depended on the draw",
+  "EnronWzeroBstarSameRareSentence": "the direction depended on the draw",
+  "BookmarksWBsixtyOwnMapSentence": "the twin led in every draw",
+  "BookmarksWBsixtyOwnRareSentence": "the twin led in every draw",
+  "BookmarksWBsixtySameMapSentence": "the twin led in every draw",
+  "BookmarksWBsixtySameRareSentence": "the twin led in every draw",
+  "BookmarksWBstarOwnMapSentence": "the twin led in every draw",
+  "BookmarksWBstarOwnRareSentence": "the twin led in every draw, by at most the margin at the median",
+  "BookmarksWBstarSameMapSentence": "the twin led in every draw",
+  "BookmarksWBstarSameRareSentence": "the twin led in every draw, by at most the margin at the median",
+  "BookmarksWzeroBsixtyOwnMapSentence": "the twin led in every draw",
+  "BookmarksWzeroBsixtyOwnRareSentence": "the twin led in every draw",
+  "BookmarksWzeroBsixtySameMapSentence": "the twin led in every draw",
+  "BookmarksWzeroBsixtySameRareSentence": "the twin led in every draw",
+  "BookmarksWzeroBstarOwnMapSentence": "the twin led in every draw",
+  "BookmarksWzeroBstarOwnRareSentence": "the twin led in every draw, by at most the margin at the median",
+  "BookmarksWzeroBstarSameMapSentence": "the twin led in every draw",
+  "BookmarksWzeroBstarSameRareSentence": "the twin led in every draw",
+  "IcWFixedOwnMapSentence": "the twin led in every draw",
+  "IcWFixedOwnRareSentence": "the twin led in every draw",
+  "IcWzeroFixedOwnMapSentence": "the weighted arm led in every draw",
+  "IcWzeroFixedOwnRareSentence": "the weighted arm led in every draw",
+  "AcrossWBsixtyOwnMap": "the twin led in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); the direction depended on the draw on enron",
+  "AcrossWBsixtyOwnRare": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the two stayed within the margin in every draw on corel5k; the twin led in every draw, by at most the margin at the median on corel16k; the direction depended on the draw on enron",
+  "AcrossWBsixtySameMap": "the twin led in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks); the direction depended on the draw on enron",
+  "AcrossWBsixtySameRare": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron",
+  "AcrossWBstarOwnMap": "the twin led in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks); the direction depended on the draw on two of the five benchmarks (bibtex and enron)",
+  "AcrossWBstarOwnRare": "the twin led in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; the twin led in every draw on Santander XGBoost and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron",
+  "AcrossWBstarSameMap": "the twin led in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron)",
+  "AcrossWBstarSameRare": "the twin led in every draw on both Santander learners and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw, by at most the margin at the median on bookmarks",
+  "AcrossWzeroBsixtyOwnMap": "the two stayed within the margin in every draw on both Santander learners; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw, by at most the margin at the median on bibtex; the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtyOwnRare": "the direction depended on the draw on both Santander learners and two of the five benchmarks (bibtex and enron); the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtySameMap": "the two stayed within the margin in every draw on Santander LightGBM; the weighted arm led in every draw on Santander XGBoost and bibtex; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw on bookmarks",
+  "AcrossWzeroBsixtySameRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel5k and enron); the weighted arm led in every draw on Santander XGBoost and bibtex; the two stayed within the margin in every draw on corel16k; the twin led in every draw on bookmarks",
+  "AcrossWzeroBstarOwnMap": "the two stayed within the margin in every draw on both Santander learners; the twin led in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks); the weighted arm led in every draw on bibtex; the direction depended on the draw on enron",
+  "AcrossWzeroBstarOwnRare": "the direction depended on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); the twin led in every draw on Santander XGBoost; the two stayed within the margin in every draw on corel5k; the weighted arm led in every draw on bibtex; the twin led in every draw, by at most the margin at the median on bookmarks",
+  "AcrossWzeroBstarSameMap": "the weighted arm led in every draw on both Santander learners and bibtex; the direction depended on the draw on three of the five benchmarks (corel5k, corel16k and enron); the twin led in every draw on bookmarks",
+  "AcrossWzeroBstarSameRare": "the weighted arm led in every draw on both Santander learners and bibtex; the two stayed within the margin in every draw on two of the five benchmarks (corel5k and corel16k); the direction depended on the draw on enron; the twin led in every draw on bookmarks",
+  "ThesisWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), and trailed or led its twin depending on the draw on enron",
+  "ThesisWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron)",
+  "ThesisWzeroBstar": "Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron",
+  "Thesis": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and four of the five benchmarks (corel5k, bibtex, corel16k and bookmarks), and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and trailed or led its twin depending on the draw on two of the five benchmarks (bibtex and enron). Started at its weighted prior it stayed within the margin of its twin in every draw on both Santander learners, trailed its twin in every draw on three of the five benchmarks (corel5k, corel16k and bookmarks), led its twin in every draw on bibtex, and trailed or led its twin depending on the draw on enron.",
+  "ThesisIc": "On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
+  "OverrideWzero": "On bibtex and Instacart the weighted arm led its twin when started at its weighted prior.",
+  "OverrideWzeroSettings": "bibtex and Instacart",
+  "ThesisRareWBsixty": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron",
+  "ThesisRareWBstar": "with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron",
+  "ThesisRareWzeroBstar": "Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks",
+  "ThesisRare": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "ThesisRareIc": "On Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
+  "ThesisRareLead": "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on both Santander learners and two of the five benchmarks (bibtex and bookmarks); stayed within the margin of its twin in every draw on corel5k; trailed its twin in every draw, by at most the margin at the median on corel16k; and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; trailed its twin in every draw on Santander XGBoost and bibtex; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on enron. Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and two of the five benchmarks (corel16k and enron); trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; led its twin in every draw on bibtex; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "ThesisRareIcLead": "On rare-tercile recall@7 on Instacart, uncapped with 60 trees, from the default start the weighted arm trailed its twin in every draw; started at its weighted prior it led its twin in every draw.",
+  "OverrideRareWzero": "On bibtex and Instacart the weighted arm led its twin when started at its weighted prior.",
+  "OverrideRareWzeroSettings": "bibtex and Instacart",
+  "OverrideWzeroLead": "",
+  "InterpBudget": "With its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron).",
+  "InterpStart": "From its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) it trailed a twin also started at that prior in every draw, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.",
+  "InterpUtility": "On Santander XGBoost, from its weighted prior, the weight trailed its twin by more than the margin at the median on rare-tercile recall@7 but not on MAP@7. On three of the five benchmarks (corel5k, corel16k and bookmarks), from its weighted prior, the weight trailed its twin by more than the margin at the median on MAP@7 but not on rare-tercile recall@7.",
+  "RecipeRule": "Keep the weight only if it beats its twin on one utility fixed in advance and is within the margin or ahead on the other; otherwise keep the twin.",
+  "RareShort": "On rare-tercile recall@7 the same held, except that from the default start with a fixed 60-tree budget the weighted arm stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on corel16k; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM and bookmarks; stayed within the margin of its twin in every draw on two of the five benchmarks (corel5k and corel16k); and trailed its twin in every draw on bibtex; and started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and corel16k; trailed its twin in every draw on Santander XGBoost; stayed within the margin of its twin in every draw on corel5k; and trailed its twin in every draw, by at most the margin at the median on bookmarks.",
+  "KeepVerdict": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "KeepVerdictShort": "Under the registered rule, from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw.",
+  "AbstractInterp": "On MAP@7, with its cap and training budget chosen on validation, the default-start weight still trailed its twin by more than the margin at the median on both Santander learners and three of the five benchmarks (corel5k, corel16k and bookmarks), and not on two of the five benchmarks (bibtex and enron), and from its weighted prior the weight led its twin on bibtex and Instacart; on bibtex (at cap 2) it trailed a twin also started at that prior in every draw, and on Instacart it stayed within the margin of a twin also started at that prior in every draw.",
+  "AbstractOverride": "",
+  "MildKeepVerdict": "With the milder weight $\\sqrt{n_-/n_+}$ (Santander LightGBM and the four benchmarks), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the twin in every setting.",
+  "MildThesis": "From the default start with a fixed 60-tree budget the weighted arm stayed within the margin of its twin in every draw on Santander LightGBM, trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM; trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron); and trailed its twin in every draw on bibtex. Started at its weighted prior it stayed within the margin of its twin in every draw on Santander LightGBM; trailed or led its twin depending on the draw on two of the four benchmarks (corel5k and bibtex); trailed its twin in every draw on corel16k; and led its twin in every draw, by at most the margin at the median on enron.",
+  "MildThesisRare": "From the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and bibtex, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM; stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on two of the four benchmarks (bibtex and enron). Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and three of the four benchmarks (corel5k, bibtex and enron), and stayed within the margin of its twin in every draw on corel16k.",
+  "MildThesisRareLead": "On rare-tercile recall@7, from the default start with a fixed 60-tree budget the weighted arm trailed its twin in every draw on Santander LightGBM and bibtex, stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), and trailed or led its twin depending on the draw on enron; with its cap and budget chosen on validation it trailed its twin in every draw, by at most the margin at the median on Santander LightGBM; stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k); and trailed or led its twin depending on the draw on two of the four benchmarks (bibtex and enron). Started at its weighted prior it trailed or led its twin depending on the draw on Santander LightGBM and three of the four benchmarks (corel5k, bibtex and enron), and stayed within the margin of its twin in every draw on corel16k.",
+  "MildLeads": "",
+  "AbstractMild": "",
+  "IcNzero": "On Instacart, with both arms started at the weighted arm's prior, the weighted arm stayed within the margin of its twin in every draw.",
+  "IcNzeroRare": "On Instacart's rare-tercile recall@7, with both arms started at the weighted arm's prior, the weighted arm stayed within the margin of its twin in every draw.",
+  "VeightNzeroBstar": "With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron; corel16k and enron at cap 2), and trailed its twin in every draw on bibtex (at cap 2).",
+  "VeightNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k; corel16k at cap 2), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron (at cap 2).",
+  "VeightNzeroBsixty": "With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex (at cap 2).",
+  "VeightNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron.",
+  "VnineNzeroBstar": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm stayed within the margin of its twin in every draw.",
+  "VnineNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm trailed or led its twin depending on the draw.",
+  "VnineNzeroBsixty": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm stayed within the margin of its twin in every draw.",
+  "VnineNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm trailed or led its twin depending on the draw.",
+  "AbstractPointer": "Every primary factorial comparison is tabulated in the paper.",
+  "ConclMild": "With the milder weight $\\sqrt{n_-/n_+}$ (five settings), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the twin in every setting.",
+  "AbstractOverflowNote": ""
+ },
+ "figure_sizes_cm": {
+  "fig_factorial_ecir": [
+   12.19,
+   8.03
+  ],
+  "fig_factorial_map_ecir": [
+   12.19,
+   4.34
+  ],
+  "fig_factorial_rare_ecir": [
+   12.19,
+   4.34
+  ],
+  "fig_factorial_verdicts_ecir": [
+   12.19,
+   7.38
+  ]
+ },
+ "forms": "C45 + C46 + C47 + C49",
+ "words_abstract_block": 344,
+ "prereg_v5": {
+  "plan": "prereg/PREREG_v5_factorial.md",
+  "settings": [
+   "santander_lgbm",
+   "santander_xgb",
+   "mulan_corel5k",
+   "mulan_bibtex",
+   "mulan_corel16k",
+   "mulan_enron",
+   "mulan_bookmarks"
+  ],
+  "instacart_arms": [
+   "w",
+   "w0"
+  ],
+  "instacart_w": "instacart_w_factorial.json"
+ },
+ "abstract": {
+  "limit": 250,
+  "free_words": 144,
+  "registered_words": 105,
+  "total_words": 249,
+  "mild_moved_to_conclusion": true,
+  "block": "C63 (1)",
+  "overflow_registered": false,
+  "free_words_min": 69,
+  "overflow_permitted": false
+ },
+ "keep_verdict": {
+  "rule": "C49 / C46 (5), primary comparison at B* (Instacart: its fixed cell): kept if one utility is R2 and the other R2 or R3; undecided if either utility is incomplete; otherwise the twin is kept",
+  "verdicts": {
+   "santander_lgbm": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "santander_xgb": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "mulan_corel5k": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "mulan_bibtex": {
+    "w": "twin",
+    "w0": "kept"
+   },
+   "mulan_corel16k": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "mulan_enron": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "mulan_bookmarks": {
+    "w": "twin",
+    "w0": "twin"
+   },
+   "instacart": {
+    "w": "twin",
+    "w0": "kept"
+   }
+  },
+  "sentence": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere.",
+  "sentence_short": "Under the registered rule, from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere."
+ },
+ "words_abstract_c50": 158,
+ "mean_within_draw_se": {
+  "santander_lgbm": {
+   "w/B60/map": 0.0005839095825261376,
+   "w/B60/rare": 0.0208064923515379,
+   "w/Bstar/map": 0.000593855333116307,
+   "w/Bstar/rare": 0.016636890548404122,
+   "w0/B60/map": 0.0003684642769929967,
+   "w0/B60/rare": 0.02072987830965687,
+   "w0/Bstar/map": 0.0003957154149936234,
+   "w0/Bstar/rare": 0.02243980650049638
+  },
+  "santander_xgb": {
+   "w/B60/map": 0.0005504825961225683,
+   "w/B60/rare": 0.01978132834546574,
+   "w/Bstar/map": 0.0005511695014389438,
+   "w/Bstar/rare": 0.019260884595298608,
+   "w0/B60/map": 0.00036244472702473394,
+   "w0/B60/rare": 0.018266658389091476,
+   "w0/Bstar/map": 0.00037595020621121163,
+   "w0/Bstar/rare": 0.03169397569380099
+  },
+  "mulan_corel5k": {
+   "w/B60/map": 0.006386769649097348,
+   "w/B60/rare": 0.0,
+   "w/Bstar/map": 0.005832707226624928,
+   "w/Bstar/rare": 0.0,
+   "w0/B60/map": 0.004132719024876362,
+   "w0/B60/rare": 0.0,
+   "w0/Bstar/map": 0.0053199385647459616,
+   "w0/Bstar/rare": 0.0
+  },
+  "mulan_bibtex": {
+   "w/B60/map": 0.003905281166207226,
+   "w/B60/rare": 0.011523851426114938,
+   "w/Bstar/map": 0.003943630301075162,
+   "w/Bstar/rare": 0.012563503962845066,
+   "w0/B60/map": 0.0038286717709891034,
+   "w0/B60/rare": 0.010845426247896268,
+   "w0/Bstar/map": 0.00414982279953705,
+   "w0/Bstar/rare": 0.011919255447494118
+  },
+  "mulan_corel16k": {
+   "w/B60/map": 0.0036233116647488703,
+   "w/B60/rare": 0.004445265108596797,
+   "w/Bstar/map": 0.0030144932910172537,
+   "w/Bstar/rare": 0.004690154124795456,
+   "w0/B60/map": 0.002501687577029766,
+   "w0/B60/rare": 0.0038572014635816785,
+   "w0/Bstar/map": 0.0029542857997214645,
+   "w0/Bstar/rare": 0.004040603061718148
+  },
+  "mulan_enron": {
+   "w/B60/map": 0.004586089309044394,
+   "w/B60/rare": 0.011226432120685439,
+   "w/Bstar/map": 0.005283235415279837,
+   "w/Bstar/rare": 0.011269205116091932,
+   "w0/B60/map": 0.004331971633291842,
+   "w0/B60/rare": 0.011269205116091932,
+   "w0/Bstar/map": 0.0051196478047132845,
+   "w0/Bstar/rare": 0.014507850341363458
+  },
+  "mulan_bookmarks": {
+   "w/B60/map": 0.0012170855782204927,
+   "w/B60/rare": 0.004315349916694272,
+   "w/Bstar/map": 0.0011475671517384317,
+   "w/Bstar/rare": 0.005041129929118801,
+   "w0/B60/map": 0.0011436493055019725,
+   "w0/B60/rare": 0.004049855807353823,
+   "w0/Bstar/map": 0.0011126005000374848,
+   "w0/Bstar/rare": 0.005022772849975899
+  },
+  "instacart": {
+   "w/fixed/map": 0.0004963542911639438,
+   "w/fixed/rare": 0.0008469083644173731,
+   "w0/fixed/map": 0.00046440192556148187,
+   "w0/fixed/rare": 0.0011284012189148596
+  }
+ },
+ "prereg_v6": {
+  "plan": "prereg/PREREG_v6_factorial.md",
+  "mild": {
+   "verdicts": {
+    "santander_lgbm": {
+     "w": "twin",
+     "w0": "twin"
+    },
+    "mulan_corel5k": {
+     "w": "twin",
+     "w0": "twin"
+    },
+    "mulan_bibtex": {
+     "w": "twin",
+     "w0": "twin"
+    },
+    "mulan_corel16k": {
+     "w": "twin",
+     "w0": "twin"
+    },
+    "mulan_enron": {
+     "w": "twin",
+     "w0": "twin"
+    }
+   },
+   "categories": {
+    "santander_lgbm": {
+     "w/B60/own/map": "R3 practically equivalent",
+     "w/B60/own/rare": "R4 directional twin advantage",
+     "w/B60/same_config/map": "R3 practically equivalent",
+     "w/B60/same_config/rare": "R4 directional twin advantage",
+     "w/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/map": "R3 practically equivalent",
+     "w/Bstar/same_config/rare": "R4 directional twin advantage",
+     "w0/B60/own/map": "R3 practically equivalent",
+     "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/map": "R3 practically equivalent",
+     "w0/B60/same_config/rare": "R3 practically equivalent",
+     "w0/Bstar/own/map": "R3 practically equivalent",
+     "w0/Bstar/own/rare": "R5 unresolved",
+     "w0/Bstar/same_config/map": "R3 practically equivalent",
+     "w0/Bstar/same_config/rare": "R5 unresolved"
+    },
+    "mulan_corel5k": {
+     "w/B60/own/map": "R5 unresolved",
+     "w/B60/own/rare": "R3 practically equivalent",
+     "w/B60/same_config/map": "R5 unresolved",
+     "w/B60/same_config/rare": "R3 practically equivalent",
+     "w/Bstar/own/map": "R5 unresolved",
+     "w/Bstar/own/rare": "R3 practically equivalent",
+     "w/Bstar/same_config/map": "R5 unresolved",
+     "w/Bstar/same_config/rare": "R3 practically equivalent",
+     "w0/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)"
+    },
+    "mulan_bibtex": {
+     "w/B60/own/map": "R4 directional twin advantage",
+     "w/B60/own/rare": "R4 directional twin advantage",
+     "w/B60/same_config/map": "R4 directional twin advantage",
+     "w/B60/same_config/rare": "R4 directional twin advantage",
+     "w/Bstar/own/map": "R4 directional twin advantage",
+     "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/rare": "R5 unresolved",
+     "w0/Bstar/own/map": "R5 unresolved",
+     "w0/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/same_config/map": "R2 stable weighted advantage",
+     "w0/Bstar/same_config/rare": "R2 stable weighted advantage"
+    },
+    "mulan_corel16k": {
+     "w/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/B60/own/rare": "R3 practically equivalent",
+     "w/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/B60/same_config/rare": "R3 practically equivalent",
+     "w/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/own/rare": "R3 practically equivalent",
+     "w/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/rare": "R3 practically equivalent",
+     "w0/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/own/rare": "R3 practically equivalent",
+     "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/rare": "R3 practically equivalent",
+     "w0/Bstar/own/map": "R1 stable twin advantage",
+     "w0/Bstar/own/rare": "R3 practically equivalent",
+     "w0/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/same_config/rare": "R3 practically equivalent"
+    },
+    "mulan_enron": {
+     "w/B60/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/own/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w/Bstar/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/own/map": "R5 unresolved",
+     "w0/B60/own/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/map": "R5 unresolved (twin not worse by more than eps)",
+     "w0/B60/same_config/rare": "R5 unresolved (twin not worse by more than eps)",
+     "w0/Bstar/own/map": "R5 unresolved",
+     "w0/Bstar/own/rare": "R5 unresolved",
+     "w0/Bstar/same_config/map": "R5 unresolved",
+     "w0/Bstar/same_config/rare": "R5 unresolved"
+    }
+   },
+   "same_verdicts_as_n_neg_over_n_pos": false
+  },
+  "n0": {
+   "w0/fixed/own/map": "R3 practically equivalent",
+   "w0/fixed/own/rare": "R3 practically equivalent"
+  }
+ },
+ "words_abstract_c50_mild": 179,
+ "prereg_v8": {
+  "plan": "prereg/PREREG_v8_factorial.md",
+  "in_force": true,
+  "files": {
+   "mulan_corel5k_n0_b60": "mulan_corel5k_n0_b60_factorial.json",
+   "mulan_corel5k_n0_bstar": "mulan_corel5k_n0_bstar_factorial.json",
+   "mulan_bibtex_n0_b60": "mulan_bibtex_n0_b60_factorial.json",
+   "mulan_bibtex_n0_bstar": "mulan_bibtex_n0_bstar_factorial.json",
+   "mulan_corel16k_n0_b60": "mulan_corel16k_n0_b60_factorial.json",
+   "mulan_corel16k_n0_bstar": "mulan_corel16k_n0_bstar_factorial.json",
+   "mulan_enron_n0_b60": "mulan_enron_n0_b60_factorial.json",
+   "mulan_enron_n0_bstar": "mulan_enron_n0_bstar_factorial.json"
+  },
+  "cells": {
+   "mulan_corel5k": {
+    "b60": {
+     "w0": [
+      "inf",
+      60
+     ],
+     "comparison": [
+      "inf",
+      60
+     ],
+     "moved": false
+    },
+    "bstar": {
+     "w0": [
+      "5",
+      600
+     ],
+     "comparison": [
+      "5",
+      600
+     ],
+     "moved": false
+    }
+   },
+   "mulan_bibtex": {
+    "b60": {
+     "w0": [
+      "1",
+      60
+     ],
+     "comparison": [
+      "2",
+      60
+     ],
+     "moved": true
+    },
+    "bstar": {
+     "w0": [
+      "0.7",
+      180
+     ],
+     "comparison": [
+      "2",
+      180
+     ],
+     "moved": true
+    }
+   },
+   "mulan_corel16k": {
+    "b60": {
+     "w0": [
+      "inf",
+      60
+     ],
+     "comparison": [
+      "inf",
+      60
+     ],
+     "moved": false
+    },
+    "bstar": {
+     "w0": [
+      "1",
+      600
+     ],
+     "comparison": [
+      "2",
+      600
+     ],
+     "moved": true
+    }
+   },
+   "mulan_enron": {
+    "b60": {
+     "w0": [
+      "5",
+      60
+     ],
+     "comparison": [
+      "5",
+      60
+     ],
+     "moved": false
+    },
+    "bstar": {
+     "w0": [
+      "0.7",
+      300
+     ],
+     "comparison": [
+      "2",
+      300
+     ],
+     "moved": true
+    }
+   }
+  },
+  "categories": {
+   "mulan_corel5k_n0_b60": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R3 practically equivalent"
+   },
+   "mulan_corel5k_n0_bstar": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R3 practically equivalent"
+   },
+   "mulan_bibtex_n0_b60": {
+    "w0/fixed/own/map": "R4 directional twin advantage",
+    "w0/fixed/own/rare": "R4 directional twin advantage"
+   },
+   "mulan_bibtex_n0_bstar": {
+    "w0/fixed/own/map": "R4 directional twin advantage",
+    "w0/fixed/own/rare": "R4 directional twin advantage"
+   },
+   "mulan_corel16k_n0_b60": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R3 practically equivalent"
+   },
+   "mulan_corel16k_n0_bstar": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R3 practically equivalent"
+   },
+   "mulan_enron_n0_b60": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R5 unresolved (twin not worse by more than eps)"
+   },
+   "mulan_enron_n0_bstar": {
+    "w0/fixed/own/map": "R5 unresolved (twin not worse by more than eps)",
+    "w0/fixed/own/rare": "R5 unresolved"
+   }
+  },
+  "sentences": {
+   "VeightNzeroBstar": "With both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron; corel16k and enron at cap 2), and trailed its twin in every draw on bibtex (at cap 2).",
+   "VeightNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B$^{*}$ comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k; corel16k at cap 2), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron (at cap 2).",
+   "VeightNzeroBsixty": "With both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm trailed or led its twin depending on the draw on three of the four benchmarks (corel5k, corel16k and enron), and trailed its twin in every draw on bibtex (at cap 2).",
+   "VeightNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, at the B60 comparison cells the weighted arm stayed within the margin of its twin in every draw on two of the four benchmarks (corel5k and corel16k), trailed its twin in every draw on bibtex (at cap 2), and trailed or led its twin depending on the draw on enron.",
+   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
+  },
+  "counts": {
+   "NSameStartSettings": "six",
+   "NSettingsByDataset": "seven",
+   "NoSameStartSettings": "Santander XGBoost and bookmarks",
+   "SameStartVerb": "exists"
+  },
+  "w0_level_check": {
+   "compared": 60,
+   "mismatches": []
+  }
+ },
+ "prereg_v9": {
+  "plan": "prereg/PREREG_v9_factorial.md",
+  "in_force": true,
+  "files": {
+   "santander_lgbm_n0_b60": "santander_lgbm_n0_b60_factorial.json",
+   "santander_lgbm_n0_bstar": "santander_lgbm_n0_bstar_factorial.json"
+  },
+  "cells": {
+   "santander_lgbm": {
+    "b60": {
+     "w0": [
+      "5",
+      60
+     ],
+     "comparison": [
+      "5",
+      60
+     ],
+     "moved": false
+    },
+    "bstar": {
+     "w0": [
+      "inf",
+      600
+     ],
+     "comparison": [
+      "inf",
+      600
+     ],
+     "moved": false
+    }
+   }
+  },
+  "categories": {
+   "santander_lgbm_n0_b60": {
+    "w0/fixed/own/map": "R3 practically equivalent",
+    "w0/fixed/own/rare": "R5 unresolved"
+   },
+   "santander_lgbm_n0_bstar": {
+    "w0/fixed/own/map": "R3 practically equivalent",
+    "w0/fixed/own/rare": "R5 unresolved (twin not worse by more than eps)"
+   }
+  },
+  "sentences": {
+   "VnineNzeroBstar": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm stayed within the margin of its twin in every draw.",
+   "VnineNzeroRareBstar": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B$^{*}$ comparison cell the weighted arm trailed or led its twin depending on the draw.",
+   "VnineNzeroBsixty": "With both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm stayed within the margin of its twin in every draw.",
+   "VnineNzeroRareBsixty": "On rare-tercile recall@7, with both arms started at the weighted arm's prior, on Santander LightGBM at the B60 comparison cell the weighted arm trailed or led its twin depending on the draw.",
+   "KeepVerdictSameStart": "Under the registered rule (lead on MAP@7 or rare-label recall, and lead or stay within the margin on the other), from the default start the rule keeps the twin in every setting; from the weighted prior it keeps the weight on bibtex and Instacart and the twin elsewhere; on bibtex (at cap 2), with both arms started there, the weight trailed a twin also started at that prior in every draw, and on Instacart, with both arms started there, the weight stayed within the margin of a twin also started at that prior in every draw."
+  },
+  "counts": {
+   "NSameStartSettings": "six",
+   "NSettingsByDataset": "seven",
+   "NoSameStartSettings": "Santander XGBoost and bookmarks",
+   "SameStartVerb": "exists"
+  },
+  "w0_level_check": {
+   "compared": 60,
+   "mismatches": []
+  }
+ },
+ "category_table": {
+  "rule": "C55 (1), (5)",
+  "form": "numeric",
+  "table2": "tab_factorial_table2_body.tex",
+  "table2_holds": "tab_factorial_numeric_body.tex",
+  "numeric": "tab_factorial_numeric_body.tex",
+  "words": "tab_factorial_categories_body.tex",
+  "secondary_categories": "tab_factorial_secondary_categories_supp.tex",
+  "marks": {
+   "R1": "\\blacktriangledown",
+   "R4": "\\triangledown",
+   "R2": "\\blacktriangle",
+   "R3": "\\approx",
+   "R5": "\\diamond",
+   "R5+": "\\diamond\\!\\downarrow",
+   "R5-": "\\diamond\\!\\uparrow"
+  },
+  "key": "$\\blacktriangledown$ R1 and $\\triangledown$ R4, the twin ahead; $\\blacktriangle$ R2, the arm ahead; $\\approx$ R3, within the margin; $\\diamond$ R5 ($\\diamond\\!\\downarrow$ / $\\diamond\\!\\uparrow$: the twin / the arm ahead in every draw, within the margin at the median); inc.: fewer than three draws; (k) after a MAP@7 mark or a B60 pair: that comparison's draws, both utilities",
+  "k_placement": "comparison",
+  "layout": {
+   "size": "\\tiny",
+   "size_pt": 7.0,
+   "tabcolsep_pt": 1.5,
+   "estimated_width_pt": 337.16,
+   "textwidth_pt": 347.12354,
+   "fits": true,
+   "candidates": [
+    {
+     "size": "\\scriptsize",
+     "size_pt": 8.0,
+     "tabcolsep_pt": 4.0,
+     "estimated_width_pt": 444.76
+    },
+    {
+     "size": "\\scriptsize",
+     "size_pt": 8.0,
+     "tabcolsep_pt": 3.0,
+     "estimated_width_pt": 418.76
+    },
+    {
+     "size": "\\scriptsize",
+     "size_pt": 8.0,
+     "tabcolsep_pt": 2.0,
+     "estimated_width_pt": 392.76
+    },
+    {
+     "size": "\\scriptsize",
+     "size_pt": 8.0,
+     "tabcolsep_pt": 1.5,
+     "estimated_width_pt": 379.76
+    },
+    {
+     "size": "\\tiny",
+     "size_pt": 7.0,
+     "tabcolsep_pt": 4.0,
+     "estimated_width_pt": 402.16
+    },
+    {
+     "size": "\\tiny",
+     "size_pt": 7.0,
+     "tabcolsep_pt": 3.0,
+     "estimated_width_pt": 376.16
+    },
+    {
+     "size": "\\tiny",
+     "size_pt": 7.0,
+     "tabcolsep_pt": 2.0,
+     "estimated_width_pt": 350.16
+    },
+    {
+     "size": "\\tiny",
+     "size_pt": 7.0,
+     "tabcolsep_pt": 1.5,
+     "estimated_width_pt": 337.16
+    }
+   ]
+  },
+  "median_ln_w": {
+   "santander_lgbm": 7.862815501265635,
+   "santander_xgb": 7.862815501265635,
+   "mulan_corel5k": null,
+   "mulan_bibtex": null,
+   "mulan_corel16k": null,
+   "mulan_enron": null,
+   "mulan_bookmarks": null,
+   "instacart": null
+  },
+  "label_counts_source": {
+   "santander_lgbm": "run_meta.json",
+   "santander_xgb": "run_meta.json",
+   "mulan_corel5k": null,
+   "mulan_bibtex": null,
+   "mulan_corel16k": null,
+   "mulan_enron": null,
+   "mulan_bookmarks": null,
+   "instacart": null
+  },
+  "rows": {
+   "santander_lgbm": {
+    "label": "Santander LGBM",
+    "ln_w_median": 7.862815501265635,
+    "kept": "N/N",
+    "mild_kept": "N/N",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.8288085669363102,
+      "w": 0.8051895886449462,
+      "w0": 0.8252913683794493
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.6373333333333333,
+      "w": 0.6013333333333334,
+      "w0": 0.5826666666666667
+     },
+     "marks": {
+      "w": "\\diamond\\!\\downarrow",
+      "w0": "\\diamond"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\triangledown"
+     ],
+     "w0": [
+      "\\approx",
+      "\\diamond"
+     ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "\\approx",
+       "\\diamond"
+      ],
+      "moved": false,
+      "draws": 5
+     },
+     "bstar": {
+      "marks": [
+       "\\approx",
+       "\\diamond"
+      ],
+      "moved": false,
+      "draws": 5
+     }
+    }
+   },
+   "santander_xgb": {
+    "label": "Santander XGB",
+    "ln_w_median": 7.862815501265635,
+    "kept": "N/N",
+    "mild_kept": "\\mbox{--}",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.8285450533833961,
+      "w": 0.80894962695875,
+      "w0": 0.8249140295690129
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.6359999999999999,
+      "w": 0.6119999999999999,
+      "w0": 0.492
+     },
+     "marks": {
+      "w": "\\triangledown",
+      "w0": "\\blacktriangledown"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\triangledown"
+     ],
+     "w0": [
+      "\\approx",
+      "\\diamond"
+     ]
+    }
+   },
+   "mulan_corel5k": {
+    "label": "corel5k",
+    "ln_w_median": null,
+    "kept": "N/N",
+    "mild_kept": "N/N",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.19954073015873014,
+      "w": 0.17875968253968252,
+      "w0": 0.18231920634920634
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\triangledown"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.0,
+      "w": 0.0,
+      "w0": 0.0
+     },
+     "marks": {
+      "w": "\\approx",
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\approx"
+     ],
+     "w0": [
+      "\\diamond",
+      "\\approx"
+     ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "\\diamond",
+       "\\approx"
+      ],
+      "moved": false,
+      "draws": 5
+     },
+     "bstar": {
+      "marks": [
+       "\\diamond",
+       "\\approx"
+      ],
+      "moved": false,
+      "draws": 5
+     }
+    }
+   },
+   "mulan_bibtex": {
+    "label": "bibtex",
+    "ln_w_median": null,
+    "kept": "N/W0",
+    "mild_kept": "N/N",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.4791669096531919,
+      "w": 0.4696940150480338,
+      "w0": 0.49063268191305676
+     },
+     "marks": {
+      "w": "\\diamond",
+      "w0": "\\blacktriangle"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.3267950963222417,
+      "w": 0.21593695271453592,
+      "w0": 0.3530647985989492
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\blacktriangle"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\triangledown",
+      "\\blacktriangledown"
+     ],
+     "w0": [
+      "\\diamond\\!\\downarrow",
+      "\\diamond"
+     ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "\\triangledown",
+       "\\triangledown"
+      ],
+      "moved": true,
+      "draws": 5
+     },
+     "bstar": {
+      "marks": [
+       "\\triangledown",
+       "\\triangledown"
+      ],
+      "moved": true,
+      "draws": 5
+     }
+    }
+   },
+   "mulan_corel16k": {
+    "label": "corel16k",
+    "ln_w_median": null,
+    "kept": "N/N",
+    "mild_kept": "N/N",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.21254035605067717,
+      "w": 0.2011107743556138,
+      "w0": 0.20083028888160767
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\blacktriangledown"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.009623430962343096,
+      "w": 0.008786610878661087,
+      "w0": 0.015481171548117154
+     },
+     "marks": {
+      "w": "\\approx",
+      "w0": "\\diamond"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\diamond\\!\\downarrow"
+     ],
+     "w0": [
+      "\\diamond",
+      "\\approx"
+     ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "\\diamond",
+       "\\approx"
+      ],
+      "moved": false,
+      "draws": 5
+     },
+     "bstar": {
+      "marks": [
+       "\\diamond",
+       "\\approx"
+      ],
+      "moved": true,
+      "draws": 5
+     }
+    }
+   },
+   "mulan_enron": {
+    "label": "enron",
+    "ln_w_median": null,
+    "kept": "N/N",
+    "mild_kept": "N/N",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.6167153901284175,
+      "w": 0.6087029223894509,
+      "w0": 0.6118601310414782
+     },
+     "marks": {
+      "w": "\\diamond",
+      "w0": "\\diamond"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.024242424242424242,
+      "w": 0.00909090909090909,
+      "w0": 0.01818181818181818
+     },
+     "marks": {
+      "w": "\\diamond",
+      "w0": "\\diamond"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\diamond",
+      "\\diamond"
+     ],
+     "w0": [
+      "\\diamond",
+      "\\diamond"
+     ]
+    },
+    "w0_vs_n0": {
+     "b60": {
+      "marks": [
+       "\\diamond",
+       "\\diamond"
+      ],
+      "moved": false,
+      "draws": 5
+     },
+     "bstar": {
+      "marks": [
+       "\\diamond",
+       "\\diamond"
+      ],
+      "moved": true,
+      "draws": 5
+     }
+    }
+   },
+   "mulan_bookmarks": {
+    "label": "bookmarks",
+    "ln_w_median": null,
+    "kept": "N/N",
+    "mild_kept": "\\mbox{--}",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.44618695154453886,
+      "w": 0.4300155004926684,
+      "w0": 0.43703334293462426
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\blacktriangledown"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.29928523263654755,
+      "w": 0.28124072825354013,
+      "w0": 0.29030343897505057
+     },
+     "marks": {
+      "w": "\\diamond\\!\\downarrow",
+      "w0": "\\diamond\\!\\downarrow"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": [
+      "\\blacktriangledown",
+      "\\blacktriangledown"
+     ],
+     "w0": [
+      "\\blacktriangledown",
+      "\\blacktriangledown"
+     ]
+    }
+   },
+   "instacart": {
+    "label": "Instacart",
+    "ln_w_median": null,
+    "kept": "N/W0",
+    "mild_kept": "\\mbox{--}",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.2542088351198165,
+      "w": 0.22241551895540496,
+      "w0": 0.28367063074020765
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\blacktriangle"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.07072867703393868,
+      "w": 0.0017663015343838654,
+      "w0": 0.14235189364918313
+     },
+     "marks": {
+      "w": "\\blacktriangledown",
+      "w0": "\\blacktriangle"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": null,
+     "w0": null
+    }
+   },
+   "_instacart_n0": {
+    "label": "\\quad W0 vs N0",
+    "ln_w_median": null,
+    "kept": "\\mbox{--}",
+    "mild_kept": "\\mbox{--}",
+    "incomplete": false,
+    "map": {
+     "means": {
+      "n": 0.2872347338021831,
+      "w": null,
+      "w0": null
+     },
+     "marks": {
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "rare": {
+     "means": {
+      "n": 0.1523409189737643,
+      "w": null,
+      "w0": null
+     },
+     "marks": {
+      "w0": "\\approx"
+     },
+     "draws": {
+      "n": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "w0": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "b60": {
+     "w": null,
+     "w0": null
+    }
+   }
+  }
+ }
+}

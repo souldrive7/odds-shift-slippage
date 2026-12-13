@@ -1,0 +1,56 @@
+{
+  "P1": {
+    "originality": 3,
+    "quality": 3,
+    "significance": 3,
+    "relevance": 4,
+    "clarity": 3,
+    "reproducibility": 5,
+    "claim_evidence": 3,
+    "overall": -1,
+    "confidence": 3,
+    "findings": "yes",
+    "placement": "below median"
+  },
+  "P2": {
+    "originality": 3,
+    "quality": 4,
+    "significance": 3,
+    "relevance": 4,
+    "clarity": 4,
+    "reproducibility": 5,
+    "claim_evidence": 4,
+    "overall": -1,
+    "confidence": 3,
+    "findings": "yes",
+    "placement": "below median"
+  },
+  "P3": {
+    "originality": 3,
+    "quality": 4,
+    "significance": 4,
+    "relevance": 4,
+    "clarity": 4,
+    "reproducibility": 5,
+    "claim_evidence": 4,
+    "overall": 0,
+    "confidence": 3,
+    "findings": "yes",
+    "placement": "below median"
+  },
+  "P4": {
+    "originality": 2,
+    "quality": 2,
+    "significance": 2,
+    "relevance": 3,
+    "clarity": 2,
+    "reproducibility": 3,
+    "claim_evidence": 2,
+    "overall": -2,
+    "confidence": 3,
+    "findings": "n.a.",
+    "placement": "below the bar (as outlined)"
+  },
+  "ranking": ["P3", "P2", "P1", "P4"],
+  "shared_reject_reason": "All four outlines rest their headline claim -- that a class weight fails to deliver its promised score shift ('class-weight slippage') -- on dated, unregistered, single full-data runs (T3) on two datasets and effectively one weight family, while the only registered primary evidence (the matched-twin keep/drop audit) tests a different question and confounds the booster's start with the class weight in six of seven factorial settings; only one Instacart cell isolates them, and even there the same-start twin carries its own residual start handicap. Each outline's own Section 11 admits a version of this independently (P1 and P2/P3: the phenomenon is T3-only while the T1 evidence answers keep/drop, not slippage magnitude; P4 most bluntly: 'the paper frames \"the start decides\" while its own controls contradict it'). The paper's most citable finding is the one least protected by its own pre-registration, and the one thing that is registered is, by the outlines' own account, usually a negative or unresolved result. No architecture removes this; each only manages how visibly it is stated."
+}

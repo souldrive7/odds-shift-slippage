@@ -1,0 +1,40 @@
+% supplement only; every decision, sentence and body table stays at the registered margins 0.005 and 0.02 (deviation C55 (7))
+% S-I additions (C55 (7)). Written by scripts/make_margin_sensitivity_table.py (make_margin_sensitivity_table 2026-09-26 (C55 (7))); no number is typed by hand.
+% Per cell: the standard deviation over the analysed draws (ddof = 1) of the primary difference twin - weighted, MAP@7 / rare-tercile
+% recall@7, 4 decimals (leading zero dropped); an en dash where fewer than two draws have a value. Last column: the number of
+% rare-tercile positives on the test rows (rows with at least one positive), from the analysis; 'not stored' where it holds none.
+\begingroup\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{default} & \multicolumn{2}{c}{weighted-prior} & rare \\
+ & \multicolumn{2}{c}{start (W)} & \multicolumn{2}{c}{start (W0)} & positives \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & B60 & B$^{*}$ & B60 & B$^{*}$ & (test) \\
+\midrule
+Santander LightGBM & .0007 / .0166 & .0007 / .0224 & .0005 / .0296 & .0005 / .0387 & 150 \\
+Santander XGBoost & .0030 / .0170 & .0028 / .0130 & .0004 / .0267 & .0005 / .0364 & 150 \\
+corel5k & .0051 / .0000 & .0049 / .0000 & .0044 / .0000 & .0056 / .0000 & 51 \\
+bibtex & .0047 / .0155 & .0085 / .0232 & .0054 / .0284 & .0053 / .0164 & 1142 \\
+corel16k & .0056 / .0024 & .0033 / .0067 & .0021 / .0032 & .0039 / .0045 & 478 \\
+enron & .0066 / .0230 & .0092 / .0186 & .0063 / .0186 & .0071 / .0275 & 66 \\
+bookmarks & .0013 / .0048 & .0013 / .0095 & .0008 / .0044 & .0010 / .0058 & 7415 \\
+Instacart & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0007 / .0040} & 96586 \\
+corel5k, milder weight & .0053 / .0000 & .0053 / .0000 & .0043 / .0088 & .0043 / .0088 & 51 \\
+bibtex, milder weight & .0046 / .0095 & .0036 / .0142 & .0038 / .0178 & .0081 / .0137 & 1142 \\
+corel16k, milder weight & .0014 / .0015 & .0014 / .0015 & .0044 / .0024 & .0035 / .0033 & 478 \\
+enron, milder weight & .0036 / .0186 & .0036 / .0186 & .0049 / .0214 & .0028 / .0295 & 66 \\
+Instacart, W0 vs N0 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0004 / .0010} & 96586 \\
+instacart\_w & \multicolumn{2}{c}{fixed cell: .0006 / .0042} & \mbox{--} & \mbox{--} & 96586 \\
+mulan\_bibtex\_n0\_b60 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0036 / .0143} & 1142 \\
+mulan\_bibtex\_n0\_bstar & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0037 / .0056} & 1142 \\
+mulan\_corel16k\_n0\_b60 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0020 / .0019} & 478 \\
+mulan\_corel16k\_n0\_bstar & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0015 / .0024} & 478 \\
+mulan\_corel5k\_n0\_b60 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0027 / .0000} & 51 \\
+mulan\_corel5k\_n0\_bstar & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0027 / .0000} & 51 \\
+mulan\_enron\_n0\_b60 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0052 / .0068} & 66 \\
+mulan\_enron\_n0\_bstar & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0020 / .0262} & 66 \\
+santander\_lgbm\_n0\_b60 & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0005 / .0128} & 150 \\
+santander\_lgbm\_n0\_bstar & \mbox{--} & \mbox{--} & \multicolumn{2}{c}{fixed cell: .0004 / .0252} & 150 \\
+\bottomrule
+\end{tabular}
+\endgroup

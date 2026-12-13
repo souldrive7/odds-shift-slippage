@@ -1,0 +1,350 @@
+{
+  "setting": "santander_xgb",
+  "spec_version": "FACTORIAL_SPEC 2026-09-24",
+  "rules": {
+    "selection": "full-data fits only; validation rows (p_va, Y_va) with at least one positive; raw scores; MAP@K (run_experiment.map_at_k, np.argsort(-s, kind='stable')). B60: the cap maximising it at checkpoint 60. Bstar: the (cap, checkpoint) maximising it over every cap and checkpoint. Selected per arm (w, w0, n); the draws use the cells selected on the full-data fits.",
+    "tie": "exact equality of the validation value; smaller checkpoint first, then smaller cap; inf is the largest cap",
+    "delta": "twin minus weighted (positive = the twin leads)",
+    "calibration": "per-label isotonic regression with the prior fallback, fit on each arm's validation rows and applied to its test rows (capsel_draws.calibrate, deployment protocol), identically for both arms",
+    "rare_tercile": "micro recall@K over the positives of the L // 3 labels with the lowest prevalence n_pos / n_train of the prior meta (np.argsort(pi, kind='stable')), rows with at least one positive",
+    "bootstrap": "paired cluster bootstrap (nonseparable_repair.cluster_boot) over test rows with at least one positive; the rare-tercile interval is the ratio of the resampled numerator and denominator sums",
+    "decision": "capsel_draws.summary / categorize unchanged, over the draws, eps per metric",
+    "sign_agreement": "np.sign(delta_map.point) == np.sign(delta_rare.point), per draw",
+    "secondary_metrics": "descriptive; no decision. MAP@k for k in {3, 5, 10} (k capped at L), NDCG@K, P@K and PSP@K (the normalized propensity-scored precision of Jain et al. 2016: tail_utility.propensity and row_prec_psp, propensities from n_pos and n_train of the prior meta), K = the effective K, on the same calibrated arms and test rows (at least one positive) as the primary metrics. Per draw the point difference twin minus weighted; over the draws min / median / max, the numbers of positive and negative draws and of draws whose sign (np.sign) agrees with that draw's MAP@K difference. No bootstrap, interval, category or margin."
+  },
+  "k": {
+    "requested": 7,
+    "effective": 7,
+    "n_labels": 24
+  },
+  "eps": {
+    "map_at_k": 0.005,
+    "rare_tercile_recall_at_k": null
+  },
+  "arms": {
+    "weighted": [
+      "w",
+      "w0"
+    ],
+    "twin": "n"
+  },
+  "caps": [
+    "0.3",
+    "0.7",
+    "1",
+    "2",
+    "5",
+    "inf"
+  ],
+  "checkpoints": [
+    60,
+    120,
+    180,
+    240,
+    300
+  ],
+  "draws": [
+    "h0",
+    "h1",
+    "h2",
+    "h3",
+    "h4"
+  ],
+  "rare_tercile_labels": [
+    0,
+    1,
+    3,
+    5,
+    11,
+    14,
+    18,
+    23
+  ],
+  "selection": {
+    "w": {
+      "validation_raw_map_at_k": {
+        "0.3": {
+          "60": 0.6422636095390228,
+          "120": 0.646912943367402,
+          "180": 0.6570090272473279,
+          "240": 0.6647076484568588,
+          "300": 0.6698808239723458
+        },
+        "0.7": {
+          "60": 0.6507485555254712,
+          "120": 0.6687482417192959,
+          "180": 0.75473525263843,
+          "240": 0.7746268079014584,
+          "300": 0.7228373844414262
+        },
+        "1": {
+          "60": 0.6625317780727507,
+          "120": 0.7550322617451684,
+          "180": 0.7664882031624716,
+          "240": 0.7158814358087823,
+          "300": 0.7070736179993156
+        },
+        "2": {
+          "60": 0.7847041459592502,
+          "120": 0.7266179704542802,
+          "180": 0.7080961760895348,
+          "240": 0.7166725973098764,
+          "300": 0.722538994024964
+        },
+        "5": {
+          "60": 0.7341766568562492,
+          "120": 0.7088698526187162,
+          "180": 0.7170437140807496,
+          "240": 0.7229655087145417,
+          "300": 0.7283104215691238
+        },
+        "inf": {
+          "60": 0.1394187633346223,
+          "120": 0.11524302001388768,
+          "180": 0.11748819619171869,
+          "240": 0.11438935592933468,
+          "300": 0.11722916423607517
+        }
+      },
+      "n_validation_rows_with_positives": 64897,
+      "B60": {
+        "cap": "2",
+        "checkpoint": 60,
+        "validation_raw_map_at_k": 0.7847041459592502,
+        "tied_candidates": [
+          [
+            "2",
+            60
+          ]
+        ]
+      },
+      "Bstar": {
+        "cap": "2",
+        "checkpoint": 60,
+        "validation_raw_map_at_k": 0.7847041459592502,
+        "tied_candidates": [
+          [
+            "2",
+            60
+          ]
+        ]
+      }
+    },
+    "w0": {
+      "validation_raw_map_at_k": {
+        "0.3": {
+          "60": 0.48153815105303616,
+          "120": 0.5810001905339133,
+          "180": 0.6829151688719927,
+          "240": 0.6916751177873802,
+          "300": 0.6935107769063114
+        },
+        "0.7": {
+          "60": 0.659463825583446,
+          "120": 0.6854656273396353,
+          "180": 0.6996264300132737,
+          "240": 0.7051463741934411,
+          "300": 0.7103245380775544
+        },
+        "1": {
+          "60": 0.6546097148815303,
+          "120": 0.6927822702445953,
+          "180": 0.704322428752179,
+          "240": 0.7097927026489596,
+          "300": 0.7137536214284369
+        },
+        "2": {
+          "60": 0.6690276973695313,
+          "120": 0.7007101858109224,
+          "180": 0.7121789876558973,
+          "240": 0.718392568834962,
+          "300": 0.7230911540900831
+        },
+        "5": {
+          "60": 0.6713484493498977,
+          "120": 0.7023395063630744,
+          "180": 0.7147509349980959,
+          "240": 0.719873008779969,
+          "300": 0.7258643030433329
+        },
+        "inf": {
+          "60": 0.6729858302937181,
+          "120": 0.7028399562823727,
+          "180": 0.7144122144956929,
+          "240": 0.7211218344526895,
+          "300": 0.725876878526192
+        }
+      },
+      "n_validation_rows_with_positives": 64897,
+      "B60": {
+        "cap": "inf",
+        "checkpoint": 60,
+        "validation_raw_map_at_k": 0.6729858302937181,
+        "tied_candidates": [
+          [
+            "inf",
+            60
+          ]
+        ]
+      },
+      "Bstar": {
+        "cap": "inf",
+        "checkpoint": 300,
+        "validation_raw_map_at_k": 0.725876878526192,
+        "tied_candidates": [
+          [
+            "inf",
+            300
+          ]
+        ]
+      }
+    },
+    "n": {
+      "validation_raw_map_at_k": {
+        "0.3": {
+          "60": 0.7273283293110865,
+          "120": 0.7692162207708381,
+          "180": 0.8045627430132877,
+          "240": 0.8169631168902323,
+          "300": 0.8268453007708674
+        },
+        "0.7": {
+          "60": 0.7920711488852543,
+          "120": 0.8245624635717013,
+          "180": 0.8299371231971738,
+          "240": 0.8307384876792554,
+          "300": 0.8309037587278106
+        },
+        "1": {
+          "60": 0.8114987607958006,
+          "120": 0.829413061381026,
+          "180": 0.8305768915627229,
+          "240": 0.8306456023965694,
+          "300": 0.8308645665867109
+        },
+        "2": {
+          "60": 0.8269474302502794,
+          "120": 0.8299967457590306,
+          "180": 0.8303354356879558,
+          "240": 0.830707420134127,
+          "300": 0.8309001155922046
+        },
+        "5": {
+          "60": 0.8279722018602861,
+          "120": 0.829947727302189,
+          "180": 0.8302252488742233,
+          "240": 0.8304596434985744,
+          "300": 0.8306998953897887
+        },
+        "inf": {
+          "60": 0.809979156225824,
+          "120": 0.78989292617777,
+          "180": 0.8139245650800498,
+          "240": 0.8136340185950337,
+          "300": 0.8128827108450974
+        }
+      },
+      "n_validation_rows_with_positives": 64897,
+      "B60": {
+        "cap": "5",
+        "checkpoint": 60,
+        "validation_raw_map_at_k": 0.8279722018602861,
+        "tied_candidates": [
+          [
+            "5",
+            60
+          ]
+        ]
+      },
+      "Bstar": {
+        "cap": "0.7",
+        "checkpoint": 300,
+        "validation_raw_map_at_k": 0.8309037587278106,
+        "tied_candidates": [
+          [
+            "0.7",
+            300
+          ]
+        ]
+      }
+    }
+  },
+  "compared_cells": {
+    "B60": {
+      "w": {
+        "own": {
+          "weighted": "fx_w_c2_{draw}/T60",
+          "twin": "fx_n_c5_{draw}/T60"
+        },
+        "same_config": {
+          "weighted": "fx_w_c2_{draw}/T60",
+          "twin": "fx_n_c2_{draw}/T60"
+        }
+      },
+      "w0": {
+        "own": {
+          "weighted": "fx_w0_cinf_{draw}/T60",
+          "twin": "fx_n_c5_{draw}/T60"
+        },
+        "same_config": {
+          "weighted": "fx_w0_cinf_{draw}/T60",
+          "twin": "fx_n_cinf_{draw}/T60"
+        }
+      }
+    },
+    "Bstar": {
+      "w": {
+        "own": {
+          "weighted": "fx_w_c2_{draw}/T60",
+          "twin": "fx_n_c0.7_{draw}/T300"
+        },
+        "same_config": {
+          "weighted": "fx_w_c2_{draw}/T60",
+          "twin": "fx_n_c2_{draw}/T60"
+        }
+      },
+      "w0": {
+        "own": {
+          "weighted": "fx_w0_cinf_{draw}/T300",
+          "twin": "fx_n_c0.7_{draw}/T300"
+        },
+        "same_config": {
+          "weighted": "fx_w0_cinf_{draw}/T300",
+          "twin": "fx_n_cinf_{draw}/T300"
+        }
+      }
+    }
+  },
+  "configs_for_draws": [
+    "fx_w_c2",
+    "fx_w0_cinf",
+    "fx_n_c0.7",
+    "fx_n_c2",
+    "fx_n_c5",
+    "fx_n_cinf"
+  ],
+  "note": "selection only: validation rows of the full-data fits; no test row was scored",
+  "plan": {
+    "path": "prereg/PREREG_v4_factorial.md",
+    "commit": "6d97d80b3424b231743218567b507511d95562bb",
+    "sha256": "b8d81adc46bc86f5ed1757530167a6762ce5d37a9ab1c9037b1ab6ec6c2b6aa6"
+  },
+  "provenance": {
+    "machine_code": "B",
+    "versions": {
+      "python": "3.13.15",
+      "numpy": "2.4.4",
+      "sklearn": "1.8.0",
+      "lightgbm": "4.6.0",
+      "xgboost": "3.2.0"
+    },
+    "logical_cpus": 32,
+    "omp_num_threads": "20",
+    "git_commit": "6d97d80b3424b231743218567b507511d95562bb",
+    "uncommitted_changes": false,
+    "prereg_commit": "6d97d80b3424b231743218567b507511d95562bb",
+    "train_mask_sha256": null,
+    "plan": "prereg/PREREG_v4_factorial.md"
+  },
+  "generated_at": "2026-09-26T19:08:58.272991+00:00"
+}

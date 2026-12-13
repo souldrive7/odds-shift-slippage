@@ -1,0 +1,306 @@
+{
+  "models": {
+    "S_weighted_mds0.3": {
+      "cap": 0.3,
+      "twin_config": "unweighted_mds0.3",
+      "weighted_config": "weighted_mds0.3",
+      "provenance": {
+        "unweighted_mds0.3": {
+          "sha256": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+          "pinned_sha256": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+          "identical_to_pinned": true
+        },
+        "weighted_mds0.3": {
+          "sha256": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+          "pinned_sha256": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+          "identical_to_pinned": true
+        }
+      },
+      "row_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.21657603286695945,
+          "ci95": [
+            -0.22050535993745654,
+            -0.2125132188412201
+          ]
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.31638905641045595,
+          "ci95": [
+            0.31277978132027995,
+            0.31984792955694946
+          ]
+        }
+      },
+      "reproduces": {
+        "slippage_capsweep": -0.2165760328669593,
+        "predicted_cost_capsweep": 0.31638905641045584
+      },
+      "customer_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.21657603286695945,
+          "ci95": [
+            -0.22067823125808206,
+            -0.21280221046130562
+          ],
+          "n_clusters": 47589
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.31638905641045595,
+          "ci95": [
+            0.3130773464359394,
+            0.3199362117957967
+          ],
+          "n_clusters": 47589
+        }
+      }
+    },
+    "S_weighted_mds0.7": {
+      "cap": 0.7,
+      "twin_config": "unweighted_mds0.7",
+      "weighted_config": "weighted_mds0.7",
+      "provenance": {
+        "unweighted_mds0.7": {
+          "sha256": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+          "pinned_sha256": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+          "identical_to_pinned": true
+        },
+        "weighted_mds0.7": {
+          "sha256": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+          "pinned_sha256": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+          "identical_to_pinned": true
+        }
+      },
+      "row_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.047742405251500045,
+          "ci95": [
+            -0.0518879557667408,
+            -0.04381972483077234
+          ]
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19580373759915812,
+          "ci95": [
+            0.1924919367701039,
+            0.1990700204831785
+          ]
+        }
+      },
+      "reproduces": {
+        "slippage_capsweep": -0.047742405251500086,
+        "predicted_cost_capsweep": 0.19580373759915826
+      },
+      "customer_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.047742405251500045,
+          "ci95": [
+            -0.05166748338482094,
+            -0.04375106666219521
+          ],
+          "n_clusters": 47589
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19580373759915812,
+          "ci95": [
+            0.19246026563006155,
+            0.19937174434564656
+          ],
+          "n_clusters": 47589
+        }
+      }
+    },
+    "S_weighted_mds1": {
+      "cap": 1.0,
+      "twin_config": "unweighted_mds1",
+      "weighted_config": "weighted_mds1",
+      "provenance": {
+        "unweighted_mds1": {
+          "sha256": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+          "pinned_sha256": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+          "identical_to_pinned": true
+        },
+        "weighted_mds1": {
+          "sha256": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+          "pinned_sha256": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+          "identical_to_pinned": true
+        }
+      },
+      "row_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.025600668264374654,
+          "ci95": [
+            -0.029681091817567312,
+            -0.021591920685717494
+          ]
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.1819896984272118,
+          "ci95": [
+            0.17902081165974806,
+            0.18495784078518673
+          ]
+        }
+      },
+      "reproduces": {
+        "slippage_capsweep": -0.025600668264374682,
+        "predicted_cost_capsweep": 0.1819896984272119
+      },
+      "customer_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.025600668264374654,
+          "ci95": [
+            -0.02949546453363898,
+            -0.02172722431520288
+          ],
+          "n_clusters": 47589
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.1819896984272118,
+          "ci95": [
+            0.1790543662931326,
+            0.18496602072663554
+          ],
+          "n_clusters": 47589
+        }
+      }
+    },
+    "S_weighted_mds2": {
+      "cap": 2.0,
+      "twin_config": "unweighted_mds2",
+      "weighted_config": "weighted_mds2",
+      "provenance": {
+        "unweighted_mds2": {
+          "sha256": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+          "pinned_sha256": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+          "identical_to_pinned": true
+        },
+        "weighted_mds2": {
+          "sha256": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+          "pinned_sha256": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+          "identical_to_pinned": true
+        }
+      },
+      "row_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.15320627710259638,
+          "ci95": [
+            -0.15665975391236198,
+            -0.1498461780687867
+          ]
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19116950357106574,
+          "ci95": [
+            0.18849688151269042,
+            0.19391388671574042
+          ]
+        }
+      },
+      "reproduces": {
+        "slippage_capsweep": -0.15320627710259638,
+        "predicted_cost_capsweep": 0.19116950357106566
+      },
+      "customer_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.15320627710259638,
+          "ci95": [
+            -0.15672771704435273,
+            -0.14973402498920813
+          ],
+          "n_clusters": 47589
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19116950357106574,
+          "ci95": [
+            0.18856345294918916,
+            0.1938756985018153
+          ],
+          "n_clusters": 47589
+        }
+      }
+    },
+    "S_weighted_mds5": {
+      "cap": 5.0,
+      "twin_config": "unweighted_mds5",
+      "weighted_config": "weighted_mds5",
+      "provenance": {
+        "unweighted_mds5": {
+          "sha256": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+          "pinned_sha256": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+          "identical_to_pinned": true
+        },
+        "weighted_mds5": {
+          "sha256": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+          "pinned_sha256": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+          "identical_to_pinned": true
+        }
+      },
+      "row_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.08638447156904253,
+          "ci95": [
+            -0.08827619811501952,
+            -0.08461006662958032
+          ]
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19204207709450594,
+          "ci95": [
+            0.18934953044939937,
+            0.1947568017809164
+          ]
+        }
+      },
+      "reproduces": {
+        "slippage_capsweep": -0.08638447156904261,
+        "predicted_cost_capsweep": 0.19204207709450594
+      },
+      "customer_bootstrap": {
+        "slippage_shifted_twin_minus_weighted_raw": {
+          "point": -0.08638447156904253,
+          "ci95": [
+            -0.08830928054018902,
+            -0.0845460592237026
+          ],
+          "n_clusters": 47589
+        },
+        "predicted_cost_twin_raw_minus_shifted_twin": {
+          "point": 0.19204207709450594,
+          "ci95": [
+            0.1893969294317272,
+            0.19463909831851825
+          ],
+          "n_clusters": 47589
+        }
+      }
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-20T14:26:54.457259+00:00",
+    "dataset": "santander",
+    "learner": "lightgbm",
+    "k": 7,
+    "B": 2000,
+    "seed": 42,
+    "n_rows_with_positives_te": 51403,
+    "customer_ids": {
+      "file": "customer_ids_te.npz",
+      "sha256": "e6ade7f4eadeaafda8a441723a1c03c9f1d7950eb3e7e677d2451fc75908c7e7"
+    },
+    "elapsed_sec": 27.3,
+    "inputs": {
+      "santander/unweighted_mds0.3/predictions.npz": "f8fbd9025ceac0b6c11d49a6ef8c102f11add5e13aa01418f1c68032c3b7483e",
+      "santander/weighted_mds0.3/predictions.npz": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+      "santander/unweighted_mds0.7/predictions.npz": "fc7b605a046154151f09040837b8dde99e8a822683374a5ccf22274192f8f251",
+      "santander/weighted_mds0.7/predictions.npz": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+      "santander/unweighted_mds1/predictions.npz": "b2564e8506bd460067d409b33622f3e79c843d25e1d75a562ba1533e98e2350c",
+      "santander/weighted_mds1/predictions.npz": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+      "santander/unweighted_mds2/predictions.npz": "ff84caa78fb548c82cf7c0a25a22ab63460c226d07401c943a0a60c0262d5828",
+      "santander/weighted_mds2/predictions.npz": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+      "santander/unweighted_mds5/predictions.npz": "4b87f82efb96b9b088a5569d1a2337c522112aa89ce537025988f033751d8edd",
+      "santander/weighted_mds5/predictions.npz": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0"
+    },
+    "note": "descriptive, not registered (2026-09-20, deviation C41 (o)): both trained models fixed, evaluation rows resampled; 70% evaluation split of the test-split protocol; point values reproduce the cap sweep"
+  }
+}

@@ -1,0 +1,68 @@
+% registered descriptive diagnostic (C55 (6)); enters no rule. Written by scripts/make_slippage_diagnostic_table.py; no number is typed by hand.
+% columns: realized share (median over draws of the per-draw median over labels; range over draws), its quartiles over labels (median over draws), labels with an inner cell (min-max over draws, of L), share of the weighted arm's test cells stored at exactly 1.0 (median over draws), score-level slippage ln w_j (1 - share) in nat (median over labels, median over draws), draws
+% rows 'twin N0' (PREREG_v8 6 (g), C65 (2): the four benchmarks; PREREG_v9 6 (g): Santander LightGBM at W0's own cells): W0 against the twin started at the weighted prior, at the B60 / B* comparison cell; '(at cap c)' marks a cell that is not W0's own selection (both arms at that cap with W0's trees); a share near zero says the two arms' logits agree
+\begingroup\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{@{}lllccccccc@{}}
+\toprule
+setting & arm & budget & share & range & [q25, q75] & labels & at 1.0 & slippage (nat) & draws \\
+\midrule
+Santander LightGBM & W & B60 & 0.655 & [0.539, 0.697] & [0.164, 0.804] & 24 of 24 & 0.0000 & 3.028 & 5 \\
+Santander LightGBM & W & B$^{*}$ & 0.655 & [0.539, 0.697] & [0.164, 0.804] & 24 of 24 & 0.0000 & 3.028 & 5 \\
+Santander LightGBM & W0 & B60 & 0.923 & [0.921, 0.926] & [0.908, 0.940] & 24 of 24 & 0.0000 & 0.682 & 5 \\
+Santander LightGBM & W0 & B$^{*}$ & 1.146 & [1.043, 1.376] & [1.018, 3.543] & 24 of 24 & 0.0000 & -0.979 & 5 \\
+Santander XGBoost & W & B60 & 0.644 & [0.529, 0.686] & [0.163, 0.803] & 24 of 24 & 0.0000 & 3.053 & 5 \\
+Santander XGBoost & W & B$^{*}$ & 0.644 & [0.529, 0.686] & [0.163, 0.803] & 24 of 24 & 0.0000 & 3.053 & 5 \\
+Santander XGBoost & W0 & B60 & 0.926 & [0.918, 0.929] & [0.895, 0.955] & 24 of 24 & 0.0000 & 0.456 & 5 \\
+Santander XGBoost & W0 & B$^{*}$ & 1.055 & [1.002, 1.139] & [0.992, 1.791] & 23--24 of 24 & 0.0000 & -0.432 & 5 \\
+corel5k & W & B60 & 0.404 & [0.399, 0.418] & [0.335, 0.497] & 323--341 of 374 & 0.0000 & 3.355 & 5 \\
+corel5k & W & B$^{*}$ & 2.814 & [2.652, 2.909] & [1.454, 3.612] & 323--341 of 374 & 0.0000 & -10.324 & 5 \\
+corel5k & W0 & B60 & 0.876 & [0.871, 0.878] & [0.791, 0.894] & 323--341 of 374 & 0.0000 & 0.697 & 5 \\
+corel5k & W0 & B$^{*}$ & -0.214 & [-0.228, -0.196] & [-0.358, 0.018] & 323--341 of 374 & 0.0000 & 6.796 & 5 \\
+bibtex & W & B60 & 0.270 & [0.266, 0.275] & [0.166, 0.341] & 159 of 159 & 0.0000 & 3.158 & 5 \\
+bibtex & W & B$^{*}$ & 1.043 & [1.032, 1.049] & [0.985, 1.103] & 159 of 159 & 0.0000 & -0.195 & 5 \\
+bibtex & W0 & B60 & 0.920 & [0.918, 0.935] & [0.882, 0.973] & 159 of 159 & 0.0000 & 0.333 & 5 \\
+bibtex & W0 & B$^{*}$ & 0.763 & [0.752, 0.767] & [0.709, 0.834] & 159 of 159 & 0.0000 & 1.035 & 5 \\
+corel16k & W & B60 & 0.521 & [0.494, 0.542] & [0.437, 0.633] & 153 of 153 & 0.0000 & 1.938 & 5 \\
+corel16k & W & B$^{*}$ & -0.055 & [-0.083, 0.029] & [-0.198, 0.822] & 153 of 153 & 0.0000 & 4.380 & 5 \\
+corel16k & W0 & B60 & 0.761 & [0.758, 0.765] & [0.707, 0.811] & 153 of 153 & 0.0000 & 1.099 & 5 \\
+corel16k & W0 & B$^{*}$ & -0.085 & [-0.109, -0.043] & [-0.330, 0.484] & 153 of 153 & 0.0000 & 4.770 & 5 \\
+enron & W & B60 & 0.356 & [0.290, 0.364] & [0.226, 0.454] & 46--49 of 53 & 0.0000 & 2.484 & 5 \\
+enron & W & B$^{*}$ & 0.896 & [0.861, 0.929] & [0.681, 1.145] & 46--49 of 53 & 0.0000 & 0.294 & 5 \\
+enron & W0 & B60 & 0.740 & [0.727, 0.750] & [0.635, 0.820] & 46--49 of 53 & 0.0000 & 0.932 & 5 \\
+enron & W0 & B$^{*}$ & 0.669 & [0.659, 0.683] & [0.572, 0.765] & 46--49 of 53 & 0.0000 & 1.092 & 5 \\
+Instacart (W) & W & fixed cell & -2.254 & [-2.285, -2.100] & [-5.315, -0.406] & 3669--3701 of 4000 & 0.2014 & 22.706 & 5 \\
+Instacart & W0 & fixed cell & 0.912 & [0.911, 0.913] & [0.852, 0.941] & 4000 of 4000 & 0.0000 & 0.630 & 5 \\
+Instacart (N0) & W0 & fixed cell & -0.001 & [-0.001, -0.001] & [-0.003, 0.000] & 4000 of 4000 & 0.0000 & 7.015 & 5 \\
+Santander LightGBM, milder weight & Wh & B60 & 0.603 & [0.582, 0.668] & [0.268, 0.735] & 24 of 24 & 0.0000 & 1.673 & 5 \\
+Santander LightGBM, milder weight & Wh & B$^{*}$ & 0.603 & [0.582, 0.668] & [0.268, 0.735] & 24 of 24 & 0.0000 & 1.673 & 5 \\
+Santander LightGBM, milder weight & W0h & B60 & 0.994 & [0.994, 0.996] & [0.988, 1.000] & 24 of 24 & 0.0000 & 0.023 & 5 \\
+Santander LightGBM, milder weight & W0h & B$^{*}$ & 0.851 & [0.800, 0.860] & [0.696, 0.949] & 24 of 24 & 0.0000 & 0.577 & 5 \\
+corel5k, milder weight & Wh & B60 & 0.732 & [0.686, 0.740] & [0.499, 0.870] & 323--341 of 374 & 0.0000 & 0.620 & 5 \\
+corel5k, milder weight & Wh & B$^{*}$ & 0.732 & [0.686, 0.740] & [0.499, 0.870] & 323--341 of 374 & 0.0000 & 0.620 & 5 \\
+corel5k, milder weight & W0h & B60 & 0.720 & [0.698, 0.746] & [0.626, 0.966] & 323--341 of 374 & 0.0000 & 0.758 & 5 \\
+corel5k, milder weight & W0h & B$^{*}$ & 0.720 & [0.698, 0.746] & [0.626, 0.966] & 323--341 of 374 & 0.0000 & 0.758 & 5 \\
+bibtex, milder weight & Wh & B60 & 0.000 & [0.000, 0.000] & [-0.001, 0.059] & 159 of 159 & 0.0000 & 2.153 & 5 \\
+bibtex, milder weight & Wh & B$^{*}$ & -0.007 & [-0.017, 0.011] & [-0.092, 0.074] & 159 of 159 & 0.0000 & 2.269 & 5 \\
+bibtex, milder weight & W0h & B60 & 0.940 & [0.924, 0.943] & [0.878, 0.963] & 159 of 159 & 0.0000 & 0.123 & 5 \\
+bibtex, milder weight & W0h & B$^{*}$ & 0.696 & [0.670, 0.716] & [0.635, 0.776] & 159 of 159 & 0.0000 & 0.668 & 5 \\
+corel16k, milder weight & Wh & B60 & 0.686 & [0.681, 0.699] & [0.581, 0.779] & 153 of 153 & 0.0000 & 0.667 & 5 \\
+corel16k, milder weight & Wh & B$^{*}$ & 0.686 & [0.681, 0.699] & [0.581, 0.779] & 153 of 153 & 0.0000 & 0.667 & 5 \\
+corel16k, milder weight & W0h & B60 & 0.781 & [0.774, 0.818] & [0.604, 0.885] & 153 of 153 & 0.0000 & 0.460 & 5 \\
+corel16k, milder weight & W0h & B$^{*}$ & -0.129 & [-0.176, -0.109] & [-0.307, 0.204] & 153 of 153 & 0.0000 & 2.473 & 5 \\
+enron, milder weight & Wh & B60 & 0.288 & [0.260, 0.320] & [0.199, 0.385] & 46--49 of 53 & 0.0000 & 1.244 & 5 \\
+enron, milder weight & Wh & B$^{*}$ & 0.288 & [0.260, 0.320] & [0.199, 0.385] & 46--49 of 53 & 0.0000 & 1.244 & 5 \\
+enron, milder weight & W0h & B60 & 0.864 & [0.830, 0.879] & [0.772, 1.000] & 46--49 of 53 & 0.0000 & 0.192 & 5 \\
+enron, milder weight & W0h & B$^{*}$ & 0.768 & [0.740, 0.802] & [0.662, 0.931] & 46--49 of 53 & 0.0000 & 0.327 & 5 \\
+Santander LightGBM, twin N0 & W0 & B60 cell & 0.044 & [0.033, 0.050] & [0.000, 0.138] & 24 of 24 & 0.0000 & 7.432 & 5 \\
+Santander LightGBM, twin N0 & W0 & B$^{*}$ cell & 1.020 & [0.997, 1.044] & [0.917, 1.332] & 24 of 24 & 0.0000 & -0.113 & 5 \\
+corel5k, twin N0 & W0 & B60 cell & 0.000 & [0.000, 0.000] & [-0.001, 0.036] & 323--341 of 374 & 0.0000 & 5.606 & 5 \\
+corel5k, twin N0 & W0 & B$^{*}$ cell & -0.293 & [-0.322, -0.271] & [-0.461, -0.104] & 323--341 of 374 & 0.0000 & 7.325 & 5 \\
+bibtex, twin N0 & W0 & B60 cell (at cap 2) & 0.000 & [0.000, 0.000] & [-0.002, 0.000] & 159 of 159 & 0.0000 & 4.526 & 5 \\
+bibtex, twin N0 & W0 & B$^{*}$ cell (at cap 2) & -0.002 & [-0.004, -0.002] & [-0.015, 0.000] & 159 of 159 & 0.0000 & 4.539 & 5 \\
+corel16k, twin N0 & W0 & B60 cell & 0.079 & [0.072, 0.092] & [0.025, 0.144] & 153 of 153 & 0.0000 & 4.092 & 5 \\
+corel16k, twin N0 & W0 & B$^{*}$ cell (at cap 2) & -0.153 & [-0.165, -0.136] & [-0.252, 0.102] & 153 of 153 & 0.0000 & 5.030 & 5 \\
+enron, twin N0 & W0 & B60 cell & 0.001 & [0.000, 0.012] & [-0.002, 0.050] & 46--49 of 53 & 0.0000 & 3.926 & 5 \\
+enron, twin N0 & W0 & B$^{*}$ cell (at cap 2) & 0.001 & [-0.008, 0.011] & [-0.023, 0.090] & 46--49 of 53 & 0.0000 & 3.772 & 5 \\
+\bottomrule
+\end{tabular}
+\endgroup

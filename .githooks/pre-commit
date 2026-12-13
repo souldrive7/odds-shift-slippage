@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse a commit while the release manifest is stale: CI job "manifest and safety scan" fails on it
+# (13 failed runs on 2026-09-13/14). Enable once per clone: git config core.hooksPath .githooks
+PY=.venv/Scripts/python
+[ -x "$PY" ] || PY=python
+if ! "$PY" scripts/export_public_release.py --check >/dev/null 2>&1; then
+  echo "pre-commit: SHA256SUMS.txt is stale; run: python scripts/export_public_release.py && git add SHA256SUMS.txt" >&2
+  exit 1
+fi

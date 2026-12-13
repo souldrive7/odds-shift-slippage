@@ -1,0 +1,8288 @@
+{
+ "plan": "prereg/PREREG_v15_seed.md",
+ "seed": 2,
+ "n_identical": 1380,
+ "n_compared": 1380,
+ "rows": [
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n0_cinf_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_n_c5_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c0.7_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w0_c1_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c0.7_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bibtex",
+   "config": "fx_w_c5_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n0_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_n_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_c1_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c1_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel16k",
+   "config": "fx_w_c5_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n0_c1_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_n_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_c5_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w0_cinf_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c1_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "corel5k",
+   "config": "fx_w_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n0_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_n_c2_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w0_c5_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c0.7_h4",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_full",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h0",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h1",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h2",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h3",
+   "T": "T600",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "enron",
+   "config": "fx_w_c5_h4",
+   "T": "T600",
+   "identical": true
+  }
+ ]
+}

@@ -49,6 +49,10 @@ DESIGN = {
     "0.05",
     "0.001",
     "0.005",
+    "0.0025",  # C55 (7): the half and double margins of the supplement-only sensitivity table
+    "0.01",
+    "0.02",
+    "0.04",
     # Instacart design constants (the dataset README and its EDA result file): labelled
     # users = rows per split, top-N products of the matched pair, all products, feature columns
     "131,209",
@@ -56,6 +60,11 @@ DESIGN = {
     "49,688",
     "8,320",
     "90\\%",  # train-row draws (the "seed" substitute of the matched pairs)
+    "50\\%",  # PREREG_v4: the factorial's training-row draws
+    "0.02",  # PREREG_v4: the registered margin of rare-tercile recall@7
+    "10,000",  # PREREG_v5: the size rule that chose bookmarks (test rows)
+    # PREREG_v16 section 0 (vi): the pooled rows and a replicate's fit rows per benchmark, and the checkpoints of one root
+    "5,000", "7,395", "6,932", "1,702", "1,500", "2,218", "2,079", "4,800",
 }
 
 fail = 0
@@ -73,7 +82,7 @@ SOURCES = sorted(
     p
     for p in list(PUB.glob("*/main.tex")) + list(PUB.glob("*/supplement.tex"))
     if p.exists() and p.parent.name not in {"_bundle"}
-)  # every version (full-paper, arxiv, ...) shares numbers.tex
+)  # every version (full-paper, arxiv, ecir, ...) shares numbers.tex
 print("checking:", ", ".join(str(p.relative_to(PUB)) for p in SOURCES))
 # Comment lines are excluded from the macro check: "% TODO(v3)" lines reserve sentences whose macros
 # do not exist until the corresponding result file is generated (they must stay commented until then).
@@ -99,6 +108,7 @@ LATEX_N = {
     "null",
     "normalsize",
     "newline",
+    "newif",
     "name",
     "nocite",
     "number",
@@ -106,6 +116,9 @@ LATEX_N = {
     "noalign",
     "nolinkurl",
 }
+# a source may provide a generated macro itself (\providecommand), e.g. the factorial display's sentences in the
+# supplement, which factorial_numbers.tex defines once the analysis files exist
+defined |= set(re.findall(r"\\providecommand\{\\(n[A-Za-z0-9]+)\}", tex))
 used = {u for u in re.findall(r"\\(n[A-Za-z0-9]+)", tex) if u not in LATEX_N}
 missing = sorted(u for u in used if u not in defined)
 if missing:

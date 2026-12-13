@@ -12,9 +12,9 @@ least one positive).
 
 ```bash
 # 1. put the six CSV files (or the Kaggle zip) under data/instacart/raw/
-python instacart_io.py --help                     # cache of the CSVs (read once)
+# instacart_io.py is the CSV reader the two scripts below import (no command line of its own)
 python build_features.py --raw-dir ../../data/instacart/raw --out-dir ../../data/instacart/data/processed --max-labels 4000 --self-check
-python eda.py --processed-dir ../../data/instacart/data/processed --out ../../data/instacart/results/eda.json
+python eda.py --raw-dir ../../data/instacart/raw --cache-dir ../../data/instacart/data/processed --out ../../data/instacart/results/eda.json
 # 2. the matched LightGBM pair: same configuration with and without per-label weights, plus leaf-step caps
 python train_matched_pair.py --processed-dir ../../data/instacart/data/processed --output-dir ../../data/instacart/outputs_matched_pair \
     --configs unweighted,weighted,weighted_mds0.3,weighted_mds0.7,weighted_mds1,weighted_mds2,weighted_mds5 --n-jobs 8 --num-threads 1

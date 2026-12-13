@@ -1,0 +1,145 @@
+{
+  "S_raw": {
+    "point": 0.1334866997139627,
+    "ci95": [
+      0.13190358278838643,
+      0.13496104309117898
+    ]
+  },
+  "S_per_label_iso_identity": {
+    "point": 0.5408093993649311,
+    "ci95": [
+      0.5382173774521838,
+      0.5434680701577235
+    ]
+  },
+  "S_per_label_iso_prior": {
+    "point": 0.7835685984605306,
+    "ci95": [
+      0.7809006736451365,
+      0.7861246794702551
+    ]
+  },
+  "S_pooled_iso": {
+    "point": 0.2749230257699121,
+    "ci95": [
+      0.27222868284199336,
+      0.2775540345253458
+    ]
+  },
+  "S_prior_match_label_free": {
+    "point": 0.7299993708291375,
+    "ci95": [
+      0.7268901363648715,
+      0.7330192626449448
+    ]
+  },
+  "S_elkan_inversion_known_w": {
+    "point": 0.17279248648016035,
+    "ci95": [
+      0.1706600536756084,
+      0.1748295177980471
+    ]
+  },
+  "N_raw": {
+    "point": 0.807918398623513,
+    "ci95": [
+      0.8053247513848707,
+      0.8105572055078929
+    ]
+  },
+  "N_per_label_iso_identity": {
+    "point": 0.8219403150764161,
+    "ci95": [
+      0.819453778367886,
+      0.8243584726657297
+    ]
+  },
+  "N_per_label_iso_prior": {
+    "point": 0.8215824156702607,
+    "ci95": [
+      0.8191698938499976,
+      0.8240465390932035
+    ]
+  },
+  "N_pooled_iso": {
+    "point": 0.8093598236654088,
+    "ci95": [
+      0.8068137323450024,
+      0.8120064493873342
+    ]
+  },
+  "popularity": {
+    "point": 0.535380311784656,
+    "ci95": [
+      0.5322830113020703,
+      0.5385091375294938
+    ]
+  },
+  "differences": {
+    "S_per_label_iso_prior_minus_popularity": {
+      "point": 0.24818828667587495,
+      "ci95": [
+        0.24526286997948676,
+        0.25105656890663836
+      ]
+    },
+    "S_per_label_iso_identity_minus_popularity": {
+      "point": 0.005429087580275254,
+      "ci95": [
+        0.002360684915400771,
+        0.008348018258461164
+      ]
+    },
+    "N_per_label_iso_prior_minus_N_raw": {
+      "point": 0.013664017046747627,
+      "ci95": [
+        0.012653694842559012,
+        0.01470342842536824
+      ]
+    },
+    "N_raw_minus_S_per_label_iso_prior": {
+      "point": 0.024349800162982275,
+      "ci95": [
+        0.022616873795118463,
+        0.026131546657921598
+      ]
+    },
+    "N_raw_minus_S_raw": {
+      "point": 0.6744316989095503,
+      "ci95": [
+        0.6714173943432986,
+        0.677569581163659
+      ]
+    },
+    "S_per_label_iso_prior_minus_S_elkan_inversion_known_w": {
+      "point": 0.6107761119803705,
+      "ci95": [
+        0.6069927434790879,
+        0.6142681638154033
+      ]
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-12T14:06:06.628472+00:00",
+    "dataset": "santander_xgb",
+    "learner": "xgboost",
+    "inputs": {
+      "santander_xgb/weighted/predictions.npz": "148675c8bdbc089fa259f1ab4dae2f18543e5660812e2e4d28b5f44f737f2015",
+      "santander_xgb/unweighted/predictions.npz": "b058897b9af918d5b25b034a2d98d7023efe0c58105f8d0d0d5d83b6ffdfa7ef",
+      "santander_xgb/weighted_mds0.3/predictions.npz": "2dd47d849e443f0e97140f202ce0898f199eba1a4ea8a9ac1e19984358dc67e2",
+      "santander_xgb/weighted_mds0.7/predictions.npz": "5bababc720ebae31348766a6becd6afd1bbd0c37d8939e1c41a82d5384f37fe7",
+      "santander_xgb/weighted_mds1/predictions.npz": "b18a03912b0697dbb2bd3334c2e65e40000e5f5f55c43aafc686dda0d7d95c91",
+      "santander_xgb/weighted_mds2/predictions.npz": "48b26d7c20bd3da0d4c8622cdf9c1075a0cc0b5dd92452b6d7efcaa1b6f3a64c",
+      "santander_xgb/weighted_mds5/predictions.npz": "b877610761517da997003a145c322c705bbca7c9059c9a46cb91d35134cc2cc7",
+      "santander_xgb/unweighted_mds0.3/predictions.npz": "4f6e751ed25d8aa2e9171692c6da46fcc78f8005bff81d409473034a57d37013",
+      "santander_xgb/unweighted_mds1/predictions.npz": "c851757c226f34ded41433f4b00f3ac60e5d4bea9e926eb628c508d9cbd13026",
+      "santander_xgb/unweighted_mds5/predictions.npz": "535070867a6d2e9238702b865821bcdf6492c5e147ca9a0b576736686310c0e7"
+    },
+    "k": 7,
+    "elapsed_sec": 75.0,
+    "B": 2000,
+    "seed": 42,
+    "n_rows_with_positives_te": 51403
+  }
+}

@@ -1,0 +1,70 @@
+{
+ "plan": "prereg/PREREG_v15_seed.md",
+ "seed": 2,
+ "machine": "B",
+ "configuration": "one process, OMP_NUM_THREADS=1 (the registered PREREG_v5 configuration)",
+ "n_identical": 10,
+ "n_compared": 10,
+ "rows": [
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T60",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T120",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T180",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T240",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T300",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T360",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T420",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T480",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T540",
+   "identical": true
+  },
+  {
+   "dataset": "bookmarks",
+   "config": "fx_n_c5_h0",
+   "T": "T600",
+   "identical": true
+  }
+ ]
+}

@@ -1,0 +1,2346 @@
+{
+ "script": "scripts/make_verdict_ladder_table.py",
+ "deviation": "C115",
+ "inputs": {
+  "santander_lgbm": {
+   "file": "santander_lgbm_factorial.json",
+   "sha256": "de6d55b545a0f05a80b4daa732ce140c3fb82c783bc8e03b1aae0d8b04e92ea5"
+  },
+  "santander_xgb": {
+   "file": "santander_xgb_factorial.json",
+   "sha256": "89088e996aa2346ff70b9d73441079987e391d96c6e858aec855dae802f8827e"
+  },
+  "mulan_corel5k": {
+   "file": "mulan_corel5k_factorial.json",
+   "sha256": "838ac57de9d8853a91d0c584eb2c3d507a89f2ec3147bf2b53a44f24ded3c2fa"
+  },
+  "mulan_bibtex": {
+   "file": "mulan_bibtex_factorial.json",
+   "sha256": "ee9d3671824dc6e263dd8c4a6b54e3258831656c6f15521845095c17d4cf757a"
+  },
+  "mulan_corel16k": {
+   "file": "mulan_corel16k_factorial.json",
+   "sha256": "f26ea3f7f8bd58afe806d3fa88652b6f5d6ba8462a0db3c0e450b76b246cf6f4"
+  },
+  "mulan_enron": {
+   "file": "mulan_enron_factorial.json",
+   "sha256": "9456555983e6905234f9a32a5898fa3055ea2e335d489df7939df108cc133902"
+  },
+  "mulan_bookmarks": {
+   "file": "mulan_bookmarks_factorial.json",
+   "sha256": "209be79beaf71943c84b52af64e6931e80656286cb23e3f73ef665b995378cde"
+  },
+  "instacart": {
+   "file": "instacart_factorial.json",
+   "sha256": "dde083b88bd897dd707f2820a86d980016ef352d82a13bfffe3d10291a8373ec"
+  },
+  "instacart_w": {
+   "file": "instacart_w_factorial.json",
+   "sha256": "d4281844669469e33fdb41601e13fafdd387baa2e4b7f9c6b949c82896971b9a"
+  },
+  "santander_lgbm_mild": {
+   "file": "santander_lgbm_mild_factorial.json",
+   "sha256": "37b71dd43e33e35a568de03aff2c89bbdcd6debca049bc4b866fcbfb73428d35"
+  },
+  "mulan_corel5k_mild": {
+   "file": "mulan_corel5k_mild_factorial.json",
+   "sha256": "8ddaa4a4825341df77eb2c22e006383774b3ca07f262e536000c56e8199fe020"
+  },
+  "mulan_bibtex_mild": {
+   "file": "mulan_bibtex_mild_factorial.json",
+   "sha256": "f1be4cbfe029c1e83a2b1c45c87cb9ca101d856ee6e81dc72cdc238047c244b7"
+  },
+  "mulan_corel16k_mild": {
+   "file": "mulan_corel16k_mild_factorial.json",
+   "sha256": "0bab25de83334ffcadb0713d4316d599c49076654115976c00b7ff9b11cc7bcb"
+  },
+  "mulan_enron_mild": {
+   "file": "mulan_enron_mild_factorial.json",
+   "sha256": "12898cc2cf6a1705781bbc68a990ca0b384d5e076a36c639f1c748e4d2a1b017"
+  },
+  "instacart_n0": {
+   "file": "instacart_n0_factorial.json",
+   "sha256": "8e990800a19a2368a6f6983146e609ef66c30d472b0f5a136fe6985f77575098"
+  },
+  "santander_lgbm_n0_b60": {
+   "file": "santander_lgbm_n0_b60_factorial.json",
+   "sha256": "13899b78c87e223ee0788a8936c9c0f88dd41d5a0a32145801fad5a79d801680"
+  },
+  "santander_lgbm_n0_bstar": {
+   "file": "santander_lgbm_n0_bstar_factorial.json",
+   "sha256": "f150d113549bfb59a5926cf8e6df83cf5278a78b90e1dfecc375b63845cd349b"
+  },
+  "mulan_corel5k_n0_b60": {
+   "file": "mulan_corel5k_n0_b60_factorial.json",
+   "sha256": "753e4ef8cc8ce3677ee8684f13a1fcb6ca13161704af65076ece372632e2c755"
+  },
+  "mulan_corel5k_n0_bstar": {
+   "file": "mulan_corel5k_n0_bstar_factorial.json",
+   "sha256": "e7c598e394667c0d68057f8c10bca47d800d16f008a4d03e4f5e8632c370ed2f"
+  },
+  "mulan_bibtex_n0_b60": {
+   "file": "mulan_bibtex_n0_b60_factorial.json",
+   "sha256": "3d0f107b283fac98d3c075466ebc2fdecaad127fdb5ded2d1d4bf61b661e0322"
+  },
+  "mulan_bibtex_n0_bstar": {
+   "file": "mulan_bibtex_n0_bstar_factorial.json",
+   "sha256": "2cee2c944f0fce9f81c9218a469574b848665851805bbb6402bff2b50f601513"
+  },
+  "mulan_corel16k_n0_b60": {
+   "file": "mulan_corel16k_n0_b60_factorial.json",
+   "sha256": "1c1c4b66a5943b43c0898867fd137ddec8517ec6bf75a14c631001e3e81b0a60"
+  },
+  "mulan_corel16k_n0_bstar": {
+   "file": "mulan_corel16k_n0_bstar_factorial.json",
+   "sha256": "326f3bed91473052b8f95a291ab60a6da342867dd0bc4a6f1e71b7ba86373710"
+  },
+  "mulan_enron_n0_b60": {
+   "file": "mulan_enron_n0_b60_factorial.json",
+   "sha256": "bf3ab3708c4affb9d3ba357ccb280ce0e8a67d1e3a958d4eb9a22dc36d3c7ce7"
+  },
+  "mulan_enron_n0_bstar": {
+   "file": "mulan_enron_n0_bstar_factorial.json",
+   "sha256": "efec295e321bfc54c908888fbca95cd4eda2dc27ed1555742b161965f07e688a"
+  }
+ },
+ "extension_inputs": {
+  "instacart_v11_c5.json": "bf266ed1b213cdc8835650a2e1382f55669be982134ecb222b9864b52973c53b",
+  "mulan_bibtex_v11_n0_vs_n.json": "a2d1dd87059b305965bba3e59df9644dc9b60ffb5a4050471f50963dcdba444e",
+  "mulan_bibtex_v11_n0twin.json": "988e6168ba82a96a3491c5045501363a83a6dbf36deea4319a009e9d19e87a90",
+  "mulan_bookmarks_v12_n0_vs_n.json": "0750712e109f3d90833b7d10ea421599851bad4b1819371e226fb98dea4f0175",
+  "mulan_bookmarks_v12_n0twin.json": "7ea7819c6a6b5ebf11e860598ec674b008e24392af449f3429b96223d6c27b80",
+  "mulan_corel16k_v11_n0_vs_n.json": "9b6e0b21efda0f26acd6d79cdb2e7312ea35ce1ce963cdc1bf2ddf5511695b18",
+  "mulan_corel16k_v11_n0twin.json": "8ae3d86fd902bb2efad9da36b5683bb643e974b4bd9572280df53c58af4e0ba6",
+  "mulan_corel5k_v11_n0_vs_n.json": "7e204d320cadc12eeb9b0c56b8fcabd62138dfc2beef6950b7eb30c153fd3ca0",
+  "mulan_corel5k_v11_n0twin.json": "99750295ffdec51043ca0bdd8ac27bd9cb5964976e631589c42749cea140776e",
+  "mulan_enron_v11_n0_vs_n.json": "f6d1838d3f6afb0c24be9c239a6cd5962498fa220d04de0b74181bc7b6b1471b",
+  "mulan_enron_v11_n0twin.json": "b647183da166f04fe60f267195d68df3c5e4fb667a7d9037bdefc1862c91ad73",
+  "santander_lgbm_v11_c2t60_n0_vs_n.json": "bec06a74540cab7bc0addf5a151e530f818d60d40bf5b4374bf698cb475828d6",
+  "santander_lgbm_v11_c2t60_w0_vs_n0.json": "173ed88d8e2ea3874a5e90f7cb0488f4ad2275912f0e1d8a1f9159a7ee682b4b",
+  "santander_lgbm_v11_c2t60_w0_vs_w.json": "49c0c6060315fcd573a5f1878aebb28e0566aa2557174814206e86066483a708",
+  "santander_lgbm_v11_c2t60_w_vs_n.json": "de901178a0355f068b325ee009bbc86d8b7a63a962711dd9da149c9f465b17ff",
+  "santander_lgbm_v11_n0_vs_n.json": "fea6f1bdd58d847d3275ed34adfb96fb9d46db1ae63639ffc7bdda71331ccc18",
+  "santander_lgbm_v11_n0twin.json": "c5bd60f565861323bc330405c57453eaaec6a79c621f035ed87a3aca96427012",
+  "santander_xgb_v13_n0_vs_n.json": "6b3d52fb0fdd5804bc4fa88a7ace8f46df4e91f978ef07f97f88512bb1a397e8",
+  "santander_xgb_v13_n0twin.json": "c29ebfe2e371a5b4cb04ec8283c769c0ea3914a5bc947cc8febefc25588c0fa1",
+  "santander_xgb_v13_selection.json": "1278f0ddf0f97213a6fe76428e7e5b76374e5672f7bd184288e369d128c25231"
+ },
+ "checked_against": {
+  "factorial_numbers.tex": "8727378e649a7eb8b468cd419d5a79edd538eb8971c3f481ac6792bb9db288ca",
+  "tab_factorial_table2_body.tex": "e328cb133bd3f688718fc026c7928b56d84a2a67803f788f884f662667c3b1ac",
+  "crossed_numbers.tex": "87844b122fc7fac1589dad1f9518b7b0ae92bedec0898ff9af1872dbd235e9d7",
+  "tab_crossed_supp.tex": "c8f2e293a3b7118a80ae4296aaa136ccd53753b015b81e7af8657ba5200ef015",
+  "tab_halves_bibtex_supp.tex": "3719ccd7ae033be9c5a71743cac54473035f640062d486e76400216fc2e17946"
+ },
+ "section6_clauses_checked_where_main_tex_exists": [
+  "\\paragraph{Planned after the results (\\Supp{Table~S-Z}).}",
+  "it was kept over the weight in every setting (on bibtex by the rule's default).",
+  "the draws at the selected cells are unresolved (R5), so the rule keeps the twin by default",
+  "although there, on the two complementary training halves, W0 was ahead on $\\mapseven$ beyond the margin",
+  "(descriptive; \\Supp{Table~S-Y})",
+  "W0 stayed within the margin of N in every draw on both utilities (R3), so the rule keeps the twin",
+  "bibtex at B$^{*}$ only: unresolved at 60 trees, \\Supp{Table~S-AB}"
+ ],
+ "layout": {
+  "size": "\\fontsize{7}{8}\\selectfont",
+  "tabular*": "text width, \\extracolsep{\\fill}, \\tabcolsep 0",
+  "addlinespace_pt": 1.5,
+  "medians_printed": true,
+  "medians_printed_where": "MAP@7, upper line, columns 1-2 (W vs N, W0 vs N); none in column 3",
+  "star": "'*' after the word of every R1 cell",
+  "extension_phrase_width": "75pt",
+  "extension_phrase_lines": {
+   "mulan_bibtex": 2,
+   "instacart": 2
+  },
+  "registered_width": "12pt"
+ },
+ "verdict_words": {
+  "R1": "twin ahead",
+  "R4": "twin ahead",
+  "R2": "weight ahead",
+  "R3": "within margin",
+  "R5": "unresolved"
+ },
+ "registered_words": {
+  "before": "none",
+  "after": "related",
+  "after, full data": "same"
+ },
+ "printed_medians": [
+  {
+   "setting": "santander_lgbm",
+   "comparison": "w",
+   "median": "+.0234"
+  },
+  {
+   "setting": "santander_lgbm",
+   "comparison": "w0",
+   "median": "+.0034"
+  },
+  {
+   "setting": "santander_xgb",
+   "comparison": "w",
+   "median": "+.0186"
+  },
+  {
+   "setting": "santander_xgb",
+   "comparison": "w0",
+   "median": "+.0038"
+  },
+  {
+   "setting": "mulan_corel5k",
+   "comparison": "w",
+   "median": "+.0223"
+  },
+  {
+   "setting": "mulan_corel5k",
+   "comparison": "w0",
+   "median": "+.0176"
+  },
+  {
+   "setting": "mulan_bibtex",
+   "comparison": "w",
+   "median": "+.0116"
+  },
+  {
+   "setting": "mulan_bibtex",
+   "comparison": "w0",
+   "median": "-.0112"
+  },
+  {
+   "setting": "mulan_corel16k",
+   "comparison": "w",
+   "median": "+.0102"
+  },
+  {
+   "setting": "mulan_corel16k",
+   "comparison": "w0",
+   "median": "+.0107"
+  },
+  {
+   "setting": "mulan_enron",
+   "comparison": "w",
+   "median": "+.0120"
+  },
+  {
+   "setting": "mulan_enron",
+   "comparison": "w0",
+   "median": "+.0089"
+  },
+  {
+   "setting": "mulan_bookmarks",
+   "comparison": "w",
+   "median": "+.0163"
+  },
+  {
+   "setting": "mulan_bookmarks",
+   "comparison": "w0",
+   "median": "+.0093"
+  },
+  {
+   "setting": "instacart",
+   "comparison": "w",
+   "median": "+.0315"
+  },
+  {
+   "setting": "instacart",
+   "comparison": "w0",
+   "median": "-.0296"
+  }
+ ],
+ "starred": [
+  "santander_lgbm w map",
+  "santander_xgb w map",
+  "santander_xgb w0 rare",
+  "mulan_corel5k w map",
+  "mulan_bibtex w rare",
+  "mulan_corel16k w map",
+  "mulan_corel16k w0 map",
+  "mulan_bookmarks w map",
+  "mulan_bookmarks w0 map",
+  "instacart w map",
+  "instacart w rare"
+ ],
+ "rows": [
+  {
+   "setting": "santander_lgbm",
+   "label": [
+    "Santander",
+    "LightGBM"
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0234",
+       "median_value": 0.023358713528725095,
+       "min": 0.022751696206523068,
+       "max": 0.024448318479715177,
+       "points": [
+        0.023188332647615592,
+        0.024448318479715177,
+        0.024347830594241913,
+        0.023358713528725095,
+        0.022751696206523068
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5+",
+       "word": "unresolved",
+       "median": "+.020",
+       "median_value": 0.02,
+       "min": 0.02,
+       "max": 0.06666666666666667,
+       "points": [
+        0.02,
+        0.05333333333333334,
+        0.02,
+        0.02,
+        0.06666666666666667
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.0034",
+       "median_value": 0.0034204113874499614,
+       "min": 0.0030709982430507637,
+       "max": 0.004241560542397334,
+       "points": [
+        0.0034204113874499614,
+        0.004241560542397334,
+        0.0031989256368806004,
+        0.0030709982430507637,
+        0.0036540969745269356
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.060",
+       "median_value": 0.06,
+       "min": -0.006666666666666667,
+       "max": 0.1,
+       "points": [
+        0.06,
+        0.06666666666666667,
+        -0.006666666666666667,
+        0.05333333333333334,
+        0.1
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "-.0001",
+       "median_value": -0.000137277992132064,
+       "min": -0.0008003038755470891,
+       "max": 0.0002445064290087762,
+       "points": [
+        -0.0008003038755470891,
+        0.00016989277966215173,
+        0.0002445064290087762,
+        -0.00014681108854181852,
+        -0.000137277992132064
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.027",
+       "median_value": 0.02666666666666667,
+       "min": -0.013333333333333334,
+       "max": 0.04666666666666667,
+       "points": [
+        0.04666666666666667,
+        0.04666666666666667,
+        -0.013333333333333334,
+        0.02666666666666667,
+        0.013333333333333334
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "after",
+    "printed": "related",
+    "spelled": "after related results",
+    "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
+    "control": "PREREG_v9 (filed 2026-09-27) after W0's draw results and the benchmarks' N0 results: 0 (ii), (iii); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "santander_xgb",
+   "label": [
+    "Santander",
+    "XGBoost"
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0186",
+       "median_value": 0.01864357093723037,
+       "min": 0.016746599757893048,
+       "max": 0.02271882225008288,
+       "points": [
+        0.02247447510196677,
+        0.016746599757893048,
+        0.02271882225008288,
+        0.01864357093723037,
+        0.017393664076057438
+       ]
+      },
+      "rare": {
+       "category": "R4",
+       "wording": "R4",
+       "word": "twin ahead",
+       "median": "+.033",
+       "median_value": 0.03333333333333333,
+       "min": 0.006666666666666667,
+       "max": 0.03333333333333333,
+       "points": [
+        0.013333333333333334,
+        0.006666666666666667,
+        0.03333333333333333,
+        0.03333333333333333,
+        0.03333333333333333
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.0038",
+       "median_value": 0.003752820891605843,
+       "min": 0.0029412491077570337,
+       "max": 0.004163643029382195,
+       "points": [
+        0.004163643029382195,
+        0.003752820891605843,
+        0.0029412491077570337,
+        0.003376219848666954,
+        0.003921186194504107
+       ]
+      },
+      "rare": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.133",
+       "median_value": 0.13333333333333333,
+       "min": 0.1,
+       "max": 0.19333333333333333,
+       "points": [
+        0.13333333333333333,
+        0.19333333333333333,
+        0.16666666666666666,
+        0.12666666666666668,
+        0.1
+       ]
+      }
+     }
+    },
+    "n0": null
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "after",
+    "printed": "related",
+    "spelled": "after related results",
+    "source": "PREREG_v4 (filed 2026-09-24) after PREREG_v2's registered replication of W against N at c = 2 and its start control (W0) on Santander: 0 (i); the 60-tree cells repeat runs whose scores were known (Section 9 'Registration', 0 (iv) as corrected in C58); Supp. Table S-E row 1: Santander B",
+    "control": "no control (no same-start twin)"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "mulan_corel5k",
+   "label": [
+    "corel5k",
+    ""
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0223",
+       "median_value": 0.022268253968253972,
+       "min": 0.015190079365079363,
+       "max": 0.02633730158730159,
+       "points": [
+        0.016209920634920633,
+        0.022268253968253972,
+        0.015190079365079363,
+        0.02633730158730159,
+        0.023899682539682537
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "points": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R4",
+       "wording": "R4",
+       "word": "twin ahead",
+       "median": "+.0176",
+       "median_value": 0.0176,
+       "min": 0.008213492063492062,
+       "max": 0.023578571428571428,
+       "points": [
+        0.008213492063492062,
+        0.0176,
+        0.017403174603174604,
+        0.023578571428571428,
+        0.01931238095238095
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "points": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.0033",
+       "median_value": 0.00328015873015873,
+       "min": -0.0025515873015873013,
+       "max": 0.00379126984126984,
+       "points": [
+        -0.0025515873015873013,
+        0.0007527777777777776,
+        0.00328015873015873,
+        0.00379126984126984,
+        0.003724206349206349
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "points": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "before",
+    "printed": "none",
+    "spelled": "before its runs",
+    "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
+    "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "mulan_bibtex",
+   "label": [
+    "bibtex",
+    ""
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.0116",
+       "median_value": 0.011565759637188209,
+       "min": -0.0028890556885444708,
+       "max": 0.017759774685222,
+       "points": [
+        -0.0028890556885444708,
+        0.011565759637188209,
+        0.01590854870775348,
+        0.017759774685222,
+        0.005019445684171614
+       ]
+      },
+      "rare": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.109",
+       "median_value": 0.1085814360770578,
+       "min": 0.07880910683012259,
+       "max": 0.14273204903677758,
+       "points": [
+        0.07880910683012259,
+        0.14273204903677758,
+        0.10507880910683012,
+        0.1190893169877408,
+        0.1085814360770578
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R2",
+       "wording": "R2",
+       "word": "weight ahead",
+       "median": "-.0112",
+       "median_value": -0.011199605090545163,
+       "min": -0.016651372941489388,
+       "max": -0.0035041835156859303,
+       "points": [
+        -0.016651372941489388,
+        -0.01578256988680164,
+        -0.0035041835156859303,
+        -0.010191129864802117,
+        -0.011199605090545163
+       ]
+      },
+      "rare": {
+       "category": "R2",
+       "wording": "R2",
+       "word": "weight ahead",
+       "median": "-.026",
+       "median_value": -0.02626970227670753,
+       "min": -0.04816112084063047,
+       "max": -0.006129597197898424,
+       "points": [
+        -0.02626970227670753,
+        -0.04816112084063047,
+        -0.01576182136602452,
+        -0.03502626970227671,
+        -0.006129597197898424
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": true,
+     "metrics": {
+      "map": {
+       "category": "R4",
+       "wording": "R4",
+       "word": "twin ahead",
+       "median": "+.0052",
+       "median_value": 0.00523495985538019,
+       "min": 0.0039787826330001845,
+       "max": 0.012204025281418068,
+       "points": [
+        0.010308730384135099,
+        0.012204025281418068,
+        0.0039787826330001845,
+        0.00523495985538019,
+        0.004781638964399544
+       ]
+      },
+      "rare": {
+       "category": "R4",
+       "wording": "R4",
+       "word": "twin ahead",
+       "median": "+.029",
+       "median_value": 0.028896672504378284,
+       "min": 0.01926444833625219,
+       "max": 0.03327495621716287,
+       "points": [
+        0.03239929947460595,
+        0.02626970227670753,
+        0.028896672504378284,
+        0.03327495621716287,
+        0.01926444833625219
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "W0"
+   },
+   "registered": {
+    "flag": "before",
+    "printed": "none",
+    "spelled": "before its runs",
+    "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
+    "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": "twin kept (tuned~N0; unresolved)",
+    "phrase_lines": 2,
+    "registered_keep": "W0",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "mulan_corel16k",
+   "label": [
+    "corel16k",
+    ""
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0102",
+       "median_value": 0.010172063856123488,
+       "min": 0.008120358235037133,
+       "max": 0.015915906691422746,
+       "points": [
+        0.008120358235037133,
+        0.015915906691422746,
+        0.009247010157273918,
+        0.010172063856123488,
+        0.013692569535459442
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": -0.008368200836820083,
+       "max": 0.008368200836820083,
+       "points": [
+        0.008368200836820083,
+        0.0,
+        -0.0020920502092050207,
+        0.006276150627615063,
+        -0.008368200836820083
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0107",
+       "median_value": 0.01065569480850444,
+       "min": 0.007525188401048492,
+       "max": 0.016264653414882774,
+       "points": [
+        0.008876465341488277,
+        0.015228333879423326,
+        0.007525188401048492,
+        0.01065569480850444,
+        0.016264653414882774
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "-.006",
+       "median_value": -0.006276150627615063,
+       "min": -0.012552301255230125,
+       "max": 0.0,
+       "points": [
+        0.0,
+        -0.006276150627615063,
+        -0.012552301255230125,
+        -0.006276150627615063,
+        -0.0041841004184100415
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": true,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "-.0000",
+       "median_value": -1.8316768603466167e-05,
+       "min": -0.001377739551478083,
+       "max": 0.002682052752293578,
+       "points": [
+        -0.001377739551478083,
+        -8.232306684141464e-05,
+        0.0007912616499199064,
+        -1.8316768603466167e-05,
+        0.002682052752293578
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": -0.0020920502092050207,
+       "max": 0.0041841004184100415,
+       "points": [
+        0.0,
+        0.0041841004184100415,
+        0.0020920502092050207,
+        0.0,
+        -0.0020920502092050207
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "before",
+    "printed": "none",
+    "spelled": "before its runs",
+    "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
+    "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "mulan_enron",
+   "label": [
+    "enron",
+    ""
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.0120",
+       "median_value": 0.012020598106830524,
+       "min": -0.00313815163371048,
+       "max": 0.018485082576496347,
+       "points": [
+        -0.0002043949416266223,
+        -0.00313815163371048,
+        0.012020598106830524,
+        0.012899204586843373,
+        0.018485082576496347
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.015",
+       "median_value": 0.015151515151515152,
+       "min": 0.0,
+       "max": 0.045454545454545456,
+       "points": [
+        0.0,
+        0.015151515151515152,
+        0.015151515151515152,
+        0.045454545454545456,
+        0.0
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.0089",
+       "median_value": 0.008898983312380796,
+       "min": -0.005266596563783834,
+       "max": 0.010740691786213619,
+       "points": [
+        -0.005266596563783834,
+        0.009980447561868729,
+        0.008898983312380796,
+        -7.723066198269635e-05,
+        0.010740691786213619
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": -0.030303030303030304,
+       "max": 0.045454545454545456,
+       "points": [
+        0.0,
+        0.015151515151515152,
+        -0.030303030303030304,
+        0.045454545454545456,
+        0.0
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": true,
+     "metrics": {
+      "map": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "-.0010",
+       "median_value": -0.0009575603413501247,
+       "min": -0.004145763083586918,
+       "max": 0.00041343077242411025,
+       "points": [
+        -3.851742193710985e-05,
+        -0.0033273315083085617,
+        -0.0009575603413501247,
+        0.00041343077242411025,
+        -0.004145763083586918
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5",
+       "word": "unresolved",
+       "median": "+.000",
+       "median_value": 0.0,
+       "min": -0.06060606060606061,
+       "max": 0.0,
+       "points": [
+        -0.015151515151515152,
+        0.0,
+        -0.06060606060606061,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "before",
+    "printed": "none",
+    "spelled": "before its runs",
+    "source": "PREREG_v4 (filed 2026-09-24) before any configuration of section 2 was trained: 0 (iv); Supp. Table S-E rows 1-2: A",
+    "control": "PREREG_v8 (filed 2026-09-27) after W0's draw results were known: 0 (ii); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "mulan_bookmarks",
+   "label": [
+    "bookmarks",
+    ""
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0163",
+       "median_value": 0.01631032993941465,
+       "min": 0.014093364983180102,
+       "max": 0.017315748990595466,
+       "points": [
+        0.017315748990595466,
+        0.01631032993941465,
+        0.01719938775424171,
+        0.014093364983180102,
+        0.01593842359192036
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5+",
+       "word": "unresolved",
+       "median": "+.019",
+       "median_value": 0.018880647336480108,
+       "min": 0.005799055967633176,
+       "max": 0.0275118004045853,
+       "points": [
+        0.02683749157113958,
+        0.018880647336480108,
+        0.0275118004045853,
+        0.005799055967633176,
+        0.011193526635198922
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0093",
+       "median_value": 0.00925025123808044,
+       "min": 0.008043987333522778,
+       "max": 0.010111328301603046,
+       "points": [
+        0.008043987333522778,
+        0.01010882065261764,
+        0.010111328301603046,
+        0.00925025123808044,
+        0.008253655523749128
+       ]
+      },
+      "rare": {
+       "category": "R5",
+       "wording": "R5+",
+       "word": "unresolved",
+       "median": "+.012",
+       "median_value": 0.012407282535401213,
+       "min": 0.0024275118004045853,
+       "max": 0.013621038435603507,
+       "points": [
+        0.012407282535401213,
+        0.013486176668914362,
+        0.013621038435603507,
+        0.0024275118004045853,
+        0.0029669588671611597
+       ]
+      }
+     }
+    },
+    "n0": null
+   },
+   "kept": {
+    "w": "N",
+    "w0": "N"
+   },
+   "registered": {
+    "flag": "before",
+    "printed": "none",
+    "spelled": "before its runs",
+    "source": "PREREG_v5 (filed 2026-09-25) before any configuration was trained and before any PREREG_v4 result was read: 0 (iv); Supp. Table S-E row 1: A",
+    "control": "no control (no same-start twin)"
+   },
+   "extension": {
+    "phrase": null,
+    "phrase_lines": 1,
+    "registered_keep": "N",
+    "extension_keep": "twin"
+   }
+  },
+  {
+   "setting": "instacart",
+   "label": [
+    "Instacart",
+    "cell"
+   ],
+   "comparisons": {
+    "w": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.0315",
+       "median_value": 0.0314899873579978,
+       "min": 0.03115858258920398,
+       "max": 0.032639833430498345,
+       "points": [
+        0.03115858258920398,
+        0.032639833430498345,
+        0.03228181144235522,
+        0.0314899873579978,
+        0.03139636600200267
+       ]
+      },
+      "rare": {
+       "category": "R1",
+       "wording": "R1",
+       "word": "twin ahead*",
+       "median": "+.067",
+       "median_value": 0.06695587352204253,
+       "min": 0.06539249994823267,
+       "max": 0.07556995837906115,
+       "points": [
+        0.06625183774045929,
+        0.07556995837906115,
+        0.07064170790797838,
+        0.06539249994823267,
+        0.06695587352204253
+       ]
+      }
+     }
+    },
+    "w0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R2",
+       "wording": "R2",
+       "word": "weight ahead",
+       "median": "-.0296",
+       "median_value": -0.029637822454354302,
+       "min": -0.030194146401701875,
+       "max": -0.02865783370311717,
+       "points": [
+        -0.030194146401701875,
+        -0.02889893516936635,
+        -0.02865783370311717,
+        -0.029637822454354302,
+        -0.029920240373415802
+       ]
+      },
+      "rare": {
+       "category": "R2",
+       "wording": "R2",
+       "word": "weight ahead",
+       "median": "-.073",
+       "median_value": -0.07328184208891558,
+       "min": -0.07545607023792268,
+       "max": -0.06522684447021307,
+       "points": [
+        -0.07545607023792268,
+        -0.06522684447021307,
+        -0.07052781976683992,
+        -0.07362350651233097,
+        -0.07328184208891558
+       ]
+      }
+     }
+    },
+    "n0": {
+     "moved": false,
+     "metrics": {
+      "map": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.0037",
+       "median_value": 0.0036994024444939886,
+       "min": 0.0029323938729600867,
+       "max": 0.003841196464353315,
+       "points": [
+        0.0036284467179585143,
+        0.003841196464353315,
+        0.0036994024444939886,
+        0.0037190758101113925,
+        0.0029323938729600867
+       ]
+      },
+      "rare": {
+       "category": "R3",
+       "wording": "R3",
+       "word": "within margin",
+       "median": "+.010",
+       "median_value": 0.010291346571966951,
+       "min": 0.008800447269790653,
+       "max": 0.011109270494688671,
+       "points": [
+        0.009069637421572485,
+        0.011109270494688671,
+        0.008800447269790653,
+        0.01067442486488725,
+        0.010291346571966951
+       ]
+      }
+     }
+    }
+   },
+   "kept": {
+    "w": "N",
+    "w0": "W0"
+   },
+   "registered": {
+    "flag": "after, full data",
+    "printed": "same",
+    "spelled": "after its full-data result",
+    "source": "W: PREREG_v5 (b) with the released full-data weighted arm from the default start known, 0 (v); W0: PREREG_v4 with the full-data W0 result known, 0 (i); lock 9; Supp. Table S-E rows 1-2: C",
+    "control": "PREREG_v6 (b) with W0's full-data result known: 0 (i)-(iv); lock 10; S-E row 3: B"
+   },
+   "extension": {
+    "phrase": "twin kept (both capped alike at~5)",
+    "phrase_lines": 2,
+    "registered_keep": "W0",
+    "extension_keep": "twin"
+   }
+  }
+ ],
+ "extension": {
+  "settings": {
+   "santander_lgbm": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R3",
+     "rare": "R5"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "2",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "5",
+      "trees": 600
+     }
+    }
+   },
+   "santander_xgb": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R3",
+     "rare": "R1"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "5",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "2",
+      "trees": 300
+     }
+    }
+   },
+   "mulan_corel5k": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R5",
+     "rare": "R3"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "1",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "1",
+      "trees": 60
+     }
+    }
+   },
+   "mulan_bibtex": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R5+",
+     "rare": "R5"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "inf",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "inf",
+      "trees": 120
+     }
+    }
+   },
+   "mulan_corel16k": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R1",
+     "rare": "R5-"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "2",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "2",
+      "trees": 60
+     }
+    }
+   },
+   "mulan_enron": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R5",
+     "rare": "R5"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "2",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "2",
+      "trees": 60
+     }
+    }
+   },
+   "mulan_bookmarks": {
+    "w0_vs_tuned_n0_bstar": {
+     "map": "R1",
+     "rare": "R1"
+    },
+    "keep": "twin",
+    "n0_selection": {
+     "B60": {
+      "cap": "inf",
+      "trees": 60
+     },
+     "Bstar": {
+      "cap": "1",
+      "trees": 180
+     }
+    }
+   }
+  },
+  "instacart": {
+   "w0_vs_n_capped_c5": {
+    "map": "R3",
+    "rare": "R3"
+   },
+   "keep": "twin"
+  },
+  "bibtex_halves_w0_minus_tuned_n0_bstar_map": [
+   0.0098,
+   0.0081
+  ]
+ },
+ "weighted_prior_keeps_at_bstar_only": {
+  "mulan_bibtex": {
+   "w0_vs_own_twin_b60": [
+    "R5",
+    "R5"
+   ],
+   "category_table_b60_marks": [
+    "R5+",
+    "R5"
+   ],
+   "body_clause": "bibtex at B$^{*}$ only: unresolved at 60 trees, \\Supp{Table~S-AB}"
+  }
+ },
+ "checks": {
+  "words_printed": 44,
+  "words_equal_category_macros": 42,
+  "words_without_category_macro": [
+   "instacart n0 map",
+   "instacart n0 rare"
+  ],
+  "words_equal_category_table_marks": 44,
+  "map_medians_equal_macros": 16,
+  "medians_equal_macros_all": 42,
+  "kept_equal_category_table": 16,
+  "stars_on_r1_words": 11,
+  "no_comparison": [
+   "santander_xgb n0",
+   "mulan_bookmarks n0"
+  ],
+  "extension_settings_checked": 8,
+  "log": [
+   {
+    "setting": "santander_lgbm",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R3",
+     "R5"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcSantLgbmKeep": "twin",
+     "nXcSantLgbmWzeroNzeroBstarMap": "R3",
+     "nXcSantLgbmWzeroNzeroBstarRare": "R5"
+    },
+    "table_SZ_row": "Santander LightGBM & c2/60; c5/600 & R3 (+0.0017); R5 (+0.0000) & R3 (-0.0036); R5 (-0.0533) & twin & R3 (+0.0002); R5 (+0.0000) \\\\"
+   },
+   {
+    "setting": "santander_xgb",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R3",
+     "R1"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcSantXgbKeep": "twin",
+     "nXcSantXgbWzeroNzeroBstarMap": "R3",
+     "nXcSantXgbWzeroNzeroBstarRare": "R1"
+    },
+    "table_SZ_row": "Santander XGBoost & c5/60; c2/300 & R3 (+0.0016); R5 (+0.0067) & R3 (-0.0033); R1 (-0.1267) & twin & R3 (-0.0004); R5 (-0.0067) \\\\"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R5",
+     "R3"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcCorelfiveKeep": "twin",
+     "nXcCorelfiveWzeroNzeroBstarMap": "R5",
+     "nXcCorelfiveWzeroNzeroBstarRare": "R3"
+    },
+    "table_SZ_row": "corel5k & c1/60; c1/60 & R5 (-0.0019); R3 (+0.0000) & R5 (-0.0217); R3 (+0.0000) & twin & R5 (+0.0018); R3 (+0.0000) \\\\"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R5+",
+     "R5"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcBibtexKeep": "twin",
+     "nXcBibtexWzeroNzeroBstarMap": "R5+",
+     "nXcBibtexWzeroNzeroBstarRare": "R5"
+    },
+    "table_SZ_row": "bibtex & cinf/60; cinf/120 & R4 (-0.0096); R4 (-0.0236) & R5+ (-0.0020); R5 (+0.0009) & twin & R2 (+0.0153); R2 (+0.0254) \\\\"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R1",
+     "R5-"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcCorelsixteenKeep": "twin",
+     "nXcCorelsixteenWzeroNzeroBstarMap": "R1",
+     "nXcCorelsixteenWzeroNzeroBstarRare": "R5-"
+    },
+    "table_SZ_row": "corel16k & c2/60; c2/60 & R5 (-0.0027); R3 (+0.0042) & R1 (-0.0150); R5- (+0.0042) & twin & R5 (-0.0003); R3 (-0.0021) \\\\"
+   },
+   {
+    "setting": "mulan_enron",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R5",
+     "R5"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcEnronKeep": "twin",
+     "nXcEnronWzeroNzeroBstarMap": "R5",
+     "nXcEnronWzeroNzeroBstarRare": "R5"
+    },
+    "table_SZ_row": "enron & c2/60; c2/60 & R5 (-0.0040); R5 (+0.0000) & R5 (-0.0128); R5 (+0.0000) & twin & R5 (+0.0023); R5 (-0.0152) \\\\"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "extension": "PREREG_v11-v13 W0 vs tuned N0 at B*",
+    "codes": [
+     "R1",
+     "R1"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcBookmarksKeep": "twin",
+     "nXcBookmarksWzeroNzeroBstarMap": "R1",
+     "nXcBookmarksWzeroNzeroBstarRare": "R1"
+    },
+    "table_SZ_row": "bookmarks & cinf/60; c1/180 & R5 (-0.0018); R2 (+0.0208) & R1 (-0.0104); R1 (-0.0229) & twin & R3 (+0.0011); R5- (+0.0150) \\\\"
+   },
+   {
+    "setting": "instacart",
+    "extension": "PREREG_v11 (b) W0 vs N both capped at 5, 60 trees",
+    "codes": [
+     "R3",
+     "R3"
+    ],
+    "keep": "twin",
+    "crossed_macros": {
+     "nXcIcKeep": "twin",
+     "nXcIcMap": "R3",
+     "nXcIcRare": "R3"
+    },
+    "table_SZ_row": "Instacart (cap 5, 60 trees) & fixed & \\multicolumn{2}{l}{W0 vs N: R3; R3} & twin & -- \\\\"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "check": "weighted-prior keep at B* only",
+    "w0_b60_codes": [
+     "R5",
+     "R5"
+    ]
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxSlgbmWBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxSlgbmWBstarOwnMapMedian": "+0.0234"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5+",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxSlgbmWBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxSlgbmWBstarOwnRareMedian": "+0.020"
+    },
+    "category_table_mark": "R5+"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxSlgbmWzeroBstarOwnMapCategory": "R3"
+    },
+    "median_macro": {
+     "nFxSlgbmWzeroBstarOwnMapMedian": "+0.0034"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxSlgbmWzeroBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxSlgbmWzeroBstarOwnRareMedian": "+0.060"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxSlgbmVnineNzeroBstarMapCategory": "R3"
+    },
+    "median_macro": {
+     "nFxSlgbmVnineNzeroBstarMapMedian": "-0.0001"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxSlgbmVnineNzeroBstarRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxSlgbmVnineNzeroBstarRareMedian": "+0.027"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "santander_lgbm",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxSxgbWBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxSxgbWBstarOwnMapMedian": "+0.0186"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R4",
+    "wording": "R4",
+    "word": "twin ahead",
+    "category_macro": {
+     "nFxSxgbWBstarOwnRareCategory": "R4"
+    },
+    "median_macro": {
+     "nFxSxgbWBstarOwnRareMedian": "+0.033"
+    },
+    "category_table_mark": "R4"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxSxgbWzeroBstarOwnMapCategory": "R3"
+    },
+    "median_macro": {
+     "nFxSxgbWzeroBstarOwnMapMedian": "+0.0038"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxSxgbWzeroBstarOwnRareCategory": "R1"
+    },
+    "median_macro": {
+     "nFxSxgbWzeroBstarOwnRareMedian": "+0.133"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "n0",
+    "exists": false,
+    "reason": "no twin started at the weighted prior (no plan registers one)"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "santander_xgb",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxCorelfivekWBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxCorelfivekWBstarOwnMapMedian": "+0.0223"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxCorelfivekWBstarOwnRareCategory": "R3"
+    },
+    "median_macro": {
+     "nFxCorelfivekWBstarOwnRareMedian": "+0.000"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R4",
+    "wording": "R4",
+    "word": "twin ahead",
+    "category_macro": {
+     "nFxCorelfivekWzeroBstarOwnMapCategory": "R4"
+    },
+    "median_macro": {
+     "nFxCorelfivekWzeroBstarOwnMapMedian": "+0.0176"
+    },
+    "category_table_mark": "R4"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxCorelfivekWzeroBstarOwnRareCategory": "R3"
+    },
+    "median_macro": {
+     "nFxCorelfivekWzeroBstarOwnRareMedian": "+0.000"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxCorelfivekVeightNzeroBstarMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxCorelfivekVeightNzeroBstarMapMedian": "+0.0033"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxCorelfivekVeightNzeroBstarRareCategory": "R3"
+    },
+    "median_macro": {
+     "nFxCorelfivekVeightNzeroBstarRareMedian": "+0.000"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_corel5k",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxBibtexWBstarOwnMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxBibtexWBstarOwnMapMedian": "+0.0116"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxBibtexWBstarOwnRareCategory": "R1"
+    },
+    "median_macro": {
+     "nFxBibtexWBstarOwnRareMedian": "+0.109"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R2",
+    "wording": "R2",
+    "word": "weight ahead",
+    "category_macro": {
+     "nFxBibtexWzeroBstarOwnMapCategory": "R2"
+    },
+    "median_macro": {
+     "nFxBibtexWzeroBstarOwnMapMedian": "-0.0112"
+    },
+    "category_table_mark": "R2"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R2",
+    "wording": "R2",
+    "word": "weight ahead",
+    "category_macro": {
+     "nFxBibtexWzeroBstarOwnRareCategory": "R2"
+    },
+    "median_macro": {
+     "nFxBibtexWzeroBstarOwnRareMedian": "-0.026"
+    },
+    "category_table_mark": "R2"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R4",
+    "wording": "R4",
+    "word": "twin ahead",
+    "category_macro": {
+     "nFxBibtexVeightNzeroBstarMapCategory": "R4"
+    },
+    "median_macro": {
+     "nFxBibtexVeightNzeroBstarMapMedian": "+0.0052"
+    },
+    "category_table_mark": "R4"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R4",
+    "wording": "R4",
+    "word": "twin ahead",
+    "category_macro": {
+     "nFxBibtexVeightNzeroBstarRareCategory": "R4"
+    },
+    "median_macro": {
+     "nFxBibtexVeightNzeroBstarRareMedian": "+0.029"
+    },
+    "category_table_mark": "R4"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_bibtex",
+    "comparison": "w0",
+    "kept": "W0",
+    "category_table_kept": "W0"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxCorelsixteenkWBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkWBstarOwnMapMedian": "+0.0102"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxCorelsixteenkWBstarOwnRareCategory": "R3"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkWBstarOwnRareMedian": "+0.000"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxCorelsixteenkWzeroBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkWzeroBstarOwnMapMedian": "+0.0107"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxCorelsixteenkWzeroBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkWzeroBstarOwnRareMedian": "-0.006"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxCorelsixteenkVeightNzeroBstarMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkVeightNzeroBstarMapMedian": "-0.0000"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": {
+     "nFxCorelsixteenkVeightNzeroBstarRareCategory": "R3"
+    },
+    "median_macro": {
+     "nFxCorelsixteenkVeightNzeroBstarRareMedian": "+0.000"
+    },
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_corel16k",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronWBstarOwnMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronWBstarOwnMapMedian": "+0.0120"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronWBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronWBstarOwnRareMedian": "+0.015"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronWzeroBstarOwnMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronWzeroBstarOwnMapMedian": "+0.0089"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronWzeroBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronWzeroBstarOwnRareMedian": "+0.000"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronVeightNzeroBstarMapCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronVeightNzeroBstarMapMedian": "-0.0010"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxEnronVeightNzeroBstarRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxEnronVeightNzeroBstarRareMedian": "+0.000"
+    },
+    "category_table_mark": "R5"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_enron",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxBookmarksWBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxBookmarksWBstarOwnMapMedian": "+0.0163"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5+",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxBookmarksWBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxBookmarksWBstarOwnRareMedian": "+0.019"
+    },
+    "category_table_mark": "R5+"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxBookmarksWzeroBstarOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxBookmarksWzeroBstarOwnMapMedian": "+0.0093"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R5",
+    "wording": "R5+",
+    "word": "unresolved",
+    "category_macro": {
+     "nFxBookmarksWzeroBstarOwnRareCategory": "R5"
+    },
+    "median_macro": {
+     "nFxBookmarksWzeroBstarOwnRareMedian": "+0.012"
+    },
+    "category_table_mark": "R5+"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "n0",
+    "exists": false,
+    "reason": "no twin started at the weighted prior (no plan registers one)"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "mulan_bookmarks",
+    "comparison": "w0",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w",
+    "metric": "map",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxIcWFixedOwnMapCategory": "R1"
+    },
+    "median_macro": {
+     "nFxIcWFixedOwnMapMedian": "+0.0315"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w",
+    "metric": "rare",
+    "category": "R1",
+    "wording": "R1",
+    "word": "twin ahead*",
+    "category_macro": {
+     "nFxIcWFixedOwnRareCategory": "R1"
+    },
+    "median_macro": {
+     "nFxIcWFixedOwnRareMedian": "+0.067"
+    },
+    "category_table_mark": "R1"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w0",
+    "metric": "map",
+    "category": "R2",
+    "wording": "R2",
+    "word": "weight ahead",
+    "category_macro": {
+     "nFxIcWzeroFixedOwnMapCategory": "R2"
+    },
+    "median_macro": {
+     "nFxIcWzeroFixedOwnMapMedian": "-0.0296"
+    },
+    "category_table_mark": "R2"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w0",
+    "metric": "rare",
+    "category": "R2",
+    "wording": "R2",
+    "word": "weight ahead",
+    "category_macro": {
+     "nFxIcWzeroFixedOwnRareCategory": "R2"
+    },
+    "median_macro": {
+     "nFxIcWzeroFixedOwnRareMedian": "-0.073"
+    },
+    "category_table_mark": "R2"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "n0",
+    "metric": "map",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": "none (Instacart's W0 vs N0 prints as the sentences \\nFxIcNzero, \\nFxIcNzeroRare)",
+    "median_macro": "none; the median of the per-draw points checked",
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "n0",
+    "metric": "rare",
+    "category": "R3",
+    "wording": "R3",
+    "word": "within margin",
+    "category_macro": "none (Instacart's W0 vs N0 prints as the sentences \\nFxIcNzero, \\nFxIcNzeroRare)",
+    "median_macro": "none; the median of the per-draw points checked",
+    "category_table_mark": "R3"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w",
+    "kept": "N",
+    "category_table_kept": "N"
+   },
+   {
+    "setting": "instacart",
+    "comparison": "w0",
+    "kept": "W0",
+    "category_table_kept": "W0"
+   }
+  ]
+ }
+}

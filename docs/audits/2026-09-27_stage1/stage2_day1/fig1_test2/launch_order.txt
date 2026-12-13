@@ -1,0 +1,13 @@
+seed 20260926; random.Random(seed).shuffle over the PREDECLARATION table order
+ 1 indep_sonnet_X
+ 2 paired_fable_XY
+ 3 indep_fable_Y
+ 4 indep_opus_Y
+ 5 indep_opus_X
+ 6 indep_sonnet_Y
+ 7 paired_fable_YX
+ 8 paired_sonnet_XY
+ 9 paired_sonnet_YX
+10 indep_fable_X
+11 paired_opus_XY
+12 paired_opus_YX

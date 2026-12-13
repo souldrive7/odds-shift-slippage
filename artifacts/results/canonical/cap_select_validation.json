@@ -1,0 +1,126 @@
+{
+  "learners": {
+    "santander": {
+      "validation_raw_map7_by_cap": {
+        "0.3": 0.6416358700025512,
+        "0.7": 0.6492837288440705,
+        "1": 0.6602519517496712,
+        "2": 0.7869780587602675,
+        "5": 0.7342727407361751
+      },
+      "selected_cap": 2.0,
+      "selected_test_raw_map7_te": 0.7850333668994058,
+      "selected_test_per_label_iso_prior_map7_te": 0.8129288027164124,
+      "twin": {
+        "twin_per_label_iso_prior_minus_arm_per_label_iso_prior": {
+          "point": 0.014558478768301153,
+          "ci95": [
+            0.013222202883903078,
+            0.015847902865437104
+          ]
+        },
+        "twin_raw_minus_arm_per_label_iso_prior": {
+          "point": 0.010067790651462813,
+          "ci95": [
+            0.008830237233698609,
+            0.011307366023661766
+          ]
+        },
+        "twin_per_label_iso_prior_map7_te": 0.8274872814847135
+      },
+      "recommend_twin": true
+    },
+    "santander_xgb": {
+      "validation_raw_map7_by_cap": {
+        "0.3": 0.6422636095390228,
+        "0.7": 0.6507485555254712,
+        "1": 0.662531007621112,
+        "2": 0.7847041459592502,
+        "5": 0.7341766568562492
+      },
+      "selected_cap": 2.0,
+      "selected_test_raw_map7_te": 0.7822433878388297,
+      "selected_test_per_label_iso_prior_map7_te": 0.8139254634017099,
+      "twin": null,
+      "recommend_twin": null
+    },
+    "instacart": {
+      "validation_raw_map7_by_cap": {
+        "0.3": 0.06916372910140887,
+        "0.7": 0.08881456373426651,
+        "1": 0.11266379327501092,
+        "2": 0.19593895948162485,
+        "5": 0.22248172821638787
+      },
+      "selected_cap": 5.0,
+      "selected_test_raw_map7_te": 0.21457938059334314,
+      "selected_test_per_label_iso_prior_map7_te": 0.2525895359800813,
+      "twin": {
+        "twin_per_label_iso_prior_minus_arm_per_label_iso_prior": {
+          "point": 0.03627773484521799,
+          "ci95": [
+            0.03525598329651138,
+            0.03738447874616663
+          ]
+        },
+        "twin_raw_minus_arm_per_label_iso_prior": {
+          "point": 0.03442450739953433,
+          "ci95": [
+            0.033342522587085664,
+            0.03559190097681072
+          ]
+        },
+        "twin_per_label_iso_prior_map7_te": 0.2888672708252993
+      },
+      "recommend_twin": true
+    }
+  },
+  "decision": {
+    "rule": "Recipe (2) states the validation-period selection; it recommends the unweighted twin wherever the twin (after the per-label calibrator) beats the selected calibrated arm with a paired interval above zero",
+    "recommend_twin_for": [
+      "santander",
+      "instacart"
+    ],
+    "no_twin_at_selected_cap": [
+      "santander_xgb"
+    ]
+  },
+  "_meta": {
+    "generated_at": "2026-09-15T10:55:27.885662+00:00",
+    "k": 7,
+    "elapsed_sec": 245.5,
+    "inputs": {
+      "santander/weighted_mds0.3/predictions.npz": "460f6b606011ca8f9cba50afbe6be806ad141577d5e24cb446c1d378df60ebca",
+      "santander/weighted_mds0.7/predictions.npz": "dedfe5ca16ba8bdbaf19382e69ff48ff1b3da16447b7b00d85fe5f8097b5e5c8",
+      "santander/weighted_mds1/predictions.npz": "63471327b4b04930cf4341896b69a3d8926f349feb9d7573d3a85b605281723b",
+      "santander/weighted_mds2/predictions.npz": "f152f305f7f056fc62ad59c5cbde5e2ed920a9002b2f8ed83c4af1243c480d10",
+      "santander/weighted_mds5/predictions.npz": "baf61f37181be7db5f6f0924b5236de8af557285be3e619e33dec640845ce3d0",
+      "santander_xgb/weighted_mds0.3/predictions.npz": "2dd47d849e443f0e97140f202ce0898f199eba1a4ea8a9ac1e19984358dc67e2",
+      "santander_xgb/weighted_mds0.7/predictions.npz": "5bababc720ebae31348766a6becd6afd1bbd0c37d8939e1c41a82d5384f37fe7",
+      "santander_xgb/weighted_mds1/predictions.npz": "b18a03912b0697dbb2bd3334c2e65e40000e5f5f55c43aafc686dda0d7d95c91",
+      "santander_xgb/weighted_mds2/predictions.npz": "48b26d7c20bd3da0d4c8622cdf9c1075a0cc0b5dd92452b6d7efcaa1b6f3a64c",
+      "santander_xgb/weighted_mds5/predictions.npz": "b877610761517da997003a145c322c705bbca7c9059c9a46cb91d35134cc2cc7",
+      "instacart/weighted_mds0.3/predictions.npz": "e98e0abd598015524572bc774e54f107759412b38977426441b6b48dd1cfd901",
+      "instacart/weighted_mds0.7/predictions.npz": "8bf8c611c9a8b6f644cd370938e00420ab2e2c1d576e4de8ffa0089a7750ccff",
+      "instacart/weighted_mds1/predictions.npz": "f639362a1e95f9fbfbc58a622064a3aa657a129b9301b86309a138356803e629",
+      "instacart/weighted_mds2/predictions.npz": "84e399f2cb80c30f191f8c9cafa7791e385654096e43d31ead67f6b447ffa9ca",
+      "instacart/weighted_mds5/predictions.npz": "490893e195987308c6f4ec91bbcc384aa895f06a80c16d54902b4dd8e16d9007"
+    },
+    "source_files_sha256": {
+      "santander_capsweep.json": "6127a1b0e919c0264d98db50b3f1e2a63c76d53bd1293138e6bb41a16ab646d8",
+      "santander_capsweep_twins_bootstrap.json": "93d02a80265a7b0dd546730b49dbbcb5f2431b7f35448935f8f53a0b52dc194f",
+      "santander_xgb_capsweep.json": "890e0dcca4651c1b0a876874030e83e6d23fc303c4675b78140bb92f5f73f604",
+      "santander_xgb_capsweep_twins_bootstrap.json": "526dd8ad0d272c93ac6df9f510ba8ff30d05c8fb92302624f3158e40047637a3",
+      "instacart_capsweep.json": "03f58aadc78bfed9ba0012f8bd8142f4b6109edec5ac85df89a616335d91d97b",
+      "instacart_capsweep_twins_bootstrap.json": "d42f2943c13b860e2aa5267fe18b18cc356af1e76b88ad5f6f80a605a858530b"
+    },
+    "grid": [
+      0.3,
+      0.7,
+      1.0,
+      2.0,
+      5.0
+    ],
+    "tie_rule": "smaller cap"
+  }
+}

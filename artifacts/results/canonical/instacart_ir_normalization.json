@@ -1,0 +1,164 @@
+{
+  "models": {
+    "S_lgbm_spw": {
+      "config": "weighted",
+      "raw": {
+        "map7_te": 0.0012679661048073702
+      },
+      "reproduces_ladder_raw": 0.0012679661048073702,
+      "standard": {
+        "map7_te": 0.0015704250386741308,
+        "labels_with_constant_calibration_scores": 3,
+        "map7_te_constant_labels_set_to_zero": 0.0015704250386741308
+      },
+      "sum": {
+        "map7_te": 0.012440248958188876,
+        "labels_with_constant_calibration_scores": 3,
+        "map7_te_constant_labels_set_to_zero": 0.020059362875746965
+      },
+      "zmuv": {
+        "map7_te": 0.03526656737720686,
+        "labels_with_constant_calibration_scores": 3,
+        "map7_te_constant_labels_set_to_zero": 0.03526656737720686
+      },
+      "frac_cells_exact_1": 0.19356626069858013
+    },
+    "N_lgbm_unweighted": {
+      "config": "unweighted",
+      "raw": {
+        "map7_te": 0.13072858238333962
+      },
+      "reproduces_ladder_raw": 0.13072858238333962,
+      "standard": {
+        "map7_te": 0.13735436870457016,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.10355250075828525,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.12450294214679263,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0003230380537920417
+    },
+    "S_weighted_mds0.3": {
+      "config": "weighted_mds0.3",
+      "raw": {
+        "map7_te": 0.07027633098850636
+      },
+      "reproduces_ladder_raw": 0.07027633098850636,
+      "standard": {
+        "map7_te": 0.005527897108764384,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.0039724737702956075,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.004413812632937378,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds0.7": {
+      "config": "weighted_mds0.7",
+      "raw": {
+        "map7_te": 0.09001603094183779
+      },
+      "reproduces_ladder_raw": 0.09001603094183779,
+      "standard": {
+        "map7_te": 0.010122444230414867,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.008213323277742634,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.009758733514815215,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds1": {
+      "config": "weighted_mds1",
+      "raw": {
+        "map7_te": 0.11368869708546175
+      },
+      "reproduces_ladder_raw": 0.11368869708546175,
+      "standard": {
+        "map7_te": 0.01467572037099304,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.012513231396998897,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.0158990116012895,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds2": {
+      "config": "weighted_mds2",
+      "raw": {
+        "map7_te": 0.19350584389391984
+      },
+      "reproduces_ladder_raw": 0.19350584389391984,
+      "standard": {
+        "map7_te": 0.06945285960609693,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.024104221511745343,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.04143269934986933,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    },
+    "S_weighted_mds5": {
+      "config": "weighted_mds5",
+      "raw": {
+        "map7_te": 0.21457938059334314
+      },
+      "reproduces_ladder_raw": 0.21457938059334314,
+      "standard": {
+        "map7_te": 0.17878286686917155,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "sum": {
+        "map7_te": 0.08172928380511657,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "zmuv": {
+        "map7_te": 0.0999199127924464,
+        "labels_with_constant_calibration_scores": 0
+      },
+      "frac_cells_exact_1": 0.0
+    }
+  },
+  "_meta": {
+    "generated_at": "2026-09-21T08:24:28.017919+00:00",
+    "dataset": "instacart",
+    "learner": "lightgbm",
+    "k": 7,
+    "elapsed_sec": 947.2,
+    "inputs": {
+      "instacart/weighted/predictions.npz": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+      "instacart/unweighted/predictions.npz": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+      "instacart/weighted_mds0.3/predictions.npz": "e98e0abd598015524572bc774e54f107759412b38977426441b6b48dd1cfd901",
+      "instacart/weighted_mds0.7/predictions.npz": "8bf8c611c9a8b6f644cd370938e00420ab2e2c1d576e4de8ffa0089a7750ccff",
+      "instacart/weighted_mds1/predictions.npz": "f639362a1e95f9fbfbc58a622064a3aa657a129b9301b86309a138356803e629",
+      "instacart/weighted_mds2/predictions.npz": "84e399f2cb80c30f191f8c9cafa7791e385654096e43d31ead67f6b447ffa9ca",
+      "instacart/weighted_mds5/predictions.npz": "490893e195987308c6f4ec91bbcc384aa895f06a80c16d54902b4dd8e16d9007"
+    },
+    "note": "descriptive, not registered (2026-09-21): per-label standard, sum and zero-mean-unit-variance normalization of metasearch, statistics from the calibration rows' scores without labels, MAP@K on the 70% evaluation split of the test-split protocol; raw values reproduce the ladder"
+  }
+}

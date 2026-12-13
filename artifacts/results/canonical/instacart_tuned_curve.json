@@ -1,0 +1,94 @@
+{
+  "checkpoints": {
+    "60": {
+      "N": {
+        "map7_va": 0.14804913695373906,
+        "map7_te_all": 0.13085622154948817,
+        "frac_exact_1_te": 0.0003230380537920417,
+        "n_trees": 60,
+        "wall_sec_of_training_run": 12495.5,
+        "released_pair": true
+      },
+      "S": {
+        "map7_va": 0.0012779853132202125,
+        "map7_te_all": 0.0013053964023003468,
+        "frac_exact_1_te": 0.19356626069858013,
+        "n_trees": 60,
+        "wall_sec_of_training_run": 9997.8,
+        "released_pair": true
+      }
+    },
+    "200": {
+      "N": {
+        "map7_va": 0.09727781114166541,
+        "map7_te_all": 0.07787062174275779,
+        "frac_exact_1_te": 0.0006151731207462902,
+        "n_trees": 200,
+        "wall_sec_of_training_run": 75823.7,
+        "released_pair": false
+      },
+      "S": {
+        "map7_va": 0.0011330403732129522,
+        "map7_te_all": 0.0011528431241068049,
+        "frac_exact_1_te": 0.22231043792727634,
+        "n_trees": 200,
+        "wall_sec_of_training_run": 54386.8,
+        "released_pair": false
+      }
+    },
+    "400": {
+      "N": {
+        "map7_va": 0.08091260050272514,
+        "map7_te_all": 0.06278176647283847,
+        "frac_exact_1_te": 0.0006240901919837816,
+        "n_trees": 400,
+        "wall_sec_of_training_run": 75823.7,
+        "released_pair": false
+      },
+      "S": {
+        "map7_va": 0.001080310664442975,
+        "map7_te_all": 0.001074533924029924,
+        "frac_exact_1_te": 0.23988817649703909,
+        "n_trees": 400,
+        "wall_sec_of_training_run": 54386.8,
+        "released_pair": false
+      }
+    },
+    "600": {
+      "N": {
+        "map7_va": 0.08130058154267165,
+        "map7_te_all": 0.06427870606315518,
+        "frac_exact_1_te": 0.0006400894755695112,
+        "n_trees": 600,
+        "wall_sec_of_training_run": 75823.7,
+        "released_pair": false
+      },
+      "S": {
+        "map7_va": 0.0010730631979433513,
+        "map7_te_all": 0.0010645794090292655,
+        "frac_exact_1_te": 0.2509234637105686,
+        "n_trees": 600,
+        "wall_sec_of_training_run": 54386.8,
+        "released_pair": false
+      }
+    }
+  },
+  "t_star": 200,
+  "rule": "smallest checkpoint whose validation-period raw MAP@7 of the unweighted arm is within 0.005 of the best checkpoint's (pre-registered 2026-09-13, docs/ecir_plan.md)",
+  "_meta": {
+    "generated_at": "2026-09-14T05:11:43.828679+00:00",
+    "dataset": "instacart",
+    "k": 7,
+    "elapsed_sec": 453.2,
+    "inputs": {
+      "instacart/unweighted/predictions.npz": "0c5760419aedc8a2ecc4d91d75ab510a7d169cf6d86e1eeedb44bc81bd5f0df7",
+      "instacart/weighted/predictions.npz": "9802c185080829b7fc9a737f6f77e5e4b7403ee221d7b1e0842b293309b79b9c",
+      "instacart/unweighted_t200/predictions.npz": "86368f9731fea346d403635d7387e8bb2b1901c12eb85d23bc4d1d0b5290bfd3",
+      "instacart/weighted_t200/predictions.npz": "cede981dcde8e02cfb37071df417704f7d4ba5bf6bfce0fae05dfbfbc18cc7f7",
+      "instacart/unweighted_t400/predictions.npz": "7c15eea8b6d0cf72c9334e6312ee81dbe0ac8802437e76b5ffe471eab48daca5",
+      "instacart/weighted_t400/predictions.npz": "6743052b7aa34fbd021199cba1b5f52584e98c8bc70961f94514829a54e7204d",
+      "instacart/unweighted_t600/predictions.npz": "1280b9c3e88299e8314f298edfcaa2f05ef073f92df76eef13a78d462cfaaf03",
+      "instacart/weighted_t600/predictions.npz": "91dbc6292c86f97d72f5d0f5c66a287074f892b36c545fa97618dd8557a50dd7"
+    }
+  }
+}

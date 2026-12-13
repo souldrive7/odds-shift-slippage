@@ -1,0 +1,59 @@
+{
+  "rule": "learning rate = argmax of the unweighted arm's raw MAP@7 on the validation period; ties go to the first listed",
+  "candidates": [
+    {
+      "lr": "0.001",
+      "arrays_dir": "outputs_mlp_prior_lr0.001",
+      "N_mlp_unweighted": {
+        "config": "w1p",
+        "raw_map7_va": 0.05534593961487538,
+        "last_epoch_loss": 0.013219
+      },
+      "S_mlp_posweight": {
+        "config": "wrp",
+        "raw_map7_va": 0.01377193484935575,
+        "last_epoch_loss": 0.261563
+      },
+      "prevalence_only_loss": 0.001497884093398094
+    },
+    {
+      "lr": "0.0003",
+      "arrays_dir": "outputs_mlp_prior_lr0.0003",
+      "N_mlp_unweighted": {
+        "config": "w1p",
+        "raw_map7_va": 0.05534593961487538,
+        "last_epoch_loss": 0.00186
+      },
+      "S_mlp_posweight": {
+        "config": "wrp",
+        "raw_map7_va": 0.015059476539582005,
+        "last_epoch_loss": 0.317314
+      },
+      "prevalence_only_loss": 0.001497884093398094
+    }
+  ],
+  "selected_lr": "0.001",
+  "selected_arrays_dir": "outputs_mlp_prior_lr0.001",
+  "_meta": {
+    "generated_at": "2026-09-15T13:33:44.334473+00:00",
+    "dataset": "instacart_mlp_prior",
+    "inputs": {
+      "instacart_mlp_prior@lr0.001/w1p/predictions.npz": "877e191e970e2247771e56423f4c51ed52e1f969d359610f84f5a18f77ab6991",
+      "instacart_mlp_prior@lr0.001/wrp/predictions.npz": "fafdd93541a216a9bf054da176d8036b22d92881d5a7831951e90be5da268a7f",
+      "instacart_mlp_prior@lr0.0003/w1p/predictions.npz": "b03ee9360affadc1de15da9f9258dae0b63bf6e37578480f484d99f95432f09b",
+      "instacart_mlp_prior@lr0.0003/wrp/predictions.npz": "a8aba3e45240d18e40a90f5e9fda923a874ae46fc302781f4ceb48bb1765888e"
+    },
+    "elapsed_sec": 115.9
+  },
+  "decision": {
+    "rule": "(a) unweighted raw MAP@7 >= popularity + 0.01 and within-label AUC > 0.5; (b) otherwise",
+    "popularity_map7_te": 0.05596525970715941,
+    "popularity_map7_te_released": 0.05596525970715941,
+    "unweighted_raw_map7_te": 0.05596525970715941,
+    "unweighted_within_label_auc": 0.5,
+    "released_unweighted_raw_map7_te": 0.05592124623469418,
+    "released_unweighted_within_label_auc": 0.4243069692916014,
+    "outcome": "b",
+    "decided_at": "2026-09-15T14:09:24.997924+00:00"
+  }
+}

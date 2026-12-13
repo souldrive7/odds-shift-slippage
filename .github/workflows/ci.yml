@@ -13,8 +13,8 @@ jobs:
       matrix:
         python-version: ["3.10", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
@@ -25,8 +25,8 @@ jobs:
     name: paper numbers regenerate byte-for-byte
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       # make_tables.py and verify_numbers.py need numpy only; the pinned version keeps the
@@ -35,17 +35,30 @@ jobs:
       - run: python publications/shared/verify_numbers.py
       - name: generated tables and macros are unchanged
         run: git diff --exit-code -- publications/shared/figures
+      # The arXiv v1 text (tag v0.4.1) must keep rendering from these macros: no macro line tracked at
+      # v0.4.1 may be removed or changed, and no table body or figure tracked at v0.4.1 may be modified.
+      - name: arXiv macros frozen at v0.4.1
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/tags/v0.4.1:refs/tags/v0.4.1 || true
+          if git rev-parse -q --verify v0.4.1 >/dev/null; then
+            git diff v0.4.1 --numstat -- publications/shared/figures/numbers.tex | awk '$2 != 0 { print "moved: " $3; bad = 1 } END { exit bad }'
+            git diff v0.4.1 --diff-filter=M --exit-code --stat -- publications/shared/figures ':(exclude)publications/shared/figures/numbers.tex' ':(exclude)publications/shared/figures/numbers.json'
+          else
+            echo "tag v0.4.1 not reachable from this checkout; check skipped"
+          fi
 
   release-hygiene:
     name: manifest and safety scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - run: python scripts/export_public_release.py --check
       - run: python scripts/check_release_safety.py --root . --verbose
+      - run: python scripts/check_result_provenance.py
+      - run: python scripts/build_primary_arrays.py --check
       - name: no prediction arrays committed
         run: |
           if git ls-files | grep -E '\.(npy|npz)$'; then echo "arrays committed"; exit 1; fi

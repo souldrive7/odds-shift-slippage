@@ -1,0 +1,72 @@
+% supplement only; every decision, sentence and body table stays at the registered margins 0.005 and 0.02 (deviation C55 (7))
+% Written by scripts/make_margin_sensitivity_table.py (make_margin_sensitivity_table 2026-09-26 (C55 (7))) from the analysis JSONs; no number is typed by hand.
+% Categories: the unchanged capsel_draws.categorize() re-applied to the per-draw points and intervals of the primary comparison
+% (each arm at its own selection; Instacart's fixed cell) at each margin; (reg.) marks the registered margin's column;
+% (n = k) below five draws and incomplete below three are carried; a dagger marks a code that differs from the registered margin's.
+\begingroup\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{@{}lllcccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{MAP@7 margin} & \multicolumn{3}{c}{rare-tercile recall@7 margin} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+setting & arm & budget & .0025 & .005 (reg.) & .01 & .01 & .02 (reg.) & .04 \\
+\midrule
+Santander LightGBM & W & B60 & R1 & R1 & R1 & R4 & R4 & R5$^{\dagger}$ \\
+Santander LightGBM & W & B$^{*}$ & R1 & R1 & R1 & R4$^{\dagger}$ & R5 & R5 \\
+Santander LightGBM & W0 & B60 & R1$^{\dagger}$ & R3 & R3 & R5 & R5 & R5 \\
+Santander LightGBM & W0 & B$^{*}$ & R1$^{\dagger}$ & R3 & R3 & R5 & R5 & R5 \\
+Santander XGBoost & W & B60 & R1 & R1 & R1 & R4 & R4 & R5$^{\dagger}$ \\
+Santander XGBoost & W & B$^{*}$ & R1 & R1 & R1 & R4 & R4 & R5$^{\dagger}$ \\
+Santander XGBoost & W0 & B60 & R1$^{\dagger}$ & R3 & R3 & R5 & R5 & R5 \\
+Santander XGBoost & W0 & B$^{*}$ & R1$^{\dagger}$ & R3 & R3 & R1 & R1 & R1 \\
+corel5k & W & B60 & R1 & R1 & R1 & R3 & R3 & R3 \\
+corel5k & W & B$^{*}$ & R1 & R1 & R1 & R3 & R3 & R3 \\
+corel5k & W0 & B60 & R5 & R5 & R5 & R3 & R3 & R3 \\
+corel5k & W0 & B$^{*}$ & R4 & R4 & R4 & R3 & R3 & R3 \\
+bibtex & W & B60 & R4 & R4 & R4 & R1 & R1 & R4$^{\dagger}$ \\
+bibtex & W & B$^{*}$ & R5 & R5 & R5 & R1 & R1 & R1 \\
+bibtex & W0 & B60 & R4$^{\dagger}$ & R5 & R5 & R5 & R5 & R5 \\
+bibtex & W0 & B$^{*}$ & R2 & R2 & R2 & R2 & R2 & R5$^{\dagger}$ \\
+corel16k & W & B60 & R1 & R1 & R1 & R4$^{\dagger}$ & R5 & R3$^{\dagger}$ \\
+corel16k & W & B$^{*}$ & R1 & R1 & R4$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+corel16k & W0 & B60 & R5 & R5 & R3$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+corel16k & W0 & B$^{*}$ & R1 & R1 & R4$^{\dagger}$ & R5 & R5 & R3$^{\dagger}$ \\
+enron & W & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron & W & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron & W0 & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron & W0 & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+bookmarks & W & B60 & R1 & R1 & R1 & R1 & R1 & R5$^{\dagger}$ \\
+bookmarks & W & B$^{*}$ & R1 & R1 & R1 & R4$^{\dagger}$ & R5 & R3$^{\dagger}$ \\
+bookmarks & W0 & B60 & R1 & R1 & R1 & R1 & R1 & R5$^{\dagger}$ \\
+bookmarks & W0 & B$^{*}$ & R1 & R1 & R5$^{\dagger}$ & R4$^{\dagger}$ & R5 & R3$^{\dagger}$ \\
+Instacart & W0 & fixed cell & R2 & R2 & R2 & R2 & R2 & R2 \\
+corel5k, milder weight & Wh & B60 & R5 & R5 & R5 & R3 & R3 & R3 \\
+corel5k, milder weight & Wh & B$^{*}$ & R5 & R5 & R5 & R3 & R3 & R3 \\
+corel5k, milder weight & W0h & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+corel5k, milder weight & W0h & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+bibtex, milder weight & Wh & B60 & R4 & R4 & R4 & R4 & R4 & R5$^{\dagger}$ \\
+bibtex, milder weight & Wh & B$^{*}$ & R4 & R4 & R5$^{\dagger}$ & R5 & R5 & R5 \\
+bibtex, milder weight & W0h & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+bibtex, milder weight & W0h & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+corel16k, milder weight & Wh & B60 & R5 & R5 & R3$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+corel16k, milder weight & Wh & B$^{*}$ & R5 & R5 & R3$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+corel16k, milder weight & W0h & B60 & R5 & R5 & R5 & R5$^{\dagger}$ & R3 & R3 \\
+corel16k, milder weight & W0h & B$^{*}$ & R1 & R1 & R5$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+enron, milder weight & Wh & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron, milder weight & Wh & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron, milder weight & W0h & B60 & R5 & R5 & R5 & R5 & R5 & R5 \\
+enron, milder weight & W0h & B$^{*}$ & R5 & R5 & R5 & R5 & R5 & R5 \\
+Instacart & W0 vs N0 & fixed cell & R1$^{\dagger}$ & R3 & R3 & R4$^{\dagger}$ & R3 & R3 \\
+instacart\_w & W & fixed cell & R1 & R1 & R1 & R1 & R1 & R1 \\
+mulan\_bibtex\_n0\_b60 & W0 & fixed cell & R4 & R4 & R4 & R4 & R4 & R5$^{\dagger}$ \\
+mulan\_bibtex\_n0\_bstar & W0 & fixed cell & R4 & R4 & R5$^{\dagger}$ & R4 & R4 & R5$^{\dagger}$ \\
+mulan\_corel16k\_n0\_b60 & W0 & fixed cell & R5 & R5 & R3$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+mulan\_corel16k\_n0\_bstar & W0 & fixed cell & R5 & R5 & R3$^{\dagger}$ & R5$^{\dagger}$ & R3 & R3 \\
+mulan\_corel5k\_n0\_b60 & W0 & fixed cell & R5 & R5 & R5 & R3 & R3 & R3 \\
+mulan\_corel5k\_n0\_bstar & W0 & fixed cell & R5 & R5 & R5 & R3 & R3 & R3 \\
+mulan\_enron\_n0\_b60 & W0 & fixed cell & R5 & R5 & R5 & R5 & R5 & R5 \\
+mulan\_enron\_n0\_bstar & W0 & fixed cell & R5 & R5 & R5 & R5 & R5 & R5 \\
+santander\_lgbm\_n0\_b60 & W0 & fixed cell & R5$^{\dagger}$ & R3 & R3 & R5 & R5 & R5 \\
+santander\_lgbm\_n0\_bstar & W0 & fixed cell & R3 & R3 & R3 & R5 & R5 & R5 \\
+\bottomrule
+\end{tabular}
+\endgroup

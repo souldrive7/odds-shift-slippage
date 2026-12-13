@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "label": "registered descriptive diagnostic (C55 (6)); enters no rule",
+    "code_version": "factorial_slippage_diagnostic 2026-09-26 (C55 (6))",
+    "definition": "per label j with ln w_j > 0: the median over the test cells with both stored float32 probabilities strictly inside (0, 1) of (logit p_W - logit p_N) / ln w_j (twin_shift.pair_ratio); the twin at the same cap and checkpoint; median and quartiles over labels; score-level slippage per label = ln w_j (1 - realized share); share_exact_one = share of an arm's test cells stored at exactly 1.0",
+    "generated_at": "2026-09-27T01:18:02.135668+00:00",
+    "setting": "mulan_corel16k_n0_b60",
+    "arms": [
+      "w0"
+    ],
+    "roles": {
+      "w0": "w0"
+    },
+    "budgets": [
+      "fixed"
+    ],
+    "draws_analysed": {
+      "w0/fixed": [
+        "h0",
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    "full_data_reference": "not computed: the full-data fits are a reference, not a draw",
+    "mode": "fixed",
+    "layout": "T60",
+    "ln_w_source": {
+      "w0/fixed": "scale_pos_weight of fx_w0_cinf_{draw}/run_meta.json"
+    },
+    "inputs": {
+      "analysis": {
+        "file": "factorial_logs/mulan_corel16k_n0_b60_factorial.json",
+        "sha256": "1c1c4b66a5943b43c0898867fd137ddec8517ec6bf75a14c631001e3e81b0a60",
+        "setting": "mulan_corel16k_n0_b60",
+        "spec_version": "FACTORIAL_SPEC 2026-09-24",
+        "plan": "prereg/PREREG_v8_factorial.md"
+      },
+      "prior_meta": {
+        "file": "fx_n_cinf_full/run_meta.json",
+        "sha256": "58c794d9f958ba85deb928b09b8559f938428007b061b8044ec43be17da6e448",
+        "n_labels": 153
+      },
+      "arrays_root": "outputs/corel16k",
+      "twin_arrays_root": "mulan_factorial/outputs_v8",
+      "arrays_content_sha256": {
+        "corel16k/fx_n0_cinf_h0/T60": "760c70f88c4439e806ba02b66a87b48a16824481ba73dab0ac31f11d07d0fb8d",
+        "corel16k/fx_n0_cinf_h1/T60": "531eedd392090e3cecb0b28a3c6d2ce50e297a642c1433a1dba3e46f8de92724",
+        "corel16k/fx_n0_cinf_h2/T60": "da5a371d33b007cb6229a0ee47bd21efc9e42697197c2a6d7deb8ae25f02c745",
+        "corel16k/fx_n0_cinf_h3/T60": "d988a1517e1807544b4914ee7cf2a1432b5d1971fa1eaa93b510f340a7f7681b",
+        "corel16k/fx_n0_cinf_h4/T60": "f81019d634551dd957d1a4431d1666fa45d338e28810a586c230a438f563e14e",
+        "fx_w0_cinf_h0/T60": "bc273448a4a256db0364518fb2e823ffddac95ba19a7c72f90f2dee3e9d27423",
+        "fx_w0_cinf_h1/T60": "c3b41bb175f94736dbdbee12d4b6dbdddf8d4114c5abfbe27923c6d60088a6a5",
+        "fx_w0_cinf_h2/T60": "2de8d5c1954507d0f3579d23e6ab0cfe65508481833c13f5033998c99d00eb9e",
+        "fx_w0_cinf_h3/T60": "dc3e64ce4c4cc82ce402fde0c95894a9638dd686f3518ce905b1a1ec87eee7a2",
+        "fx_w0_cinf_h4/T60": "0e5a9e04aa1314f05b84174b813f14030a2b5c62d1c70af4881b247cdc974278"
+      },
+      "hashes_checked_against_analysis": 10
+    },
+    "warnings": []
+  },
+  "mulan_corel16k_n0_b60": {
+    "w0": {
+      "fixed": {
+        "h0": {
+          "realized_share": {
+            "median": 0.07561775599755884,
+            "quartiles": [
+              0.028388248828254328,
+              0.13387190186319595
+            ],
+            "n_labels_with_inner_cells": 153,
+            "n_labels": 153,
+            "n_labels_ln_w_positive": 153,
+            "inner_cells_min": 1744,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.091705150081285,
+            "quartiles": [
+              3.3266085931048006,
+              4.843788298007616
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.538904684281571,
+            "min": 1.2503658438956464,
+            "max": 6.688354713946762,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h0/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 1744,
+          "cells": {
+            "weighted": "fx_w0_cinf_h0/T60",
+            "twin": "corel16k/fx_n0_cinf_h0/T60",
+            "cap": null,
+            "checkpoint": 60
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h0/T60": "bc273448a4a256db0364518fb2e823ffddac95ba19a7c72f90f2dee3e9d27423",
+            "corel16k/fx_n0_cinf_h0/T60": "760c70f88c4439e806ba02b66a87b48a16824481ba73dab0ac31f11d07d0fb8d"
+          }
+        },
+        "h1": {
+          "realized_share": {
+            "median": 0.07150939735189482,
+            "quartiles": [
+              0.015482118984482757,
+              0.14351609833637455
+            ],
+            "n_labels_with_inner_cells": 153,
+            "n_labels": 153,
+            "n_labels_ln_w_positive": 153,
+            "inner_cells_min": 1744,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.127850402161187,
+            "quartiles": [
+              3.3555678821904484,
+              4.878774698070612
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.465908118654584,
+            "min": 1.3121863889661687,
+            "max": 7.367077059881012,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h1/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 1744,
+          "cells": {
+            "weighted": "fx_w0_cinf_h1/T60",
+            "twin": "corel16k/fx_n0_cinf_h1/T60",
+            "cap": null,
+            "checkpoint": 60
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h1/T60": "c3b41bb175f94736dbdbee12d4b6dbdddf8d4114c5abfbe27923c6d60088a6a5",
+            "corel16k/fx_n0_cinf_h1/T60": "531eedd392090e3cecb0b28a3c6d2ce50e297a642c1433a1dba3e46f8de92724"
+          }
+        },
+        "h2": {
+          "realized_share": {
+            "median": 0.0826963522026061,
+            "quartiles": [
+              0.024785199893057688,
+              0.12429904169982062
+            ],
+            "n_labels_with_inner_cells": 153,
+            "n_labels": 153,
+            "n_labels_ln_w_positive": 153,
+            "inner_cells_min": 1744,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.206410593016256,
+            "quartiles": [
+              3.3066855041683185,
+              4.816134358279345
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.445262224031037,
+            "min": 1.3168658546881278,
+            "max": 7.346655163176539,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h2/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 1744,
+          "cells": {
+            "weighted": "fx_w0_cinf_h2/T60",
+            "twin": "corel16k/fx_n0_cinf_h2/T60",
+            "cap": null,
+            "checkpoint": 60
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h2/T60": "2de8d5c1954507d0f3579d23e6ab0cfe65508481833c13f5033998c99d00eb9e",
+            "corel16k/fx_n0_cinf_h2/T60": "da5a371d33b007cb6229a0ee47bd21efc9e42697197c2a6d7deb8ae25f02c745"
+          }
+        },
+        "h3": {
+          "realized_share": {
+            "median": 0.09199383936836689,
+            "quartiles": [
+              0.02717924631170239,
+              0.18852359729522275
+            ],
+            "n_labels_with_inner_cells": 153,
+            "n_labels": 153,
+            "n_labels_ln_w_positive": 153,
+            "inner_cells_min": 1744,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 3.932427420334549,
+            "quartiles": [
+              3.1257791048067736,
+              4.891988607694752
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.507622210067058,
+            "min": 1.295748931247205,
+            "max": 5.962936463493444,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h3/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 1744,
+          "cells": {
+            "weighted": "fx_w0_cinf_h3/T60",
+            "twin": "corel16k/fx_n0_cinf_h3/T60",
+            "cap": null,
+            "checkpoint": 60
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h3/T60": "dc3e64ce4c4cc82ce402fde0c95894a9638dd686f3518ce905b1a1ec87eee7a2",
+            "corel16k/fx_n0_cinf_h3/T60": "d988a1517e1807544b4914ee7cf2a1432b5d1971fa1eaa93b510f340a7f7681b"
+          }
+        },
+        "h4": {
+          "realized_share": {
+            "median": 0.07947599667204878,
+            "quartiles": [
+              0.021763093662414197,
+              0.14642339556318057
+            ],
+            "n_labels_with_inner_cells": 153,
+            "n_labels": 153,
+            "n_labels_ln_w_positive": 153,
+            "inner_cells_min": 1744,
+            "per_label": null,
+            "inner_cells_per_label": null
+          },
+          "slippage_nat": {
+            "median": 4.087115335309942,
+            "quartiles": [
+              3.2561869969523936,
+              4.918936927057666
+            ],
+            "per_label": null
+          },
+          "ln_w": {
+            "median": 4.451759972688556,
+            "min": 1.4408015489598045,
+            "max": 5.964863865310803,
+            "per_label": null,
+            "source": "scale_pos_weight of fx_w0_cinf_h4/run_meta.json"
+          },
+          "share_exact_one_W": 0.0,
+          "share_exact_one_N": 0.0,
+          "share_exact_zero_W": 0.0,
+          "n_test_rows": 1744,
+          "cells": {
+            "weighted": "fx_w0_cinf_h4/T60",
+            "twin": "corel16k/fx_n0_cinf_h4/T60",
+            "cap": null,
+            "checkpoint": 60
+          },
+          "arrays_content_sha256": {
+            "fx_w0_cinf_h4/T60": "0e5a9e04aa1314f05b84174b813f14030a2b5c62d1c70af4881b247cdc974278",
+            "corel16k/fx_n0_cinf_h4/T60": "f81019d634551dd957d1a4431d1666fa45d338e28810a586c230a438f563e14e"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+[07:30:36] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:36] selection w0: B60 cap 5 T60; Bstar cap 2 T300
+[07:30:36] selection n: B60 cap 1 T60; Bstar cap 0.7 T120
+[07:30:37] full: delta MAP@7 B60/w/own +0.00860; B60/w/same_config +0.00860; B60/w0/own +0.00111; B60/w0/same_config +0.00793; Bstar/w/own +0.01344; Bstar/w/same_config +0.00860; Bstar/w0/own +0.00270; Bstar/w0/same_config -0.00050
+[07:30:37] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:37] selection w0: B60 cap 5 T60; Bstar cap 2 T300
+[07:30:37] selection n: B60 cap 5 T60; Bstar cap 1 T120
+[07:30:37] full: delta MAP@7 B60/w/own +0.01623; B60/w/same_config +0.00996; B60/w0/own +0.00873; B60/w0/same_config +0.00873; Bstar/w/own +0.01287; Bstar/w/same_config +0.00996; Bstar/w0/own +0.00213; Bstar/w0/same_config +0.00474
+[07:30:37] rep0A: w_vs_n Bstar +0.0134; w_vs_n B60 +0.0086; w0_vs_n Bstar +0.0027; w0_vs_n B60 +0.0011; w0_vs_n0 Bstar +0.0021; w0_vs_n0 B60 +0.0087
+[07:30:37] selection w: B60 cap 5 T60; Bstar cap 1 T120
+[07:30:37] selection w0: B60 cap 5 T60; Bstar cap 0.7 T420
+[07:30:37] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:38] full: delta MAP@7 B60/w/own -0.00520; B60/w/same_config -0.00285; B60/w0/own -0.00358; B60/w0/same_config -0.00123; Bstar/w/own +0.00080; Bstar/w/same_config +0.00201; Bstar/w0/own +0.00426; Bstar/w0/same_config +0.00152
+[07:30:38] selection w: B60 cap 5 T60; Bstar cap 1 T120
+[07:30:38] selection w0: B60 cap 5 T60; Bstar cap 0.7 T420
+[07:30:38] selection n: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:38] full: delta MAP@7 B60/w/own -0.00277; B60/w/same_config -0.00479; B60/w0/own -0.00115; B60/w0/same_config -0.00317; Bstar/w/own +0.00323; Bstar/w/same_config +0.00154; Bstar/w0/own +0.00669; Bstar/w0/same_config -0.00858
+[07:30:38] rep0B: w_vs_n Bstar +0.0008; w_vs_n B60 -0.0052; w0_vs_n Bstar +0.0043; w0_vs_n B60 -0.0036; w0_vs_n0 Bstar +0.0067; w0_vs_n0 B60 -0.0011
+[07:30:39] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:39] selection w0: B60 cap 2 T60; Bstar cap 0.7 T360
+[07:30:39] selection n: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:39] full: delta MAP@7 B60/w/own +0.00716; B60/w/same_config +0.00716; B60/w0/own -0.00001; B60/w0/same_config +0.00248; Bstar/w/own +0.00716; Bstar/w/same_config +0.00716; Bstar/w0/own +0.00228; Bstar/w0/same_config -0.00014
+[07:30:39] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:40] selection w0: B60 cap 2 T60; Bstar cap 0.7 T360
+[07:30:40] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:40] full: delta MAP@7 B60/w/own +0.01379; B60/w/same_config +0.00704; B60/w0/own +0.00661; B60/w0/same_config +0.00661; Bstar/w/own +0.01379; Bstar/w/same_config +0.00704; Bstar/w0/own +0.00891; Bstar/w0/same_config -0.00415
+[07:30:40] rep1A: w_vs_n Bstar +0.0072; w_vs_n B60 +0.0072; w0_vs_n Bstar +0.0023; w0_vs_n B60 -0.0000; w0_vs_n0 Bstar +0.0089; w0_vs_n0 B60 +0.0066
+[07:30:40] selection w: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:40] selection w0: B60 cap 5 T60; Bstar cap 2 T180
+[07:30:40] selection n: B60 cap inf T60; Bstar cap 0.7 T120
+[07:30:41] full: delta MAP@7 B60/w/own +0.00639; B60/w/same_config +0.00495; B60/w0/own +0.00261; B60/w0/same_config +0.00146; Bstar/w/own -0.00051; Bstar/w/same_config +0.00495; Bstar/w0/own -0.00233; Bstar/w0/same_config +0.00161
+[07:30:41] selection w: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:41] selection w0: B60 cap 5 T60; Bstar cap 2 T180
+[07:30:41] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:41] full: delta MAP@7 B60/w/own +0.00577; B60/w/same_config +0.00577; B60/w0/own +0.00199; B60/w0/same_config +0.00183; Bstar/w/own +0.00577; Bstar/w/same_config +0.00577; Bstar/w0/own +0.00396; Bstar/w0/same_config -0.00277
+[07:30:41] rep1B: w_vs_n Bstar -0.0005; w_vs_n B60 +0.0064; w0_vs_n Bstar -0.0023; w0_vs_n B60 +0.0026; w0_vs_n0 Bstar +0.0040; w0_vs_n0 B60 +0.0020
+[07:30:41] selection w: B60 cap 0.7 T60; Bstar cap 1 T120
+[07:30:42] selection w0: B60 cap 5 T60; Bstar cap 2 T360
+[07:30:42] selection n: B60 cap 2 T60; Bstar cap 0.3 T300
+[07:30:42] full: delta MAP@7 B60/w/own +0.01841; B60/w/same_config +0.00947; B60/w0/own -0.00129; B60/w0/same_config -0.00228; Bstar/w/own +0.00946; Bstar/w/same_config +0.00104; Bstar/w0/own -0.00460; Bstar/w0/same_config -0.00610
+[07:30:42] selection w: B60 cap 0.7 T60; Bstar cap 1 T120
+[07:30:42] selection w0: B60 cap 5 T60; Bstar cap 2 T360
+[07:30:43] selection n: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:43] full: delta MAP@7 B60/w/own +0.01747; B60/w/same_config +0.01396; B60/w0/own -0.00223; B60/w0/same_config -0.00081; Bstar/w/own +0.00657; Bstar/w/same_config +0.00601; Bstar/w0/own -0.00749; Bstar/w0/same_config -0.00494
+[07:30:43] rep2A: w_vs_n Bstar +0.0095; w_vs_n B60 +0.0184; w0_vs_n Bstar -0.0046; w0_vs_n B60 -0.0013; w0_vs_n0 Bstar -0.0075; w0_vs_n0 B60 -0.0022
+[07:30:43] selection w: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:43] selection w0: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:43] selection n: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:44] full: delta MAP@7 B60/w/own +0.00372; B60/w/same_config -0.00210; B60/w0/own -0.00007; B60/w0/same_config -0.00589; Bstar/w/own -0.00431; Bstar/w/same_config -0.00146; Bstar/w0/own -0.01074; Bstar/w0/same_config -0.00790
+[07:30:44] selection w: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:44] selection w0: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:44] selection n: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:44] full: delta MAP@7 B60/w/own +0.00266; B60/w/same_config +0.00436; B60/w0/own -0.00113; B60/w0/same_config +0.00057; Bstar/w/own -0.00537; Bstar/w/same_config -0.00231; Bstar/w0/own -0.01180; Bstar/w0/same_config -0.00875
+[07:30:44] rep2B: w_vs_n Bstar -0.0043; w_vs_n B60 +0.0037; w0_vs_n Bstar -0.0107; w0_vs_n B60 -0.0001; w0_vs_n0 Bstar -0.0118; w0_vs_n0 B60 -0.0011
+[07:30:45] selection w: B60 cap 5 T60; Bstar cap 5 T60
+[07:30:45] selection w0: B60 cap 5 T60; Bstar cap 0.7 T540
+[07:30:45] selection n: B60 cap inf T60; Bstar cap 0.7 T120
+[07:30:45] full: delta MAP@7 B60/w/own -0.00063; B60/w/same_config +0.00146; B60/w0/own -0.00123; B60/w0/same_config +0.00086; Bstar/w/own -0.00083; Bstar/w/same_config +0.00146; Bstar/w0/own +0.00131; Bstar/w0/same_config -0.00428
+[07:30:45] selection w: B60 cap 5 T60; Bstar cap 5 T60
+[07:30:45] selection w0: B60 cap 5 T60; Bstar cap 0.7 T540
+[07:30:46] selection n: B60 cap 5 T60; Bstar cap 5 T60
+[07:30:46] full: delta MAP@7 B60/w/own +0.00501; B60/w/same_config +0.00501; B60/w0/own +0.00441; B60/w0/same_config +0.00441; Bstar/w/own +0.00501; Bstar/w/same_config +0.00501; Bstar/w0/own +0.00715; Bstar/w0/same_config -0.01287
+[07:30:46] rep3A: w_vs_n Bstar -0.0008; w_vs_n B60 -0.0006; w0_vs_n Bstar +0.0013; w0_vs_n B60 -0.0012; w0_vs_n0 Bstar +0.0071; w0_vs_n0 B60 +0.0044
+[07:30:46] selection w: B60 cap 1 T60; Bstar cap inf T240
+[07:30:46] selection w0: B60 cap inf T60; Bstar cap 2 T240
+[07:30:46] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:47] full: delta MAP@7 B60/w/own -0.00002; B60/w/same_config +0.00647; B60/w0/own +0.00275; B60/w0/same_config +0.01159; Bstar/w/own -0.00089; Bstar/w/same_config -0.00124; Bstar/w0/own +0.00631; Bstar/w0/same_config +0.00626
+[07:30:47] selection w: B60 cap 1 T60; Bstar cap inf T240
+[07:30:47] selection w0: B60 cap inf T60; Bstar cap 2 T240
+[07:30:47] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:47] full: delta MAP@7 B60/w/own +0.00742; B60/w/same_config +0.00432; B60/w0/own +0.01019; B60/w0/same_config +0.01031; Bstar/w/own +0.00654; Bstar/w/same_config -0.00424; Bstar/w0/own +0.01375; Bstar/w0/same_config +0.00432
+[07:30:47] rep3B: w_vs_n Bstar -0.0009; w_vs_n B60 -0.0000; w0_vs_n Bstar +0.0063; w0_vs_n B60 +0.0028; w0_vs_n0 Bstar +0.0137; w0_vs_n0 B60 +0.0102
+[07:30:48] selection w: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:48] selection w0: B60 cap 5 T60; Bstar cap 0.3 T600
+[07:30:48] selection n: B60 cap 2 T60; Bstar cap 0.3 T300
+[07:30:48] full: delta MAP@7 B60/w/own -0.00194; B60/w/same_config +0.00458; B60/w0/own -0.00475; B60/w0/same_config +0.00177; Bstar/w/own +0.00904; Bstar/w/same_config +0.00424; Bstar/w0/own +0.00738; Bstar/w0/same_config +0.00523
+[07:30:48] selection w: B60 cap 5 T60; Bstar cap 5 T120
+[07:30:49] selection w0: B60 cap 5 T60; Bstar cap 0.3 T600
+[07:30:49] selection n: B60 cap 2 T60; Bstar cap 2 T120
+[07:30:49] full: delta MAP@7 B60/w/own +0.00690; B60/w/same_config +0.00690; B60/w0/own +0.00410; B60/w0/same_config +0.00410; Bstar/w/own +0.00691; Bstar/w/same_config +0.00559; Bstar/w0/own +0.00525; Bstar/w0/same_config -0.00109
+[07:30:49] rep4A: w_vs_n Bstar +0.0090; w_vs_n B60 -0.0019; w0_vs_n Bstar +0.0074; w0_vs_n B60 -0.0047; w0_vs_n0 Bstar +0.0053; w0_vs_n0 B60 +0.0041
+[07:30:49] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:49] selection w0: B60 cap 2 T60; Bstar cap 2 T120
+[07:30:50] selection n: B60 cap 5 T60; Bstar cap 0.3 T240
+[07:30:50] full: delta MAP@7 B60/w/own +0.01185; B60/w/same_config +0.01381; B60/w0/own -0.00052; B60/w0/same_config -0.00250; Bstar/w/own +0.01165; Bstar/w/same_config +0.01381; Bstar/w0/own +0.00184; Bstar/w0/same_config -0.00061
+[07:30:50] selection w: B60 cap 1 T60; Bstar cap 1 T60
+[07:30:50] selection w0: B60 cap 2 T60; Bstar cap 2 T120
+[07:30:50] selection n: B60 cap 2 T60; Bstar cap 2 T60
+[07:30:51] full: delta MAP@7 B60/w/own +0.00717; B60/w/same_config +0.01005; B60/w0/own -0.00520; B60/w0/same_config -0.00520; Bstar/w/own +0.00717; Bstar/w/same_config +0.01005; Bstar/w0/own -0.00264; Bstar/w0/same_config +0.00147
+[07:30:51] rep4B: w_vs_n Bstar +0.0117; w_vs_n B60 +0.0118; w0_vs_n Bstar +0.0018; w0_vs_n B60 -0.0005; w0_vs_n0 Bstar -0.0026; w0_vs_n0 B60 -0.0052

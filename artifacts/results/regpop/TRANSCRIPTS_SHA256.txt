@@ -1,0 +1,6 @@
+# SHA-256 of the R-POP session transcript snapshot, taken 2026-09-23T17:22:50+09:00 (after the Santander
+# measurement, before the Instacart measurement). The files are kept with the project records, not here.
+43a38f55b35c9a3f1690c38d9c63777c39cdd7121659efcf964f2b655e0fa6c0  session_9d3ae40b-0e38-4e29-aba6-2f3983747151.jsonl
+fcc959738eedd24cd3e26d2fb1eac5e194a477593de07f1e1f3ba06ac2e5bc42  subagents/agent-a56018c06a548dd8b.jsonl
+1663e8873e291ff076f2d8dbb6e0c741f212c9208fb39939bec646ec052d77a2  tool-results/b3vap6p1e.txt
+6d5e6135a1ebe2295af6bedfcbde8efd6e7e0e3c0069bbd0890f2fdff6ddddc5  tool-results/bx98mxgdq.txt

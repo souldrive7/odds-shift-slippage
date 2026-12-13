@@ -43,13 +43,18 @@ class ModelSpec:
     note: str = ""
 
 
-def _lgbm_specs(caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0, 5.0), dose: bool = False) -> list[ModelSpec]:
+def _gbdt_specs(tag: str = "lgbm", caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0, 5.0), dose: bool = False, draws: bool = True) -> list[ModelSpec]:
+    """Ladder entries of a boosted matched pair. ``tag`` names the library in the result keys
+    (``S_lgbm_spw`` / ``N_lgbm_unweighted``, ``S_xgb_spw`` / ``N_xgb_unweighted``); the directory layout
+    under the arrays dir is the same for both libraries."""
+
     def cap_cfg(c: float) -> str:
         return f"weighted_mds{c:g}"
 
+    lib = {"lgbm": "LightGBM", "xgb": "XGBoost (hist, lossguide)"}[tag]
     specs = [
-        ModelSpec("S_lgbm_spw", "weighted", "S", None, "LightGBM 60 trees, lr 0.05, 31 leaves, no subsampling, seed 42, scale_pos_weight=n_-/n_+"),
-        ModelSpec("N_lgbm_unweighted", "unweighted", "N", None, "same as S_lgbm_spw without scale_pos_weight"),
+        ModelSpec(f"S_{tag}_spw", "weighted", "S", None, f"{lib} 60 trees, lr 0.05, 31 leaves, no subsampling, seed 42, scale_pos_weight=n_-/n_+"),
+        ModelSpec(f"N_{tag}_unweighted", "unweighted", "N", None, f"same as S_{tag}_spw without scale_pos_weight"),
     ]
     specs += [ModelSpec(f"S_{cap_cfg(c)}", cap_cfg(c), "cap", c, f"S with max_delta_step={c:g}") for c in caps]
     # unweighted twins of the capped arms (same cap, no weight): the control for the capped-and-calibrated
@@ -60,14 +65,41 @@ def _lgbm_specs(caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0, 5.0), dose: bool 
             ModelSpec("S_weighted_sqrt", "weighted_sqrt", "dose", None, "S with scale_pos_weight = sqrt(n_-/n_+)"),
             ModelSpec("S_weighted_10r", "weighted_10r", "dose", None, "S with scale_pos_weight = 10 n_-/n_+"),
         ]
-    specs += [ModelSpec(f"S_weighted_sub{s}", f"weighted_sub{s}", "sub_S", None, f"S on a 90% train-row draw, seed {s}") for s in range(3)]
-    specs += [ModelSpec(f"N_unweighted_sub{s}", f"unweighted_sub{s}", "sub_N", None, f"N on a 90% train-row draw, seed {s}") for s in range(3)]
+    if draws:
+        specs += [ModelSpec(f"S_weighted_sub{s}", f"weighted_sub{s}", "sub_S", None, f"S on a 90% train-row draw, seed {s}") for s in range(6)]
+        specs += [ModelSpec(f"N_unweighted_sub{s}", f"unweighted_sub{s}", "sub_N", None, f"N on a 90% train-row draw, seed {s}") for s in range(6)]
     return specs
+
+
+def _lgbm_specs(caps: tuple[float, ...] = (0.3, 0.7, 1.0, 2.0, 5.0), dose: bool = False) -> list[ModelSpec]:
+    return _gbdt_specs("lgbm", caps, dose)
+
+
+def _tuned_specs(k: int) -> list[ModelSpec]:
+    """The tuned Instacart pair at checkpoint ``k`` rounds (ECIR revision, E7): the same result keys as the
+    60-round pair, so that every emitter of the ladder applies unchanged."""
+    return [
+        ModelSpec("S_lgbm_spw", f"weighted_t{k}", "S", None, f"LightGBM {k} rounds (checkpoint of a 600-round run), lr 0.05, 31 leaves, no subsampling, seed 42, scale_pos_weight=n_-/n_+"),
+        ModelSpec("N_lgbm_unweighted", f"unweighted_t{k}", "N", None, "same without scale_pos_weight"),
+    ]
 
 
 MLP_SPECS = [
     ModelSpec("S_mlp_posweight", "wr", "S", None, "shared-trunk MLP, BCEWithLogits pos_weight=n_-/n_+ per label"),
     ModelSpec("N_mlp_unweighted", "w1", "N", None, "same MLP with pos_weight=1"),
+]
+
+# ECIR revision, T1: the MLP pair with the output bias initialized at the logit of the training prevalence
+# (configs w1p / wrp); the same result keys, so that every emitter of the ladder applies unchanged
+MLP_PRIOR_SPECS = [
+    ModelSpec("S_mlp_posweight", "wrp", "S", None, "shared-trunk MLP, BCEWithLogits pos_weight=n_-/n_+ per label, output bias at logit(prior)"),
+    ModelSpec("N_mlp_unweighted", "w1p", "N", None, "same MLP with pos_weight=1, output bias at logit(prior)"),
+]
+
+# ECIR revision, T5: one scale_pos_weight for all Santander labels against the released unweighted model
+COMMON_SPECS = [
+    ModelSpec("S_lgbm_common", "weighted_common", "S", None, "LightGBM 60 trees, lr 0.05, 31 leaves, seed 42, scale_pos_weight = exp(median_j ln(n_-/n_+)) for every label"),
+    ModelSpec("N_lgbm_unweighted", "unweighted", "N", None, "same without scale_pos_weight"),
 ]
 
 
@@ -216,6 +248,16 @@ class Dataset:
     def all_labels_paths(self, cfg: str) -> dict[str, Path]:
         return {split: self.config_dir(cfg) / f"p_{split}_all.npy" for split in ("te", "va")}
 
+    # ---- raw margins (ECIR revision: the margin arm and the XGBoost pair store them) ------------
+    def margins_npz(self, cfg: str) -> Path:
+        return self.config_dir(cfg) / "margins.npz"
+
+    def margins(self, cfg: str, split: str = "te", key: str | None = None) -> np.ndarray:
+        """Raw margins (log-odds) of configuration ``cfg`` as float64. ``key`` overrides the array name
+        (``m_te`` / ``m_va`` by default; the LightGBM margin run also stores ``p_te_f64`` / ``p_va_f64``)."""
+        with np.load(self.margins_npz(cfg)) as z:
+            return z[key or f"m_{split}"].astype(np.float64)
+
 
 def _santander_dir() -> Path:
     env = os.environ.get("DRC_ARRAYS_DIR")
@@ -227,6 +269,24 @@ REGISTRY: dict[str, dict] = {
     "instacart": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _lgbm_specs(), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
     "santander_mlp": {"arrays": lambda: _santander_dir() / "outputs_mlp", "specs": MLP_SPECS, "learner": "mlp", "labels": None},
     "instacart_mlp": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_mlp", "specs": MLP_SPECS, "learner": "mlp", "labels": None},
+    # ECIR revision, T1: the prior-initialized MLP pairs (pass --arrays-dir: one directory per learning rate)
+    "santander_mlp_prior": {"arrays": lambda: _santander_dir() / "outputs_mlp_prior", "specs": MLP_PRIOR_SPECS, "learner": "mlp", "labels": None},
+    "instacart_mlp_prior": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_mlp_prior", "specs": MLP_PRIOR_SPECS, "learner": "mlp", "labels": None},
+    # ECIR revision, T5: the Santander common-weight arm beside the released unweighted model
+    "santander_common": {"arrays": lambda: _santander_dir() / "outputs_matched_pair", "specs": COMMON_SPECS, "learner": "lightgbm", "labels": None},
+    # ECIR revision: a second boosting library on the same Santander rows (code/santander_train/train_matched_pair_xgb.py)
+    "santander_xgb": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb", "specs": _gbdt_specs("xgb", draws=False), "learner": "xgboost", "labels": None},
+    # PREREG_v1 XGB-default: the same XGBoost pair with the library defaults reg_lambda=1, min_child_weight=1
+    "santander_xgb_default": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_xgb_default", "specs": _gbdt_specs("xgb", caps=(), draws=False), "learner": "xgboost", "labels": None},
+    # ECIR revision: the Santander LightGBM pair retrained with raw margins stored (--save-margins); a second-machine pair
+    "santander_margin": {"arrays": lambda: _santander_dir() / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": None},
+    # ECIR revision, T2: the Instacart LightGBM pair retrained with float32 raw margins stored (--save-margins), on
+    # the machine that trained the released pair
+    "instacart_margin": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair_margin", "specs": _gbdt_specs("lgbm", caps=(), draws=False), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
+    # ECIR revision, T5b: the Instacart common-weight arm beside the released unweighted model
+    "instacart_common": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": COMMON_SPECS, "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"},
+    # ECIR revision (E7): the Instacart pair trained to 600 rounds, read at three checkpoints of the same run
+    **{f"instacart_t{k}": {"arrays": lambda: EXP / "data" / "instacart" / "outputs_matched_pair", "specs": _tuned_specs(k), "learner": "lightgbm", "labels": EXP / "data" / "instacart" / "data" / "processed" / "labels_topN.npz"} for k in (200, 400, 600)},
 }
 
 
@@ -234,4 +294,4 @@ def get_dataset(key: str, arrays_dir: Path | None = None) -> Dataset:
     if key not in REGISTRY:
         raise KeyError(f"unknown dataset {key}; choose from {list(REGISTRY)}")
     r = REGISTRY[key]
-    return Dataset(key, arrays_dir or r["arrays"](), r["specs"], r["learner"], r["labels"], all_labels_layout=key.endswith("_mlp"))
+    return Dataset(key, arrays_dir or r["arrays"](), r["specs"], r["learner"], r["labels"], all_labels_layout=key.endswith("_mlp") or key.endswith("_mlp_prior"))
